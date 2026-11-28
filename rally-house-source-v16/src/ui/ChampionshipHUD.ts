@@ -142,7 +142,7 @@ export class ChampionshipHUD {
 
     this.touchPad = document.createElement('div');
     this.touchPad.className = 'championshipTouchPad';
-    this.touchPad.setAttribute('aria-label', 'Move player');
+    this.touchPad.setAttribute('aria-label', 'Move player; hold sideways before Swing for sharper angle and topspin');
     const thumb=document.createElement('span');thumb.className='championshipThumb';thumb.setAttribute('aria-hidden','true');this.touchPad.append(thumb);
 
     this.swingButton = document.createElement('button');
@@ -165,7 +165,7 @@ export class ChampionshipHUD {
 
     this.controlsHint = document.createElement('div');
     this.controlsHint.className = 'championshipControlsHint';
-    this.controlsHint.textContent = 'WASD / ARROWS move & aim  ·  SPACE drive  ·  Q lob  ·  ESC pause';
+    this.controlsHint.textContent = 'WASD / ARROWS move & aim · Hold sideways for angle + spin · SPACE drive · Q lob · ESC pause';
 
     this.swingButton.addEventListener('click',event=>{if(event.detail===0)this.input.queueSwing();});
     this.bindTouchPad();
