@@ -21,3 +21,11 @@ Web Audio offline renders cover 24 combinations per engine (shot, quality, stren
 ## Limits and next decision
 
 Preview at http://127.0.0.1:18135/ and comparison at /evidence/directional-hold-20261128/comparison.html. Physical iPhone speakers, heat/battery and human listening preference were not tested. Testers should judge whether moving while holding aim feels intentional and whether the modest bounce change adds useful choices before release. No claim of professional recorded racket audio or real-world spin calibration.
+
+## Listening-preview correction
+
+The initial 0.25-second files were hard for the user to hear. The comparison players now use `listen-*.wav`: three repetitions with 0.5-second gaps and an identical 3x (+9.54 dB) gain on before/after samples. Original measurement WAVs remain unchanged; there is no per-sample normalization or game-volume change. Peak checks confirm no clipping. `listening-preview.wav` is a longer inline sequence with the same boost.
+
+Explicit Play before/after buttons invoke playback inside the user gesture, stop overlapping samples, and report playback failures. Native audio controls remain available.
+
+WebKit reproduced a media-load failure with the local server's chunked, range-unaware response. `qa/serve.mjs` now returns Content-Length and handles single byte ranges, suffix ranges, HEAD and unsatisfiable ranges. `qa/sample-playback.mjs` checks those responses and actual before/after playback in Chromium and WebKit. This is a local preview-server correction; production hosting and game sound are unchanged.
