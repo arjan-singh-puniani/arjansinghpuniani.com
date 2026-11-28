@@ -34,6 +34,7 @@ interface PendingContact {
   shot: MatchShot;
   target: Vec3;
   flightTime: number;
+  topspin: number;
   contactAt: number;
   duration: number;
   captureAt: number;
@@ -412,8 +413,9 @@ export class InteractiveMatchSystem {
 
     const aim = this.input.bufferedSwingAim();
     const shot = this.input.bufferedSwingShot();
+    const shape = this.input.bufferedSwingShape();
     this.input.consumeSwing();
-    this.prepareShot('player', stroke, quality, aim, shot);
+    this.prepareShot('player', stroke, quality, aim, shot, shape);
   }
 
   private tryOpponentReturn(dt: number) {
@@ -462,7 +464,7 @@ export class InteractiveMatchSystem {
       ?5.4:this.opponentProfile.courtDepth;
   }
 
-  private prepareShot(side: Side, stroke: Stroke, quality: InteractiveShotQuality, aim?: number, shot: MatchShot = 'drive') {
+  private prepareShot(side: Side, stroke: Stroke, quality: InteractiveShotQuality, aim?: number, shot: MatchShot = 'drive', shape = 0) {
     if (this.pending || this.pointResolved) return;
 
     const hitter = side === 'player' ? this.player : this.opponent;
@@ -470,7 +472,13 @@ export class InteractiveMatchSystem {
     const contactAt = hitter.shotContactTime(stroke);
     const duration = hitter.shotDuration(stroke);
     const predictedContact = this.predictedIncomingContact(contactAt, hitter);
-    const target = this.targetFor(side, quality, aim, shot);
+    // Directional holds shape drives only; contact timing, serves and lobs retain their rules.
+    const shaped = side === 'player' && stroke !== 'serve' && shot === 'drive';
+    const topspin = shaped && quality !== 'frame' ? clamp(shape, 0, 1) * (quality === 'defensive' ? .5 : 1) : 0;
+    const placedAim = shaped && aim !== undefined && Math.abs(aim) > .18
+      ? Math.sign(aim) * (.18 + (Math.abs(aim) - .18) * (.70 + .30 * topspin)) : aim;
+    const target = this.targetFor(side, quality, placedAim, shot);
+    if (topspin) target.z += .35 * topspin;
     const flightTime = this.flightTimeFor(side, quality, shot);
 
     if (stroke !== 'serve') {
@@ -495,6 +503,7 @@ export class InteractiveMatchSystem {
       shot,
       target,
       flightTime,
+      topspin,
       contactAt,
       duration,
       captureAt,
@@ -605,7 +614,7 @@ export class InteractiveMatchSystem {
   }
 
   private releaseBall(pending:PendingContact,point:Vec3){
-    pending.released=true;this.ball.launch(point,pending.target,pending.flightTime);
+    pending.released=true;this.ball.launch(point,pending.target,pending.flightTime,pending.topspin);
     this.landingTarget=this.ball.firstLanding();this.trail.reset();this.trailSpeed=this.ball.velocity.len();
     if(pending.side==='player'){
       this.opponentReadDelay=this.opponentProfile.reaction;

@@ -20,6 +20,9 @@ export class MatchInput {
   private swingAge = Number.POSITIVE_INFINITY;
   private swingQueued = false;
   private swingAim = 0;
+  private direction = 0;
+  private directionAge = 0;
+  private swingShape = 0;
   private swingShot: MatchShot = 'drive';
 
   enabled = false;
@@ -36,6 +39,9 @@ export class MatchInput {
 
   update(dt: number) {
     if (!this.enabled || !Number.isFinite(dt) || dt <= 0) return;
+
+    this.syncDirection();
+    if (this.direction) this.directionAge = Math.min(.45, this.directionAge + dt);
 
     if (this.swingQueued) {
       this.swingAge += dt;
@@ -68,6 +74,7 @@ export class MatchInput {
     }
 
     this.heldKeys.add(key);
+    this.syncDirection();
     return true;
   }
 
@@ -86,6 +93,7 @@ export class MatchInput {
 
     event.preventDefault();
     this.heldKeys.delete(key);
+    this.syncDirection();
     return true;
   }
 
@@ -94,7 +102,10 @@ export class MatchInput {
 
     this.swingQueued = true;
     this.swingAge = 0;
+    this.syncDirection();
     this.swingAim = this.movement().x;
+    // Capture the hold with aim: moving to recover cannot charge or redirect this shot.
+    this.swingShape = this.directionAge / .45 * Math.abs(this.swingAim);
     // Shot choice and aim form one command; recovery movement cannot rewrite it.
     this.swingShot = shot;
   }
@@ -116,6 +127,10 @@ export class MatchInput {
     return this.hasBufferedSwing() ? this.swingAim : 0;
   }
 
+  bufferedSwingShape() {
+    return this.hasBufferedSwing() ? this.swingShape : 0;
+  }
+
   bufferedSwingShot(): MatchShot {
     return this.hasBufferedSwing() ? this.swingShot : 'drive';
   }
@@ -130,9 +145,18 @@ export class MatchInput {
   setTouchMovement(x: number, z: number) {
     if (!this.enabled) return;
     this.touchMovement = {
-      x: clamp(x, -1, 1),
-      z: clamp(z, -1, 1),
+      x: Number.isFinite(x) ? clamp(x, -1, 1) : 0,
+      z: Number.isFinite(z) ? clamp(z, -1, 1) : 0,
     };
+    this.syncDirection();
+  }
+
+  // Releasing, reversing, or opposing directions starts a fresh hold; key repeat does not.
+  private syncDirection() {
+    const x = this.movement().x;
+    const direction = Math.abs(x) > .18 ? Math.sign(x) : 0;
+    if (direction !== this.direction) this.directionAge = 0;
+    this.direction = direction;
   }
 
   movement(): MatchMovementIntent {
@@ -156,6 +180,8 @@ export class MatchInput {
   }
 
   reset() {
+    this.direction = 0;
+    this.directionAge = 0;
     this.heldKeys.clear();
     this.touchMovement = { x: 0, z: 0 };
     this.clearSwing();
@@ -166,5 +192,6 @@ export class MatchInput {
     this.swingAge = Number.POSITIVE_INFINITY;
     this.swingAim = 0;
     this.swingShot = 'drive';
+    this.swingShape = 0;
   }
 }

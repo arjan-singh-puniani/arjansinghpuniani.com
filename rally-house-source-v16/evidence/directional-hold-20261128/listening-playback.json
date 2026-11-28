@@ -1,0 +1,33 @@
+{
+  "ranges": "PASS",
+  "playback": [
+    {
+      "engine": "chromium",
+      "index": 0,
+      "duration": 2.4,
+      "time": 0.125774,
+      "error": null
+    },
+    {
+      "engine": "chromium",
+      "index": 1,
+      "duration": 2.4,
+      "time": 0.119434,
+      "error": null
+    },
+    {
+      "engine": "webkit",
+      "index": 0,
+      "duration": 2.4,
+      "time": 0.11471795832039788,
+      "error": null
+    },
+    {
+      "engine": "webkit",
+      "index": 1,
+      "duration": 2.4,
+      "time": 0.11905616661533713,
+      "error": null
+    }
+  ]
+}

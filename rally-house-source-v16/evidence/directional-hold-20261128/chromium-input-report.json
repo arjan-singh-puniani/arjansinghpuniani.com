@@ -1,0 +1,30 @@
+{
+  "engine": "chromium",
+  "fixture": "Controlled incoming ball; real browser keyboard holds and live contact pipeline",
+  "shots": [
+    {
+      "name": "tap",
+      "topspin": 0.25925925925925924,
+      "target": {
+        "x": 2.6855247322175857,
+        "y": 0.09,
+        "z": -3.1592592592592594
+      },
+      "quality": "perfect",
+      "gap": 0.04999999999999975
+    },
+    {
+      "name": "hold",
+      "topspin": 1,
+      "target": {
+        "x": 2.915902397980648,
+        "y": 0.09,
+        "z": -2.9
+      },
+      "quality": "perfect",
+      "gap": 0.05000000000000011
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

@@ -10,9 +10,10 @@ export class BallPhysics {
     restitution = .56;
     bounces = 0;
     lastZ = 0;
+    topspin = 0;
     bounds = { halfWidth: 5.2, halfDepth: COURT.halfLength + 1.5 };
     netEnabled = true;
-    launch(start, target, flightTime = .82) { this.position = start.clone(); this.lastZ = start.z; this.velocity = new Vec3((target.x - start.x) / flightTime, (target.y - start.y - .5 * this.gravity * flightTime * flightTime) / flightTime, (target.z - start.z) / flightTime); this.active = true; this.bounces = 0; }
+    launch(start, target, flightTime = .82, topspin = 0) { this.topspin = Number.isFinite(topspin) ? Math.max(0, Math.min(1, topspin)) : 0; this.position = start.clone(); this.lastZ = start.z; this.velocity = new Vec3((target.x - start.x) / flightTime, (target.y - start.y - .5 * this.gravity * flightTime * flightTime) / flightTime, (target.z - start.z) / flightTime); this.active = true; this.bounces = 0; }
     /** Forecast the first landing using the same semi-implicit fixed step as update. */
     firstLanding(step = 1 / 60) {
         if (!this.active || this.bounces > 0 || this.gravity >= 0 || step <= 0)
@@ -44,10 +45,11 @@ export class BallPhysics {
         }
         if (this.position.y < this.radius) {
             this.position.y = this.radius;
-            if (this.velocity.y < 0) {
-                this.velocity.y *= -this.restitution;
+            if (this.velocity.y < 0) { // A bounded arcade topspin kick changes the first bounce, not flight prediction or contact timing.
+                this.velocity.y *= -this.restitution * (1 - .10 * this.topspin);
                 this.velocity.x *= .93;
-                this.velocity.z *= .93;
+                this.velocity.z *= .93 + .06 * this.topspin;
+                this.topspin = 0;
                 this.bounces++;
                 bounced = true;
                 if (this.bounces > 2 || Math.abs(this.velocity.y) < .7)
