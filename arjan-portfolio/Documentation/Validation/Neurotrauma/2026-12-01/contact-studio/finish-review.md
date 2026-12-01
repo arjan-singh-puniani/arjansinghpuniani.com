@@ -9,3 +9,7 @@ Observed evidence: the front wheel/fork coupling, separate side-panel fold and r
 The 1024px opening requires scrolling for the full object; the contact frame confirms it is available without horizontal clipping. This was recorded as viewport depth, not a material blocker.
 
 Limitations: automated Impeccable detector unavailable; screenshot/code review substituted. The independent reviewer inspected the preceding equivalent one-page A4 render, not the exact final locked PDF. The primary agent separately rendered and reviewed that final PDF before release. No physical-device, clinical or mechanical validation. This verdict concerns inspected UI and behavior, not a numerical improvement or admissions outcome.
+
+## Superseded motion review
+
+The user subsequently rejected the pull-apart motion as hollow and weightless. The release was held before merge. This earlier visual verdict does not approve that behavior; weighted-pull validation and a fresh review cover the replacement rigid-body implementation.

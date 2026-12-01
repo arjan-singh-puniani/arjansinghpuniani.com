@@ -107,6 +107,7 @@ select { width: 100%; min-height: 44px; padding: 9px 10px; border-radius: 3px; c
 #capture-state[data-stale=true] { color: var(--orange); }
 .assembly-tools { border-top: 1px solid var(--line); padding-top: 4px; }
 .assembly-tools summary, .record summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--muted); font-size: 12px; }
+.mass-boundary { font-size: 11px; color: var(--muted); line-height: 1.6; }
 .part-description { color: var(--muted); font-size: 12px; }
 .edit-control { border-top: 1px solid var(--line); padding-top: 12px; }
 .edit-control p { color: var(--muted); font-size: 11px; margin: 6px 0 0; }

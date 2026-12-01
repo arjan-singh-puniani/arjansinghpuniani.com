@@ -1,4 +1,6 @@
-# Contact-studio release evidence — 1 December 2026
+# Contact-studio baseline evidence — 1 December 2026
+
+This evidence precedes the user’s pull-apart critique. That release was held before merge. The later weighted-pull record supersedes its motion and dependency assertions.
 
 The motorcycle remains the centerpiece; this refinement makes three contacts, original comparison and the observation-to-handoff relationship directly inspectable. Authored geometry and animation are not mechanical or clinical validation.
 

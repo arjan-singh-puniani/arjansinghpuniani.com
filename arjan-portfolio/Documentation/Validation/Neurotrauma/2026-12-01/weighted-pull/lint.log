@@ -1,0 +1,78 @@
+
+> arjan-singh-puniani-portfolio@1.0.0 lint
+> eslint . --ignore-pattern 'playwright-report/**' --ignore-pattern 'test-results/**' --ignore-pattern 'public/hemodynamic-observatory/**'
+
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/holoanatomy/src/engine/renderer.js
+  2:32  warning  'bboxInclude' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/hospitalsim/app.mjs
+  5:9    warning  'deskPost' is defined but never used       @typescript-eslint/no-unused-vars
+  5:18   warning  'deskAvailable' is defined but never used  @typescript-eslint/no-unused-vars
+  7:162  warning  'buildCost' is defined but never used      @typescript-eslint/no-unused-vars
+  7:451  warning  'dropPlacement' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/hospitalsim/extras.mjs
+   1:9   warning  'initial' is defined but never used      @typescript-eslint/no-unused-vars
+   1:26  warning  'report' is defined but never used       @typescript-eslint/no-unused-vars
+   1:51  warning  'fingerprint' is defined but never used  @typescript-eslint/no-unused-vars
+  27:9   warning  's' is assigned a value but never used   @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/hospitalsim/game.js
+  60:140  warning  'aa' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/hospitalsim/legacy/game.js
+  60:140  warning  'aa' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/hospitalsim/operations.mjs
+  2:43  warning  'STAFF_ROLES' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/hospitalsim/renderer.mjs
+    5:40   warning  'staffTask' is defined but never used          @typescript-eslint/no-unused-vars
+   10:33   warning  'WALK_SPEED' is defined but never used         @typescript-eslint/no-unused-vars
+   15:103  warning  'dropPlacement' is defined but never used      @typescript-eslint/no-unused-vars
+   15:129  warning  'queueFor' is defined but never used           @typescript-eslint/no-unused-vars
+  259:467  warning  'rate' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  359:454  warning  'walkRate' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  376:102  warning  'walkRate' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/hospitalsim/simulation.mjs
+    4:74   warning  'say' is defined but never used             @typescript-eslint/no-unused-vars
+    4:170  warning  'deskAvailable' is defined but never used   @typescript-eslint/no-unused-vars
+    4:184  warning  'deskPost' is defined but never used        @typescript-eslint/no-unused-vars
+    4:205  warning  'deskBay' is defined but never used         @typescript-eslint/no-unused-vars
+    9:77   warning  'STEP' is defined but never used            @typescript-eslint/no-unused-vars
+  162:405  warning  'route' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  162:411  warning  'state' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/rally-house/dist/Game.js
+  739:37  warning  'quality' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/rally-house/dist/animation/ActingState.js
+  7:77  warning  'social' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/rally-house/dist/entities/Character.js
+   752:15   warning  'gaitCounter' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  1325:131  warning  'racketHandleTop' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  1327:15   warning  'ready' is assigned a value but never used            @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/rally-house/dist/tennis/ChampionshipCameraRig.js
+  180:21  warning  '_reducedMotion' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/rally-house/dist/tennis/InteractiveMatchSystem.js
+  357:23  warning  'dt' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/rally-house/dist/ui/HUD.js
+  13:15  warning  'tab' is defined but never used        @typescript-eslint/no-unused-vars
+  19:22  warning  'type' is defined but never used       @typescript-eslint/no-unused-vars
+  20:22  warning  'direction' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/public/rally-house/dist/world/World.js
+  101:30  warning  '_a' is assigned a value but never used                  @typescript-eslint/no-unused-vars
+  521:23  warning  '_presentationFocus' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  576:63  warning  '_presentationFocus' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/motorcycle-contact-studio-20261201/arjan-portfolio/tools/hospitalsim/ortho-browser.mjs
+  17:7  warning  'baseline' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 40 problems (0 errors, 40 warnings)

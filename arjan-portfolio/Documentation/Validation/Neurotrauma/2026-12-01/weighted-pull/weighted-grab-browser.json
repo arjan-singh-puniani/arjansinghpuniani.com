@@ -1,0 +1,70 @@
+{
+  "base": "http://127.0.0.1:3232",
+  "checkedAt": "2026-12-01T23:48:39.698Z",
+  "results": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "mouse": true,
+      "touch": false,
+      "grip": {
+        "released": true,
+        "mass": 12.2,
+        "lag": 0.39145853568561323,
+        "quaternion": [
+          0.042738391993955425,
+          0.02247731623961861,
+          0.011440682037963801,
+          0.9987678964098421
+        ],
+        "childParent": "fork",
+        "finite": true
+      },
+      "settled": {
+        "quaternion": [
+          0.052921493412272654,
+          0.03878662905185727,
+          -0.045006144300173447,
+          0.9968296544129495
+        ],
+        "velocity": 0,
+        "angularVelocity": 0,
+        "sleeping": true,
+        "contactCount": 0
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mouse": false,
+      "touch": true,
+      "grip": {
+        "released": true,
+        "mass": 12.2,
+        "lag": 0.3961242219079745,
+        "quaternion": [
+          0.0716409380515411,
+          0.46207120595947737,
+          0.03821948450226387,
+          0.8831177994031322
+        ],
+        "childParent": "fork",
+        "finite": true
+      },
+      "settled": {
+        "quaternion": [
+          0.11413380415391235,
+          0.48085824321516596,
+          0.0069177741790816495,
+          0.8693106286488094
+        ],
+        "velocity": 0,
+        "angularVelocity": 0,
+        "sleeping": true,
+        "contactCount": 0
+      },
+      "errors": []
+    }
+  ]
+}

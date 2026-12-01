@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assemblies, classifyAssembly, dentWeight, releaseVelocity, stepMotion } from "../public/motorcycle-mechanism-lab/mechanics.js";
+import { assemblies, classifyAssembly, dentWeight } from "../public/motorcycle-mechanism-lab/mechanics.js";
 
 describe("motorcycle assembly mechanics",() => {
   it("keeps the front wheel with the front rig despite an ambiguous source mesh name",() => {
@@ -40,18 +40,4 @@ describe("motorcycle assembly mechanics",() => {
     expect(dentWeight(NaN,.3)).toBe(0);
   });
 
-  it("bounds a release gesture without converting it into a force",() => {
-    const fast = releaseVelocity([100,50,0],.001);
-    expect(Math.hypot(...fast)).toBeCloseTo(3);
-    expect(fast[0] / fast[1]).toBeCloseTo(2);
-    expect(releaseVelocity([0,0,0],0)).toEqual([0,0,0]);
-    expect(releaseVelocity([NaN,0,0],1)).toEqual([0,0,0]);
-  });
-
-  it("bounds the visual motion timestep after tab suspension",() => {
-    const next = stepMotion([0,1,0],[0,0,0],10);
-    expect(next.velocity[1]).toBeCloseTo(-9.81 / 30);
-    expect(next.position[1]).toBeCloseTo(1 - 9.81 / 900);
-    expect(stepMotion([0,1,0],[0,0,0],0)).toEqual({ position: [0,1,0], velocity: [0,0,0] });
-  });
 });

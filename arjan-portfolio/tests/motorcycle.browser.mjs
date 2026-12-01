@@ -1,3 +1,4 @@
+import { visibleSurface } from "./motorcycle-browser-utils.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { chromium, webkit } from "playwright";
@@ -32,33 +33,6 @@ async function geometryState(page,id) {
       for (let i = 0; i < position.length; i++) maxDifference = Math.max(maxDifference,Math.abs(position[i] - mesh.userData.original[i]));
     }
     return { maxDifference,released: part.released,dent: part.dentAmount,parent: part.group.parent.name,position: part.group.getWorldPosition(part.group.position.clone()).toArray(),edited: part.editedSurfaces };
-  },id);
-}
-
-async function visibleSurface(page,id) {
-  return page.evaluate(async id => {
-    const T = await import("/hospitalsim/vendor/build/three.module.js");
-    const lab = window.motorcycleLab;
-    const part = lab.parts.get(id);
-    const bike = lab.parts.get("frame").group.parent;
-    bike.updateMatrixWorld(true);
-    const rect = lab.renderer.domElement.getBoundingClientRect();
-    const ray = new T.Raycaster();
-    for (const mesh of part.meshes) {
-      const geometry = mesh.geometry,position = geometry.attributes.position;
-      const count = geometry.index?.count ?? position.count;
-      const step = Math.max(3,Math.floor(count / 450) * 3);
-      for (let index = 0; index < count; index += step) {
-        const point = new T.Vector3();
-        for (let j = 0; j < 3; j++) point.add(new T.Vector3().fromBufferAttribute(position,geometry.index ? geometry.index.getX(index + j) : index + j));
-        point.multiplyScalar(1/3).applyMatrix4(mesh.matrixWorld).project(lab.camera);
-        const x = rect.x + (point.x + 1) * rect.width / 2,y = rect.y + (1 - point.y) * rect.height / 2;
-        if (x < rect.x + 12 || x > rect.right - 12 || y < rect.y + 120 || y > rect.bottom - 120) continue;
-        ray.setFromCamera(new T.Vector2(point.x,point.y),lab.camera);
-        if (ray.intersectObject(bike,true)[0]?.object.userData.assembly === id) return { x,y };
-      }
-    }
-    return null;
   },id);
 }
 

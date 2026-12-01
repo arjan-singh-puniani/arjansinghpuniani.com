@@ -20,7 +20,7 @@ Panel folds, held-region bends and wheel flattening have distinct authored shape
 
 Capture freezes real renderer output and provenance. Further edits make it stale; copying/printing require recapture. Rider information is a separate optional fictional report. The source ledger distinguishes motorcycle design, general handoff guidance and the retained F1-specific reference study. No data is transmitted or stored.
 
-Existing raster/model provenance remains in the application, source license, MODEL.md and provenance.json. No generated motorcycle replacement, third-party dependency or external model service is added.
+Existing raster/model provenance remains in the application, source license, MODEL.md and provenance.json. The original model and its asset provenance remain. The later weighted-pull iteration below adds one pinned, local MIT physics module; no external runtime service is used.
 
 ## Refinement and verification
 
@@ -32,4 +32,8 @@ The established navy inspection surface, pale handoff and mineral-green controls
 
 Three contact buttons expose front-end coupling, side-panel folding and rear-wheel flattening without questions or scoring. One short, replaceable shape transition explains the change; reduced motion applies its result directly. A fixed-length incoming arrow depicts direction only. Original comparison switches to intact geometry at the same camera and cannot enter an edited-scene capture. Observed, reported and unresolved information is visible alongside the interaction. Capture goes directly to the paper artifact with keyboard focus; return restores the scene.
 
-The CSS is consolidated rather than layering more overrides. No new model, raster illustration, dependency, external service or clinical claim is introduced. Browser evidence and the scoped finish review are recorded in the release validation directory.
+The CSS is consolidated rather than layering more overrides. This visual refinement introduced no new model or raster illustration. The later weighted-pull correction below adds a local physics engine. Browser evidence and the scoped finish review are recorded in the release validation directory.
+
+## Weighted pull correction — 1 December 2026
+
+User evidence rejected the preceding motion: components felt hollow, weightless and imaginary. The earlier visual-only ship review does not approve this correction. Scripted free translation, throw velocity and prescribed resting rotation are replaced by a pinned cannon-es rigid-body solver. Grab springs act at the actual material point, with relative mass, inertia and damping; connected assemblies form compound bodies. Ground/stand/fixed-bike/free-part collisions determine the resting pose. An explicit service stand explains the chassis's fixed support. Authored relative masses and simplified colliders are stated in the interface and MODEL.md, without measured Honda or crash-validation claims. Motion is verified through actual mouse/touch holds, rotation/lag/settling assertions and recorded video, plus a fresh review.

@@ -50,7 +50,7 @@
         <h2 id="inspector-title">Build the handoff.</h2>
         <p class="intro">Visible damage is one source. Keep it connected to what is reported and what still needs establishing.</p>
         <label class="field-label" for="part-select">Selected assembly</label><select id="part-select" disabled><option>Loading assemblies…</option></select>
-        <div class="state-row"><span>Shape response</span><strong id="response-name">Waiting</strong></div><span id="edited-count" hidden>0</span>
+        <div class="state-row"><span id="response-label">Shape response</span><strong id="response-name">Waiting</strong></div><span id="edited-count" hidden>0</span>
         <p id="response-description">One contact at a time. No physical force is measured.</p>
         <dl class="evidence-streams">
           <div class="machine-stream"><dt>Observed in the scene</dt><dd id="live-observations">Original artist reconstruction; no edits captured.</dd><dd class="stream-source">Source: your edited 3D model</dd></div>
@@ -58,11 +58,11 @@
           <div><dt>Still unknown</dt><dd>Real loading, rider and head motion, clinical findings, treatment and receiving team.</dd></div>
         </dl>
         <div class="observation-preview"><button type="button" id="capture-scene" disabled>Capture scene for handoff <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><p id="capture-state">Load the model to capture an observation.</p></div>
-        <details class="assembly-tools" id="assembly-tools"><summary>Pull apart & inspect connections</summary>
-          <p class="part-description" id="part-description">Named surfaces are grouped for this interaction; this is not a service disassembly procedure.</p>
+        <details class="assembly-tools" id="assembly-tools"><summary>Pull apart & feel the assembly</summary>
+          <p class="part-description" id="part-description">Grabbed assemblies respond to gravity, inertia and contact. Relative masses and collision shapes are authored, not measured Honda specifications.</p>
           <div class="state-row"><span>Connection</span><strong id="connection-state">Waiting</strong></div>
-          <div class="edit-control"><label for="pull"><span>Pull selected assembly</span><output aria-hidden="true" id="pull-value" for="pull">0%</output></label><input type="range" id="pull" min="0" max="100" value="0" disabled><p>At the end of the travel, the visual connection releases. This is not a measured failure threshold.</p></div>
-          <div class="part-actions"><button type="button" id="detach" disabled>Release connection</button><button type="button" id="repair" disabled>Restore assembly</button></div>
+          <div class="edit-control"><label for="pull"><span>Pull selected assembly</span><output aria-hidden="true" id="pull-value" for="pull">0%</output></label><input type="range" id="pull" min="0" max="100" value="0" disabled><p>The slider previews separation; at the end it releases into rigid-body motion. It is not a measured failure threshold.</p></div>
+          <p class="mass-boundary">Relative masses and simplified colliders give the interaction inertia. They are not measured component weights or validated crash mechanics.</p><div class="part-actions"><button type="button" id="detach" disabled>Release connection</button><button type="button" id="repair" disabled>Restore assembly</button></div>
         </details>
         <p class="interaction-status" id="interaction-status" role="status" aria-live="polite">Load the model to begin.</p>
         <details class="record"><summary>Action record <span id="record-count">0</span></summary><ol id="action-log"><li>No edits recorded.</li></ol><button type="button" id="export-record" disabled>Download scene record</button><p>The latest 100 actions stay in this tab. Nothing is transmitted or saved to a server.</p></details>
@@ -91,9 +91,9 @@
     </section>
     <section class="method" aria-labelledby="method-title">
       <div><h2 id="method-title">Capture what happened.<br>Keep the unknowns.</h2></div>
-      <div><p>The action record preserves the selected assembly, contact point when available, edit type, sequence and time. Those are the information-design questions behind <a href="/work/motorsport-neurotrauma-toolkit#handoff">Mechanism-to-Medical Center</a>: what was observed, by whom, when, and what still needs establishing?</p><p>This first study concerns the machine. The deformations and release distances are authored visual behavior. There is no material solver, rider model, calibrated force sensor, injury prediction, medical imaging result or recovery estimate.</p></div>
+      <div><p>The action record preserves the selected assembly, contact point when available, edit type, sequence and time. Those are the information-design questions behind <a href="/work/motorsport-neurotrauma-toolkit#handoff">Mechanism-to-Medical Center</a>: what was observed, by whom, when, and what still needs establishing?</p><p>This first study concerns the machine. Free assemblies use rigid-body gravity, inertia and friction, with authored relative mass and collision proxies. The frame is fixed on an inspection stand. Deformations and release distances remain authored visual behavior. There is no material solver, rider model, calibrated force sensor, injury prediction, medical imaging result or recovery estimate.</p></div>
     </section>
-    <footer class="credits"><p>Model based on <a href="https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315">“(FREE) Honda CRF 450”</a> by <a href="https://sketchfab.com/Jacobdesigns">Jacobdesigns</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Textures optimized; pose captured for component editing. Artist reconstruction, not official Honda CAD. No affiliation or endorsement.</p><a href="./MODEL.md">Model, sources & limitations ↗</a></footer>
+    <footer class="credits"><p>Rigid-body engine: <a href="https://github.com/pmndrs/cannon-es">cannon-es 0.20.0</a> · <a href="./vendor/CANNON-LICENSE">MIT</a>. Relative masses and collision proxies are authored.<br>Model based on <a href="https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315">“(FREE) Honda CRF 450”</a> by <a href="https://sketchfab.com/Jacobdesigns">Jacobdesigns</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Textures optimized; pose captured for component editing. Artist reconstruction, not official Honda CAD. No affiliation or endorsement.</p><a href="./MODEL.md">Model, sources & limitations ↗</a></footer>
   </main>
   <script type="module" src="./main.js"></script>
 </body>
