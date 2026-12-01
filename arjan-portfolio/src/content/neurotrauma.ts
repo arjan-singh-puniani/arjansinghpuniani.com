@@ -2,13 +2,21 @@
 export const evidenceReviewed = "19 November 2026";
 
 export const sources = {
+  handoff: {
+    label: "AHRQ handoff", kind: "Healthcare communication guidance", title: "TeamSTEPPS 3.0 · Tool: Handoff", date: "Created and reviewed May 2023 · accessed 30 November 2026",
+    url: "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/handoff.html",
+    locator: "How To Use a Handoff Effectively; acknowledgement, clarification and uncertainty",
+    claim: "Preserve uncertainty and distinguish a sent request from acknowledged transfer of responsibility.",
+    supports: "Describes transfer of information and responsibility, receiver acknowledgement, opportunities for questions, and communication of certainty, uncertainty and changes in condition.",
+    limits: "General healthcare teamwork guidance, not an FIA or F1 procedure. The four-packet exercise, wording choices and record are authored educational interpretations; no usability study or clinical benefit has been established.", where: "Source-wording exercise; recipient field; proposed evaluation",
+  },
   rb19: {
     label: "RB19 model", kind: "3D asset & license", title: "Oracle Red Bull F1 Car RB19 2023 · Redgrund", date: "Published 21 February 2024 · license checked 19 November 2026",
     url: "https://sketchfab.com/3d-models/oracle-red-bull-f1-car-rb19-2023-e4afe46f3aab4b23a418da06fc163821",
     locator: "Creator model page and public Sketchfab API license metadata; CC BY 4.0",
     claim: "The vehicle study uses Redgrund’s attributed RB19 reconstruction and a static render of that model.",
     supports: "The creator shares this model under Creative Commons Attribution 4.0, allowing reuse with attribution. The interactive model remains hosted on Sketchfab; the local preview is rendered from it with a closer camera and a navy background.",
-    limits: "An artist’s 2023 car reconstruction, not official team CAD or a representation of 2026 hardware. No engineering compliance, loading or injury conclusion follows from this model. Livery marks remain their owners’ marks; no team, FIA or F1 endorsement is implied. Sketchfab is an external service loaded only when 3D is requested.", where: "Opening; interactive vehicle study; model credits and fallback preview",
+    limits: "An artist’s 2023 car reconstruction, not official team CAD or a representation of 2026 hardware. No engineering compliance, loading or injury conclusion follows from this model. Livery marks remain their owners’ marks; no team, FIA or F1 endorsement is implied. Sketchfab is an external service loaded only when 3D is requested.", where: "Source-wording exercise; interactive vehicle study; model credits and fallback preview",
   },
   neuroanatomy: {
     label: "NIH anatomy", kind: "NIH anatomy reference", title: "NCI Dictionary · Brain", date: "Undated reference · accessed 19 November 2026",
@@ -217,5 +225,5 @@ export const handoffFields = [
   { label: "Time & information source", value: "Relative sequence only: incident → first contact → medical request. Clock times and intervals not supplied.", source: "Scenario sequence · no synchronised clock", why: "Symptoms and evidence can change. An event time, observation time and reporting time may differ; the source and timing belong with each statement.", citation: "amsterdam" as SourceId },
   { label: "Actions & assessment", value: "Event medical team informed; assessment requested. Examination, treatment, transport and disposition not documented.", source: "Fictional responder report · after first contact", why: "Separate completed communication from a requested action and a clinical outcome. This prototype does not prescribe treatment or decide transport.", citation: "appendixH" as SourceId },
   { label: "Unknowns to carry forward", value: "Other injuries; baseline; complete incident sequence; sensor data; clinical findings; symptom progression.", source: "Explicit gaps · unresolved at handoff", why: "Missing data must travel with the record. A blank field is ambiguous; an explicit unknown communicates an unresolved question.", citation: "amsterdam" as SourceId },
-  { label: "Recipient & acknowledgement", value: "Intended recipient: event medical team. Named receiving clinician and acceptance: not confirmed.", source: "Handoff prepared · receipt pending", why: "This is an authored communication safeguard: identify the recipient and distinguish sending from acknowledged receipt. It is not an FIA-approved form field.", citation: "appendixH" as SourceId },
+  { label: "Recipient & acknowledgement", value: "Intended recipient: event medical team. Named receiving clinician and acceptance: not confirmed.", source: "Handoff prepared · receipt pending", why: "This is an authored communication safeguard: identify the recipient and distinguish sending from acknowledged receipt. It is not an FIA-approved form field.", citation: "handoff" as SourceId },
 ] as const;
