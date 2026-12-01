@@ -162,7 +162,20 @@ export class Game {
     try{await this.restore();}catch(err){throw new SavedClubLoadError(err);}
     // Leave the first court available while a new visitor chooses their character.
     if(!this.playerAvatar){this.arrivalPaused=true;this.clock.paused=true;}
-    this.daily.ensureDay(this.clock.day);this.lastDay=this.clock.day;for(const c of this.characters)this.schedule.update(c,this.clock.minutes);this.updateObjective();this.ui.hideLoading();this.exposeDebugHooks();this.loop(performance.now());if(!this.playerAvatar)this.openAvatarPicker();
+    this.daily.ensureDay(this.clock.day);this.lastDay=this.clock.day;for(const c of this.characters)this.schedule.update(c,this.clock.minutes);this.updateObjective();
+    // Compile/upload the visible scene behind the loading screen, before controls become available.
+    this.renderer.renderScale=this.settings.visuals==='auto'?this.renderer.startupScale():1;
+    await this.audio.prepare();
+    const player=this.player;
+    try{
+      for(const avatar of ['arjan','taylor'] as const){
+        this.player=new Character(playerSpec(avatar),player.position.clone(),this.world.nav,destinations);
+        await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));this.render(performance.now());
+      }
+    }finally{this.player=player;}
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));this.render(performance.now());
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+    this.ui.hideLoading();this.exposeDebugHooks();this.last=performance.now();this.loop(this.last);if(!this.playerAvatar)this.openAvatarPicker();
   }
 
   /** Local, dev-only instrumentation. No network, no user data. Used by tools/shoot.mjs and by hand in the console. */
@@ -221,6 +234,9 @@ export class Game {
   }
 
   private bindInput(){
+    // Resume the prepared, silent device inside a real gesture, including Safari's first interaction.
+    document.addEventListener('pointerdown',()=>this.audio.unlock(),{passive:true});
+    document.addEventListener('keydown',()=>this.audio.unlock());
     this.canvas.addEventListener('dblclick',e=>{if(this.championship.active||this.performanceLab.active||this.phoneCapture?.active)return;this.spatial.dismiss();const c=this.pickCharacter(e.clientX,e.clientY);if(c){this.camera.focus(c.position.x,c.position.z,17,1);this.ui.closeContext();}});
 
     document.addEventListener('visibilitychange',()=>{
@@ -1419,6 +1435,7 @@ export class Game {
     }
     // A reduced-motion snap also clears spring velocity so it cannot masquerade as ongoing movement.
     if(this.settings.reducedMotion){this.camera.target=this.camera.desiredTarget.clone();this.camera.distance=this.camera.desiredDistance;this.camera.azimuth=this.camera.desiredAzimuth;this.camera.elevation=this.camera.desiredElevation;this.camera.pin();this.camera.update(0);}else this.camera.update(this.renderDt);
+    this.performanceLab.applyBallCamera();
     this.noticeTimer-=this.renderDt;
     if(this.noticeTimer<=0){
       this.noticeTimer=.5;
@@ -1477,7 +1494,7 @@ export class Game {
     this.simAcc=Math.min(this.simAcc+realDt,step*maxSteps);
     if(this.championship.active&&this.clock.paused)this.simAcc=0;
     let loops=0;const simStart=performance.now();
-    while(this.simAcc>=step&&loops++<maxSteps){this.updateFixed(step);if(!this.clock.paused&&!this.performanceLab.active&&this.interactiveMatch&&['serving','rally'].includes(this.championship.phase))this.motionRecorder.record(step,this.player,this.interactiveMatch.visibleBallPosition());this.simAcc-=step}const simMs=performance.now()-simStart;
+    while(this.simAcc>=step&&loops++<maxSteps){this.updateFixed(step);if(!this.clock.paused&&!this.performanceLab.active&&this.interactiveMatch&&['serving','rally'].includes(this.championship.phase))this.motionRecorder.record(step,this.player,this.interactiveMatch.visibleBallPosition(),this.championshipOpponentId?this.byId(this.championshipOpponentId):undefined);this.simAcc-=step}const simMs=performance.now()-simStart;
     this.autosave+=realDt;if(this.autosave>15){this.autosave=0;void this.save(false)}this.ui.update({coins:this.coins,stars:this.stars,heart:this.clubHeart,clock:this.clock.formatted(),weather:this.world.weather,day:this.clock.day},this.clock.paused,this.clock.speed);this.updateObjective();
     const renderStart=performance.now();this.render(now);const renderMs=performance.now()-renderStart;this.perf.sample({simMs,renderMs,drawCalls:this.renderer.drawCalls,triangles:this.renderer.triangles,entities:this.characters.length+1},now);requestAnimationFrame(this.loop)
   };

@@ -51,3 +51,13 @@ assert.equal(signatures.size,36,'Floor, scuff and take vary the shoe material at
  match.startPoint('player');match.resolvePoint('player','winner');assert.equal(lines.length,2,'Failing to return a clean winner can also trigger the opponent reaction');
 }
 console.log('Court sound PASS: real player/opponent footfalls, floor-specific material, pause/mute, sparse original reactions, caption fallback and point ownership.');
+
+// Preparing must not queue an effect or recreate the device on the first footstep.
+{
+ const old=globalThis.AudioContext;let created=0,suspended=0,resumed=0,closed=0;
+ globalThis.AudioContext=class{state='running';constructor(){created++;}async suspend(){suspended++;this.state='suspended';}async resume(){resumed++;this.state='running';}async close(){closed++;}};
+ try{const audio=new AudioManager();assert.equal(created,0);await audio.prepare();await audio.prepare();assert.equal(created,1);assert.equal(suspended,1);assert.equal(audio.ctx.state,'suspended');audio.updateClubAmbience(1,1040,'clear');assert.equal(resumed,0,'Loading cannot start ambient audio');audio.unlock();assert.equal(audio.playbackContext(),audio.ctx);assert.equal(created,1);assert.equal(resumed,1);audio.dispose();assert.equal(closed,1);
+ globalThis.AudioContext=class{constructor(){throw Error('Device unavailable');}};await new AudioManager().prepare();
+ }finally{globalThis.AudioContext=old;}
+}
+console.log('Audio startup PASS: silent preparation, one device, resume on playback, unavailable device tolerated.');

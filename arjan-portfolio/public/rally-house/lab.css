@@ -1,5 +1,18 @@
 .performance-lab{position:absolute;inset:0;z-index:24;color:#f0eadb;pointer-events:none;font-family:inherit;background:linear-gradient(180deg,rgba(15,33,37,.66),transparent 17%,transparent 85%,rgba(15,33,37,.56))}
 .performance-lab[hidden]{display:none}
+.performance-lab button:disabled{opacity:.5;cursor:default}
+.lab-journey{grid-column:1/-1}
+.lab-journey[hidden]{display:none}
+.lab-journey h3{font-size:18px;font-weight:500;margin:8px 0 12px}
+.lab-journey p{font-size:12px;line-height:1.5;color:#d1dcc6;margin:12px 0 0}
+.lab-panel .lab-journey svg{height:auto;background:#284f43;border:0;border-radius:8px;overflow:hidden}
+.lab-map-court{fill:none;stroke:#d1dcc6;stroke-width:1}
+.lab-map-path{fill:none;stroke:#e6cc99;stroke-width:2;stroke-dasharray:3 4}
+.lab-map-ball{fill:#fff078;stroke:#203a35;stroke-width:2}
+.lab-ball-ride .lab-panel{bottom:auto}
+.lab-ball-ride .lab-panel>:not(h2):not(.lab-provenance):not(.lab-modes):not(label):not(select):not(.lab-journey){display:none}
+.lab-ball-ride .lab-modes,.lab-ball-ride .lab-provenance{order:0}
+@media(max-width:850px) and (min-height:541px){.lab-ball-ride .lab-panel{bottom:96px;max-height:36vh}.lab-ball-ride .lab-journey h3{font-size:15px;margin:4px 0 6px}.lab-ball-ride .lab-journey svg{max-height:115px}.lab-ball-ride .lab-journey p{font-size:11px;margin:6px 0 0}}
 .performance-lab header{position:absolute;inset:max(18px,env(safe-area-inset-top)) 24px auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .performance-lab header div{display:grid;gap:6px;text-shadow:0 1px 8px #14282b}
 .performance-lab header span{font-size:11px;font-weight:750;letter-spacing:.16em}
@@ -68,6 +81,10 @@
  .lab-panel{top:82px;bottom:86px;left:auto;right:12px;width:280px;max-height:none;display:block;padding:14px}
  .lab-panel h2{font-size:20px}.lab-provenance{margin:8px 0}.lab-readout{font-size:40px}.lab-modes,.lab-panel select{margin-bottom:8px}
  .lab-transport{width:min(620px,calc(100% - 24px))}
+ .lab-ball-ride .lab-panel{bottom:86px;overflow:auto;padding:12px}
+ .lab-ball-ride .lab-panel h2,.lab-ball-ride .lab-panel label,.lab-ball-ride .lab-provenance,.lab-ball-ride .lab-journey h3{display:none}
+ .lab-ball-ride .lab-journey svg{max-height:70px}
+ .lab-ball-ride .lab-journey p{font-size:10px;margin-top:5px}
 }
 @media(prefers-reduced-motion:reduce){.performance-lab *{scroll-behavior:auto}}
 

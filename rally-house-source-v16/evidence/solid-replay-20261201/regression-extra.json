@@ -1,0 +1,34 @@
+[
+  {
+    "test": "ball-ride",
+    "exit": 0
+  },
+  {
+    "test": "activity-reservation-cost",
+    "exit": 0
+  },
+  {
+    "test": "court-sound",
+    "exit": 0
+  },
+  {
+    "test": "contact-interception",
+    "exit": 0
+  },
+  {
+    "test": "directional-hold",
+    "exit": 0
+  },
+  {
+    "test": "tactical-slice",
+    "exit": 0
+  },
+  {
+    "test": "serve-ballistics",
+    "exit": 0
+  },
+  {
+    "test": "run",
+    "exit": 0
+  }
+]

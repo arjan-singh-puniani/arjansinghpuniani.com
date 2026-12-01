@@ -2,6 +2,7 @@ import { COURT } from '../tennis/CourtGeometry.js';
 import { Vec3, clamp } from '../rendering/Math3D.js';
 import { demonstration } from './LabDemonstrations.js';
 import { serveSnapshots } from './ServeSnapshots.js';
+import { ballRideView, ballMapPoint, ballMapPath, ballMapBounds } from './BallRide.js';
 import { ReplayTimeline, FOCUS_KEYS, JOINT_KEYS, LIMBS, METRIC_NAMES, jointTriplet, value, summary } from './MotionCapture.js';
 const text = (node, value) => { if (node.textContent !== value)
     node.textContent = value; };
@@ -35,6 +36,13 @@ export class PerformanceLab {
     plotTitle = document.createElement('p');
     phase = document.createElement('p');
     snapshots = document.createElement('section');
+    journey = document.createElement('section');
+    journeyMap = document.createElementNS(svgNS, 'svg');
+    journeyPath = document.createElementNS(svgNS, 'path');
+    journeyBall = document.createElementNS(svgNS, 'circle');
+    journeyStatus = document.createElement('p');
+    rideFov = null;
+    reducedMotion = false;
     snapshotCards = [];
     lens = document.createElement('button');
     separation = document.createElement('button');
@@ -89,10 +97,10 @@ export class PerformanceLab {
         modes.className = 'lab-modes';
         modes.setAttribute('role', 'group');
         modes.setAttribute('aria-label', 'Analysis view');
-        for (const [id, title] of [['court', 'Court'], ['body', 'Body'], ['combined', 'Both']]) {
+        for (const [id, title] of [['court', 'Court'], ['body', 'Body'], ['combined', 'Both'], ['ball', 'Ball ride']]) {
             const b = document.createElement('button');
             b.textContent = title;
-            b.title = id === 'combined' ? 'Court and body together' : id === 'court' ? 'VectorCourt · court movement' : 'AnatomyMotion · body movement';
+            b.title = id === 'ball' ? 'Travel with the recorded ball' : id === 'combined' ? 'Court and body together' : id === 'court' ? 'VectorCourt · court movement' : 'AnatomyMotion · body movement';
             b.dataset.mode = id;
             b.onclick = () => { if (!this.timeline)
                 return; this.timeline.mode = id; this.invalidate(); this.frameCamera(); this.syncControls(); };
@@ -103,6 +111,22 @@ export class PerformanceLab {
         label.htmlFor = 'labSource';
         this.source.id = 'labSource';
         this.source.onchange = () => this.load(this.source.value);
+        this.journey.className = 'lab-journey';
+        this.journey.hidden = true;
+        const journeyTitle = document.createElement('h3');
+        journeyTitle.textContent = 'The ball’s journey';
+        const map = this.journeyMap;
+        map.setAttribute('viewBox', '0 0 320 170');
+        map.setAttribute('role', 'img');
+        map.setAttribute('aria-label', 'Recorded ball path on the tennis court');
+        const court = document.createElementNS(svgNS, 'path'), service = 140 * COURT.serviceDistance / COURT.halfLength, singles = 65 * COURT.singlesHalfWidth / COURT.doublesHalfWidth;
+        court.setAttribute('d', `M20 20H300V150H20Z M20 ${85 - singles}H300 M20 ${85 + singles}H300 M${160 - service} ${85 - singles}V${85 + singles} M${160 + service} ${85 - singles}V${85 + singles} M${160 - service} 85H${160 + service} M160 16V154`);
+        court.setAttribute('class', 'lab-map-court');
+        this.journeyPath.setAttribute('class', 'lab-map-path');
+        this.journeyBall.setAttribute('r', '5');
+        this.journeyBall.setAttribute('class', 'lab-map-ball');
+        map.append(court, this.journeyPath, this.journeyBall);
+        this.journey.append(journeyTitle, map, this.journeyStatus);
         this.snapshots.className = 'lab-snapshots';
         this.snapshots.setAttribute('aria-label', 'Serve snapshots');
         this.snapshots.hidden = true;
@@ -185,7 +209,7 @@ export class PerformanceLab {
         const metrics = document.createElement('div');
         metrics.className = 'lab-metrics';
         metrics.append(this.readout, this.plotTitle, this.plot);
-        this.panel.append(this.heading, this.provenance, modes, label, this.source, this.snapshots, focus, metrics, this.phase, this.stats, inspection, orbit, record, products, note);
+        this.panel.append(this.heading, this.provenance, modes, label, this.source, this.journey, this.snapshots, focus, metrics, this.phase, this.stats, inspection, orbit, record, products, note);
         this.transport.className = 'lab-transport';
         this.play.dataset.labAction = 'play';
         this.play.onclick = () => this.togglePlay();
@@ -266,6 +290,8 @@ export class PerformanceLab {
         this.active = false;
         this.layer.hidden = true;
         document.body.classList.remove('lab-active');
+        this.rideFov = null;
+        this.layer.classList.remove('lab-ball-ride');
         if (this.prior)
             this.camera.restoreState(this.prior);
         if (this.camera.aspect !== this.priorAspect) {
@@ -306,6 +332,12 @@ export class PerformanceLab {
         this.timeline = new ReplayTimeline(clip);
         this.timeline.mode = mode;
         this.timeline.focus = focus;
+        const hasBall = clip.frames.some(f => f.ball);
+        this.panel.querySelector('[data-mode=ball]').disabled = !hasBall;
+        if (mode === 'ball' && !hasBall)
+            this.timeline.mode = 'combined';
+        this.journeyPath.setAttribute('d', ballMapPath(clip));
+        this.journeyMap.setAttribute('viewBox', ballMapBounds(clip).join(' '));
         this.cameraBodyLift = Math.max(0, Math.min(.7, Math.max(...clip.frames.map(f => f.pose.head.y - f.root.y)) - 1.85));
         this.timeline.speed = Number(this.transport.querySelector('select')?.value ?? 1);
         this.source.value = kind;
@@ -432,6 +464,9 @@ export class PerformanceLab {
     }
     invalidate() { this.renderKey = ''; }
     syncControls() {
+        const ride = this.timeline?.mode === 'ball';
+        this.layer.classList.toggle('lab-ball-ride', ride);
+        this.journey.hidden = !ride;
         for (const b of this.panel.querySelectorAll('[data-mode]'))
             b.setAttribute('aria-pressed', String(b.dataset.mode === this.timeline?.mode));
         for (const b of this.panel.querySelectorAll('[data-joint]'))
@@ -446,6 +481,19 @@ export class PerformanceLab {
         if (!t)
             return;
         const f = t.frame ?? t.clip.frames[0], portrait = this.camera.aspect < .9, tall = (this.cameraBodyLift ?? 0) > .2;
+        if (t.mode === 'ball') {
+            this.rideFov ??= this.camera.fov;
+            this.camera.autoFrame = false;
+            this.bodyViewport = null;
+            this.lastAspect = this.camera.aspect;
+            this.lastWidth = this.canvas.clientWidth;
+            this.lastHeight = this.canvas.clientHeight;
+            return;
+        }
+        if (this.rideFov != null) {
+            this.camera.fov = this.rideFov;
+            this.rideFov = null;
+        }
         this.camera.autoFrame = false;
         this.camera.desiredAzimuth = t.mode === 'court' ? .36 : t.clip.kind === 'phone' ? 1.85 : 2.55;
         this.camera.desiredElevation = t.mode === 'court' ? .72 : .36;
@@ -475,6 +523,8 @@ export class PerformanceLab {
     trackCamera(f) {
         if (!this.timeline)
             return;
+        if (this.timeline.mode === 'ball')
+            return;
         const portrait = this.camera.aspect < .9, wide = this.canvas.clientWidth > 850;
         const court = this.timeline.mode === 'court';
         const review = this.timeline.mode === 'body' && this.timeline.clip.kind === 'championship';
@@ -492,6 +542,7 @@ export class PerformanceLab {
     update(dt, reducedMotion) {
         if (!this.active || !this.timeline)
             return;
+        this.reducedMotion = reducedMotion;
         if (this.timeline.clip.kind === 'phone' && this.phone?.url) {
             this.timeline.seek(this.video.currentTime);
             this.timeline.playing = !this.video.paused && !this.video.ended;
@@ -507,6 +558,23 @@ export class PerformanceLab {
             this.trackCamera(f);
         this.refresh();
     }
+    /** Applied after the orbit spring: the camera must stay registered to the recorded ball when scrubbing. */
+    applyBallCamera() {
+        const t = this.timeline;
+        if (!this.active || t?.mode !== 'ball')
+            return;
+        const f = t.frame, view = f ? ballRideView(t.clip, f, t.historyIndex()) : null;
+        if (this.reducedMotion || !view) {
+            this.camera.fov = 50 * Math.PI / 180;
+            this.camera.target.set(COURT.centerX, 0, 0);
+            this.camera.position.set(COURT.centerX, 25, .01);
+        }
+        else {
+            this.camera.fov = 68 * Math.PI / 180;
+            this.camera.position = view.eye;
+            this.camera.target = view.target;
+        }
+    }
     refresh() {
         const t = this.timeline;
         if (!t)
@@ -515,6 +583,15 @@ export class PerformanceLab {
         text(this.play, t.playing ? 'Pause' : 'Play');
         this.scrub.value = String(Math.round(1000 * (t.time - t.start) / Math.max(.001, t.end - t.start)));
         text(this.timeLabel, `${(t.time - t.start).toFixed(2)} / ${(t.end - t.start).toFixed(2)}s`);
+        if (t.mode === 'ball') {
+            const point = f?.ball ? ballMapPoint(f.ball) : null;
+            this.journeyBall.style.display = point ? '' : 'none';
+            if (point) {
+                this.journeyBall.setAttribute('cx', String(point.x));
+                this.journeyBall.setAttribute('cy', String(point.y));
+            }
+            text(this.journeyStatus, !point ? 'No ball sample at this moment.' : this.reducedMotion ? 'Steady court view · reduced motion' : f?.contact ? 'Racket contact' : f?.bounce ? 'Court bounce' : 'Travelling with the ball · scrub to explore');
+        }
         this.scrub.setAttribute('aria-valuetext', this.timeLabel.textContent ?? '');
         for (const card of this.snapshotCards)
             card.button.setAttribute('aria-pressed', String(!t.playing && Math.abs(t.time - card.moment.frame.time) < .015));
@@ -561,6 +638,11 @@ export class PerformanceLab {
             return this.cached;
         this.renderKey = key;
         const m = [...f.body], frames = t.clip.frames.slice(0, t.historyIndex() + 1);
+        if (t.mode === 'ball') {
+            if (f.opponent)
+                m.push(...f.opponent.body);
+            return this.cached = m;
+        }
         const trailFrames = f.interpolated ? [...frames, f] : frames;
         if (f.ball)
             m.push({ kind: 'sphere', position: f.ball, scale: new Vec3(.19, .19, .19), color: '#fff078', unlit: true, noShadow: true });

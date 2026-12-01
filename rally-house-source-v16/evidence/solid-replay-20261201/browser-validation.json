@@ -1,0 +1,60 @@
+[
+  {
+    "command": [
+      "node",
+      "qa/ball-ride.mjs",
+      "evidence/solid-replay-20261201/ball-chromium",
+      "chromium"
+    ],
+    "exit": 0
+  },
+  {
+    "command": [
+      "node",
+      "qa/ball-ride.mjs",
+      "evidence/solid-replay-20261201/ball-webkit",
+      "webkit"
+    ],
+    "exit": 0
+  },
+  {
+    "command": [
+      "node",
+      "qa/startup-pacing.mjs",
+      "evidence/solid-replay-20261201/startup-repeat-before.json",
+      "/private/tmp/rally-baseline-20261201",
+      "chromium"
+    ],
+    "exit": 0
+  },
+  {
+    "command": [
+      "node",
+      "qa/startup-pacing.mjs",
+      "evidence/solid-replay-20261201/startup-repeat-after.json",
+      "current",
+      "chromium"
+    ],
+    "exit": 0
+  },
+  {
+    "command": [
+      "node",
+      "qa/startup-pacing.mjs",
+      "evidence/solid-replay-20261201/startup-webkit-before.json",
+      "/private/tmp/rally-baseline-20261201",
+      "webkit"
+    ],
+    "exit": 0
+  },
+  {
+    "command": [
+      "node",
+      "qa/startup-pacing.mjs",
+      "evidence/solid-replay-20261201/startup-webkit-after.json",
+      "current",
+      "webkit"
+    ],
+    "exit": 0
+  }
+]

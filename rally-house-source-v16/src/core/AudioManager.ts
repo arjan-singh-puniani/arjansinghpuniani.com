@@ -10,6 +10,12 @@ export class AudioManager {
   set volume(value:number){this.level=Math.max(0,Math.min(1,value));if(!this.level)this.stopReaction();}
   private tennisMaterialBuffers=new Map<string,AudioBuffer[]>();private tennisVariant=0;
   private ambienceSource?:AudioBufferSourceNode;private ambienceGain?:GainNode;private ambienceFilter?:BiquadFilterNode;private ambienceTick=0;private ambienceTarget=-1;
+  /** Open the audio device behind loading, with no sources or sound until normal playback. */
+  async prepare(){
+    if(this.ctx)return;
+    try{const c=new AudioContext();try{await c.suspend();this.ctx=c;}catch{void c.close().catch(()=>{});}}catch{}
+  }
+  unlock(){if(this.ctx?.state==='suspended')void this.ctx.resume().catch(()=>{});}
   private ensure(){if(!this.ctx)this.ctx=new AudioContext();if(this.ctx.state==='suspended')void this.ctx.resume().catch(()=>{});return this.ctx;}
   // A suspended audio clock cannot finish queued sources; discard stale effects until playback resumes.
   private playbackContext(){const c=this.ensure();return c.state==='running'?c:undefined;}

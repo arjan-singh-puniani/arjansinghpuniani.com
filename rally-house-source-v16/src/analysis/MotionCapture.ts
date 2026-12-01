@@ -6,12 +6,13 @@ import type {Character,CharacterPose} from '../entities/Character.js';
 import {BONE,rigFromPose,skinMatrices,type RigPoseLocal} from '../animation/CharacterSkin.js';
 
 export type Joint='knee'|'hip'|'ankle'|'shoulder'|'elbow';
-export type LabMode='combined'|'court'|'body';
+export type LabMode='combined'|'court'|'body'|'ball';
 export type SampleKind='gait'|'forehand'|'serve'|'championship'|'phone';
 export interface MotionFrame {
   time:number;root:Vec3;pose:CharacterPose;body:RenderItem[];ball:Vec3|null;
   planted:[boolean,boolean];state:string;contact:boolean;bounce:boolean;
   interpolated?:boolean;
+  opponent?:MotionFrame;
 }
 export interface MotionClip {name:string;kind:SampleKind;source:'authored-demo'|'game-recording'|'phone-recording';frames:MotionFrame[];}
 export const LIMBS=[['shoulderL','elbowL'],['elbowL','handL'],['shoulderR','elbowR'],['elbowR','handR'],['shoulderL','shoulderR'],['shoulderL','hipL'],['shoulderR','hipR'],['hipL','hipR'],['hipL','kneeL'],['kneeL','footL'],['hipR','kneeR'],['kneeR','footR']] as const;
@@ -58,12 +59,15 @@ export class MotionRecorder {
   reset(){this.clip={name:'Your recent Championship',kind:'championship',source:'game-recording',frames:[]};this.time=this.due=0;this.contact=this.bounce=false;}
   markContact(){this.contact=true;}
   markBounce(){this.bounce=true;}
-  record(dt:number,c:Character,ball:Vec3|null){
+  record(dt:number,c:Character,ball:Vec3|null,opponent?:Character){
     if(!Number.isFinite(dt)||dt<=0)return;
     this.time+=dt;this.due+=dt;
     if(this.due<1/30-1e-8&&!this.contact&&!this.bounce)return;
     this.due=0;
-    this.clip.frames.push(captureFrame(c,this.time,ball,this.contact,this.bounce));
+    const frame=captureFrame(c,this.time,ball,this.contact,this.bounce);
+    // Capture the other athlete at the same instant; never substitute a live actor into a past rally.
+    if(opponent)frame.opponent=captureFrame(opponent,this.time,null);
+    this.clip.frames.push(frame);
     this.contact=this.bounce=false;
     if(this.clip.frames.length>this.capacity)this.clip.frames.shift();
   }
@@ -127,7 +131,9 @@ export function interpolateFrame(a:MotionFrame,b:MotionFrame,time:number):Motion
   if('skin' in part||'skin' in other)throw Error('Replay topology changed');
   return {...part,position,rotation,scale:Vec3.lerp(part.scale,other.scale,t),alpha:(part.alpha??1)+((other.alpha??1)-(part.alpha??1))*t};
  });
- return {time,root,pose,body,ball:a.ball&&b.ball?Vec3.lerp(a.ball,b.ball,t):null,planted:[...a.planted],state:a.state,contact:false,bounce:false,interpolated:true};
+ // A facial topology change holds the nearer recorded opponent rather than making that athlete disappear.
+ const opponent=a.opponent&&b.opponent&&compatibleBody(a.opponent,b.opponent)?interpolateFrame(a.opponent,b.opponent,time):(t<.5?a.opponent:b.opponent);
+ return {time,root,pose,body,opponent,ball:a.ball&&b.ball?Vec3.lerp(a.ball,b.ball,t):null,planted:[...a.planted],state:a.state,contact:false,bounce:false,interpolated:true};
 }
 
 /** One continuous pose owns avatar, overlay, hit targets, ball and measurements. Gaps remain missing. */
