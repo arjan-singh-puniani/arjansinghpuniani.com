@@ -1,0 +1,73 @@
+[
+  {
+    "browser": "chromium",
+    "width": 1440,
+    "height": 1000,
+    "touch": false,
+    "reducedMotion": false,
+    "sourceChoices": 8,
+    "clipboard": true,
+    "reset": true,
+    "accessibilityViolations": 0
+  },
+  {
+    "browser": "chromium",
+    "width": 1024,
+    "height": 768,
+    "touch": false,
+    "reducedMotion": false,
+    "sourceChoices": 8,
+    "clipboard": true,
+    "reset": true,
+    "accessibilityViolations": 0
+  },
+  {
+    "browser": "chromium",
+    "width": 768,
+    "height": 1024,
+    "touch": false,
+    "reducedMotion": false,
+    "sourceChoices": 8,
+    "clipboard": true,
+    "reset": true,
+    "accessibilityViolations": 0
+  },
+  {
+    "browser": "chromium",
+    "width": 390,
+    "height": 844,
+    "touch": true,
+    "reducedMotion": true,
+    "sourceChoices": 8,
+    "clipboard": true,
+    "reset": true,
+    "accessibilityViolations": 0
+  },
+  {
+    "browser": "chromium",
+    "width": 320,
+    "height": 740,
+    "touch": true,
+    "reducedMotion": true,
+    "sourceChoices": 8,
+    "clipboard": true,
+    "reset": true,
+    "accessibilityViolations": 0
+  },
+  {
+    "javaScript": false,
+    "worksheet": true,
+    "rationaleFields": 7
+  },
+  {
+    "imagesBlocked": true,
+    "sourceChoicesUsable": true
+  },
+  {
+    "browser": "webkit",
+    "width": 390,
+    "height": 844,
+    "touch": true,
+    "recordComplete": true
+  }
+]

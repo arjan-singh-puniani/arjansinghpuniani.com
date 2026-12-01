@@ -41,7 +41,7 @@ try {
       if (width < 500) await button.tap();
       else { await button.focus(); await page.keyboard.press("Enter"); }
       assert.equal(await button.getAttribute("aria-pressed"), "true");
-      assert.equal(await page.locator('[aria-pressed="true"]').count(), 1);
+      assert.equal(await page.locator('#incident [aria-pressed="true"]').count(), 1);
       assert.ok(await page.getByRole("heading", { name: "Still unknown", exact: true }).isVisible());
       for (const direction of directions) {
         const radio = page.getByRole("radio", { name: direction.name, exact: true });
@@ -88,8 +88,8 @@ try {
         await page.screenshot({ path: `${out}/${width}-${id}.png` });
       }
     }
-    const sources = page.locator('[id^="source-"]');
-    assert.equal(await sources.count(), 17);
+    const sources = page.locator('#methods [id^="source-"]');
+    assert.equal(await sources.count(), 18);
     for (const detail of await sources.all()) {
       await detail.locator("summary").click();
       assert.ok(await detail.getAttribute("open") !== null);
