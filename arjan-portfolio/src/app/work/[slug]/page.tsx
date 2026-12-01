@@ -6,6 +6,7 @@ import { BciCalibrationCaseStudy } from "@/components/BciCalibrationCaseStudy";
 import { SeizeFreezeCaseStudy } from "@/components/SeizeFreezeCaseStudy";
 import { QuantumActiveInferenceCaseStudy } from "@/components/QuantumActiveInferenceCaseStudy";
 import { RigettiQuantumCaseStudy } from "@/components/RigettiQuantumCaseStudy";
+import { AtlasResearchCaseStudy } from "@/components/AtlasResearchCaseStudy";
 import { projects, getProject } from "@/content/projects";
 import { statusLabels } from "@/content/statuses";
 import { siteUrl } from "@/lib/site";
@@ -126,6 +127,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {project.media?.[0] && <figure className="case-hero"><Image src={project.media[0].src} alt={project.media[0].alt} width={1400} height={900} priority /><figcaption>{project.media[0].caption}</figcaption></figure>}
       <section><h2>Problem</h2><p>{project.problem}</p></section>
       <section><h2>My contribution</h2><ul>{project.approach.map((item) => <li key={item}>{item}</li>)}</ul></section>
+      {project.slug === "body-atlas" && <AtlasResearchCaseStudy />}
       <section><h2>Results</h2><ul>{project.results.map((item) => <li key={item}>{item}</li>)}</ul></section>
       {project.limitations && <section><h2>Limitations</h2><ul>{project.limitations.map((item) => <li key={item}>{item}</li>)}</ul></section>}
       <section><h2>Sources</h2><div className="case-source-list">{project.evidence.map((source) => <p key={source.label}><strong>{source.label}</strong>{source.url ? <> · <a className="text-link" href={source.url} target="_blank" rel="noreferrer">Open source ↗</a></> : <span> · supporting project record</span>}</p>)}</div></section>
