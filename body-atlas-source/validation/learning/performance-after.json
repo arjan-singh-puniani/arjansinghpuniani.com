@@ -1,0 +1,21 @@
+{
+  "url": "http://127.0.0.1:3275/atlas/learn/tremor",
+  "recordedAt": "2026-12-01T01:45:43.599Z",
+  "browser": "158.0.8127.37",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "initial": {
+    "firstContentfulPaintMs": 224,
+    "javascriptResponses": 7,
+    "javascriptEncodedBytes": 151499,
+    "javascriptDecodedBytes": 500116,
+    "geometryRequests": 0,
+    "longTasks": []
+  },
+  "geometryReadyMs": 1930,
+  "controlToTwoFramesMs": 8.5,
+  "jsHeapBytes": 17138852,
+  "limits": "One local desktop Chromium run. Host load affects timing. V8 heap is not GPU memory. No physical phone, Safari, network-throttled benchmark or human time-saving inference."
+}
