@@ -20,7 +20,7 @@ export default function MotorsportNeurotraumaToolkit() {
       <div className={styles.wrap}>
         <div className={styles.studyOpening}>
           <h1>Mechanism to<br/><em>Medical Center.</em></h1>
-          <div><p>Deform the motorcycle. Capture the visible changes, keep rider reports separate, and carry uncertainty into a fictional medical handoff.</p><p className={styles.studyByline}>Research, information design & development · Arjan Singh Puniani</p></div>
+          <div><p>Make contact. Inspect what changed. Carry the observation, its source and the unknowns into a fictional medical handoff.</p><p className={styles.studyByline}>Research, information design & development · Arjan Singh Puniani</p></div>
         </div>
         <div className={styles.heroFooter}><span>Educational communication prototype · not clinically validated</span><a href="#contribution">My role & project history</a><a href="#methods">Evidence & limitations</a></div>
       </div>

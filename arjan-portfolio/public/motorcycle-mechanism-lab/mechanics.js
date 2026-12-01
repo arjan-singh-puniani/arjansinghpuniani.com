@@ -46,19 +46,6 @@ export function dentWeight(distance, radius) {
   return t * t * (3 - 2 * t);
 }
 
-export function releaseVelocity(delta, elapsedSeconds) {
-  const elapsed = clamp(elapsedSeconds,.08,2);
-  const velocity = delta.map(value => Number.isFinite(value) ? value / elapsed : 0);
-  const length = Math.hypot(...velocity);
-  return length > 3 ? velocity.map(value => value * 3 / length) : velocity;
-}
-
-export function stepMotion(position, velocity, seconds) {
-  const dt = clamp(seconds,0,1/30);
-  const nextVelocity = [velocity[0],velocity[1] - 9.81 * dt,velocity[2]];
-  return { position: position.map((value,index) => value + nextVelocity[index] * dt), velocity: nextVelocity };
-}
-
 export function responseFor(id) {
   if (["front-fender","front-plate","shrouds","rear-body"].includes(id)) return { kind: "panel", name: "Panel fold", description: "panel visibly folded; the opposite end is held in this illustration", depth: .23, radius: .45 };
   if (id === "fork" || id === "swingarm") return { kind: "beam", name: "Anchored bend", description: "assembly visibly bent, with connected parts following its displaced end", depth: .19, radius: .4 };

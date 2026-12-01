@@ -1,0 +1,12 @@
+{
+  "package": "cannon-es",
+  "version": "0.20.0",
+  "source": "https://registry.npmjs.org/cannon-es/-/cannon-es-0.20.0.tgz",
+  "license": "MIT",
+  "licenseFile": "CANNON-LICENSE",
+  "moduleSha256": "f0700cbd3a482954949b9d58c1b0f76dcc74767750297647a39d8c40dd63d37c",
+  "moduleBytes": 346256,
+  "gzipBytes": 74553,
+  "reason": "Rigid-body inertia, off-centre grabbing and frictional contact replace scripted drift and prescribed landing rotation. No existing rigid-body engine in this app.",
+  "scope": "Static motorcycle application only; not imported by the Next.js route bundle."
+}
