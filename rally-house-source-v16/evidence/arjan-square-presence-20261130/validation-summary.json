@@ -1,0 +1,376 @@
+{
+  "baseline": "57ec7674",
+  "productionChanged": false,
+  "testSuites": 74,
+  "execution": "Sequential suites with targeted reruns after fixes; see logs for earlier failures and later passing results.",
+  "results": {
+    "node tests/run.mjs": {
+      "log": "foundation-regression.txt",
+      "passed": true
+    },
+    "node tests/rigid-batches.mjs": {
+      "log": "foundation-regression.txt",
+      "passed": true
+    },
+    "node tests/lamp-shadow-cache.mjs": {
+      "log": "foundation-regression.txt",
+      "passed": true
+    },
+    "node tests/causality.mjs": {
+      "log": "foundation-regression.txt",
+      "passed": true
+    },
+    "node tests/everyday.mjs": {
+      "log": "foundation-regression.txt",
+      "passed": true
+    },
+    "node tests/walking.mjs": {
+      "log": "foundation-regression.txt",
+      "passed": true
+    },
+    "node tests/character-life.mjs": {
+      "log": "final-collision-regression.txt",
+      "passed": true
+    },
+    "node tests/life-integration.mjs": {
+      "log": "final-collision-regression.txt",
+      "passed": true
+    },
+    "node tests/living-club.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/activity-reservation-cost.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/life-variety.mjs": {
+      "log": "final-collision-regression.txt",
+      "passed": true
+    },
+    "node tests/presence.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/presence-integration.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/asset-intake.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/story-presence.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/championship-controller.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/studio-polish.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/contact-interception.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/world-interface.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arcade-feel.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/player-placement.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/directional-hold.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/shot-feedback.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/tactical-slice.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/championship-memory.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/point-reaction.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/experience.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/impact-feel.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/court-sound.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/object-identity.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/loose-props.mjs": {
+      "log": "final-collision-regression.txt",
+      "passed": true
+    },
+    "node tests/art-geometry.mjs": {
+      "log": "collision-regression.txt",
+      "passed": true
+    },
+    "node tests/racket-equipment.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/taylor-appearance.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/performance-lab.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/serve-snapshots.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/rig-registration.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/replay-smoothness.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/replay-deformation.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/phone-capture.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/taylor-body.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/taylor-adult.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/taylor-human.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arm-anatomy.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/stroke-sequence.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/serve-sequence.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/serve-ballistics.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/serve-head-clearance.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/championship-detail.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/stroke-footwork.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/court-footwork.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/motion-direction.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/taylor-tailoring.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/athletic-cast.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arjan-likeness.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arjan-shorts.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arjan-upper-body.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arjan-authored-head.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arjan-neck-attachment.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/confident-gait.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arjan-grounded-stance.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/club-rest-arms.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/surface-realism.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/arrival.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/avatar-switch-lockout.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/court-entry.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/connections.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/hug-contact.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/decor-use.mjs": {
+      "log": "final-collision-regression.txt",
+      "passed": true
+    },
+    "node tests/body-clearance.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/authored-athlete.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/garment-deformation.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/jersey-contact.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    },
+    "node tests/rigid-interpolation.mjs": {
+      "log": "regression-tests.txt",
+      "passed": true
+    }
+  },
+  "physicalIPhoneTested": false,
+  "performance": {
+    "matched": {
+      "before": {
+        "dt": {
+          "mean": 16.666,
+          "p50": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "max": 16.80000000000291
+        },
+        "simulation": {
+          "mean": 0.3944999996821086,
+          "p50": 0.3999999761581421,
+          "p95": 0.699999988079071,
+          "max": 9.800000011920929
+        },
+        "actorUpdate": {
+          "mean": 0.33372222145398456,
+          "p50": 0.30000001192092896,
+          "p95": 0.6000000238418579,
+          "max": 3.700000047683716
+        },
+        "gpuSubmit": {
+          "mean": 1.6039444450206226,
+          "p50": 1.5,
+          "p95": 2.199999988079071,
+          "max": 3.5
+        },
+        "scale": {
+          "mean": 0.759999999999992,
+          "p50": 0.76,
+          "p95": 0.76,
+          "max": 0.76
+        }
+      },
+      "after": {
+        "dt": {
+          "mean": 16.666036687048358,
+          "p50": 16.69999999999709,
+          "p95": 16.700000000004366,
+          "max": 16.80000000000291
+        },
+        "simulation": {
+          "mean": 0.3749305162580892,
+          "p50": 0.30000001192092896,
+          "p95": 0.5999999642372131,
+          "max": 9.099999964237213
+        },
+        "actorUpdate": {
+          "mean": 0.3112840467588712,
+          "p50": 0.30000001192092896,
+          "p95": 0.5,
+          "max": 4
+        },
+        "gpuSubmit": {
+          "mean": 1.8023346297074319,
+          "p50": 1.800000011920929,
+          "p95": 2.199999988079071,
+          "max": 2.800000011920929
+        },
+        "scale": {
+          "mean": 0.759999999999992,
+          "p50": 0.76,
+          "p95": 0.76,
+          "max": 0.76
+        }
+      }
+    },
+    "adaptiveStartupStallsRemain": true,
+    "measurementSecondsPerBuild": 30,
+    "physicalIPhoneTested": false
+  }
+}

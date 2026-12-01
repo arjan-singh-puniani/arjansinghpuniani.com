@@ -1322,6 +1322,7 @@ export class Game {
       c.update(step);
     }
     if(!phoneOwnsPlayer)this.player.update(step);
+    this.world.looseProps.update(step,crowd,this.world.nav);
     for(const c of crowd)if(c.consumeStepEvent()){
       const onCourt=this.world.nav.onCourt(c.position),near=Vec3.sub(c.position,this.player.position).len(),weight=c===this.player?1:this.championship?.active?(c.id===this.championshipOpponentId ? .85 : .15):Math.max(.12,1-near/20);
       const pan=clamp((c.position.x-this.player.position.x)/10,-.7,.7);this.audio.shoe(onCourt?'court':'tile',onCourt&&c.state==='shuffle',pan,weight);

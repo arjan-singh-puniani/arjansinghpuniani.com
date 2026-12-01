@@ -12,9 +12,11 @@ export class Navigation {
     maxZ = 9.5;
     obstacles = [];
     courtReserved = () => false;
+    limitStep = (_start, _target, step) => step;
+    looseObstacles = () => [];
     constructor(obstacles = []) { this.obstacles = obstacles; }
-    isBlocked(x, z) { if (x < this.minX || x > this.maxX || z < this.minZ || z > this.maxZ)
-        return true; return this.obstacles.some(o => { const c = Math.cos(o.rotation ?? 0), s = Math.sin(o.rotation ?? 0), dx = x - o.x, dz = z - o.z; return Math.abs(c * dx - s * dz) < o.w / 2 + clearance && Math.abs(s * dx + c * dz) < o.d / 2 + clearance; }); }
+    isBlocked(x, z, padding = clearance) { if (x < this.minX || x > this.maxX || z < this.minZ || z > this.maxZ)
+        return true; return this.obstacles.some(o => { const c = Math.cos(o.rotation ?? 0), s = Math.sin(o.rotation ?? 0), dx = x - o.x, dz = z - o.z; return o.radius !== undefined ? Math.hypot(dx, dz) < o.radius + padding : Math.abs(c * dx - s * dz) < o.w / 2 + padding && Math.abs(s * dx + c * dz) < o.d / 2 + padding; }); }
     snap(v, min) { return Math.round((v - min) / this.cell); }
     world(ix, iz) { return new Vec3(this.minX + ix * this.cell, 0, this.minZ + iz * this.cell); }
     path(start, end) {
@@ -101,13 +103,21 @@ export class Navigation {
         // Clear the nearest edge first, even when crossing the live court would be a shorter trip.
         return routes.sort((a, b) => a.inside - b.inside || length(a.path) - length(b.path))[0]?.path ?? [];
     }
-    clearSegment(a, b) {
-        if (this.isBlocked(a.x, a.z) || this.isBlocked(b.x, b.z))
+    clearSegment(a, b, padding = clearance) {
+        if (this.isBlocked(a.x, a.z, padding) || this.isBlocked(b.x, b.z, padding))
             return false;
         for (const o of this.obstacles) {
+            if (o.radius !== undefined) {
+                // Round props need round clearance; box corners can trap a walker beside a cone.
+                const dx = b.x - a.x, dz = b.z - a.z, length2 = dx * dx + dz * dz;
+                const t = length2 ? Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / length2)) : 0;
+                if (Math.hypot(a.x + dx * t - o.x, a.z + dz * t - o.z) < o.radius + padding)
+                    return false;
+                continue;
+            }
             let enter = 0, leave = 1;
             const c = Math.cos(o.rotation ?? 0), s = Math.sin(o.rotation ?? 0), ax = a.x - o.x, az = a.z - o.z, dx = b.x - a.x, dz = b.z - a.z;
-            for (const [origin, delta, min, max] of [[c * ax - s * az, c * dx - s * dz, -o.w / 2 - clearance, o.w / 2 + clearance], [s * ax + c * az, s * dx + c * dz, -o.d / 2 - clearance, o.d / 2 + clearance]]) {
+            for (const [origin, delta, min, max] of [[c * ax - s * az, c * dx - s * dz, -o.w / 2 - padding, o.w / 2 + padding], [s * ax + c * az, s * dx + c * dz, -o.d / 2 - padding, o.d / 2 + padding]]) {
                 if (Math.abs(delta) < 1e-9) {
                     if (origin <= min || origin >= max) {
                         enter = 2;

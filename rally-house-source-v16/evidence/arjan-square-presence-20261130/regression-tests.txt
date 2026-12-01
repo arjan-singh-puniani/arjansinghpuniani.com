@@ -1,0 +1,385 @@
+node tests/living-club.mjs
+{"overlapSeconds":76.15,"maxConcurrentLifeScenes":2,"history":["background-notes","after-activity-6-leo","background-cups","watch-court-coach","counting","background-notes","rehearse-leo","background-cups"]}
+All four quiet routines travel, perform and complete.
+
+node tests/activity-reservation-cost.mjs
+Unavailable activities skip navigation; release and unreachable-route behavior preserved.
+
+node tests/life-variety.mjs
+LONG VARIETY {"day":3,"scenes":25,"pairs":{"coach|mika":7,"leo|mika":12,"coach|nia":14,"mika|nia":4,"leo|nia":2},"places":12,"initiators":{"coach":23,"mika":31,"nia":39,"leo":31},"flags":[],"cancellations":7,"favorites":[[],["nia"],["mika","leo"]]}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Repeated activity failures
+    at file:///private/tmp/rally-house-release-20261127/rally-house-source-v16/tests/life-variety.mjs:8:149
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+
+node tests/presence.mjs
+✓ Confidence changes bounded posture, gaze and gesture values
+✓ Energy changes intensity without changing the foot solver
+✓ Warmth makes social distance smaller but never zero
+✓ Acting sanitizes invalid input and stays finite
+✓ Reactions anticipate, hold an emotional tail, and recover
+✓ Major activity masks reaction motion without blocking its clock
+✓ Culture responds to new behavior after 100 club days
+✓ Major memory stress retains foundations and has a hard bound
+✓ Ordinary repeated memories compress without claiming a match
+✓ Dialogue cannot manufacture a historical clause
+✓ Dialogue score matches evidence and incompatible topics stay separate
+✓ Dialogue repetition falls back to the core, never an unrelated fact
+12 presence checks passed.
+
+node tests/presence-integration.mjs
+Crossing actors arrive without overlapping or translating planted feet 0.8382922597810054 0
+Interrupted lesson travel requeues and completes using actual contacts
+Local/world pose transforms preserve distance and round-trip at five headings.
+
+node tests/asset-intake.mjs
+Asset intake accepts a weighted synthetic triangle and rejects 16 malformed/unsupported cases; synthetic boundary fixture; the complete athlete is checked separately.
+Valid GLB JSON/BIN container and provenance CLI pass; mismatched source hash is rejected.
+Five authored normal channels accepted; nonfinite and excessive normal offsets rejected.
+Seated garment adapter accepts bounded motion and rejects wrong slots, reserved channels and excessive offsets.
+
+node tests/story-presence.mjs
+Actual match creates a witnessed three-person conversation once; completed bench friction earns its later reconciliation.
+
+node tests/championship-controller.mjs
+ChampionshipController tests passed.
+
+node tests/studio-polish.mjs
+Studio regressions pass: camera restoration, movement at 3 rates, 4 competitors, contact authority, 180 safe flights, lighting, gaze cleanup, decor.
+Game-level tactile transaction, spectator tracking, legal-bounce scoring and movement-through-stroke pass.
+Ball feel passes: springier bounce, face-aligned compression, string recovery, bounded frame-rate-independent comet and reduced motion.
+Phone framing PASS: readable court width and visible baselines across nine viewports.
+
+node tests/contact-interception.mjs
+club/30 Hz: 34 contacts; nearest approach 0.580 in front
+match/30 Hz: 32 contacts; nearest approach 0.387 in front
+club/60 Hz: 34 contacts; nearest approach 0.580 in front
+match/60 Hz: 20 contacts; nearest approach 0.495 in front
+club/120 Hz: 34 contacts; nearest approach 0.580 in front
+match/120 Hz: 31 contacts; nearest approach 0.477 in front
+Moving return stays in front and releases once.
+
+node tests/world-interface.mjs
+World interface anchor, responsive bounds, authoritative card state, reservations and object history pass.
+
+node tests/arcade-feel.mjs
+Arcade movement, reversal, release, early/late contact at 3 rates, shot aiming and club restoration PASS [ 2.065902397980648, 2.065902397980648, 2.065902397980648 ]
+Rally pressure PASS: 24 simulated points, forgiving openings, open-court placement, tracking reward. { stationaryContacts: 122, trackingContacts: 320 }
+Serve placement preview, buffered aim, toss lock, release and lifecycle cleanup PASS
+
+node tests/player-placement.mjs
+Player placement is independent of opponent profile: 300 matched scenarios PASS
+
+node tests/directional-hold.mjs
+Directional hold PASS: keyboard/touch, 3 frame rates, reversal/reset/expiry, 36 physical contacts and bounded flights, unchanged lob/serve, actual topspin bounce.
+
+node tests/shot-feedback.mjs
+Shot feedback PASS: live/captured/planned direction, lob separation, pause/serve/release cleanup and read-only simulation ownership.
+
+node tests/tactical-slice.mjs
+Tactical slice PASS: buffer lifecycle, 54 flights, three live lob contacts, four real point traces [
+  {
+    id: 'leo',
+    shot: 'drive',
+    contacts: 33,
+    result: null,
+    minDepth: 5.4
+  },
+  {
+    id: 'leo',
+    shot: 'lob',
+    contacts: 10,
+    result: { winner: 'player', reason: 'wide' },
+    minDepth: 5.4
+  },
+  {
+    id: 'mika',
+    shot: 'drive',
+    contacts: 28,
+    result: { winner: 'player', reason: 'wide' },
+    minDepth: 6.65
+  },
+  {
+    id: 'mika',
+    shot: 'lob',
+    contacts: 28,
+    result: null,
+    minDepth: 6.65
+  }
+]
+
+node tests/championship-memory.mjs
+Championship memory PASS: three opponents, idempotency, real practice, reservations, reload, migration and invalid-save rejection
+
+node tests/point-reaction.mjs
+Point sequence PASS: visible reaction, no input/ball activity during results, deliberate baseline recovery, unchanged next-point duration and exit cleanup. [{"hz":30,"winner":"player","reaction":"reactMiss","reactionFrames":7,"travel":3},{"hz":30,"winner":"player","reaction":"celebrate","reactionFrames":7,"travel":3},{"hz":30,"winner":"opponent","reaction":"reactMiss","reactionFrames":7,"travel":3},{"hz":30,"winner":"opponent","reaction":"celebrate","reactionFrames":7,"travel":3},{"hz":60,"winner":"player","reaction":"reactMiss","reactionFrames":15,"travel":3},{"hz":60,"winner":"player","reaction":"celebrate","reactionFrames":15,"travel":3},{"hz":60,"winner":"opponent","reaction":"reactMiss","reactionFrames":15,"travel":3},{"hz":60,"winner":"opponent","reaction":"celebrate","reactionFrames":15,"travel":3},{"hz":120,"winner":"player","reaction":"reactMiss","reactionFrames":30,"travel":3},{"hz":120,"winner":"player","reaction":"celebrate","reactionFrames":30,"travel":3},{"hz":120,"winner":"opponent","reaction":"reactMiss","reactionFrames":30,"travel":3},{"hz":120,"winner":"opponent","reaction":"celebrate","reactionFrames":30,"travel":3}]
+
+node tests/experience.mjs
+Experience regressions PASS: 144 routes, net locomotion at 3 rates, thin obstacles, bell reach 0.000, real receipts, final-point/rematch/save causality and 9 exact landing forecasts.
+Anticipatory swing cue and delayed input pass at three rates without pre-bounce contact.
+Surface reach releases smoothly and clears its transient target.
+
+node tests/impact-feel.mjs
+Impact feel PASS: 12 physical contacts, live steering during pose hold, exact release and cleanup, 9 peak camera framings/restores, 36 audio envelopes
+Audio lifecycle PASS: rejected resume and page-exit shutdown are handled without retaining a context.
+
+node tests/court-sound.mjs
+Court sound PASS: real player/opponent footfalls, floor-specific material, pause/mute, sparse original reactions, caption fallback and point ownership.
+
+node tests/object-identity.mjs
+Object identity PASS: 43 real travel/action/completion flows; 240 full, cancelled and reduced clock cycles; water reach 0.000; stable reload and malformed-save rejection.
+
+node tests/loose-props.mjs
+{"endpoints":[[1.5767745359567658,1.2717669659189952],[1.5767745359567669,1.2717669659189959],[1.5767745359567653,1.2717669659189959]],"cones":8}
+Loose props PASS: walking contact, transfer, friction, no cone overlap, swept solids, pause and static-cache exclusion.
+
+node tests/art-geometry.mjs
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Shop circulation still reaches tea and the entrance
+    at file:///private/tmp/rally-house-release-20261127/rally-house-source-v16/tests/art-geometry.mjs:9:42
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+
+node tests/racket-equipment.mjs
+{"mains":16,"crosses":19,"draws":9,"triangles":9836,"staticRackets":13,"placedRackets":3,"gripSamples":1050,"maxGripError":1.622391337391565e-7}
+Racket equipment PASS: shared frame/livery, anchored 16×19 bed, impact flex, both render passes, Build previews and live contact ownership.
+
+node tests/taylor-appearance.mjs
+Taylor appearance PASS: geometry, front-facing ear inlays, bounded tail, planted feet, animation timing and hand/racket ownership at 3 rates.
+Taylor sculpt PASS: bounded finger geometry and immediate contact/prop/reach pose restoration.
+Taylor likeness PASS: clipped pupil apertures and distinct resting/social expressions.
+{"maximumStripeSurfaceGap":0.004869082527082202}
+Taylor attachment PASS: stripes follow actual fabric geometry.
+Taylor reference stance PASS: shared GPU/analysis pose at three update rates and three rotations, rigid paw volumes, immediate match release.
+
+node tests/performance-lab.mjs
+Performance Lab PASS: synchronized poses/metrics/events, three real-solver demos, gap abstention, contact authority, bounded capture, snapshot isolation, gait metrics and persistent live simulation.
+
+node tests/serve-snapshots.mjs
+Serve snapshots PASS: real complete serves, exact contact, chronological phases, gap abstention and no invented phases.
+
+node tests/rig-registration.mjs
+{"surfaceSamples":324,"overlaySamples":1002,"maxJointRegistrationError":3.989569650082806e-7,"maxLimbCentreError":0.022783940003601576}
+Rig registration PASS: actual GPU joint-ring centres between samples and at recorded frames, bounded limb deformation and every default replay annotation registered to an unchanged opaque avatar.
+
+node tests/replay-smoothness.mjs
+{"interpolatedSamples":3780,"maxGPUJointRegistrationError":5.462329374142624e-7}
+Smooth replay PASS: continuous shared pose, exact observed events, GPU registration for both avatars, source isolation, fractional mesh-cache refresh, shortest rotations, truthful gaps and event history.
+
+node tests/replay-deformation.mjs
+{"samples":210600,"maxJump":3.644191463555129e-7}
+{"rigidTorsoLoads":54}
+
+node tests/phone-capture.mjs
+Phone capture PASS: both selected avatars at three rates, exact hand attachment and anchored lens, detached real pose samples, truthful encoder fallback, cancellation in four phases, late recorder isolation and complete camera restoration.
+
+node tests/taylor-body.mjs
+{"jointSurfaceChecks":7560,"maxJointSurfaceError":2.46162847914503e-7,"waistHalfWidth":0.18816949427127838,"hipHalfWidth":0.261223703622818,"ribcageHalfWidth":0.24459393322467804}
+Taylor body PASS: bounded athletic silhouette, normalized surfaces and real GPU limb rings registered throughout locomotion, tennis and phone reach at three rates.
+
+node tests/taylor-adult.mjs
+{"adultHeadBodyRatio":6.5284979990826475,"limbLengthChecks":43128,"maxStretch":1.0035944334153835,"maxContactError":1.9809057570879613e-8}
+Adult Taylor PASS: rendered adult proportions, stable anatomical chains, planted-foot-compatible transitions, exact world contact and closed contoured footwear.
+
+node tests/taylor-human.mjs
+{"headTriangles":16552,"featureChecks":15912}
+Human Taylor PASS: bounded facial surfaces, actual eye/lid/lip clearance through blinking and speech, human default, head attachment and registered clothing/skin across seven states and three rates.
+
+node tests/arm-anatomy.mjs
+{"restChecks":24,"frames":4200,"maxElbowTravel":0.3004213101484555,"maxFlexDegrees":153.88921130390725}
+Human arm anatomy PASS: same-side relaxed wrists, descending arm chains, bounded flexion and continuous elbow motion at three rates.
+Stroke release PASS: toss to lowered-arm recovery, opposite shoulder finishes, two-hand backhand and registered racket axes across the cast.
+
+node tests/stroke-sequence.mjs
+{"cases":108,"minContinuity":0.9935054873618114,"maxContactError":1.974409066875915e-8,"replayPaletteError":0}
+
+node tests/serve-sequence.mjs
+{"cases":72,"minContinuity":0.9991590913126208,"maxContactError":1.1269395900938164e-8,"minTransfer":0.23125639704400294,"minRecovery":0.41294320927598005,"maxReplayError":3.188872858294072e-16,"minImpactBend":18.566517404355977,"maxImpactBend":27.499207563330998,"minTossRise":0.045152485851498,"minLoadBend":80.57760433189617,"maxLoadBend":116.51083842508106,"maxLoadedElbowHeight":0.047122758835235645,"minDropContinuity":0.9989845643710592}
+Serve PASS: palm release, independent descending toss, leg drive into exact contact, continuous wrist, recovery step and faithful replay.
+
+node tests/serve-ballistics.mjs
+{"cases":36,"maxContactGap":0.04949276678975647,"minSeparation":0.2399841632743935,"interruptedServeCases":6}
+Serve ballistics PASS: constant gravity, detached release, exact event order, immediate launch, recovery and interruption safety in both tennis owners at 30/60/120 Hz.
+
+node tests/serve-head-clearance.mjs
+{"samples":144,"headFaces":439056,"lineTests":14488848,"arjanFaceSamples":172512}
+Serve head clearance PASS: actual deformed face/hair surfaces clear the shaft and racket-rim centrelines through loading.
+
+node tests/championship-detail.mjs
+{"actors":6,"plantedSamples":1046,"maxPivotDrift":0,"netDraws":4}
+World continuity PASS: permanent court/net, unchanged identities/transforms and lighting, reversible camera-only fixture fade, and registered stroke support feet.
+
+node tests/stroke-footwork.mjs
+{"samples":1477,"maxLift":0.10135180029131892,"maxTurn":0.5,"maxToeDrift":6.206335383118183e-17,"minShoeY":0.004018372723127917}
+Stroke footwork PASS: flat loading, toe pivots, heel release, grounded recovery audio, rendered shoes, exact racket contact and ready return across the cast at 30/60/120 Hz.
+{"readyTransitions":36,"maxReadyJump":4.0785377256513355e-8,"maxReadySkinJump":3.129243850708008e-7}
+{"movingStops":54,"maxStopJump":6.813726027331082e-8,"maxRestartJump":5.563384004694087e-8}
+
+node tests/court-footwork.mjs
+{"cases":72,"maxVerticalSpeed":2.29727681889905,"maxHeadRange":0.04738668753499109,"anchoredChecks":2616}
+
+node tests/motion-direction.mjs
+{"headSteps":{"swingForehand":0.0673523617595706,"swingBackhand":0.06259690670694473},"anchored":156,"airborne":272,"maxLegScale":1.0339399023856466}
+{"cases":48,"maxReleaseStep":0.016208635041573854,"maxRestartStep":0.06340247300849428}
+
+node tests/taylor-tailoring.mjs
+{"garmentTriangles":6752,"necklineChecks":34560,"maxNecklineGap":0.02079113347438824}
+Human tailoring PASS: actual emitted surfaces, normals, weights and moving shoulder/neckline registration.
+
+node tests/athletic-cast.mjs
+Ready stance PASS: grounded shoes, uncrossed grip, free-hand support, shoulder slope and restrained weight transfer across the cast.
+{"actors":6,"poses":6480,"maxStretch":1.0000000000000013,"maxContactError":1.0281015682426615e-8,"minStrokePelvis":0.8046215028724946,"identities":6}
+Athletic cast PASS: adult proportions, distinct identities, bounded geometry, shared skin rig, anatomical motion and exact tennis contact.
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Resting hands stay on their own side of the waist
+    at file:///private/tmp/rally-house-release-20261127/rally-house-source-v16/tests/athletic-cast.mjs:107:4
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+
+node tests/athletic-cast.mjs
+Ready stance PASS: grounded shoes, uncrossed grip, free-hand support, shoulder slope and restrained weight transfer across the cast.
+{"actors":6,"poses":6480,"maxStretch":1.0000000000000013,"maxContactError":1.0281015682426615e-8,"minStrokePelvis":0.8046215028724946,"identities":6}
+Athletic cast PASS: adult proportions, distinct identities, bounded geometry, shared skin rig, anatomical motion and exact tennis contact.
+Rest stance PASS: hands at the waist, open elbows, character-specific weight distribution, grounded shoes, return after interactions and continuous walking departure.
+
+node tests/arjan-likeness.mjs
+{"surfaces":19,"featureChecks":9369}
+Arjan head regression PASS: bounded cached sculpt, expression clearance, registered kit and finite animation at 30/60/120 Hz; other cast retains its own surfaces. Perceptual likeness requires human review.
+
+node tests/arjan-shorts.mjs
+{"triangles":768,"openings":3,"frames":4389,"maxSeamGap":7.850462293418876e-17,"clearancePoses":63,"waistbandPoses":91}
+Connected shorts PASS: one manifold garment, three openings, above-knee hems, thigh/calf clearance and closed moving seams at 30/60/120 Hz and in interpolated replay.
+
+node tests/arjan-upper-body.mjs
+{"poses":21,"sourceVertices":2120,"deformedSamples":63420}
+Arjan upper body PASS: connected jersey, stable hem weights, real loaded geometry and replay, unchanged approved poses/protected parts, atomic validation failures.
+
+node tests/arjan-authored-head.mjs
+Arjan authored head PASS: 18 actual consumer poses, protected body/cast, facial channels, replay, atomic download/decode failures.
+
+node tests/arjan-neck-attachment.mjs
+{"poses":36,"boundarySamples":780,"maxBoundaryToCollarDistance":0.022069894158185544,"replayChecks":3,"lapelChecks":1521,"maxLapelGap":0.007520858268834512}
+Arjan neck PASS: actual shirt contour, native moving attachment, preserved poses and continuous replay.
+
+node tests/confident-gait.mjs
+{"actors":6,"rates":[30,60,120],"plantedPairs":5128,"maxSlide":0,"maxElbowOut":0.028901315662508552,"maxStopHandStep":0.21550754699771466,"cadence":[150,180]}
+Confident gait PASS: grounded support, lower foot clearance, travel-driven cadence, relaxed arms and continuous adult starts/stops.
+Match approach gait PASS: continuous body, planted supports, existing jog pose and bounded cadence.
+
+node tests/arjan-grounded-stance.mjs
+{"frames":11970,"maxHandStep":0.0067829918148545115,"walks":{"taylor":{"lift":0.0449971165068828,"width":0.2707855640862921,"stepInterval":0.3944444444444445,"distance":10.489617394040259},"arjan":{"lift":0.03199998135258607,"width":0.3379517709981907,"stepInterval":0.4185185185185185,"distance":10.489617394040259}}}
+Arjan stance PASS: level hips and shoulders, balanced feet, continuous rest variations and immediate movement.
+
+node tests/club-rest-arms.mjs
+{"checks":12,"maxForearmError":1.193633830665064e-8,"minElbowDrop":0.14098635797101,"maxHandSkirtDepth":0,"handSkirtSamples":72954}
+Club rest PASS: native wrist lengths, lowered elbows, hip contact, original weight shift and identical walking pose.
+
+node tests/surface-realism.mjs
+{"kneeChecks":21600,"maxKneeGap":0,"trainerChecks":1076,"masculineTriangles":6016}
+{"courtLength":12.8,"courtDoublesWidth":5.907278081615482,"racketHeadWidth":0.3729499876499176,"racketHeadHeight":0.5051837861537933}
+Surface realism PASS: round pupils, closed facial variant, continuous knees, registered trainers, regulation court ratios and proportional racket head.
+
+node tests/arrival.mjs
+Arrival: opponent availability, court preservation, mode ownership, first framing, saved pause and exact approach-speed restoration pass.
+
+node tests/avatar-switch-lockout.mjs
+Avatar lockout: 16 phase/intent cases, partner cleanup, court ownership, protected modes and subsequent conversation pass.
+
+node tests/court-entry.mjs
+Court access PASS: 36 consecutive-opponent entries at 30/60/120 Hz, both baseline routes, net/furniture clearance and outside social circulation.
+
+node tests/connections.mjs
+Connections PASS: per-person unlocks, interrupted hugs, double-booking, two completed hugs, saved progress, validation, bounded arms and grounded feet.
+
+node tests/hug-contact.mjs
+{"checks":24,"maxPalmGap":0.0009755734584916453,"maxStep":0.059564391899264935,"minHeadGap":0.3404161350644919}
+Hug contact PASS: real shirt landmarks, native wrists, reciprocal arms, fixed feet, smooth release and completed social activity.
+
+node tests/decor-use.mjs
+Decor use PASS: real placed lighting, full-shade picking, persistent watering/cooldown, safe cancellation, table invitations/favorites, bench spectating and invalid-state rejection.
+All 16 catalog items block body passage while their primary interactions remain reachable.
+
+node tests/body-clearance.mjs
+{"checks":854,"rollChecks":123,"maxRollStep":0.00045799548164721256,"hairChecks":596,"minHairGap":0.010219394026870138,"failures":[],"failureCount":0}
+Body clearance PASS: actual skinned torso intersections and scalp/face separation through ordinary social poses.
+{"seatChecks":420,"maxSeatStep":0.08207292035386084}
+
+node tests/authored-athlete.mjs
+Continuous jersey PASS: one surface, four closed boundary loops, manifold seams.
+{"neckSamples":2714}
+{"surface":"sleeves","arm":"upperArmL","radius95":0.06323056209294364,"samples":2448}
+{"surface":"sleeves","arm":"foreArmL","radius95":0.050937951317313296,"samples":1642}
+{"surface":"sleeves","arm":"upperArmR","radius95":0.06339529476200653,"samples":2485}
+{"surface":"sleeves","arm":"foreArmR","radius95":0.050956226687602815,"samples":1615}
+{"shoulderRollSamples":66,"maxShoulderRollStep":0.0001817332987498217}
+{"maxRestTorsoError":9.297784231421247e-8,"registeredNeck":{"x":1.0764837929000149e-17,"y":2.0239413500000003,"z":-0.0022391999999999967}}
+{"shoulderRatio":0.9760892904599162}
+{"wristLengthChecks":2880,"maxWristScale":1.0000006550569462}
+{"soleFloorChecks":661824,"maxFloorPenetration":0}
+{"maxAuthoredContactError":1.9809057570879613e-8}
+{"assetTriangles":35834,"samples":42,"maxGripGap":1.665430808173112e-7,"minSole":0.0008214089926851624,"minForearmVolume":0.34611206128925126}
+{"fingerSamples":2250,"openRadius":0.1013285654926816,"closedRadius":0.0392271468162634,"wristDeflection":0.4685876806497379}
+{"readyArmChecks":1080,"strokeArmChecks":2712}
+{"palmChecks":84,"maxPalmGripShift":0.0009691736363346435}
+{"minFaceClearance":1.2066793911730915}
+{"skirtHem":1.1139721870422363,"shortsHem":1.1854853630065918}
+{"maxSeatedGazeTranslation":0.006524167248953288}
+{"maxDrapeStep":0.12546464347596925,"seatedReplay":true,"crouchReplay":true}
+Three distinct authored adult cast looks retain their body, eye centers, seated pose, contact and capture.
+{"maxBlink":1,"maxBlinkStep":0.12439814814813799}
+{"gazeLead":0.27393872222439875,"gazeReverse":-0.3,"replayedGaze":-0.01303063888780065}
+{"transitionChecks":450,"zeroTimeJump":5.933936338141144e-9,"maxHandRelativeStep":0.0495338409693113}
+Authored athlete loader, actual Character meshes, shared replay palette and facial interpolation PASS.
+{"backhandGripChecks":60,"minFingerGap":0.01971450070515461}
+Loaded backhand: front sleeve and shoulder panels remain separated at 30/60/120 Hz.
+{"walkSamples":5040,"minWalkFlex":0.3496655347011317,"maxWalkFlex":0.5539865301794122,"maxHeadBob":0.06305241416925256}
+
+node tests/garment-deformation.mjs
+{"maxCrease95":17.961806838066593}
+Garment deformation PASS: rounded shoulder and sleeve transitions through rest and strokes across the adult women.
+
+node tests/jersey-contact.mjs
+{"jerseyPoses":84,"maxResidualDepth":0.009319114463367055}
+
+node tests/rigid-interpolation.mjs
+{"rigidInterpolationSamples":448,"halfTurn":true,"shortestArc":true,"parallelHint":true}

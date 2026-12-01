@@ -168,7 +168,7 @@ export class Character {
         this.targetYaw = this.yaw;
     }
     setDestination(id, activity, animation) { const original = this.destinations[id]; if (!original)
-        return; const arrivalSpots = { coach: new Vec3(-6.5, 0, 6.2), mika: new Vec3(-6.5, 0, 8.7), leo: new Vec3(-8, 0, 8.7), nia: new Vec3(-8, 0, 6.2) }; const dest = this.freeDestination(id === 'entrance' ? (arrivalSpots[this.id] ?? original) : original); this.clearCourtMove(); this.activity = activity; this.path = this.nav.clubPath(this.position, dest); this.pathIndex = 0; this.pendingState = animation || 'idle'; this.changeState(this.path.length ? 'walk' : this.pendingState, false); }
+        return; const arrivalSpots = { coach: new Vec3(-6.5, 0, 6.2), mika: new Vec3(-6.5, 0, 8.7), leo: new Vec3(-7.7, 0, 8.7), nia: new Vec3(-8, 0, 6.2) }; const dest = this.freeDestination(id === 'entrance' ? (arrivalSpots[this.id] ?? original) : original); this.clearCourtMove(); this.activity = activity; this.path = this.nav.clubPath(this.position, dest); this.pathIndex = 0; this.pendingState = animation || 'idle'; this.changeState(this.path.length ? 'walk' : this.pendingState, false); }
     freeDestination(dest) {
         const clear = (p) => !this.nav.isBlocked(p.x, p.z) && this.crowd.every(c => c === this || Math.hypot(p.x - c.position.x, p.z - c.position.z) > .92);
         if (clear(dest))
@@ -182,6 +182,28 @@ export class Character {
         return this.position.clone();
     }
     crowdStep(target, step) {
+        const allowed = this.nav.limitStep(this.position, target, step);
+        if (allowed < step - 1e-6 && Vec3.sub(this.path[this.path.length - 1] ?? target, this.position).len() < .05) {
+            // A few millimetres of prop clearance must not strand an otherwise completed arrival.
+            this.path = [this.position.clone()];
+            this.pathIndex = 0;
+            return 0;
+        }
+        const probe = Math.min(.4, Math.hypot(target.x - this.position.x, target.z - this.position.z));
+        if (this.crowdCooldown <= 0 && this.nav.limitStep(this.position, target, probe) < probe - 1e-6) {
+            // A pinned prop is a detour, not an endlessly blocked walking command.
+            this.crowdCooldown = .7;
+            const detour = new Navigation([...this.nav.obstacles, ...this.nav.looseObstacles()]);
+            detour.courtReserved = this.nav.courtReserved;
+            const route = detour.clubPath(this.position, this.path[this.path.length - 1] ?? target);
+            // The caller still holds the old waypoint; follow the new route on the next update.
+            if (route.length) {
+                this.path = route;
+                this.pathIndex = 0;
+                return 0;
+            }
+        }
+        step = allowed;
         if (this.majorActivity || !this.crowd.length)
             return step;
         const delta = Vec3.sub(target, this.position), length = Math.hypot(delta.x, delta.z);
@@ -1069,8 +1091,10 @@ export class Character {
             hipL.y += roll;
             hipR.y -= roll;
         }
+        // A shoulder-width base belongs to Arjan's club rest pose; court and walking feet keep their own anchors.
+        const squareRest = state === 'idle' && this.spec.avatar === 'arjan' && this.canRelaxClubIdle(), restWidth = squareRest ? .25 : .17;
         const walkReach = (state === 'jog' ? .40 : .34) * gaitStyle.stride, footY = .11 + (this.affection && !moving || this.spec.appearance === 'human' && this.canRelaxClubIdle() ? 0 : baseY);
-        let footL = this.worldLocal(-.17, footY, .05 + gait * walkReach), footR = this.worldLocal(.17, footY, .05 - gait * walkReach);
+        let footL = this.worldLocal(-restWidth, footY, .05 + gait * walkReach), footR = this.worldLocal(restWidth, footY, .05 - gait * walkReach);
         if (moving) {
             footL = this.walkCycle.feet[0].clone();
             footR = this.walkCycle.feet[1].clone();
@@ -1112,7 +1136,7 @@ export class Character {
             footL.add(this.localVector(-clip.stance + clip.footL.x, clip.footL.y, clip.footL.z));
         if (!moving && !shuffle && !this.rightFootLock)
             footR.add(this.localVector(clip.stance + clip.footR.x, clip.footR.y, clip.footR.z));
-        let footPitchL = 0, footPitchR = 0, footYawL = this.yaw, footYawR = this.yaw, footRecoveryL = 0, footRecoveryR = 0, footPivotL, footPivotR;
+        let footPitchL = 0, footPitchR = 0, footYawL = this.yaw - (squareRest ? .10 : 0), footYawR = this.yaw + (squareRest ? .10 : 0), footRecoveryL = 0, footRecoveryR = 0, footPivotL, footPivotR;
         if (humanGroundstroke) {
             const forehand = state === 'swingForehand', drive = smoothstep(contact * 1.30, Math.min(contact + .28, .82), sp), recover = smoothstep(.78, 1, sp), pitch = .32 * drive * (1 - recover), yaw = this.yaw + (forehand ? -.50 : .50) * drive * (1 - recover * .5);
             if (forehand) {

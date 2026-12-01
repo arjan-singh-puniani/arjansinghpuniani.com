@@ -139,7 +139,7 @@ export class Character {
 
   constructor(public spec:CharacterSpec,start:Vec3,private nav:Navigation,private destinations:Record<string,Vec3>){this.speed=spec.appearance==='human'?2.2:1.55;this.acting=new ActingState(spec.id);this.position=start.clone();this.prevPosition=start.clone();this.targetYaw=this.yaw;}
 
-  setDestination(id:string,activity:string,animation?:string){const original=this.destinations[id];if(!original)return;const arrivalSpots:Record<string,Vec3>={coach:new Vec3(-6.5,0,6.2),mika:new Vec3(-6.5,0,8.7),leo:new Vec3(-8,0,8.7),nia:new Vec3(-8,0,6.2)};const dest=this.freeDestination(id==='entrance'?(arrivalSpots[this.id]??original):original);this.clearCourtMove();this.activity=activity;this.path=this.nav.clubPath(this.position,dest);this.pathIndex=0;this.pendingState=(animation as AnimState)||'idle';this.changeState(this.path.length?'walk':this.pendingState,false);}
+  setDestination(id:string,activity:string,animation?:string){const original=this.destinations[id];if(!original)return;const arrivalSpots:Record<string,Vec3>={coach:new Vec3(-6.5,0,6.2),mika:new Vec3(-6.5,0,8.7),leo:new Vec3(-7.7,0,8.7),nia:new Vec3(-8,0,6.2)};const dest=this.freeDestination(id==='entrance'?(arrivalSpots[this.id]??original):original);this.clearCourtMove();this.activity=activity;this.path=this.nav.clubPath(this.position,dest);this.pathIndex=0;this.pendingState=(animation as AnimState)||'idle';this.changeState(this.path.length?'walk':this.pendingState,false);}
   freeDestination(dest:Vec3){
     const clear=(p:Vec3)=>!this.nav.isBlocked(p.x,p.z)&&this.crowd.every(c=>c===this||Math.hypot(p.x-c.position.x,p.z-c.position.z)>.92);
     if(clear(dest))return dest;
@@ -147,6 +147,20 @@ export class Character {
     return this.position.clone();
   }
   private crowdStep(target:Vec3,step:number){
+    const allowed=this.nav.limitStep(this.position,target,step);
+    if(allowed<step-1e-6&&Vec3.sub(this.path[this.path.length-1]??target,this.position).len()<.05){
+      // A few millimetres of prop clearance must not strand an otherwise completed arrival.
+      this.path=[this.position.clone()];this.pathIndex=0;return 0;
+    }
+    const probe=Math.min(.4,Math.hypot(target.x-this.position.x,target.z-this.position.z));
+    if(this.crowdCooldown<=0&&this.nav.limitStep(this.position,target,probe)<probe-1e-6){
+      // A pinned prop is a detour, not an endlessly blocked walking command.
+      this.crowdCooldown=.7;const detour=new Navigation([...this.nav.obstacles,...this.nav.looseObstacles()]);detour.courtReserved=this.nav.courtReserved;
+      const route=detour.clubPath(this.position,this.path[this.path.length-1]??target);
+      // The caller still holds the old waypoint; follow the new route on the next update.
+      if(route.length){this.path=route;this.pathIndex=0;return 0;}
+    }
+    step=allowed;
     if(this.majorActivity||!this.crowd.length)return step;
     const delta=Vec3.sub(target,this.position),length=Math.hypot(delta.x,delta.z);if(!length)return step;
     const dx=delta.x/length,dz=delta.z/length;
@@ -600,14 +614,16 @@ export class Character {
 
     const hipHalf=this.spec.presentation==='feminine'?.175:.165;const hipL=this.worldLocal(-hipHalf+pelvisShiftX,.76+baseY-knee,pelvisShiftZ,hipYaw),hipR=this.worldLocal(hipHalf+pelvisShiftX,.76+baseY-knee,pelvisShiftZ,hipYaw);
     if((moving||state==='ready')&&this.spec.appearance==='human'){const roll=moving?Math.sin(this.gaitPhase)*(this.spec.avatar==='arjan'?.002:.006):readyWeight*.004;hipL.y+=roll;hipR.y-=roll;}
-    const walkReach=(state==='jog'?.40:.34)*gaitStyle.stride,footY=.11+(this.affection&&!moving||this.spec.appearance==='human'&&this.canRelaxClubIdle()?0:baseY);let footL=this.worldLocal(-.17,footY,.05+gait*walkReach),footR=this.worldLocal(.17,footY,.05-gait*walkReach);
+    // A shoulder-width base belongs to Arjan's club rest pose; court and walking feet keep their own anchors.
+    const squareRest=state==='idle'&&this.spec.avatar==='arjan'&&this.canRelaxClubIdle(),restWidth=squareRest?.25:.17;
+    const walkReach=(state==='jog'?.40:.34)*gaitStyle.stride,footY=.11+(this.affection&&!moving||this.spec.appearance==='human'&&this.canRelaxClubIdle()?0:baseY);let footL=this.worldLocal(-restWidth,footY,.05+gait*walkReach),footR=this.worldLocal(restWidth,footY,.05-gait*walkReach);
     if(moving){footL=this.walkCycle.feet[0].clone();footR=this.walkCycle.feet[1].clone();}
     if(state==='ready'){const foreMotion=clamp(this.localVelocity.z/Math.max(.01,this.courtSpeed),-1,1),wide=this.courtPhase==='split'?.07:0;footL=this.worldLocal(-.29-wide,.11,.16+foreMotion*.07);footR=this.worldLocal(.29+wide,.11,-.05+foreMotion*.07);}
     if(shuffle){footL=this.shuffleCycle.feet[0].clone();footR=this.shuffleCycle.feet[1].clone();}
     if(shot){const stance=Math.min(.16,Math.abs(outside)*.13);if(state==='swingForehand'){footL=this.worldLocal(-.25,.11+baseY,.12+weightShift*.08);footR=this.worldLocal(.34+stance,.11+baseY,-.07+weightShift*.04);}else if(state==='swingBackhand'){footL=this.worldLocal(-.34-stance,.11+baseY,-.04+weightShift*.05);footR=this.worldLocal(.25,.11+baseY,.13+weightShift*.08);}else if(state==='serve'){const post=clamp((sp-contact)/(1-contact),0,1),land=smoothstep(0,.65,post);footL=this.worldLocal(-.20,.11,.14+weightShift*.08+land*.18);footR=this.worldLocal(.23,.11+.08*Math.sin(post*Math.PI)**2,-.14+weightShift*.12+land*.30);}else{footL=this.worldLocal(-.26,.11+baseY,.12);footR=this.worldLocal(.27,.11+baseY,-.04);}}
     if(sit){footL=this.worldLocal(-.22,.11,.48);footR=this.worldLocal(.22,.11,.48);}
     if(!moving&&!shuffle&&!this.leftFootLock)footL.add(this.localVector(-clip.stance+clip.footL.x,clip.footL.y,clip.footL.z));if(!moving&&!shuffle&&!this.rightFootLock)footR.add(this.localVector(clip.stance+clip.footR.x,clip.footR.y,clip.footR.z));
-    let footPitchL=0,footPitchR=0,footYawL=this.yaw,footYawR=this.yaw,footRecoveryL=0,footRecoveryR=0,footPivotL:Vec3|undefined,footPivotR:Vec3|undefined;
+    let footPitchL=0,footPitchR=0,footYawL=this.yaw-(squareRest?.10:0),footYawR=this.yaw+(squareRest?.10:0),footRecoveryL=0,footRecoveryR=0,footPivotL:Vec3|undefined,footPivotR:Vec3|undefined;
     if(humanGroundstroke){
       const forehand=state==='swingForehand',drive=smoothstep(contact*1.30,Math.min(contact+.28,.82),sp),recover=smoothstep(.78,1,sp),pitch=.32*drive*(1-recover),yaw=this.yaw+(forehand?-.50:.50)*drive*(1-recover*.5);
       if(forehand){footPitchR=pitch;footYawR=yaw;footRecoveryR=recover;footPivotR=footR.clone().sub(this.localVector(0,baseY,weightShift*.04));}else{footPitchL=pitch;footYawL=yaw;footRecoveryL=recover;footPivotL=footL.clone().sub(this.localVector(0,baseY,weightShift*.05));}
