@@ -12,6 +12,7 @@ const results = [];
 
 async function setRange(page,id,value) {
   if (id === "pull" && !(await page.locator("#pull").isVisible())) await page.locator("#assembly-tools summary").click();
+  if (id === "explode" && !(await page.locator("#explode").isVisible())) await page.locator(".separation-tools summary").click();
   await page.locator(`#${id}`).fill(String(value));
   await page.locator(`#${id}`).dispatchEvent("change");
 }

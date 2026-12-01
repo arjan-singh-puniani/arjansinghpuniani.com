@@ -25,3 +25,11 @@ Existing raster/model provenance remains in the application, source license, MOD
 ## Refinement and verification
 
 The first visual pass found text over the mobile bike and the handoff action below the inspector's useful area. Controls were moved beneath the object and capture brought forward. Geometry review found and corrected a rear component classified as front-fork geometry from a material-name suffix. Browser checks measure actual vertex changes, a fixed held region, connected-wheel displacement, rigid engine preservation, captured provenance and independent rider information. Final results are recorded under `../Validation/Neurotrauma/2026-11-30/motorcycle-centerpiece/`.
+
+## Contact-studio refinement — 1 December 2026
+
+The established navy inspection surface, pale handoff and mineral-green controls are retained. The object now fills a more lateral camera composition. Modes move out of the contact region into a compact toolbar, with authored SVG controls. The grid recedes behind the licensed model; metal/plastic display finishes and neutral studio lights improve separation without claiming material calibration.
+
+Three contact buttons expose front-end coupling, side-panel folding and rear-wheel flattening without questions or scoring. One short, replaceable shape transition explains the change; reduced motion applies its result directly. A fixed-length incoming arrow depicts direction only. Original comparison switches to intact geometry at the same camera and cannot enter an edited-scene capture. Observed, reported and unresolved information is visible alongside the interaction. Capture goes directly to the paper artifact with keyboard focus; return restores the scene.
+
+The CSS is consolidated rather than layering more overrides. No new model, raster illustration, dependency, external service or clinical claim is introduced. Browser evidence and the scoped finish review are recorded in the release validation directory.

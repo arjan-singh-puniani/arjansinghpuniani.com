@@ -24,29 +24,40 @@
     <div class="titlebar"><div><h1>From contact to handoff.</h1></div><p class="vehicle">Honda CRF450 <span>2022 artist reconstruction · uncalibrated geometry study</span></p></div>
     <div class="dashboard">
       <section class="viewer" aria-label="Interactive motorcycle assembly">
+        <div class="scene-toolbar">
+          <div class="model-name"><strong>Honda CRF450</strong><span>Artist reconstruction · interactive contact study</span></div>
+          <div class="mode-tools" role="group" aria-label="Interaction mode">
+            <button type="button" data-mode="orbit" aria-pressed="true" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="3"/></svg>Orbit</button>
+            <button type="button" data-mode="dent" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h5l4-5 4 5h5M12 3v6m-3-3 3 3 3-3"/></svg>Deform</button>
+            <button type="button" data-mode="pull" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 15 6-6 6 6-6 6-6-6ZM13 11l8-8m-6 0h6v6"/></svg>Pull apart</button>
+          </div>
+        </div>
         <div class="scene" id="scene" data-ready="false">
           <img class="poster" src="./preview.webp" width="1110" height="730" alt="Detailed red Honda CRF450 reconstruction with exposed frame, engine, suspension and spoked wheels on a dark grid.">
-          <div class="scene-heading"><span id="scene-mode">01 / Orbit</span><span id="asset-stat">Local model preview</span></div>
-          <div class="mode-tools" role="group" aria-label="Interaction mode">
-            <button type="button" data-mode="orbit" aria-pressed="true" disabled><span aria-hidden="true">◎</span>Orbit</button>
-            <button type="button" data-mode="pull" aria-pressed="false" disabled><span aria-hidden="true">↗</span>Pull apart</button>
-            <button type="button" data-mode="dent" aria-pressed="false" disabled><span aria-hidden="true">⌁</span>Deform</button>
-          </div>
+          <div class="scene-heading"><span id="scene-mode">Inspect the motorcycle</span><button type="button" id="compare-original" aria-pressed="false" disabled>Compare original</button></div>
+          <div id="contact-label" class="contact-label" hidden><span>Illustrated contact</span><strong id="contact-part"></strong></div>
+          <div class="scene-caption"><span id="scene-caption">Intact artist reconstruction</span><span id="asset-stat">Local model preview</span></div>
           <p class="load-status" id="load-status" role="status" hidden>Loading the motorcycle…</p>
           <noscript><p class="no-script">The assembly view needs JavaScript and WebGL. The model preview, source and methods below remain available.</p></noscript>
         </div>
-          <div class="scene-bottom"><div><p id="gesture-help">Drag to orbit. Pinch or scroll to inspect.</p><div class="quick-actions"><button type="button" id="try-contact" disabled>Try a front contact</button><button type="button" id="capture-quick" disabled>Capture for handoff</button></div></div><div class="views" role="group" aria-label="Camera views"><button type="button" data-view="three-quarter" disabled>3/4</button><button type="button" data-view="side" disabled>Side</button><button type="button" data-view="cockpit" disabled>Controls</button><button type="button" id="fit-view" disabled>Fit all</button></div></div>
-        <div class="separation"><label for="explode"><span>Assembly separation</span><output aria-hidden="true" id="explode-value" for="explode">0%</output></label><input type="range" id="explode" min="0" max="100" value="0" disabled><div class="range-ends"><span>Assembled</span><span>Exploded study</span></div></div>
-        <p class="scene-boundary">Gesture travel controls model edits. It does not measure physical force or a real component’s failure load.</p>
+        <div class="contact-studies" role="group" aria-label="Illustrative contact studies"><span>Apply a contact</span><button type="button" id="try-contact" data-contact="front-wheel" aria-pressed="false" disabled>Front end</button><button type="button" data-contact="shrouds" aria-pressed="false" disabled>Side panel</button><button type="button" data-contact="rear-wheel" aria-pressed="false" disabled>Rear wheel</button></div>
+        <div class="contact-adjustment"><label for="dent"><span>Deformation setting <small>visual scale, not force</small></span><output aria-hidden="true" id="dent-value" for="dent">0%</output></label><input type="range" id="dent" min="0" max="100" value="0" disabled></div>
+        <div class="scene-bottom"><div><p id="gesture-help">Drag to orbit. Pinch or scroll to inspect.</p><button type="button" id="capture-quick" disabled>Capture for handoff <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div><div class="views" role="group" aria-label="Camera views"><button type="button" data-view="three-quarter" disabled>3/4</button><button type="button" data-view="side" disabled>Side</button><button type="button" data-view="cockpit" disabled>Controls</button><button type="button" id="fit-view" disabled>Fit all</button></div></div>
+        <details class="separation-tools"><summary>Inspect the assembly structure</summary><div class="separation"><label for="explode"><span>Assembly separation</span><output aria-hidden="true" id="explode-value" for="explode">0%</output></label><input type="range" id="explode" min="0" max="100" value="0" disabled><div class="range-ends"><span>Assembled</span><span>Exploded study</span></div></div></details>
+        <p class="scene-boundary">Drag travel edits the model. The arrow shows contact direction, not physical force. These authored shapes are not a crash reconstruction.</p>
       </section>
       <aside class="inspector" id="controls" aria-labelledby="inspector-title" tabindex="-1">
-        <div class="inspector-heading"><span>Contact → observation → handoff</span></div>
-        <h2 id="inspector-title">Edit the machine.</h2>
-        <p class="intro">Drag on a surface in Deform mode, or use these controls.</p>
+        <h2 id="inspector-title">Build the handoff.</h2>
+        <p class="intro">Visible damage is one source. Keep it connected to what is reported and what still needs establishing.</p>
         <label class="field-label" for="part-select">Selected assembly</label><select id="part-select" disabled><option>Loading assemblies…</option></select>
         <div class="state-row"><span>Shape response</span><strong id="response-name">Waiting</strong></div><span id="edited-count" hidden>0</span>
-        <div class="edit-control"><label for="dent"><span>Deformation setting</span><output aria-hidden="true" id="dent-value" for="dent">0%</output></label><input type="range" id="dent" min="0" max="100" value="0" disabled><p id="response-description">One contact at a time. No physical force is measured.</p></div>
-        <div class="observation-preview"><h3>Machine observation</h3><p id="live-observations">Original artist reconstruction; no edits captured.</p><button type="button" id="capture-scene" disabled>Capture scene for handoff <span aria-hidden="true">→</span></button><p id="capture-state">Load the model to capture an observation.</p></div>
+        <p id="response-description">One contact at a time. No physical force is measured.</p>
+        <dl class="evidence-streams">
+          <div class="machine-stream"><dt>Observed in the scene</dt><dd id="live-observations">Original artist reconstruction; no edits captured.</dd><dd class="stream-source">Source: your edited 3D model</dd></div>
+          <div><dt>Reported by the rider</dt><dd id="live-rider">No report supplied. Damage does not fill this field.</dd><dd class="stream-source">A separate fictional report can be added after capture.</dd></div>
+          <div><dt>Still unknown</dt><dd>Real loading, rider and head motion, clinical findings, treatment and receiving team.</dd></div>
+        </dl>
+        <div class="observation-preview"><button type="button" id="capture-scene" disabled>Capture scene for handoff <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><p id="capture-state">Load the model to capture an observation.</p></div>
         <details class="assembly-tools" id="assembly-tools"><summary>Pull apart & inspect connections</summary>
           <p class="part-description" id="part-description">Named surfaces are grouped for this interaction; this is not a service disassembly procedure.</p>
           <div class="state-row"><span>Connection</span><strong id="connection-state">Waiting</strong></div>
@@ -60,7 +71,7 @@
     </div>
     <section class="medical-record" id="medical-record" aria-labelledby="medical-heading">
       <div class="medical-intro"><h2 id="medical-heading">The machine tells<br>part of the story.</h2><p>A scene observation can describe contact and visible change. A rider report is a separate source. Keep both, with their uncertainty, for the receiving medical team.</p><p class="prototype-label">Virtual scene · fictional rider example · educational prototype</p><p>General communication rationale: <a href="https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/handoff.html">AHRQ handoff guidance (May 2023)</a>. Symptom context: <a href="https://www.fia.com/sites/default/files/concussion_leaflet_12062024_1.pdf">FIA awareness leaflet (2024)</a>. Neither validates this design or supplies a motorcycle event protocol.</p></div>
-      <div class="handoff-paper">
+      <div class="handoff-paper" id="handoff-paper" tabindex="-1">
         <div class="handoff-heading"><h3>Mechanism → medical handoff</h3><span>Educational demonstration</span></div>
         <div class="captured-scene"><img id="capture-image" hidden alt="Captured view of the visitor-edited virtual motorcycle. Not a real incident photograph."><p id="capture-time">No scene captured yet.</p></div>
         <dl>
@@ -69,7 +80,7 @@
           <div><dt>Actions & receiving team</dt><dd>Only a browser scene capture is documented. Assessment, treatment, transport, named recipient and acceptance are not supplied.</dd></div>
           <div><dt>Unknown / carry forward</dt><dd>Real incident sequence, speed, physical force, rider and head motion, protection condition, other injuries, examination, diagnosis and fitness to compete.</dd></div>
         </dl>
-        <div class="handoff-actions"><button type="button" id="copy-handoff" disabled>Copy fictional handoff</button><button type="button" id="print-handoff" disabled>Print captured handoff</button></div>
+        <div class="handoff-actions"><button type="button" id="copy-handoff" disabled>Copy fictional handoff</button><button type="button" id="print-handoff" disabled>Print captured handoff</button><button type="button" id="return-to-scene" disabled>Back to motorcycle</button></div>
         <p id="handoff-status" role="status">Capture the scene to create the demonstration.</p>
         <details class="provenance-record"><summary>Inspect capture source, time & coordinates</summary><pre id="capture-provenance">No capture yet.</pre></details>
         <pre id="handoff-text" hidden></pre>
