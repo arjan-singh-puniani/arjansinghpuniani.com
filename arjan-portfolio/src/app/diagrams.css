@@ -1,0 +1,266 @@
+:root {
+  --diagram-paper: #fbf8f1;
+  --diagram-wash: #f1eadc;
+  --diagram-ink: #292b2c;
+  --diagram-muted: #605a52;
+  --diagram-line: #d1c6b7;
+  --diagram-rust: #953d31;
+  --diagram-rose: #efd3c9;
+  --diagram-blue: #395c76;
+  --diagram-slate: #dce6eb;
+  --diagram-gold: #f0e3c6;
+  --diagram-serif: Georgia, "Times New Roman", serif;
+}
+
+.diagram-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.diagram-options button {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--diagram-line);
+  border-radius: 4px;
+  background: var(--diagram-paper);
+  color: var(--diagram-ink);
+  font: 15px/1.25 var(--diagram-serif);
+}
+
+.diagram-options button:hover {
+  border-color: var(--diagram-rust);
+}
+
+.diagram-options button[aria-pressed="true"] {
+  border-color: var(--diagram-rust);
+  background: var(--diagram-rose);
+  color: var(--diagram-rust);
+}
+
+.diagram-options button:focus-visible {
+  outline-color: var(--diagram-blue);
+}
+
+.diagram-sequence {
+  margin: 0 0 24px;
+  padding: clamp(14px, 3vw, 28px);
+  background: var(--diagram-paper);
+  border: 1px solid var(--diagram-line);
+  color: var(--diagram-ink);
+}
+.diagram-sequence ol { display: flex; list-style: none; padding: 0; margin: 0; }
+.diagram-sequence li { flex: 1; position: relative; }
+.diagram-sequence li + li::before {
+  content: "";
+  position: absolute;
+  inset: 18px 50% auto -50%;
+  border-top: 1px solid var(--diagram-line);
+}
+.diagram-sequence button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 75px;
+  padding: 2px 7px 10px;
+  color: var(--diagram-ink);
+  font: 17px/1.2 var(--diagram-serif);
+}
+.diagram-sequence button span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--diagram-line);
+  border-radius: 50%;
+  background: var(--diagram-paper);
+  color: var(--diagram-blue);
+  font-variant-numeric: tabular-nums;
+}
+.diagram-sequence button:hover,
+.diagram-sequence button[aria-pressed="true"] { color: var(--diagram-rust); }
+.diagram-sequence button[aria-pressed="true"] span {
+  border-color: var(--diagram-rust);
+  background: var(--diagram-rose);
+  color: var(--diagram-rust);
+}
+.diagram-sequence figcaption {
+  margin-top: 10px;
+  padding-top: 15px;
+  border-top: 1px dashed var(--diagram-line);
+  color: var(--diagram-muted);
+  font: 15px/1.5 var(--font-sans);
+}
+.diagram-sequence figcaption strong { color: var(--diagram-rust); font: 22px/1.2 var(--diagram-serif); }
+.diagram-sequence figcaption p { margin: 6px 0 0; }
+@media (max-width: 680px) {
+  .diagram-sequence ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .diagram-sequence li + li::before { display: none; }
+  .diagram-sequence button {
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    min-height: 49px;
+    padding: 4px 6px;
+    text-align: left;
+    border: 1px solid var(--diagram-line);
+    font-size: 15px;
+  }
+  .diagram-sequence button span { width: 28px; height: 28px; }
+}
+
+.sf-chapter .sf-panel {
+  padding: 10px;
+  border-color: var(--diagram-line);
+  background: var(--diagram-paper);
+  box-shadow: none;
+}
+
+.sf-chapter .sf-panel figcaption {
+  padding: 12px 2px 3px;
+  color: var(--diagram-muted);
+  font: italic 15px/1.5 var(--diagram-serif);
+}
+
+.sf-chapter .sf-panel figcaption span {
+  color: var(--diagram-blue);
+  white-space: normal;
+}
+
+.qai-case :is(.qai-level-figure, .qai-timescale, .qai-policy-figure, .qai-orch-figure),
+.qai-atlas .qai-atlas-plate {
+  color: var(--diagram-ink);
+  background: var(--diagram-paper);
+  border-color: var(--diagram-line);
+  box-shadow: none;
+}
+
+.qai-case :is(.qai-level-figure, .qai-timescale, .qai-policy-figure, .qai-orch-figure) .qai-figure-label {
+  color: var(--diagram-rust);
+}
+
+.qai-case :is(.qai-level-figure, .qai-timescale, .qai-policy-figure, .qai-orch-figure) figcaption,
+.qai-atlas .qai-atlas-foot {
+  color: var(--diagram-muted);
+  border-color: var(--diagram-line);
+  font: italic 15px/1.55 var(--diagram-serif);
+}
+
+.qai-case :is(.qai-policy-figure, .qai-orch-figure) .qai-ref-link,
+.qai-case .qai-level-arrow { color: var(--diagram-blue); }
+
+.qai-case .qai-level-card,
+.qai-case :is(.qai-timescale-mobile, .qai-policy-mobile) article {
+  background: var(--diagram-wash);
+  border-color: var(--diagram-line);
+  color: var(--diagram-ink);
+}
+
+.qai-case .qai-level-card h3,
+.qai-case .qai-orch-copy h3,
+.qai-case .qai-policy-mobile strong { color: var(--diagram-ink); font-family: var(--diagram-serif); }
+.qai-case .qai-level-card :is(small, div),
+.qai-case :is(.qai-timescale-mobile, .qai-policy-mobile) p,
+.qai-case .qai-orch-copy > p:not(.qai-figure-label),
+.qai-case .qai-orch-boundary span { color: var(--diagram-muted); }
+.qai-case .qai-level-card > p,
+.qai-case :is(.qai-timescale-mobile, .qai-policy-mobile) article > span,
+.qai-case .qai-policy-mobile i,
+.qai-case .qai-orch-boundary strong { color: var(--diagram-rust); }
+.qai-case .qai-level-card::after { background: var(--diagram-line); }
+.qai-case .qai-level-code,
+.qai-case .qai-timescale::after,
+.qai-case .qai-policy-figure::before { display: none; }
+
+.qai-case .qai-timescale :is(.qai-tick-label, .qai-axis-label, .qai-band-note, .qai-band-title),
+.qai-case .qai-policy-figure :is(.qai-svg-overline, .qai-svg-callout, .qai-svg-small, .qai-policy-label, .qai-node-text, .qai-node-text-dark) {
+  font-family: var(--diagram-serif);
+  fill: var(--diagram-ink);
+}
+.qai-case .qai-timescale :is(.qai-axis, .qai-tick) { stroke: var(--diagram-muted); }
+.qai-case .qai-band-tegmark { fill: var(--diagram-blue); stroke: var(--diagram-blue); }
+.qai-case .qai-band-hagan { fill: var(--diagram-rose); stroke: var(--diagram-rust); }
+.qai-case .qai-band-neural { fill: var(--diagram-gold); stroke: #866b3c; }
+.qai-case .qai-hagan-extension { stroke: var(--diagram-rust); }
+.qai-case .qai-hagan-dot { fill: var(--diagram-rust); }
+.qai-case .qai-policy-figure :is(.qai-node, .qai-node-state, .qai-future-node, .qai-branch-origin) {
+  fill: var(--diagram-slate);
+  stroke: var(--diagram-blue);
+}
+.qai-case .qai-flow-line { stroke: var(--diagram-muted); }
+.qai-case .qai-arrow-head { fill: var(--diagram-muted); }
+.qai-case .qai-trajectory { animation: none; }
+.qai-case .qai-trajectory-a { stroke: var(--diagram-blue); }
+.qai-case .qai-trajectory-b { stroke: var(--diagram-rust); }
+.qai-case .qai-trajectory-c { stroke: #866b3c; }
+.qai-case .qai-orch-figure-topline { color: var(--diagram-rust); border-color: var(--diagram-line); }
+.qai-case .qai-orch-figure-topline small { color: var(--diagram-muted); }
+.qai-case .qai-orch-boundary { border: 1px solid var(--diagram-line); background: var(--diagram-wash); }
+.qai-case .qai-orch-neuron circle:first-child { fill: var(--diagram-rose); stroke: var(--diagram-rust); }
+.qai-case .qai-orch-neuron path { stroke: #b86e61; }
+.qai-case .qai-orch-nucleus { fill: var(--diagram-rust) !important; filter: none; }
+.qai-case .qai-orch-mt-panel { fill: var(--diagram-wash); stroke: var(--diagram-line); }
+.qai-case :is(.qai-orch-focus, .qai-orch-guide, .qai-orch-coherence, .qai-orch-label-line, .qai-orch-cycle-arrow) {
+  stroke: var(--diagram-rust);
+  filter: none;
+}
+.qai-case .qai-orch-label-dot { fill: var(--diagram-rust); }
+.qai-case :is(.qai-orch-svg-title, .qai-orch-label-text, .qai-orch-cycle-label, .qai-orch-cycle-text) {
+  font-family: var(--diagram-serif);
+  fill: var(--diagram-ink);
+}
+
+.qai-atlas .qai-atlas-heading h2 { font-family: var(--diagram-serif); max-width: none; }
+.qai-atlas .qai-atlas-tabs button {
+  grid-template-columns: 1fr;
+  gap: 4px;
+  font-family: var(--diagram-serif);
+}
+.qai-atlas .qai-atlas-tabs b { font: 16px/1.2 var(--diagram-serif); text-transform: none; letter-spacing: 0; }
+.qai-atlas .qai-atlas-tabs small { grid-column: 1; color: #adc3c0; }
+.qai-atlas .qai-atlas-tabs button[aria-selected="true"] { box-shadow: none; background: var(--diagram-paper); color: var(--diagram-ink); }
+.qai-atlas .qai-atlas-tabs button[aria-selected="true"] small { color: var(--diagram-rust); }
+.qai-atlas .qai-atlas-plate { min-height: 0; }
+.qai-atlas .qai-atlas-plate-head { border-color: var(--diagram-line); }
+.qai-atlas .qai-atlas-plate-head strong { font: clamp(25px, 4vw, 38px)/1.12 var(--diagram-serif); text-transform: none; }
+.qai-atlas .qai-atlas-plate-head span { color: var(--diagram-muted); font: italic 15px/1.4 var(--diagram-serif); }
+.qai-atlas .qai-atlas-level-stack article { border-color: var(--diagram-line); background: var(--diagram-slate); min-height: 112px; }
+.qai-atlas .qai-atlas-level-stack article[data-level="1"] { background: var(--diagram-gold); }
+.qai-atlas .qai-atlas-level-stack article[data-level="2"] { background: var(--diagram-rose); }
+.qai-atlas .qai-atlas-level-icon,
+.qai-atlas .qai-atlas-exp-list span { color: var(--diagram-rust); background: var(--diagram-paper); border: 1px solid var(--diagram-line); font: 23px var(--diagram-serif); }
+.qai-atlas .qai-atlas-level-stack h4 { font: 22px var(--diagram-serif); text-transform: none; }
+.qai-atlas .qai-atlas-level-stack :is(p, em),
+.qai-atlas .qai-atlas-orch-labels span,
+.qai-atlas .qai-atlas-exp-list p,
+.qai-atlas .qai-atlas-decision p { color: var(--diagram-muted); }
+.qai-atlas .qai-atlas-foot { border-width: 1px 0 0; padding-inline: 0; }
+.qai-atlas .qai-atlas-caption :is(span, p) { color: #c2d3cf; font: italic 14px/1.45 var(--diagram-serif); }
+.qai-atlas .qai-atlas-policy svg { display: block; width: 100%; height: auto; }
+.qai-atlas .atlasSvgLabel, .qai-atlas .atlasSvgSmall { font: 19px var(--diagram-serif); fill: var(--diagram-ink); }
+.qai-atlas .atlasAxis { stroke: var(--diagram-muted); }
+.qai-atlas .atlasOrigin { fill: var(--diagram-ink); filter: none; }
+.qai-atlas .atlasPath { stroke: var(--diagram-blue); stroke-dasharray: 4 5; }
+.qai-atlas .atlasFuture { fill: var(--diagram-paper); stroke: var(--diagram-blue); }
+.qai-atlas .atlasFuture[data-selected="true"] { fill: var(--diagram-rose); stroke: var(--diagram-rust); }
+.atlasPathSelected { fill: none; stroke: var(--diagram-rust); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .atlasPathSelected { stroke-dasharray: 1; animation: draw-policy 520ms ease-out both; }
+  @keyframes draw-policy { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
+.qai-atlas .qai-atlas-exp-list article,
+.qai-atlas .qai-atlas-decision { background: var(--diagram-wash); border-color: var(--diagram-line); }
+.qai-atlas .qai-atlas-decision strong { color: var(--diagram-rust); }
+.qai-atlas .qai-atlas-soma { background: var(--diagram-rose); border: 1px solid var(--diagram-rust); box-shadow: none; }
+.qai-atlas .qai-atlas-neuron i { background: #b86e61; width: min(135px, 56%); }
+.qai-atlas .qai-atlas-neuron b { color: var(--diagram-muted); font: italic 14px/1.35 var(--diagram-serif); }
+.qai-atlas .qai-atlas-microtubule { transform: none; grid-template-columns: repeat(6, minmax(0, 32px)); }
+.qai-atlas .qai-atlas-microtubule span { width: 100%; height: auto; aspect-ratio: 1; background: var(--diagram-slate); border-color: var(--diagram-blue); }
+.qai-atlas .qai-atlas-microtubule span[data-alt="1"] { background: var(--diagram-gold); border-color: #866b3c; }
+.qai-atlas .qai-atlas-microtubule path { stroke: var(--diagram-rust); filter: none; }
+.qai-atlas .qai-atlas-orch-labels p,
+.qai-atlas .qai-atlas-cycle { border-color: var(--diagram-line); }
+.qai-atlas .qai-atlas-cycle span { color: var(--diagram-ink); }
+.qai-atlas .qai-atlas-cycle i { color: var(--diagram-rust); }
