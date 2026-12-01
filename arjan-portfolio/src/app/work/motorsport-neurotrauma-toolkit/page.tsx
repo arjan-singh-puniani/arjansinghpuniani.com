@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { evidenceReviewed, handoffFields, sources } from "@/content/neurotrauma";
 import { MotionDrawing } from "./Drawings";
-import { BrainPlate, CockpitPlate, CockpitImage } from "./IllustrationPlates";
-import { HandoffWorkbench } from "./HandoffWorkbench";
+import { BrainPlate, CockpitPlate } from "./IllustrationPlates";
+import { MotorcycleStudy } from "./MotorcycleStudy";
 import { IncidentExplorer, PrintHandoff } from "./IncidentExplorer";
 import { Cite } from "./Cite";
 import styles from "./neurotrauma.module.css";
 
 export const metadata: Metadata = {
   title: "From Impact to Informed Care · Motorsport Neurotrauma",
-  description: "Build a source-tagged medical handoff from a fictional motorsport incident. Arjan Singh Puniani’s independent F1-focused study connects crash evidence, neurological observations and uncertainty.",
+  description: "Explore an editable motorcycle, capture the visible changes and preserve sources and unknowns in a fictional medical handoff. An independent project by Arjan Singh Puniani, with F1 reference research.",
   alternates: { canonical: "/work/motorsport-neurotrauma-toolkit" },
 };
 
@@ -18,38 +18,22 @@ export default function MotorsportNeurotraumaToolkit() {
   return <div className={styles.page}>
     <header className={styles.hero}>
       <div className={styles.wrap}>
-        <div className={styles.projectMasthead}><Link href="/work">Selected work</Link><span>Independent · F1 research</span></div>
-        <div className={styles.heroGrid}>
-          <div className={styles.heroCopy}>
-            <h1>Mechanism to<br/><em>Medical Center.</em></h1>
-            <p className={styles.heroDescription}>What should a medical team know after a crash—and how certain is each statement?</p>
-            <p className={styles.heroPurpose}>An interactive F1 handoff study by Arjan Singh Puniani.</p>
-            <div className={styles.actions}><a className={styles.primaryButton} href="#case">Build the handoff <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a className={styles.heroSourceLink} href="#incident">Explore the incident</a></div>
-            <p className={styles.heroAuthorship}>Research, information design & development<br/><strong>Arjan Singh Puniani</strong></p>
-          </div>
-          <figure className={styles.heroFigure}>
-            <div className={styles.heroCutaway} data-hero-illustration><CockpitImage hero/>
-            <div className={styles.heroObservation}><span>Fictional case M01 · first contact</span><strong>Headache reported.<br/>Examination pending.</strong><p>One observation. Its source. Its limits.</p></div></div>
-            <figcaption>Illustrative driver-protection cutaway. No injury is depicted. <Cite id="fhr"/></figcaption>
-          </figure>
+        <div className={styles.studyOpening}>
+          <h1>Mechanism to<br/><em>Medical Center.</em></h1>
+          <div><p>Deform the motorcycle. Capture the visible changes, keep rider reports separate, and carry uncertainty into a fictional medical handoff.</p><p className={styles.studyByline}>Research, information design & development · Arjan Singh Puniani</p></div>
         </div>
         <div className={styles.heroFooter}><span>Educational communication prototype · not clinically validated</span><a href="#contribution">My role & project history</a><a href="#methods">Evidence & limitations</a></div>
       </div>
     </header>
 
-    <nav className={styles.sectionNav} aria-label="Project sections"><div className={styles.wrap}><a href="#case">Build a handoff</a><a href="#incident">Explore the mechanism</a><a href="#protection">Protection</a><a href="#information">Information gap</a><a href="#handoff">Printable worksheet</a><a href="#methods">Sources</a></div></nav>
+    <section id="case" className={styles.motorcycleSection} aria-label="Motorcycle contact and handoff study"><MotorcycleStudy/></section>
 
-    <section id="case" className={`${styles.section} ${styles.caseSection}`} aria-labelledby="case-heading">
-      <div className={styles.wrap}>
-        <div className={styles.sectionHeading}><div><h2 id="case-heading">What would you tell<br/>the medical team?</h2></div><p>A driver reports a headache after barrier contact. Inspect four fictional source accounts, choose wording that preserves the evidence, and watch the handoff take shape.</p></div>
-        <HandoffWorkbench/>
-      </div>
-    </section>
+    <nav className={styles.sectionNav} aria-label="Project sections"><div className={styles.wrap}><a href="#case">Motorcycle study</a><a href="#incident">F1 reference study</a><a href="#protection">Protection</a><a href="#information">Information gap</a><a href="#handoff">F1 reference worksheet</a><a href="#methods">Sources</a></div></nav>
 
     <section className={`${styles.section} ${styles.introduction}`} aria-labelledby="project-question">
       <div className={`${styles.wrap} ${styles.introGrid}`}>
         <div><h2 id="project-question">What survives<br/>the handoff?</h2></div>
-        <div><p className={styles.lead}>Between an impact and a receiving medical team, information changes hands. Its source, timing and uncertainty need to travel with it.</p><p>I designed a pilot intake card and draft disposition flow for grassroots and regional four-wheeled motorsport. This interactive overview extends that documentation question into an F1 research context, for medical teams, safety engineers and potential collaborators.</p><p className={styles.boundary}>Educational communication design. Not a diagnostic instrument, approved event form or tool for determining fitness to race.</p><a className={styles.secondaryButton} href="/motorcycle-mechanism-lab/index.html">Inspect the motorcycle assembly study <span aria-hidden="true">↗</span></a></div>
+        <div><p className={styles.lead}>Between an impact and a receiving medical team, information changes hands. Its source, timing and uncertainty need to travel with it.</p><p>I designed a pilot intake card and draft disposition flow for grassroots and regional four-wheeled motorsport. The motorcycle study makes scene provenance tangible; it is not a motorcycle clinical pathway. The reference sections below extend the original documentation question into an F1 research context, for medical teams, safety engineers and potential collaborators.</p><p className={styles.boundary}>Educational communication design. Not a diagnostic instrument, approved event form or tool for determining fitness to race.</p><a className={styles.secondaryButton} href="/motorcycle-mechanism-lab/index.html">Inspect the motorcycle assembly study <span aria-hidden="true">↗</span></a></div>
       </div>
     </section>
 
@@ -107,7 +91,7 @@ export default function MotorsportNeurotraumaToolkit() {
 
     <section id="handoff" className={`${styles.section} ${styles.handoffSection}`} aria-labelledby="handoff-heading">
       <div className={styles.wrap}>
-        <div className={styles.sectionHeading}><div><h2 id="handoff-heading">Carry the uncertainty<br/>forward.</h2></div><div><p>A populated demonstration of the information structure. Open any field to inspect why it exists. Nothing here collects or stores patient information.</p><PrintHandoff/></div></div>
+        <div className={styles.sectionHeading}><div><h2 id="handoff-heading">F1 reference:<br/>a complete handoff.</h2></div><div><p>A populated demonstration of the information structure. Open any field to inspect why it exists. Nothing here collects or stores patient information.</p><PrintHandoff/></div></div>
         <div className={styles.handoffPaper}>
           <div className={styles.paperHeader}><div><h3>Incident → medical handoff</h3><p>Mechanism-to-Medical Center</p></div><span>Fictional case<br/><strong>M01</strong></span></div>
           <p className={styles.paperBoundary}>EDUCATIONAL PROTOTYPE · FICTIONAL EXAMPLE · NOT AN APPROVED CLINICAL FORM</p>
@@ -115,7 +99,7 @@ export default function MotorsportNeurotraumaToolkit() {
           <div className={styles.paperStatus}><strong>Assessment pending.<br/>Receipt not confirmed.</strong><p>No diagnosis, treatment instruction, transport decision or fitness determination is supplied. Use event medical services and local emergency procedures for actual care.</p></div>
           <div className={styles.printSources}><p>Designed by Arjan Singh Puniani · Independent communication prototype · Original evidence review {evidenceReviewed}; handoff update 30 November 2026.</p><p>Sources and field rationale: arjansinghpuniani.com/work/motorsport-neurotrauma-toolkit#methods</p><p>Core references: FIA Appendix H (2026), Art. 2.8; Appendix L (2026), Ch. II 2.2; FIA concussion leaflet (2024); Amsterdam consensus (2023), doi:10.1136/bjsports-2023-106898; AHRQ TeamSTEPPS Tool: Handoff (May 2023).</p></div>
         </div>
-        <p className={styles.handoffCaption}>The complete M01 reference record, also used by the source-wording exercise above. This is a new educational reconstruction of the original pilot’s information architecture. It does not reproduce or approve the Version 0.2 disposition algorithm. No real incident or patient record is used.</p>
+        <p className={styles.handoffCaption}>The complete fictional F1 reference record M01, separate from the motorcycle scene capture above. This is a new educational reconstruction of the original pilot’s information architecture. It does not reproduce or approve the Version 0.2 disposition algorithm. No real incident or patient record is used.</p>
       </div>
     </section>
 
@@ -125,7 +109,7 @@ export default function MotorsportNeurotraumaToolkit() {
         <div className={styles.projectRecord}>
           <article><span>Original work · Version 0.2</span><h3>A pilot card and draft flow</h3><p>I designed and wrote a four-domain intake structure and companion disposition draft for grassroots and regional four-wheeled racing. The repository’s content audit records the original PDFs and their scope.</p></article>
           <article><span>March 2026 · Documented critique</span><h3>Questions that changed the presentation</h3><p>I received physician and safety-professional review through the International Council of Motorsport Sciences and revised crash and extrication criteria. The original critique also covered terminology, responder roles, observation reliability, workflow location and series rules. This overview makes sources, unknowns and decision responsibilities explicit.</p></article>
-          <article><span>This iteration · Interactive overview</span><h3>Make the reasoning inspectable</h3><p>I translated that architecture into a source-wording exercise, a fictional incident explorer, annotated illustrations, a printable handoff and a dated claim-to-source ledger. The exercise makes four communication errors inspectable: inferring diagnosis from mechanism, replacing observations with diagnosis, treating unwitnessed events as absent, and confusing a request with an accepted handoff. These are authored communication choices, not tested improvements in patient outcomes.</p></article>
+          <article><span>This iteration · Interactive overview</span><h3>Make the reasoning inspectable</h3><p>I translated that architecture into an interactive motorcycle contact study, a scene capture linked to a fictional handoff, an F1 reference explorer, annotated illustrations and a dated claim-to-source ledger. The motorcycle interaction separates a visible machine observation from a rider report and a clinical finding; source, capture time and unresolved information travel with its record. These are authored communication choices, not tested improvements in patient outcomes.</p></article>
           <article><span>Current status · Unvalidated</span><h3>A research and discussion prototype</h3><p>No clinical validation, operational adoption, FIA/F1 affiliation or deployment into medical care is established. F1 is this overview’s research focus; the original pilot was not an F1 project.</p></article>
         </div>
       </div>
@@ -134,10 +118,10 @@ export default function MotorsportNeurotraumaToolkit() {
 
     <section id="methods" className={`${styles.section} ${styles.methods}`} aria-labelledby="methods-heading">
       <div className={styles.wrap}>
-        <div className={styles.sectionHeading}><div><h2 id="methods-heading">Follow every claim<br/>back to its source.</h2></div><p>Original evidence review: {evidenceReviewed}. Source-wording exercise and handoff guidance reviewed 30 November 2026. Regulations describe requirements; guidance explains practice; research describes evidence; the interface and handoff are my design interpretation.</p></div>
+        <div className={styles.sectionHeading}><div><h2 id="methods-heading">Follow every claim<br/>back to its source.</h2></div><p>Original evidence review: {evidenceReviewed}. Motorcycle scene-to-handoff design and general handoff guidance reviewed 30 November 2026. Regulations describe requirements; guidance explains practice; research describes evidence; the interface and handoff are my design interpretation.</p></div>
         <div className={styles.methodsIntro}><p><strong>Season matters.</strong> This overview cites 2026 F1 Sporting Issue 09 and Technical Issue 21. The newly published 2027 medical guidance is listed for transparency, not applied as a 2026 incident protocol. Regulations and guidance can change. The 3D vehicle is a 2023 RB19 artist reconstruction, not a 2026 chassis reference.</p><p><strong>Scope matters.</strong> No telemetry, incident video, patient data or tissue model was supplied. There is no injury probability, clinical scoring, emergency triage algorithm or return-to-race timetable. The fictional sequence is not a timing standard.</p></div>
         <div className={styles.sourceLedger}>{Object.entries(sources).map(([id, source])=><details id={`source-${id}`} key={id}><summary><span className={styles.sourceKind}>{source.kind}</span><span className={styles.sourceTitle}>{source.title}<small>{source.date}</small></span><span className={styles.expandLabel} aria-hidden="true">＋</span></summary><div className={styles.sourceBody}><p><strong>Claim / design decision</strong>{source.claim}</p><p><strong>What the source supports</strong>{source.supports}</p><p><strong>Applicability & limits</strong>{source.limits}</p><p><strong>Locator</strong>{source.locator}</p><p><strong>Appears in</strong>{source.where}</p><a href={source.url}>Read the original source</a></div></details>)}</div>
-        <details className={styles.provenance}><summary>Project provenance & what could be verified</summary><div><p>The repository’s <a href="https://github.com/arjan-singh-puniani/arjansinghpuniani.com/blob/main/arjan-portfolio/CONTENT_AUDIT.md">content audit</a> records “Mechanism to Medical Center Crash and Concussion Card.pdf,” “Red Flag and Dispo Algorithm.pdf” and private March 2026 review correspondence. It documents the pilot’s four domains, original grassroots/regional scope and critique.</p><p>The original PDFs are not available as public downloads in this checkout. Their contents and correspondence have not been independently re-reviewed for this iteration; no private correspondence or reviewer identities are reproduced. The new fictional handoff is a reconstruction, not the historical PDF.</p><p>The brain and cockpit plates were produced with image-generation tools and authored annotations; gross relationships were checked against the linked references. Their production prompts remain in the repository. The vehicle is Redgrund’s credited RB19 reconstruction, shared under CC BY 4.0 and hosted by Sketchfab. The source-wording exercise and vehicle fallback use a static render of that model with a closer camera and a navy background. Livery marks identify the depicted car; no team, FIA or F1 affiliation is implied. Labels, comparison prompts and motion components are authored in code. The artwork does not establish individual anatomy, exact equipment geometry, installation compliance, tissue loading or protective performance.</p><p>The next research step is to evaluate field definitions, responder roles, comprehension and handoff completeness with qualified motorsport medical and safety professionals. Operational use would require separate clinical, regulatory, local-protocol and privacy review.</p></div></details>
+        <details className={styles.provenance}><summary>Project provenance & what could be verified</summary><div><p>The repository’s <a href="https://github.com/arjan-singh-puniani/arjansinghpuniani.com/blob/main/arjan-portfolio/CONTENT_AUDIT.md">content audit</a> records “Mechanism to Medical Center Crash and Concussion Card.pdf,” “Red Flag and Dispo Algorithm.pdf” and private March 2026 review correspondence. It documents the pilot’s four domains, original grassroots/regional scope and critique.</p><p>The original PDFs are not available as public downloads in this checkout. Their contents and correspondence have not been independently re-reviewed for this iteration; no private correspondence or reviewer identities are reproduced. The new fictional handoff is a reconstruction, not the historical PDF.</p><p>The brain and cockpit plates were produced with image-generation tools and authored annotations; gross relationships were checked against the linked references. Their production prompts remain in the repository. The vehicle is Redgrund’s credited RB19 reconstruction, shared under CC BY 4.0 and hosted by Sketchfab. The F1 vehicle fallback uses a static render of that model with a closer camera and a navy background. Livery marks identify the depicted car; no team, FIA or F1 affiliation is implied. Labels, comparison prompts and motion components are authored in code. The artwork does not establish individual anatomy, exact equipment geometry, installation compliance, tissue loading or protective performance.</p><p>The next research step is to evaluate field definitions, responder roles, comprehension and handoff completeness with qualified motorsport medical and safety professionals. Operational use would require separate clinical, regulatory, local-protocol and privacy review.</p></div></details>
       </div>
     </section>
   </div>;

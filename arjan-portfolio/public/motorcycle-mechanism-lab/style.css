@@ -778,3 +778,112 @@ select {
     scroll-behavior: auto!important;
   }
 }
+
+/* The same local scene is embedded in the portfolio and available full screen. */
+@font-face { font-family: "Mechanism Sans"; src: url("/replisome/fonts/dm-sans-400.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Mechanism Sans"; src: url("/replisome/fonts/dm-sans-700.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+body { font-family: "Mechanism Sans",Arial,sans-serif; }
+h1,h2,h3 { letter-spacing: -.03em; }
+::selection { background: #bce4db; color: #08131b; }
+html { scrollbar-color: #517f82 #08131b; }
+:focus-visible { outline: 3px solid #ffb081; outline-offset: 4px; }
+html[data-embedded="true"] .masthead, html[data-embedded="true"] .titlebar, html[data-embedded="true"] .method { display: none; }
+html[data-embedded="true"] .dashboard { border-top: 0; }
+html[data-embedded="true"] .scene { height: 620px; }
+.scene canvas { touch-action: none; }
+.inspector-heading > span { font-size: 12px; color: var(--muted); }
+.inspector .intro { font-size: 13px; margin-block: 12px 18px; }
+.part-description { font-size: 12px; line-height: 1.65; }
+.assembly-tools { margin-top: 16px; border-block: 1px solid var(--line); }
+.assembly-tools summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--cyan); font-size: 12px; }
+.assembly-tools summary::before { content: "+"; margin-right: 12px; font-size: 18px; }
+.assembly-tools[open] summary::before { content: "−"; }
+.part-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.part-actions button { font-size: 12px; padding-inline: 8px; }
+.observation-preview { border-top: 1px solid #3d666e; padding-top: 20px; margin-top: 16px; }
+.observation-preview h3 { margin: 0; font-size: 16px; font-weight: 400; }
+.observation-preview p { font-size: 12px; line-height: 1.65; color: var(--muted); }
+#capture-scene { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #bce4db; color: #0c2d34; border-color: #bce4db; font-weight: 700; min-height: 48px; font-size: 13px; }
+#capture-scene:hover:enabled { background: #d5f3eb; }
+#capture-state[data-stale="true"] { color: #ffb081; }
+.medical-record { display: grid; grid-template-columns: .75fr 1.25fr; gap: 70px; max-width: 1320px; margin: auto; padding: 70px 40px; scroll-margin-top: 24px; }
+.medical-intro h2 { font-size: clamp(30px,3.3vw,48px); font-weight: 400; line-height: 1.12; }
+.medical-intro p { font-size: 16px; line-height: 1.75; color: #b6cbd1; margin: 24px 0; }
+.medical-intro p:last-child { font-size: 12px; }
+.medical-intro .prototype-label { color: #ffb081; font-size: 12px; }
+.handoff-paper { color: #15343e; background: #f2f5f0; padding: 30px; }
+.handoff-heading { display: flex; justify-content: space-between; gap: 18px; align-items: start; border-bottom: 1px solid #abc3bd; padding-bottom: 18px; }
+.handoff-heading h3 { font-size: 23px; margin: 0; line-height: 1.25; font-weight: 400; }
+.handoff-heading > span { font-size: 11px; color: #4b676c; max-width: 90px; text-align: right; }
+#capture-image { width: 100%; max-height: 250px; object-fit: contain; background: #08131b; display: block; margin-top: 20px; }
+#capture-image[hidden] { display: none; }
+#capture-time { font-size: 12px; line-height: 1.6; color: #48636a; }
+.handoff-paper dl { margin: 0; }
+.handoff-paper dl > div { padding: 18px 0; border-top: 1px solid #b8ccc6; }
+.handoff-paper dt { font-size: 12px; font-weight: 700; color: #1d6256; margin-bottom: 8px; }
+.handoff-paper dd { font-size: 14px; line-height: 1.65; margin: 0; }
+.handoff-paper dd p { margin: 10px 0; }
+.handoff-paper small { font-size: 12px; color: #4b686e; }
+.report-control { display: flex; align-items: start; gap: 10px; cursor: pointer; font-size: 13px; }
+.report-control input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: #1b6658; flex-shrink: 0; }
+.handoff-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.handoff-actions button { color: #194d44; border-color: #689b8e; font-size: 13px; }
+.handoff-actions button:hover:enabled { background: #d7e9e0; }
+.handoff-actions button:disabled { color: #64756c; border-color: #adbeb5; }
+.handoff-paper :focus-visible { outline-color: #006f62; }
+#handoff-status { font-size: 12px; color: #45636a; line-height: 1.6; }
+.provenance-record { border-top: 1px solid #b8ccc6; margin-top: 20px; padding-top: 12px; }
+.provenance-record summary { cursor: pointer; font-size: 12px; padding-block: 8px; }
+.provenance-record pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; line-height: 1.6; max-height: 260px; overflow: auto; }
+#handoff-text { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.65 "Mechanism Sans",sans-serif; }
+.handoff-boundary, .print-credit { font-size: 11px; line-height: 1.7; color: #4b6265; margin-top: 18px; }
+@media(max-width: 1000px) { .medical-record { gap: 32px; padding-inline: 28px; } }
+@media(max-width: 760px) {
+  html[data-embedded="true"] .scene { height: 420px; }
+  .medical-record { grid-template-columns: 1fr; gap: 24px; padding: 42px 20px; }
+  .medical-intro p { margin: 18px 0; font-size: 14px; }
+  .handoff-paper { padding: 24px 20px; }
+  .medical-intro h2 { font-size: 33px; }
+  .handoff-heading h3 { font-size: 23px; }
+  .handoff-heading { display: block; }
+  .handoff-heading > span { display: block; margin-top: 8px; text-align: left; max-width: none; }
+  .scene-bottom { bottom: 16px; }
+  html[data-embedded="true"] .credits { padding: 20px; }
+}
+@media(max-width: 350px) { html[data-embedded="true"] .scene { height: 390px; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  :root, body { background: #fff; color: #111; }
+  .masthead, .titlebar, .dashboard, .method, .credits, .skip, .medical-intro, .handoff-actions, .provenance-record, #handoff-status, #handoff-text { display: none !important; }
+  .medical-record { display: block; padding: 0; max-width: none; }
+  .handoff-paper { padding: 0; background: white; }
+  .handoff-heading { padding-bottom: 8px; }
+  .handoff-heading h3 { font-size: 18pt; }
+  .handoff-heading > span { max-width: none; font-size: 8pt; }
+  #capture-image { max-height: 38mm; margin-top: 10px; }
+  #capture-time, .handoff-boundary, .print-credit { font-size: 7pt; margin-block: 7px; }
+  .handoff-paper dl > div { padding-block: 9px; break-inside: avoid; }
+  .handoff-paper dt { font-size: 8pt; margin-bottom: 5px; }
+  .handoff-paper dd { font-size: 9pt; line-height: 1.45; }
+  .report-control { display: none; }
+  .handoff-paper dd p { margin: 0 0 5px; }
+  .handoff-paper small { font-size: 7pt; }
+}
+
+#try-contact { background: #bce4db; color: #0c2d34; border-color: #bce4db; font-size: 13px; font-weight: 700; margin-top: 8px; }
+.scene-bottom > div:first-child { pointer-events: auto; }
+html[data-embedded="true"] .scene-heading { padding-top: 0; }
+
+.scene-bottom { position: static; display: flex; flex-direction: row; justify-content: space-between; align-items: end; gap: 20px; padding: 16px 24px; border-top: 1px solid var(--line); }
+.scene-bottom p { max-width: 530px; margin: 0; padding: 0; font-size: 12px; line-height: 1.6; background: none; }
+.scene-bottom > div:first-child { flex: 1; }
+#capture-image { max-height: none; height: auto; }
+@media(max-width: 760px) { .scene-bottom { padding: 14px 18px; flex-wrap: wrap; gap: 12px; } .scene-bottom > div:first-child { flex-basis: 100%; } .views { width: 100%; } .views button { flex: 1; } }
+@media print { #capture-image { max-height: 38mm; } }
+
+.quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#try-contact { margin-top: 0; }
+#capture-quick { color: #bce4db; border-color: #729d99; font-size: 13px; }
+
+.handoff-paper { color-scheme: light; }
+@media print { :root { color-scheme: light; } html, body { background: #fff !important; color: #111 !important; } }

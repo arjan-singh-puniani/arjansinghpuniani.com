@@ -30,7 +30,7 @@ export function classifyAssembly(name, ancestors, material) {
   if (/SUS REAR/.test(path)) return "swingarm";
   if (/EXHAUST/.test(mesh+surface)) return "exhaust";
   if (/HANDLEBAR|BARPAD/.test(mesh)) return "cockpit";
-  if (/FORK/.test(mesh) || /FRONT SUS|FRONT STEER/.test(path)) return "fork";
+  if (/^FORK/.test(mesh) || /FRONT SUS|FRONT STEER/.test(path)) return "fork";
   if (/RADIATOR/.test(mesh)) return "radiator";
   if (/FRAME|BASH GAURD|MUD GUARD|AIRBOX/.test(mesh)) return "frame";
   return "engine";
@@ -57,4 +57,29 @@ export function stepMotion(position, velocity, seconds) {
   const dt = clamp(seconds,0,1/30);
   const nextVelocity = [velocity[0],velocity[1] - 9.81 * dt,velocity[2]];
   return { position: position.map((value,index) => value + nextVelocity[index] * dt), velocity: nextVelocity };
+}
+
+export function responseFor(id) {
+  if (["front-fender","front-plate","shrouds","rear-body"].includes(id)) return { kind: "panel", name: "Panel fold", description: "panel visibly folded; the opposite end is held in this illustration", depth: .23, radius: .45 };
+  if (id === "fork" || id === "swingarm") return { kind: "beam", name: "Anchored bend", description: "assembly visibly bent, with connected parts following its displaced end", depth: .19, radius: .4 };
+  if (id.includes("wheel")) return { kind: "wheel", name: "Local wheel flattening", description: "wheel surfaces locally flattened; actual wheel condition is not established", depth: .075, radius: .25 };
+  if (id === "seat") return { kind: "local", name: "Local compression", description: "seat surface locally compressed in the model", depth: .09, radius: .28 };
+  if (id === "radiator") return { kind: "local", name: "Local crush", description: "radiator surface locally displaced in the model", depth: .1, radius: .3 };
+  if (["cockpit","exhaust"].includes(id)) return { kind: "panel", name: "Held-end bend", description: "surface visibly bent around an authored held region", depth: .12, radius: .28 };
+  return { kind: "rigid", name: "Rigid reference", description: "contact marked; internal or structural failure is not modelled", depth: 0, radius: .3 };
+}
+
+// Authored shape fields, not material laws. Anchors and depth are display choices.
+export function responseWeight(point, center, profile, axis, anchor, span) {
+  if (profile.kind === "rigid") return 0;
+  if (profile.kind === "beam") {
+    const t = clamp((anchor - point[axis]) / Math.max(span,.001),0,1);
+    return t * t;
+  }
+  if (profile.kind === "panel") {
+    const t = clamp(Math.abs(point[axis] - anchor) / Math.max(span,.001),0,1);
+    const crossDistance = Math.hypot(...point.map((value,i) => i === axis ? 0 : value - center[i]));
+    return t * t * dentWeight(crossDistance,profile.radius);
+  }
+  return dentWeight(Math.hypot(...point.map((value,i) => value - center[i])),profile.radius);
 }

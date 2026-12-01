@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Motorcycle Mechanism Lab · Arjan Singh Puniani</title>
-  <meta name="description" content="A hands-on motorcycle assembly study by Arjan Singh Puniani. Rotate a detailed Honda CRF450 reconstruction, pull components apart, sculpt dents and inspect the action record.">
+  <meta name="description" content="An interactive motorcycle contact study by Arjan Singh Puniani. Deform connected assemblies, capture visible changes and preserve source, time and unknowns in a fictional medical handoff.">
   <meta name="theme-color" content="#08131b">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://arjansinghpuniani.com/motorcycle-mechanism-lab/index.html">
   <meta property="og:title" content="Motorcycle Mechanism Lab · Arjan Singh Puniani">
-  <meta property="og:description" content="Pull. Deform. Separate. A hands-on component study for Mechanism-to-Medical Center.">
+  <meta property="og:description" content="Deform the machine. Capture the observation. Preserve the unknowns in an educational handoff.">
   <meta property="og:type" content="website"><meta property="og:image" content="https://arjansinghpuniani.com/motorcycle-mechanism-lab/preview.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="./style.css">
@@ -18,10 +18,10 @@
   <a class="skip" href="#controls">Skip to assembly controls</a>
   <header class="masthead">
     <a class="wordmark" href="/"><span>ASP</span><strong>Arjan Singh Puniani</strong></a>
-    <a class="back" href="/work/motorsport-neurotrauma-toolkit#case">Build the medical handoff <span aria-hidden="true">↗</span></a>
+    <a class="back" href="/work/motorsport-neurotrauma-toolkit#methods">Project, methods & sources <span aria-hidden="true">↗</span></a>
   </header>
   <main>
-    <div class="titlebar"><div><h1>Explore the mechanism.</h1></div><p class="vehicle">Honda CRF450 <span>2022 artist reconstruction · illustrative mechanics</span></p></div>
+    <div class="titlebar"><div><h1>From contact to handoff.</h1></div><p class="vehicle">Honda CRF450 <span>2022 artist reconstruction · uncalibrated geometry study</span></p></div>
     <div class="dashboard">
       <section class="viewer" aria-label="Interactive motorcycle assembly">
         <div class="scene" id="scene" data-ready="false">
@@ -30,33 +30,56 @@
           <div class="mode-tools" role="group" aria-label="Interaction mode">
             <button type="button" data-mode="orbit" aria-pressed="true" disabled><span aria-hidden="true">◎</span>Orbit</button>
             <button type="button" data-mode="pull" aria-pressed="false" disabled><span aria-hidden="true">↗</span>Pull apart</button>
-            <button type="button" data-mode="dent" aria-pressed="false" disabled><span aria-hidden="true">⌁</span>Dent</button>
+            <button type="button" data-mode="dent" aria-pressed="false" disabled><span aria-hidden="true">⌁</span>Deform</button>
           </div>
-          <div class="scene-bottom"><p id="gesture-help">Drag to orbit. Pinch or scroll to inspect.</p><div class="views" role="group" aria-label="Camera views"><button type="button" data-view="three-quarter" disabled>3/4</button><button type="button" data-view="side" disabled>Side</button><button type="button" data-view="cockpit" disabled>Controls</button><button type="button" id="fit-view" disabled>Fit all</button></div></div>
           <p class="load-status" id="load-status" role="status" hidden>Loading the motorcycle…</p>
           <noscript><p class="no-script">The assembly view needs JavaScript and WebGL. The model preview, source and methods below remain available.</p></noscript>
         </div>
+          <div class="scene-bottom"><div><p id="gesture-help">Drag to orbit. Pinch or scroll to inspect.</p><div class="quick-actions"><button type="button" id="try-contact" disabled>Try a front contact</button><button type="button" id="capture-quick" disabled>Capture for handoff</button></div></div><div class="views" role="group" aria-label="Camera views"><button type="button" data-view="three-quarter" disabled>3/4</button><button type="button" data-view="side" disabled>Side</button><button type="button" data-view="cockpit" disabled>Controls</button><button type="button" id="fit-view" disabled>Fit all</button></div></div>
         <div class="separation"><label for="explode"><span>Assembly separation</span><output aria-hidden="true" id="explode-value" for="explode">0%</output></label><input type="range" id="explode" min="0" max="100" value="0" disabled><div class="range-ends"><span>Assembled</span><span>Exploded study</span></div></div>
         <p class="scene-boundary">Gesture travel controls model edits. It does not measure physical force or a real component’s failure load.</p>
       </section>
       <aside class="inspector" id="controls" aria-labelledby="inspector-title" tabindex="-1">
-        <div class="inspector-heading"><p class="eyebrow">Component inspector</p><span class="indicator" aria-hidden="true"></span></div>
-        <h2 id="inspector-title">Choose a connection.</h2>
-        <p class="intro">Pick an assembly on the bike or use the selector. The smaller pieces travel with their parent until released.</p>
+        <div class="inspector-heading"><span>Contact → observation → handoff</span></div>
+        <h2 id="inspector-title">Edit the machine.</h2>
+        <p class="intro">Drag on a surface in Deform mode, or use these controls.</p>
         <label class="field-label" for="part-select">Selected assembly</label><select id="part-select" disabled><option>Loading assemblies…</option></select>
-        <div class="state-row"><span>Connection</span><strong id="connection-state">Waiting</strong></div>
-        <div class="state-row"><span>Edited surfaces</span><strong id="edited-count">0</strong></div>
-        <p class="part-description" id="part-description">Named surfaces are grouped for this interaction; this is not a service disassembly procedure.</p>
-        <div class="edit-control"><label for="pull"><span>Pull selected assembly</span><output aria-hidden="true" id="pull-value" for="pull">0%</output></label><input type="range" id="pull" min="0" max="100" value="0" disabled><p>Keyboard alternative to grabbing. At the end of the travel, the visual connection releases.</p></div>
-        <div class="edit-control"><label for="dent"><span>Local deformation</span><output aria-hidden="true" id="dent-value" for="dent">0%</output></label><input type="range" id="dent" min="0" max="100" value="0" disabled><p>Use the slider for a centered dent, or choose Dent and drag directly on a surface.</p></div>
-        <div class="part-actions"><button type="button" id="detach" disabled>Release connection <span aria-hidden="true">↗</span></button><button type="button" id="repair" disabled>Restore assembly</button></div>
+        <div class="state-row"><span>Shape response</span><strong id="response-name">Waiting</strong></div><span id="edited-count" hidden>0</span>
+        <div class="edit-control"><label for="dent"><span>Deformation setting</span><output aria-hidden="true" id="dent-value" for="dent">0%</output></label><input type="range" id="dent" min="0" max="100" value="0" disabled><p id="response-description">One contact at a time. No physical force is measured.</p></div>
+        <div class="observation-preview"><h3>Machine observation</h3><p id="live-observations">Original artist reconstruction; no edits captured.</p><button type="button" id="capture-scene" disabled>Capture scene for handoff <span aria-hidden="true">→</span></button><p id="capture-state">Load the model to capture an observation.</p></div>
+        <details class="assembly-tools" id="assembly-tools"><summary>Pull apart & inspect connections</summary>
+          <p class="part-description" id="part-description">Named surfaces are grouped for this interaction; this is not a service disassembly procedure.</p>
+          <div class="state-row"><span>Connection</span><strong id="connection-state">Waiting</strong></div>
+          <div class="edit-control"><label for="pull"><span>Pull selected assembly</span><output aria-hidden="true" id="pull-value" for="pull">0%</output></label><input type="range" id="pull" min="0" max="100" value="0" disabled><p>At the end of the travel, the visual connection releases. This is not a measured failure threshold.</p></div>
+          <div class="part-actions"><button type="button" id="detach" disabled>Release connection</button><button type="button" id="repair" disabled>Restore assembly</button></div>
+        </details>
         <p class="interaction-status" id="interaction-status" role="status" aria-live="polite">Load the model to begin.</p>
-        <details class="record"><summary>Action record <span id="record-count">0</span></summary><ol id="action-log"><li>No edits recorded.</li></ol><button type="button" id="export-record" disabled>Download scene record ↓</button><p>The latest 100 model-edit actions stay in this tab. Nothing is transmitted or saved to a server.</p></details>
-        <button type="button" class="reset" id="reset" disabled>↺ Reassemble & reset all</button>
+        <details class="record"><summary>Action record <span id="record-count">0</span></summary><ol id="action-log"><li>No edits recorded.</li></ol><button type="button" id="export-record" disabled>Download scene record</button><p>The latest 100 actions stay in this tab. Nothing is transmitted or saved to a server.</p></details>
+        <button type="button" class="reset" id="reset" disabled>Reassemble & reset all</button>
       </aside>
     </div>
+    <section class="medical-record" id="medical-record" aria-labelledby="medical-heading">
+      <div class="medical-intro"><h2 id="medical-heading">The machine tells<br>part of the story.</h2><p>A scene observation can describe contact and visible change. A rider report is a separate source. Keep both, with their uncertainty, for the receiving medical team.</p><p class="prototype-label">Virtual scene · fictional rider example · educational prototype</p><p>General communication rationale: <a href="https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/handoff.html">AHRQ handoff guidance (May 2023)</a>. Symptom context: <a href="https://www.fia.com/sites/default/files/concussion_leaflet_12062024_1.pdf">FIA awareness leaflet (2024)</a>. Neither validates this design or supplies a motorcycle event protocol.</p></div>
+      <div class="handoff-paper">
+        <div class="handoff-heading"><h3>Mechanism → medical handoff</h3><span>Educational demonstration</span></div>
+        <div class="captured-scene"><img id="capture-image" hidden alt="Captured view of the visitor-edited virtual motorcycle. Not a real incident photograph."><p id="capture-time">No scene captured yet.</p></div>
+        <dl>
+          <div><dt>Machine / observation</dt><dd id="captured-observations">Capture an edited scene to preserve its visible changes.</dd></div>
+          <div><dt>Rider / separate report</dt><dd><label class="report-control"><input type="checkbox" id="rider-report" disabled>Include a fictional rider report</label><p id="rider-observation">Not supplied. Symptoms, head contact and loss of consciousness remain unknown.</p><small>Changing the deformation never changes this report.</small></dd></div>
+          <div><dt>Actions & receiving team</dt><dd>Only a browser scene capture is documented. Assessment, treatment, transport, named recipient and acceptance are not supplied.</dd></div>
+          <div><dt>Unknown / carry forward</dt><dd>Real incident sequence, speed, physical force, rider and head motion, protection condition, other injuries, examination, diagnosis and fitness to compete.</dd></div>
+        </dl>
+        <div class="handoff-actions"><button type="button" id="copy-handoff" disabled>Copy fictional handoff</button><button type="button" id="print-handoff" disabled>Print captured handoff</button></div>
+        <p id="handoff-status" role="status">Capture the scene to create the demonstration.</p>
+        <details class="provenance-record"><summary>Inspect capture source, time & coordinates</summary><pre id="capture-provenance">No capture yet.</pre></details>
+        <pre id="handoff-text" hidden></pre>
+        <p class="handoff-boundary">This is an educational communication prototype, not an approved clinical form. Surface deformation does not determine neurological injury, medical imaging findings or recovery time. No patient information is collected or sent.</p>
+        <p class="print-credit">Communication rationale: <a href="https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/handoff.html">AHRQ TeamSTEPPS Tool: Handoff (May 2023)</a>. Symptom context: <a href="https://www.fia.com/sites/default/files/concussion_leaflet_12062024_1.pdf">FIA concussion leaflet (2024)</a>; awareness only, not a motorcycle event protocol.</p>
+        <p class="print-credit">Model: Honda CRF450 reconstruction by Jacobdesigns · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Authored visual deformation, not manufacturer CAD. Methods and sources: arjansinghpuniani.com/motorcycle-mechanism-lab/MODEL.md</p>
+      </div>
+    </section>
     <section class="method" aria-labelledby="method-title">
-      <div><p class="eyebrow">From mechanism to information</p><h2 id="method-title">Capture what happened.<br>Keep the unknowns.</h2></div>
+      <div><h2 id="method-title">Capture what happened.<br>Keep the unknowns.</h2></div>
       <div><p>The action record preserves the selected assembly, contact point when available, edit type, sequence and time. Those are the information-design questions behind <a href="/work/motorsport-neurotrauma-toolkit#handoff">Mechanism-to-Medical Center</a>: what was observed, by whom, when, and what still needs establishing?</p><p>This first study concerns the machine. The deformations and release distances are authored visual behavior. There is no material solver, rider model, calibrated force sensor, injury prediction, medical imaging result or recovery estimate.</p></div>
     </section>
     <footer class="credits"><p>Model based on <a href="https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315">“(FREE) Honda CRF 450”</a> by <a href="https://sketchfab.com/Jacobdesigns">Jacobdesigns</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Textures optimized; pose captured for component editing. Artist reconstruction, not official Honda CAD. No affiliation or endorsement.</p><a href="./MODEL.md">Model, sources & limitations ↗</a></footer>

@@ -6,6 +6,8 @@ describe("motorcycle assembly mechanics",() => {
     expect(classifyAssembly("REAR RIM.001_RIMS_0","FRONT-STEER_02/FRONT-WHEEL-DEF_09","RIMS")).toBe("front-wheel");
     expect(classifyAssembly("REAR TIRE_TIRE_0","SUS-REAR_013/REAR-WHEEL-DEF_017","TIRE")).toBe("rear-wheel");
     expect(classifyAssembly("Spiral_Honda Red_0","SHOCK TOP_026","Honda_Red")).toBe("shock");
+    expect(classifyAssembly("Circle005_FORK_0","CENTER-OF-MASS_01","FORK")).toBe("engine");
+    expect(classifyAssembly("FORK_UPPERS_FORK_0","CENTER-OF-MASS_01","FORK")).toBe("fork");
   });
 
   it("preserves bodywork identities within the steering assembly",() => {

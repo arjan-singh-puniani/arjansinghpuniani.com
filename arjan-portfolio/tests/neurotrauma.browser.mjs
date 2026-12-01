@@ -12,6 +12,7 @@ const browser = await chromium.launch();
 try {
   for (const [width, height] of [[1440, 1000], [1024, 768], [768, 1024], [390, 844], [320, 740]]) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 500, reducedMotion: width === 1440 ? "no-preference" : "reduce" });
+    await context.route("**/motorcycle-mechanism-lab/model/**", request => request.abort());
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -19,16 +20,11 @@ try {
     assert.equal(response.status(), 200);
     assert.match(await page.title(), /From Impact to Informed Care/);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://arjansinghpuniani.com${route}`);
-    await page.locator("[data-hero-illustration] img").evaluate(img => img.decode());
-    if (width < 500) {
-      const action = await page.getByRole("link", { name: "Explore the incident", exact: true }).boundingBox();
-      const car = await page.locator("[data-hero-illustration]").boundingBox();
-      assert.ok(action.y + action.height <= height, `Incident action below the first screen at ${width}`);
-      assert.ok(car.y + car.height <= height, `Opening illustration below the first screen at ${width}`);
-      assert.ok(action.y < 430, `Mobile opening grew too tall at ${width}`);
-    }
+    const study = page.locator('iframe[title="Interactive motorcycle deformation and fictional medical handoff"]');
+    assert.ok(await study.isVisible());
+    assert.equal(await page.locator('#case input[type="radio"]').count(),0,"The main journey must not be a quiz");
     await page.screenshot({ path: `${out}/${width}-opening.png` });
-    await page.getByRole("link", { name: "Explore the incident", exact: true }).click();
+    await page.getByRole("link", { name: "F1 reference study", exact: true }).click();
     const names = ["Impact", "First report", "Medical review", "Handoff"];
     const directions = [
       { name: "Front-left", id: "front-left", question: /Which surfaces contacted first/, unknown: /actual approach angle/ },
@@ -89,7 +85,7 @@ try {
       }
     }
     const sources = page.locator('#methods [id^="source-"]');
-    assert.equal(await sources.count(), 18);
+    assert.equal(await sources.count(), 19);
     for (const detail of await sources.all()) {
       await detail.locator("summary").click();
       assert.ok(await detail.getAttribute("open") !== null);
@@ -127,7 +123,7 @@ try {
   assert.equal(await page.locator("#incident-transcript").getAttribute("open"), "");
   assert.match(await page.locator("#incident-transcript").innerText(), /receiving clinician has accepted/);
   assert.equal(await page.locator("#incident-transcript article").count(), 4);
-  for (const radio of await page.getByRole("radio").all()) assert.equal(await radio.isDisabled(), true);
+  for (const radio of await page.locator("#incident").getByRole("radio").all()) assert.equal(await radio.isDisabled(), true);
   await page.locator("#direction-transcript summary").click();
   assert.equal(await page.locator("#direction-transcript section").count(), 4);
   assert.match(await page.locator("#direction-transcript").innerText(), /rotation, rebound or a second contact/);
@@ -137,6 +133,7 @@ try {
   await noJS.close();
   const noImages = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   await noImages.route("**/_next/image**", route => route.abort());
+  await noImages.route("**/motorcycle-mechanism-lab/model/**", request => request.abort());
   const withoutImages = await noImages.newPage();
   await withoutImages.goto(`${base}${route}`, { waitUntil: "networkidle" });
   assert.match(await withoutImages.locator("#information").innerText(), /Corpus callosum/);
@@ -149,6 +146,7 @@ try {
   await noImages.close();
   const blockedViewer = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await blockedViewer.route("https://static.sketchfab.com/**", route => route.abort());
+  await blockedViewer.route("**/motorcycle-mechanism-lab/model/**", request => request.abort());
   const blocked = await blockedViewer.newPage();
   await blocked.goto(`${base}${route}`, { waitUntil: "networkidle" });
   await blocked.getByRole("button", { name: /Explore in 3D/ }).click();
