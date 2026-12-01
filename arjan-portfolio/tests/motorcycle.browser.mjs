@@ -11,6 +11,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: false, args
 const results = [];
 
 async function setRange(page,id,value) {
+  if (id === "pull" && !(await page.locator("#pull").isVisible())) await page.locator("#assembly-tools summary").click();
   await page.locator(`#${id}`).fill(String(value));
   await page.locator(`#${id}`).dispatchEvent("change");
 }
@@ -104,6 +105,7 @@ try {
     assert.ok(dented.edited > 0);
     assert.equal((await geometryState(page,"rear-body")).maxDifference,0,"Front and rear bodywork must remain independently editable");
     await atTop(page,`${out}/${width}-dented.png`);
+    if (!(await page.locator("#repair").isVisible())) await page.locator("#assembly-tools summary").click();
     await page.locator("#repair").click();
     assert.equal((await geometryState(page,"front-fender")).maxDifference,0);
 

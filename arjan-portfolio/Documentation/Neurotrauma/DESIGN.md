@@ -1,29 +1,27 @@
-# Neurotrauma overview — 30 November 2026
+# Motorcycle centerpiece — 30 November 2026
 
 ## Direction contract
 
-THESIS: Let visitors practice the project's communication problem. A four-account source-wording exercise leads; vehicle inspection supports it. No injury prediction is implied by a mechanical gesture.
+THESIS: Let the visitor manipulate the machine and follow an actual scene capture into the handoff. The prior wording quiz is removed.
 
-OWN-WORLD: Retain the portfolio's precise typography, fine dividers, navy, mineral green and pale blue-green surfaces. Use the detailed cockpit illustration at editorial scale and self-hosted DM Sans already in the repository, under its retained SIL OFL. Use warm paper for the evolving record. No telemetry decoration or metric tiles.
+OWN-WORLD: Keep the portfolio identity and detailed local Honda reconstruction. The motorcycle occupies a navy inspection surface; mineral-green controls select modes, an orange point marks contact, and the handoff uses a pale paper surface. UI text stays outside the vehicle's contact region. Reuse the existing SIL OFL DM Sans assets.
 
-STORY: Understand the author and question, assemble a fictional handoff, inspect the mechanism, then examine protection, anatomy, worksheet rationale, project history and evidence.
+STORY: Inspect, deform or pull a connected assembly; see the virtual observation; capture it with source/time; optionally add a separate fictional rider report; copy or print the record with unknowns intact.
 
-FIRST VIEWPORT: Project name on the left, a large cockpit cutaway on the right, with an explicitly fictional observation beside the driver. The handoff action precedes artwork on mobile. Authorship, status and evidence links remain direct.
+FIRST VIEWPORT: Compact project introduction above a full-width motorcycle workspace. Desktop pairs the large object with a concise inspector and capture action. Mobile keeps the object first and puts its tool tray beneath it. The same application works full screen.
 
-FORM: Experience for the overview; Operate for the source exercise. Code-led extension of the established palette and illustrations. seed: none (pinned): user asks for “a dashboard” and a meaningful connection to “mechanism-to-medical center”; the original brief specifies clinical communication, original diagrams and inspectable evidence.
+FORM: Experience for the scene; Operate for capture and handoff. seed: none (pinned): “make the motorcycle interaction the centerpiece with believable deformation and a clear connection to what information goes into the medical handoff.”
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-## Shipped design decisions
+## Implementation and boundaries
 
-- The four packet controls represent an actual sequence of source accounts, not arbitrary section numbers.
-- A revised answer removes its former statement. Unsupported wording is explained but never enters the copied record. The account count describes record completion, not clinical status.
-- Source timing is relative. No clock time, vehicle telemetry, examination result or recovery period is invented.
-- Completion never changes pending assessment or acknowledgement. AHRQ guidance supports the communication rationale, not an F1 clinical protocol.
-- Desktop shows packet and record side by side. Mobile stacks them, with a next-account action returning focus to the new account heading. All choices use native radio controls.
-- Reduced motion needs no substitute animation. No-JavaScript visitors can read the complete worksheet and native disclosure rationale.
-- The Red Bull model remains credited to Redgrund (CC BY 4.0). Existing cockpit/brain illustration provenance remains in the page and repository. No new raster art is introduced.
+Panel folds, held-region bends and wheel flattening have distinct authored shape fields. Connected children follow the bend at their attachment level. Rigid assemblies stay rigid. Single-contact editing avoids accumulating arbitrary mesh collapse; pulling/release remains separate. There is no material calibration, force sensor, fracture solver, rider loading or clinical inference.
 
-## Finish review
+Capture freezes real renderer output and provenance. Further edits make it stale; copying/printing require recapture. Rider information is a separate optional fictional report. The source ledger distinguishes motorcycle design, general handoff guidance and the retained F1-specific reference study. No data is transmitted or stored.
 
-First browser review found an overlapping mobile caption and excessive space before the source choices. Both were corrected; image resolution and source citation contrast were also refined. Final build and browser results are recorded under `../Validation/Neurotrauma/2026-11-30/`.
+Existing raster/model provenance remains in the application, source license, MODEL.md and provenance.json. No generated motorcycle replacement, third-party dependency or external model service is added.
+
+## Refinement and verification
+
+The first visual pass found text over the mobile bike and the handoff action below the inspector's useful area. Controls were moved beneath the object and capture brought forward. Geometry review found and corrected a rear component classified as front-fork geometry from a material-name suffix. Browser checks measure actual vertex changes, a fixed held region, connected-wheel displacement, rigid engine preservation, captured provenance and independent rider information. Final results are recorded under `../Validation/Neurotrauma/2026-11-30/motorcycle-centerpiece/`.

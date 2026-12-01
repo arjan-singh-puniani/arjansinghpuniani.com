@@ -8,7 +8,15 @@ export const sources = {
     locator: "How To Use a Handoff Effectively; acknowledgement, clarification and uncertainty",
     claim: "Preserve uncertainty and distinguish a sent request from acknowledged transfer of responsibility.",
     supports: "Describes transfer of information and responsibility, receiver acknowledgement, opportunities for questions, and communication of certainty, uncertainty and changes in condition.",
-    limits: "General healthcare teamwork guidance, not an FIA or F1 procedure. The four-packet exercise, wording choices and record are authored educational interpretations; no usability study or clinical benefit has been established.", where: "Source-wording exercise; recipient field; proposed evaluation",
+    limits: "General healthcare teamwork guidance, not an FIA or F1 procedure. The motorcycle capture, record fields and optional fictional rider report are authored educational interpretations; no usability study or clinical benefit has been established.", where: "Motorcycle scene-to-handoff study; recipient field; proposed evaluation",
+  },
+  motorcycle: {
+    label: "Motorcycle asset", kind: "3D asset & authored interaction", title: "Honda CRF450 · Jacobdesigns · CC BY 4.0", date: "Model published 20 March 2023 · asset provenance checked 19 November; interaction revised 30 November 2026",
+    url: "https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315",
+    locator: "Creator model page, retained model license and local MODEL.md/provenance.json",
+    claim: "The centerpiece uses a licensed artist reconstruction with component-specific visual deformation and source-tagged scene capture.",
+    supports: "The creator supplies the reconstructed motorcycle under CC BY 4.0. The local package preserves attribution and source-file hashes. Bends, held regions, local flattening and connection releases are authored in code.",
+    limits: "No manufacturer geometry, material calibration, collision reconstruction or rider loading model is supplied. Different shape responses are design choices, not verified material laws. A scene capture is not patient evidence and does not establish an injury. Motorcycle clinical procedures are not inferred from the F1 reference study.", where: "Motorcycle centerpiece, captured handoff, model provenance and methods",
   },
   rb19: {
     label: "RB19 model", kind: "3D asset & license", title: "Oracle Red Bull F1 Car RB19 2023 · Redgrund", date: "Published 21 February 2024 · license checked 19 November 2026",
@@ -16,7 +24,7 @@ export const sources = {
     locator: "Creator model page and public Sketchfab API license metadata; CC BY 4.0",
     claim: "The vehicle study uses Redgrund’s attributed RB19 reconstruction and a static render of that model.",
     supports: "The creator shares this model under Creative Commons Attribution 4.0, allowing reuse with attribution. The interactive model remains hosted on Sketchfab; the local preview is rendered from it with a closer camera and a navy background.",
-    limits: "An artist’s 2023 car reconstruction, not official team CAD or a representation of 2026 hardware. No engineering compliance, loading or injury conclusion follows from this model. Livery marks remain their owners’ marks; no team, FIA or F1 endorsement is implied. Sketchfab is an external service loaded only when 3D is requested.", where: "Source-wording exercise; interactive vehicle study; model credits and fallback preview",
+    limits: "An artist’s 2023 car reconstruction, not official team CAD or a representation of 2026 hardware. No engineering compliance, loading or injury conclusion follows from this model. Livery marks remain their owners’ marks; no team, FIA or F1 endorsement is implied. Sketchfab is an external service loaded only when 3D is requested.", where: "F1 interactive vehicle study; model credits and fallback preview",
   },
   neuroanatomy: {
     label: "NIH anatomy", kind: "NIH anatomy reference", title: "NCI Dictionary · Brain", date: "Undated reference · accessed 19 November 2026",
