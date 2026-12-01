@@ -2324,6 +2324,7 @@ export class Game {
         }
         if (!phoneOwnsPlayer)
             this.player.update(step);
+        this.world.looseProps.update(step, crowd, this.world.nav);
         for (const c of crowd)
             if (c.consumeStepEvent()) {
                 const onCourt = this.world.nav.onCourt(c.position), near = Vec3.sub(c.position, this.player.position).len(), weight = c === this.player ? 1 : this.championship?.active ? (c.id === this.championshipOpponentId ? .85 : .15) : Math.max(.12, 1 - near / 20);
@@ -2507,7 +2508,7 @@ export class Game {
         if (this.championship.active && this.championshipOpponentId && !this.performanceLab.active) {
             const opponent = this.byId(this.championshipOpponentId);
             if (opponent)
-                this.championshipHud.render(this.championship.snapshot(), this.player.spec.name, opponent.spec.name, this.interactiveMatch?.playerCue(), this.settings.reducedMotion, this.clock.paused, !this.audio.enabled || this.audio.volume === 0, this.motionRecorder.clip.frames.some(f => f.contact), this.interactiveMatch?.shotLesson());
+                this.championshipHud.render(this.championship.snapshot(), this.player.spec.name, opponent.spec.name, this.interactiveMatch?.playerCue(), this.settings.reducedMotion, this.clock.paused, !this.audio.enabled || this.audio.volume === 0, this.motionRecorder.clip.frames.some(f => f.contact), this.interactiveMatch?.shotLesson(), this.interactiveMatch?.shotControl());
         }
         else {
             this.championshipHud.hide();
@@ -2529,11 +2530,13 @@ export class Game {
                 this.championshipCamera.update(this.championship.cameraMode, this.player.position, opponent.position, ball, aspect, this.settings.reducedMotion ? 0 : this.renderDt);
             }
         }
+        // A reduced-motion snap also clears spring velocity so it cannot masquerade as ongoing movement.
         if (this.settings.reducedMotion) {
             this.camera.target = this.camera.desiredTarget.clone();
             this.camera.distance = this.camera.desiredDistance;
             this.camera.azimuth = this.camera.desiredAzimuth;
             this.camera.elevation = this.camera.desiredElevation;
+            this.camera.pin();
             this.camera.update(0);
         }
         else
@@ -2598,11 +2601,14 @@ export class Game {
         this.frameSamples.push(Math.min(.1, elapsed));
         if (this.frameSamples.length < 60)
             return;
-        const mean = this.frameSamples.reduce((a, b) => a + b, 0) / this.frameSamples.length;
+        const mean = this.frameSamples.reduce((a, b) => a + b, 0) / this.frameSamples.length, missed = this.frameSamples.filter(dt => dt > .025).length;
         this.frameSamples.length = 0;
-        this.fastFrameWindows = mean < .018 ? this.fastFrameWindows + 1 : 0;
-        // React before play becomes choppy; require six smooth windows before restoring detail.
-        if (mean > .026)
+        // Canvas reallocations can stall Chrome: recover detail during quiet club moments, never mid-control or replay.
+        const quiet = this.player.state === 'idle' && this.camera.settled && !this.championship.active && !this.performanceLab.active;
+        this.fastFrameWindows = mean < .018 && missed <= 1 && quiet ? this.fastFrameWindows + 1 : 0;
+        // An acceptable average can hide regular missed refreshes; ignore isolated hitches.
+        // Require six smooth windows before restoring detail.
+        if (mean > .020 || missed >= 4)
             this.renderer.renderScale = Math.max(.64, this.renderer.renderScale - .08);
         else if (this.fastFrameWindows >= 6) {
             this.renderer.renderScale = Math.min(1, this.renderer.renderScale + .04);

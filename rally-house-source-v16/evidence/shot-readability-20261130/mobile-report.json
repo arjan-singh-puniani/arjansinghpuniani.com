@@ -1,0 +1,218 @@
+{
+  "engine": "webkit",
+  "fixture": "Presentation states on the paused live court; gameplay separately tested",
+  "errors": [],
+  "states": [
+    {
+      "width": 402,
+      "height": 874,
+      "mobile": true,
+      "state": "neutral",
+      "hidden": false,
+      "text": "Auto aim driveHold sideways to shape",
+      "amount": 0,
+      "locked": "false"
+    },
+    {
+      "width": 402,
+      "height": 874,
+      "mobile": true,
+      "state": "building",
+      "hidden": false,
+      "text": "Right driveBuilding angle",
+      "amount": 0.5,
+      "locked": "false"
+    },
+    {
+      "width": 402,
+      "height": 874,
+      "mobile": true,
+      "state": "full",
+      "hidden": false,
+      "text": "Right driveFull angle",
+      "amount": 1,
+      "locked": "false"
+    },
+    {
+      "width": 402,
+      "height": 874,
+      "mobile": true,
+      "state": "locked",
+      "hidden": false,
+      "text": "Right driveLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 402,
+      "height": 874,
+      "mobile": true,
+      "state": "lob",
+      "hidden": false,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 402,
+      "height": 874,
+      "mobile": true,
+      "state": "paused",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 402,
+      "height": 874,
+      "mobile": true,
+      "state": "serve",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 874,
+      "height": 402,
+      "mobile": true,
+      "state": "neutral",
+      "hidden": false,
+      "text": "Auto aim driveHold sideways to shape",
+      "amount": 0,
+      "locked": "false"
+    },
+    {
+      "width": 874,
+      "height": 402,
+      "mobile": true,
+      "state": "building",
+      "hidden": false,
+      "text": "Right driveBuilding angle",
+      "amount": 0.5,
+      "locked": "false"
+    },
+    {
+      "width": 874,
+      "height": 402,
+      "mobile": true,
+      "state": "full",
+      "hidden": false,
+      "text": "Right driveFull angle",
+      "amount": 1,
+      "locked": "false"
+    },
+    {
+      "width": 874,
+      "height": 402,
+      "mobile": true,
+      "state": "locked",
+      "hidden": false,
+      "text": "Right driveLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 874,
+      "height": 402,
+      "mobile": true,
+      "state": "lob",
+      "hidden": false,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 874,
+      "height": 402,
+      "mobile": true,
+      "state": "paused",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 874,
+      "height": 402,
+      "mobile": true,
+      "state": "serve",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mobile": true,
+      "state": "neutral",
+      "hidden": false,
+      "text": "Auto aim driveHold sideways to shape",
+      "amount": 0,
+      "locked": "false"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mobile": true,
+      "state": "building",
+      "hidden": false,
+      "text": "Right driveBuilding angle",
+      "amount": 0.5,
+      "locked": "false"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mobile": true,
+      "state": "full",
+      "hidden": false,
+      "text": "Right driveFull angle",
+      "amount": 1,
+      "locked": "false"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mobile": true,
+      "state": "locked",
+      "hidden": false,
+      "text": "Right driveLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mobile": true,
+      "state": "lob",
+      "hidden": false,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mobile": true,
+      "state": "paused",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mobile": true,
+      "state": "serve",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    }
+  ],
+  "passed": true
+}

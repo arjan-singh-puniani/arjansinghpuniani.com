@@ -3,10 +3,11 @@ import { COURT, COURT_POST_MIN_X, COURT_POST_MAX_X } from '../tennis/CourtGeomet
 import { Vec3, smoothstep } from '../rendering/Math3D.js';
 import { palette } from '../content/content.js';
 import { Navigation } from './Navigation.js';
-import { rotatedFootprint } from '../content/DecorCatalog.js';
+import { DECOR_BY_ID, rotatedFootprint } from '../content/DecorCatalog.js';
 import { ObjectIdentity, rayBox } from './ObjectIdentity.js';
 import { AuthoredObjects, authorObjectTargets } from './AuthoredObjects.js';
 import { PERFORMANCE_STATION, stationMeshes } from './PerformanceStation.js';
+import { LooseProps } from './LooseProps.js';
 import { courtDetails } from './CourtDetail.js';
 export class World {
     courtDetails = courtDetails();
@@ -17,6 +18,7 @@ export class World {
     placements = [];
     identity;
     authored;
+    looseProps;
     currentMinute = 0;
     reducedObjectMotion = false;
     decorState = () => undefined;
@@ -70,6 +72,10 @@ export class World {
         this.nav.obstacles.push({ x: -3.8, z: -8.35, w: 1.7, d: .75 });
         this.identity = new ObjectIdentity(this.objects);
         this.authored = new AuthoredObjects(this.meshes, this.identity);
+        this.looseProps = new LooseProps(this.meshes);
+        this.nav.limitStep = (start, target, step) => this.looseProps.limitStep(start, target, step, this.nav);
+        // Navigation adds .22 clearance; the extra .12 matches the .34 character contact radius.
+        this.nav.looseObstacles = () => this.looseProps.bodies.map(b => ({ x: b.mesh.position.x, z: b.mesh.position.z, w: 2 * (b.radius + .12), d: 2 * (b.radius + .12), radius: b.radius + .12 }));
         // The wall display includes projecting shelves and hanging handles. Its
         // physical footprint must keep circulating members out of that assembly.
         this.nav.obstacles.push({ x: 9.2, z: -7.35, w: 4.5, d: 1.05 });
@@ -77,6 +83,8 @@ export class World {
         for (const o of this.objects.filter(o => o.kind === 'plant'))
             this.nav.obstacles.push({ x: o.position.x, z: o.position.z, w: .75, d: .75 });
         this.nav.obstacles.push({ x: 6.5, z: 4.8, w: 2.22, d: .8 }, { x: 6.54, z: 2.85, w: 1.62, d: .48 }, { x: 6.0, z: 1.95, w: .70, d: .70 }, { x: -1.25, z: 8.0, w: .86, d: .86 });
+        // Floor fixtures need physical footprints even when they already have a clickable selection box.
+        this.nav.obstacles.push({ x: -5.5, z: 5.9, w: 1.25, d: .85 }, { x: 10.7, z: 7.1, w: .55, d: .55 }, { x: -6.4, z: -7, w: .55, d: .55 }, { x: -8.35, z: 8.45, w: .55, d: .55 });
     }
     interactionPoint(id, origin, kind) {
         const contact = this.objects.find(o => o.id === id)?.interactionPoint;
@@ -206,7 +214,7 @@ export class World {
         this.add('cylinder', -7.2, .25, .50, .16, .5, .16, '#56685a');
         this.add('sphere', -7.1, .82, -.12, .11, .11, .11, '#e7c568', 0, 1, true);
         for (let i = 0; i < 4; i++)
-            this.add('cone', -6.9 + i * .55, .18, 1.45, .28, .36, .28, i % 2 ? palette.peach : palette.gold);
+            this.add('cone', -6.9 + i * .55, .18, 1.45, .28, .36, .28, i % 2 ? palette.peach : palette.gold, 0, 1, false, `loose-cone-training-${i}`);
         for (let i = 0; i < 5; i++) {
             this.rb(-10.6 + i * .62, .0045, .8, .05, .001, 1.1, '#d3bd91', 0, .65, true);
         }
@@ -410,7 +418,7 @@ export class World {
         for (const wx of [-2.25, -.55])
             this.add('cylinder', wx, .09, -8.6, .20, .18, .20, '#4e5a52', Math.PI / 2, 1, false, undefined, 'metal');
         for (let i = 0; i < 4; i++)
-            this.add('cone', .35 + i * .34, .16, -8.45, .30, .32, .30, [pe, gd, t, pe][i], 0, 1, false, undefined, 'fabric');
+            this.add('cone', .35 + i * .34, .16, -8.45, .30, .32, .30, [pe, gd, t, pe][i], 0, 1, false, `loose-cone-equipment-${i}`, 'fabric');
         this.objects.push({ id: 'equipment', label: 'Equipment trolley', kind: 'training', position: new Vec3(-1.4, 0, -7.5), radius: 1.9, description: 'Spare frames, a cone stack, and whatever the last session forgot to put back.' });
     }
     buildClubDetails() {
@@ -697,7 +705,7 @@ export class World {
         for (const [kind, value] of this.interactionFx)
             if (value.until <= effectTime)
                 this.interactionFx.delete(kind);
-        m.push(...this.authored.meshes(this.currentMinute, this.reducedObjectMotion));
+        m.push(...this.authored.meshes(this.currentMinute, this.reducedObjectMotion), ...this.looseProps.meshes());
         return m;
     }
     decorMeshes(p, override, alphaScale = 1) {
@@ -854,6 +862,9 @@ export class World {
         if (!Number.isFinite(x) || !Number.isFinite(z))
             return false;
         const f = rotatedFootprint(type, rotation);
+        // Building or rotating furniture must not entomb a loose cone inside its new footprint.
+        if (DECOR_BY_ID[type].blocksNavigation && this.looseProps.bodies.some(b => Math.hypot(Math.max(0, Math.abs(b.mesh.position.x - x) - f.w / 2), Math.max(0, Math.abs(b.mesh.position.z - z) - f.d / 2)) < b.radius))
+            return false;
         if (x - f.w / 2 < -12 || x + f.w / 2 > 12 || z - f.d / 2 < -9 || z + f.d / 2 > 9)
             return false;
         if (x + f.w / 2 > -3.8 && x - f.w / 2 < 5.8 && z + f.d / 2 > -6.6 && z - f.d / 2 < 6.6)

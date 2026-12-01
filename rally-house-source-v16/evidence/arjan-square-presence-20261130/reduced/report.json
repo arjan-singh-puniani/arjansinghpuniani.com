@@ -1,0 +1,55 @@
+{
+  "motion": "reduced",
+  "errors": [],
+  "frames": [
+    {
+      "name": "hips-front",
+      "time": 3,
+      "angle": 0,
+      "rest": 1,
+      "feet": 0.5,
+      "gl": 0
+    },
+    {
+      "name": "hips-quarter",
+      "time": 3,
+      "angle": 0.55,
+      "rest": 1,
+      "feet": 0.5,
+      "gl": 0
+    },
+    {
+      "name": "transition",
+      "time": 7.2,
+      "angle": 0.35,
+      "rest": 0.40730132065228875,
+      "feet": 0.5,
+      "gl": 0
+    },
+    {
+      "name": "relaxed-front",
+      "time": 11,
+      "angle": 0,
+      "rest": 2.0073807586170674e-18,
+      "feet": 0.5,
+      "gl": 0
+    },
+    {
+      "name": "relaxed-quarter",
+      "time": 11,
+      "angle": 0.55,
+      "rest": 2.0073807586170674e-18,
+      "feet": 0.5,
+      "gl": 0
+    },
+    {
+      "name": "relaxed-side",
+      "time": 11,
+      "angle": 1.5,
+      "rest": 2.0073807586170674e-18,
+      "feet": 0.5,
+      "gl": 0
+    }
+  ],
+  "method": "Production Character and Renderer; fixed diagnostic camera, 60 Hz pose samples, followed by real-time idle → walk → stop."
+}

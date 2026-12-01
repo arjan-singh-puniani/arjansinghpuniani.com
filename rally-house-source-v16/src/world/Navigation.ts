@@ -4,12 +4,14 @@ const clearance=.22;
 // Leave room for the serving stance and racket behind each baseline;
 // pedestrians must not skim the player while routing around a live court.
 const courtHalfWidth=COURT.doublesHalfWidth+1,courtHalfDepth=COURT.baselineDepth+1.15;
-export interface Rect {x:number;z:number;w:number;d:number;rotation?:number}
+export interface Rect {x:number;z:number;w:number;d:number;rotation?:number;radius?:number}
 export class Navigation {
   cell=.5; minX=-12.5; maxX=12.5; minZ=-9.5; maxZ=9.5; obstacles:Rect[]=[];
   courtReserved=()=>false;
+  limitStep=(_start:Vec3,_target:Vec3,step:number)=>step;
+  looseObstacles:()=>Rect[]=()=>[];
   constructor(obstacles:Rect[]=[]){this.obstacles=obstacles}
-  isBlocked(x:number,z:number){if(x<this.minX||x>this.maxX||z<this.minZ||z>this.maxZ)return true;return this.obstacles.some(o=>{const c=Math.cos(o.rotation??0),s=Math.sin(o.rotation??0),dx=x-o.x,dz=z-o.z;return Math.abs(c*dx-s*dz)<o.w/2+clearance&&Math.abs(s*dx+c*dz)<o.d/2+clearance;})}
+  isBlocked(x:number,z:number,padding=clearance){if(x<this.minX||x>this.maxX||z<this.minZ||z>this.maxZ)return true;return this.obstacles.some(o=>{const c=Math.cos(o.rotation??0),s=Math.sin(o.rotation??0),dx=x-o.x,dz=z-o.z;return o.radius!==undefined?Math.hypot(dx,dz)<o.radius+padding:Math.abs(c*dx-s*dz)<o.w/2+padding&&Math.abs(s*dx+c*dz)<o.d/2+padding;})}
   private snap(v:number,min:number){return Math.round((v-min)/this.cell)}
   private world(ix:number,iz:number){return new Vec3(this.minX+ix*this.cell,0,this.minZ+iz*this.cell)}
   path(start:Vec3,end:Vec3){
@@ -43,12 +45,19 @@ export class Navigation {
     // Clear the nearest edge first, even when crossing the live court would be a shorter trip.
     return routes.sort((a,b)=>a.inside-b.inside||length(a.path)-length(b.path))[0]?.path??[];
   }
-  clearSegment(a:Vec3,b:Vec3){
-    if(this.isBlocked(a.x,a.z)||this.isBlocked(b.x,b.z))return false;
+  clearSegment(a:Vec3,b:Vec3,padding=clearance){
+    if(this.isBlocked(a.x,a.z,padding)||this.isBlocked(b.x,b.z,padding))return false;
     for(const o of this.obstacles){
+      if(o.radius!==undefined){
+        // Round props need round clearance; box corners can trap a walker beside a cone.
+        const dx=b.x-a.x,dz=b.z-a.z,length2=dx*dx+dz*dz;
+        const t=length2?Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.z-a.z)*dz)/length2)):0;
+        if(Math.hypot(a.x+dx*t-o.x,a.z+dz*t-o.z)<o.radius+padding)return false;
+        continue;
+      }
       let enter=0,leave=1;
       const c=Math.cos(o.rotation??0),s=Math.sin(o.rotation??0),ax=a.x-o.x,az=a.z-o.z,dx=b.x-a.x,dz=b.z-a.z;
-      for(const [origin,delta,min,max] of [[c*ax-s*az,c*dx-s*dz,-o.w/2-clearance,o.w/2+clearance],[s*ax+c*az,s*dx+c*dz,-o.d/2-clearance,o.d/2+clearance]]){
+      for(const [origin,delta,min,max] of [[c*ax-s*az,c*dx-s*dz,-o.w/2-padding,o.w/2+padding],[s*ax+c*az,s*dx+c*dz,-o.d/2-padding,o.d/2+padding]]){
         if(Math.abs(delta)<1e-9){if(origin<=min||origin>=max){enter=2;break;}}
         else {const x=(min-origin)/delta,y=(max-origin)/delta;enter=Math.max(enter,Math.min(x,y));leave=Math.min(leave,Math.max(x,y));}
       }

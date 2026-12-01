@@ -105,7 +105,7 @@ export class MatchInput {
     this.syncDirection();
     this.swingAim = this.movement().x;
     // Capture the hold with aim: moving to recover cannot charge or redirect this shot.
-    this.swingShape = this.directionAge / .45 * Math.abs(this.swingAim);
+    this.swingShape = this.currentSwingShape();
     // Shot choice and aim form one command; recovery movement cannot rewrite it.
     this.swingShot = shot;
   }
@@ -125,6 +125,11 @@ export class MatchInput {
 
   bufferedSwingAim() {
     return this.hasBufferedSwing() ? this.swingAim : 0;
+  }
+
+  /** Read the same hold used by queueSwing without advancing or consuming input. */
+  currentSwingShape() {
+    return this.enabled ? this.directionAge / .45 * Math.abs(this.movement().x) : 0;
   }
 
   bufferedSwingShape() {

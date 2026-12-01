@@ -104,8 +104,10 @@ for(const spec of specs)for(const hz of [30,60,120])for(const yaw of [0,.7,Math.
   c.update(1/hz);const p=c.analysisPose();
   for(const side of ['L','R']){
    const hand=p[`hand${side}`],elbow=p[`elbow${side}`],sign=side==='L'?-1:1,offset=Vec3.sub(hand,p.pelvisCenter);
-   assert(sign*Vec3.dot(offset,right)>.21&&sign*Vec3.dot(offset,right)<.29,'Resting hands stay on their own side of the waist');
-   assert(offset.y>.15&&offset.y<.21,'Hands rest at waist height');
+   // Arjan's lower hip contact has separate bounds; the rest of the cast keeps its fitted waist pose.
+   const arjan=spec.avatar==='arjan',lateral=sign*Vec3.dot(offset,right);
+   assert(lateral>(arjan?.31:.21)&&lateral<(arjan?.34:.29),'Resting hands stay on their own side of the waist');
+   assert(offset.y>(arjan?.10:.15)&&offset.y<(arjan?.14:.21),'Hands rest at their character-specific hip or waist height');
    assert(sign*Vec3.dot(Vec3.sub(elbow,hand),right)>.12,'Elbows open away from the waist');
    assert(Vec3.sub(p[`foot${side}`],first[`foot${side}`]).len()<1e-8,'Breathing cannot lift a resting shoe');
   }

@@ -16,7 +16,7 @@ import {Game} from '../dist/Game.js';
 
 {
  const g=Object.create(Game.prototype);
- Object.assign(g,{settings:{visuals:'auto'},renderer:{renderScale:1},frameSamples:[],fastFrameWindows:0});
+ Object.assign(g,{settings:{visuals:'auto'},renderer:{renderScale:1},frameSamples:[],fastFrameWindows:0,player:{state:'idle'},camera:{settled:true},championship:{active:false},performanceLab:{active:false}});
  const frames=(dt,n=60)=>{for(let i=0;i<n;i++)g.adaptResolution(dt);};
  frames(1/60,600);assert.equal(g.renderer.renderScale,1,'Smooth play retains full resolution');
  frames(.041,59);assert.equal(g.renderer.renderScale,1,'Short bursts cannot change quality');
@@ -24,12 +24,39 @@ import {Game} from '../dist/Game.js';
  frames(.041,600);assert.equal(g.renderer.renderScale,.64,'Pixel density remains bounded');
  frames(1/60,359);assert.equal(g.renderer.renderScale,.64,'Recovery waits to avoid repeated sharpness changes');
  frames(1/60,1);assert.equal(g.renderer.renderScale,.68,'Stable recovery restores detail gradually');
- frames(.023,600);assert.equal(g.renderer.renderScale,.68,'Intermediate pacing holds the current detail level');
+ frames(.019,600);assert.equal(g.renderer.renderScale,.68,'The hysteresis band holds detail without oscillation');
  frames(1/60,59);g.adaptResolution(2);assert.equal(g.frameSamples.length,0);assert.equal(g.fastFrameWindows,0);
  assert.equal(g.renderer.renderScale,.68,'A resume stall does not reduce resolution');
  frames(1/60,6000);assert.equal(g.renderer.renderScale,1,'Recovery never exceeds full resolution');
  frames(.15,600);assert.equal(g.renderer.renderScale,.64,'Sustained severe slowdown still adapts');
+ g.renderer.renderScale=1;g.frameSamples=[];g.fastFrameWindows=0;
+ for(let i=0;i<60;i++)g.adaptResolution(i%2?1/30:1/60);
+ assert.equal(g.renderer.renderScale,.92,'Repeated missed refreshes must reduce GPU pixel load before motion stays at 40 fps');
+ g.renderer.renderScale=1;
+ frames(1/60,54);frames(1/30,6);
+ assert.equal(g.renderer.renderScale,.92,'Regular dropped frames trigger relief even when the 18.3 ms average looks acceptable');
+ for(let window=0;window<6;window++){frames(1/60,58);frames(1/30,2);}
+ assert.equal(g.renderer.renderScale,.92,'Intermittent misses cannot prematurely restore detail');
+ frames(1/60,360);
+ assert(Math.abs(g.renderer.renderScale-.96)<1e-12,'Six genuinely smooth windows restore detail gradually');
+ for(const [object,key,value] of [[g.player,'state','walk'],[g.camera,'settled',false],[g.championship,'active',true],[g.performanceLab,'active',true]]){
+  const previous=object[key];object[key]=value;g.renderer.renderScale=.72;g.fastFrameWindows=0;
+  frames(1/60,600);assert.equal(g.renderer.renderScale,.72,'Detail recovery cannot interrupt walking, camera movement, tennis or replay');
+  frames(1/30,60);assert.equal(g.renderer.renderScale,.64,'Active controls never block relief from sustained slowdown');object[key]=previous;
+ }
+ frames(1/60,360);assert.equal(g.renderer.renderScale,.68,'Recovery resumes after six quiet smooth windows');
  g.renderer.renderScale=.64;g.settings.visuals='detail';g.adaptResolution(.041);assert.equal(g.renderer.renderScale,1,'Full-detail preference is respected');
+}
+{
+ const camera=new CameraController({getBoundingClientRect:()=>({width:1280,height:800,left:0,top:0})});
+ assert(camera.settled);
+ for(const move of [()=>camera.rotate(-100),()=>camera.pan(80,40),()=>camera.zoom(-3),()=>camera.cycleView()]){
+  move();assert(!camera.settled,'Pending input prevents a resolution increase');
+  camera.update(1/60);assert(!camera.settled,'Camera spring motion remains protected after input ends');
+  for(let i=0;i<240;i++)camera.update(1/60);assert(camera.settled,'Camera can recover detail after settling');
+ }
+ camera.rotate(100);camera.update(1/60);camera.azimuth=camera.desiredAzimuth;camera.pin();
+ assert(camera.settled,'Reduced-motion snapping clears residual spring velocity');
 }
 const actor=(id,x,z)=>new Character({id,name:id,role:'member',shirt:'#888888',skin:'#c99977',hair:'#333333',playStyle:'test',goal:'test'},new Vec3(x,0,z),new Navigation(),{});
 function match(id='leo'){

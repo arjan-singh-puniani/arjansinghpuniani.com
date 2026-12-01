@@ -3,6 +3,7 @@ import {simulation,advance} from '../qa/sim-harness.mjs';
 import {ObjectAffordances} from '../dist/simulation/ObjectAffordances.js';
 import {rayBox} from '../dist/world/ObjectIdentity.js';
 import {Vec3} from '../dist/rendering/Math3D.js';
+import {DECOR_CATALOG} from '../dist/content/DecorCatalog.js';
 import {migrateGameSave,CURRENT_SAVE_VERSION} from '../dist/persistence/migrations.js';
 import {furnitureContext} from '../dist/ui/ClubContextPresenter.js';
 function club(type){const g=simulation();Object.assign(g,{touchRuns:new Map(),witnessTimes:new Map(),observationStarted:true});g.schedule.update=()=>{};g.quietLife=()=>{};g.everyday.next=g.history.nextObject=g.history.nextSocial=1e12;for(const c of g.characters){c.path=[];c.yieldUntil=1e12;}const p={id:'test-decor',type,x:-5,z:3.5,rotation:0};g.world.placements=[p];g.affordances.sync([p],g.clock.day);g.rebuildFurnitureObstacles();return {g,p};}
@@ -44,3 +45,10 @@ for(const type of ['cafeTable','bench'])for(const rotation of [0,Math.PI/8,Math.
 }
 for(const field of [{dimmed:'yes'},{lastWater:-1},{lastWater:NaN}]){const state=new ObjectAffordances();assert.throws(()=>state.load({sequence:1,objects:{test:{placedDay:1,visits:{},memories:[],favoriteOf:[],...field}}}));}
 console.log('Decor use PASS: real placed lighting, full-shade picking, persistent watering/cooldown, safe cancellation, table invitations/favorites, bench spectating and invalid-state rejection.');
+
+for(const def of DECOR_CATALOG){
+ const {g,p}=club(def.id);assert(g.world.nav.isBlocked(p.x,p.z),`${def.id}: solid floor decor reserves walking space`);
+ const a=touch(g,p,g.affordances.actions(p,g.absoluteMinute)[0].id);finish(g,a);
+ assert(!g.world.nav.isBlocked(g.player.position.x,g.player.position.z),`${def.id}: interaction ends outside its solid footprint`);
+}
+console.log('All 16 catalog items block body passage while their primary interactions remain reachable.');

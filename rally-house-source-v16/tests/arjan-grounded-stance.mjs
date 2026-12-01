@@ -23,9 +23,13 @@ for(const hz of [30,60,120])for(const yaw of [0,Math.PI/2,Math.PI]){
   assert(Math.abs(Vec3.dot(Vec3.sub(shoulders,p.pelvisCenter),right))<.005,'The torso stacks above the pelvis without a sideways hip lean');
   assert(Math.abs(Vec3.dot(Vec3.sub(p.pelvisCenter,feet),right))<.02,'Resting weight stays between both feet');
   assert(Math.abs(p.footL.y-.11)<1e-6&&Math.abs(p.footR.y-.11)<1e-6,'Both resting feet stay grounded');
-  hips ||= p.handRestWeight>.99&&p.handL.y>p.pelvisCenter.y+.12&&p.handR.y>p.pelvisCenter.y+.12;
+  assert(Math.abs(Vec3.sub(p.footR,p.footL).len()-.5)<1e-6,'Club rest has a stable shoulder-width base');
+  hips ||= p.handRestWeight>.99&&p.handL.y>p.pelvisCenter.y+.10&&p.handR.y>p.pelvisCenter.y+.10;
   relaxed ||= p.handRestWeight<.01&&p.handL.y<p.pelvisCenter.y&&p.handR.y<p.pelvisCenter.y;
   for(const side of ['L','R']){
+   if(p.handRestWeight>.99){assert(p['shoulder'+side].y-p['elbow'+side].y>.27,'Resting elbows open down instead of flaring horizontally');assert(p['hand'+side].y<p.pelvisCenter.y+.14,'Palms rest low on the hips');}
+   assert(Math.abs(Vec3.sub(p['elbow'+side],p['shoulder'+side]).len()-.425)<1e-5,'Rest poses preserve upper-arm length');
+   assert(Math.abs(Vec3.sub(p['hand'+side],p['elbow'+side]).len()-.415)<1e-5,'Rest poses preserve forearm length');
    const step=Vec3.sub(p['hand'+side],previous['hand'+side]).len();maxHandStep=Math.max(maxHandStep,step);
    assert(step<.055,'The two rest poses blend without snapping the hands');
   }

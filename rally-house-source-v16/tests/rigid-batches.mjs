@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {rigidBatches} from '../dist/rendering/Renderer.js';
+import {Vec3} from '../dist/rendering/Math3D.js';
+const mesh=(extras={})=>({kind:'box',position:new Vec3(),scale:new Vec3(1,1,1),color:'#ffffff',...extras});
+const a=mesh(),b=mesh({position:new Vec3(2,0,0)}),red=mesh({color:'#ff0000'}),glass=mesh({alpha:.5}),custom=mesh({geometry:{id:'custom'}}),twoSided=mesh({doubleSided:true}),glow=mesh({emission:1}),alpha=mesh({alpha:.9995});
+const items=[a,red,b,glass,custom,twoSided,glow,alpha],before=JSON.stringify(items),groups=rigidBatches(items);
+assert.deepEqual(groups[0],[a,b]);assert.equal(groups.length,7);assert.equal(new Set(groups.flat()).size,items.length);assert.equal(JSON.stringify(items),before);
+const shadows=rigidBatches(items,true);assert.deepEqual(shadows[0],[a,red,b,glow,alpha]);assert(shadows.some(g=>g.length===1&&g[0]===custom));assert(shadows.some(g=>g.length===1&&g[0]===glass));assert(shadows.some(g=>g.length===1&&g[0]===twoSided));
+for(const different of [{kind:'sphere'},{material:'wood'},{unlit:true},{overlay:true}])assert.equal(rigidBatches([a,mesh(different)]).length,2,'Different shader state must not inherit another mesh’s uniforms');
+assert.deepEqual(rigidBatches([]),[]);console.log('Rigid batches PASS: geometry, material, alpha, culling and emission isolation; transforms remain untouched.');

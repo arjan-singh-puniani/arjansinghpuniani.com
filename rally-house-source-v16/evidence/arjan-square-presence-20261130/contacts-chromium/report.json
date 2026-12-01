@@ -1,0 +1,57 @@
+{
+  "engine": "chromium",
+  "errors": [],
+  "environment": "Desktop browser; portrait is viewport emulation, not a physical iPhone.",
+  "moved": [
+    {
+      "id": "loose-cone-equipment-3",
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "id": "loose-cone-equipment-2",
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "id": "loose-cone-equipment-1",
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "id": "loose-cone-equipment-0",
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "id": "loose-cone-training-3",
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "id": "loose-cone-training-2",
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "id": "loose-cone-training-1",
+      "distance": 1.5870148500402748,
+      "solidOverlap": false
+    },
+    {
+      "id": "loose-cone-training-0",
+      "distance": 0,
+      "solidOverlap": false
+    }
+  ],
+  "player": {
+    "x": -6.35,
+    "z": 0.5,
+    "state": "idle"
+  },
+  "contactUpdateMs": {
+    "mean": 0.028138527106413076,
+    "p95": 0.10000002384185791
+  },
+  "gl": 0
+}

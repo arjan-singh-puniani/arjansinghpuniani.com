@@ -5,7 +5,7 @@ import {World} from '../dist/world/World.js';
 import {Vec3} from '../dist/rendering/Math3D.js';
 const world=new World();
 assert(world.nav.isBlocked(7.77,-7.23),'The observed shelf-clipping location is physically blocked');
-for(const [from,to] of [[new Vec3(9,0,-6),new Vec3(-9,0,-4.5)],[new Vec3(9,0,-6),new Vec3(-8,0,8.7)]]){
+for(const [from,to] of [[new Vec3(9,0,-6),new Vec3(-9,0,-4.5)],[new Vec3(9,0,-6),new Vec3(-7.7,0,8.7)]]){
  const route=world.nav.clubPath(from,to);assert(route.length,'Shop circulation still reaches tea and the entrance');
  for(let i=0;i<route.length;i++){
   const a=i?route[i-1]:from,b=route[i];

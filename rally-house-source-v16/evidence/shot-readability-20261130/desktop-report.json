@@ -1,0 +1,148 @@
+{
+  "engine": "chromium",
+  "fixture": "Presentation states on the paused live court; gameplay separately tested",
+  "errors": [],
+  "states": [
+    {
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "state": "neutral",
+      "hidden": false,
+      "text": "Auto aim driveHold sideways to shape",
+      "amount": 0,
+      "locked": "false"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "state": "building",
+      "hidden": false,
+      "text": "Right driveBuilding angle",
+      "amount": 0.5,
+      "locked": "false"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "state": "full",
+      "hidden": false,
+      "text": "Right driveFull angle",
+      "amount": 1,
+      "locked": "false"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "state": "locked",
+      "hidden": false,
+      "text": "Right driveLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "state": "lob",
+      "hidden": false,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "state": "paused",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "state": "serve",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 640,
+      "height": 240,
+      "mobile": false,
+      "state": "neutral",
+      "hidden": false,
+      "text": "Auto aim driveHold sideways to shape",
+      "amount": 0,
+      "locked": "false"
+    },
+    {
+      "width": 640,
+      "height": 240,
+      "mobile": false,
+      "state": "building",
+      "hidden": false,
+      "text": "Right driveBuilding angle",
+      "amount": 0.5,
+      "locked": "false"
+    },
+    {
+      "width": 640,
+      "height": 240,
+      "mobile": false,
+      "state": "full",
+      "hidden": false,
+      "text": "Right driveFull angle",
+      "amount": 1,
+      "locked": "false"
+    },
+    {
+      "width": 640,
+      "height": 240,
+      "mobile": false,
+      "state": "locked",
+      "hidden": false,
+      "text": "Right driveLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 640,
+      "height": 240,
+      "mobile": false,
+      "state": "lob",
+      "hidden": false,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 640,
+      "height": 240,
+      "mobile": false,
+      "state": "paused",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    },
+    {
+      "width": 640,
+      "height": 240,
+      "mobile": false,
+      "state": "serve",
+      "hidden": true,
+      "text": "LobLocked in",
+      "amount": 1,
+      "locked": "true"
+    }
+  ],
+  "passed": true
+}

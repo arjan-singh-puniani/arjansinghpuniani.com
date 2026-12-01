@@ -243,6 +243,22 @@ export class InteractiveMatchSystem {
         const t = this.timeToStrikePlane(this.player);
         return t > -CHAMPIONSHIP_TUNING.returnLateGraceSeconds && t < CHAMPIONSHIP_TUNING.returnCueLeadSeconds && Math.abs(this.ball.position.x - this.player.position.x) < this.playerReturnReach ? 'swing' : 'none';
     }
+    /** Read-only presentation of the command that owns the next contact. */
+    shotControl() {
+        if (!this.enabled || !this.input.enabled || this.pointResolved || this.rallyLength === 0)
+            return null;
+        const pending = this.pending?.side === 'player' ? this.pending : null;
+        if (pending?.released || pending?.stroke === 'serve' || (!pending && this.receiver !== 'player'))
+            return null;
+        const buffered = this.input.hasBufferedSwing();
+        const aim = pending ? pending.aim : buffered ? this.input.bufferedSwingAim() : this.input.movement().x;
+        return {
+            direction: Math.abs(aim) <= .18 ? 'auto' : aim < 0 ? 'left' : 'right',
+            amount: pending ? pending.topspin : buffered ? this.input.bufferedSwingShape() : this.input.currentSwingShape(),
+            shot: pending ? pending.shot : buffered ? this.input.bufferedSwingShot() : 'drive',
+            locked: !!pending || buffered,
+        };
+    }
     /** HUD reads completed contacts; pressing a button alone never earns progress. */
     shotLesson() {
         return { returns: this.playerReturns, lobs: this.playerLobs, lastShot: this.lastPlayerShot };
@@ -418,6 +434,7 @@ export class InteractiveMatchSystem {
             target,
             flightTime,
             topspin,
+            aim: aim ?? this.input.movement().x,
             contactAt,
             duration,
             captureAt,

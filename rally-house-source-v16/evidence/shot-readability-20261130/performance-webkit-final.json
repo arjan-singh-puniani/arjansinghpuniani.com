@@ -1,0 +1,106 @@
+[
+  {
+    "engine": "webkit",
+    "label": "before",
+    "mode": "match",
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "errors": [],
+    "frames": 873,
+    "p50": 17,
+    "p95": 25,
+    "over50": 2,
+    "perf": {
+      "simMs": 0.7800884944582182,
+      "renderMs": 2.982515778672314,
+      "drawCalls": 860,
+      "triangles": 512409,
+      "entities": 5,
+      "memoryMB": null
+    },
+    "renderer": "Apple GPU",
+    "renderScale": 0.9600000000000001,
+    "contacts": 12,
+    "phase": "rally"
+  },
+  {
+    "engine": "webkit",
+    "label": "after",
+    "mode": "match",
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "errors": [],
+    "frames": 714,
+    "p50": 19,
+    "p95": 32,
+    "over50": 3,
+    "perf": {
+      "simMs": 2.617307026937878,
+      "renderMs": 7.63633520035545,
+      "drawCalls": 860,
+      "triangles": 512409,
+      "entities": 5,
+      "memoryMB": null
+    },
+    "renderer": "Apple GPU",
+    "renderScale": 0.8400000000000001,
+    "contacts": 12,
+    "phase": "rally"
+  },
+  {
+    "engine": "webkit",
+    "label": "after",
+    "mode": "match",
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "errors": [],
+    "frames": 734,
+    "p50": 19,
+    "p95": 29,
+    "over50": 5,
+    "perf": {
+      "simMs": 3.0781317717931453,
+      "renderMs": 7.874604429224191,
+      "drawCalls": 842,
+      "triangles": 510489,
+      "entities": 5,
+      "memoryMB": null
+    },
+    "renderer": "Apple GPU",
+    "renderScale": 0.92,
+    "contacts": 10,
+    "phase": "serving"
+  },
+  {
+    "engine": "webkit",
+    "label": "before",
+    "mode": "match",
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "errors": [],
+    "frames": 688,
+    "p50": 20,
+    "p95": 34,
+    "over50": 4,
+    "perf": {
+      "simMs": 2.6018035612631607,
+      "renderMs": 6.988382227695903,
+      "drawCalls": 842,
+      "triangles": 510489,
+      "entities": 5,
+      "memoryMB": null
+    },
+    "renderer": "Apple GPU",
+    "renderScale": 0.92,
+    "contacts": 10,
+    "phase": "serving"
+  }
+]

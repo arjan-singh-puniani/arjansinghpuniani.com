@@ -1,0 +1,33 @@
+{
+  "engine": "chromium",
+  "errors": [],
+  "environment": "Desktop browser; portrait is viewport emulation, not a physical iPhone.",
+  "moved": [
+    {
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "distance": 0,
+      "solidOverlap": false
+    },
+    {
+      "distance": 0,
+      "solidOverlap": false
+    }
+  ],
+  "player": {
+    "x": -6.35,
+    "z": 0.5,
+    "state": "idle"
+  },
+  "contactUpdateMs": {
+    "mean": 0.001204819085607567,
+    "p95": 0
+  },
+  "gl": 0
+}

@@ -190,8 +190,10 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
    const fitted=!!constraints.armLengths,waist=Vec3.lerp(p.pelvisCenter,Vec3.lerp(p.shoulderL,p.shoulderR,.5),fitted?.3:0);waist.y=p.pelvisCenter.y;
    const contact=constraints.armLengths?.restPalm,goal=waist.add(torsoRight.clone().scale((side==='L'?-1:1)*(contact?.x??(fitted?.225:.278)))).add(torsoForward.clone().scale(contact?.z??(fitted?.02:.10))).add(new Vec3(0,contact?.y??(fitted?.22:.18),0)).sub(palmOffset[side]);
    if(constraints.squareRest){
-    // Blend between waist contact and a soft, arms-down stance without changing foot anchors.
-    const relaxed=p[`shoulder${side}`].clone().add(torsoRight.clone().scale(side==='L'?-.10:.10)).add(new Vec3(0,-.80,0)).add(torsoForward.clone().scale(.025));
+    // Seat the palms lower on the hips so the elbows open downward instead of flaring at the waist.
+    goal.add(torsoRight.clone().scale(side==='L'?-.045:.045)).add(new Vec3(0,-.06,0)).add(torsoForward.clone().scale(-.035));
+    // Leave the fingers outside the shorts as the wider stance opens the garment silhouette.
+    const relaxed=p[`shoulder${side}`].clone().add(torsoRight.clone().scale(side==='L'?-.17:.17)).add(new Vec3(0,-.79,0)).add(torsoForward.clone().scale(.025));
     goal.scale(source.handRestWeight).add(relaxed.scale(1-source.handRestWeight));
    }
    p[`hand${side}`]=Vec3.lerp(p[`hand${side}`],goal,constraints.restWeight*(1-world));
@@ -230,8 +232,9 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
   // outside the ribcage, with posterior loading rather than a reversed fold.
   let pole=walk?shoulder.clone().add(torsoRight.clone().scale(side==='L'?-.035:.035)).add(new Vec3(0,-.28,0)).add(torsoForward.clone().scale(-.16)):constraints.human?shoulder.clone().add(torsoRight.clone().scale(side==='L'?-.24:.24)).add(new Vec3(0,-.28,0)).add(torsoForward.clone().scale(constraints.posture?-.16:-.16+.34*smooth((Vec3.dot(Vec3.sub(p[`hand${side}`],shoulder),torsoForward)-.04)/.16))):arm(source[`elbow${side}`]).add(forward.clone().scale(.04));
   if(constraints.squareRest&&constraints.restWeight){
+   const hipPole=shoulder.clone().add(torsoRight.clone().scale(side==='L'?-.24:.24)).add(new Vec3(0,-.42,0)).add(torsoForward.clone().scale(-.16));
    const relaxedPole=shoulder.clone().add(torsoRight.clone().scale(side==='L'?-.035:.035)).add(new Vec3(0,-.28,0)).add(torsoForward.clone().scale(-.16));
-   pole=Vec3.lerp(pole,relaxedPole,constraints.restWeight*(1-source.handRestWeight));
+   pole=Vec3.lerp(pole,Vec3.lerp(relaxedPole,hipPole,source.handRestWeight),constraints.restWeight);
   }
   if(constraints.human&&constraints.armLengths&&constraints.restWeight){
    const restPole=shoulder.clone().add(torsoRight.clone().scale(side==='L'?-.20:.20)).add(new Vec3(0,-.48,0)).add(torsoForward.clone().scale(-.40));

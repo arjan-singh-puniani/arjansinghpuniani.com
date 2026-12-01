@@ -6,6 +6,25 @@ export const SHADOW_RADIUS = 17.0;
 export const SHADOW_RESOLUTION = 2048;
 export const LAMP_SHADOW_RESOLUTION = 1024;
 const MATERIAL_ID = { matte: 0, wood: 1, fabric: 2, ceramic: 3, metal: 4, glass: 5, court: 6, skin: 7, hair: 8, leaf: 9, stone: 10, toon: 11, humanSkin: 12, groomedHair: 13, lip: 14, iris: 15, performanceKnit: 16, referenceSkin: 17 };
+/** Opaque primitive copies share a draw; transparent/custom geometry keeps its original path. */
+export function rigidBatches(meshes, depth = false) {
+    const batches = [], groups = new Map();
+    for (const m of meshes) {
+        if (m.geometry || (m.alpha ?? 1) < .999 || m.overlay) {
+            batches.push([m]);
+            continue;
+        }
+        const key = JSON.stringify(depth ? [m.kind, !!m.doubleSided] : [m.kind, !!m.doubleSided, m.color, m.material ?? 'matte', m.alpha ?? 1, !!m.unlit, m.emission ?? 0]);
+        let group = groups.get(key);
+        if (!group) {
+            group = [];
+            groups.set(key, group);
+            batches.push(group);
+        }
+        group.push(m);
+    }
+    return batches;
+}
 /** Shared lighting maths. One source of truth for both the rigid and skinned fragment shaders. */
 const LIGHT_UNIFORMS = `
 uniform float u_maskCoverage;uniform float u_brownIris;uniform vec3 u_irisCenters[2];uniform sampler2D u_albedo;uniform float u_textured;uniform float u_alphaCutoff;uniform int u_material;uniform vec3 u_color;uniform vec3 u_sun;uniform vec3 u_viewPos;uniform float u_ambient;uniform float u_alpha;uniform float u_unlit;uniform float u_emission;uniform float u_warmth;uniform float u_roughness;uniform float u_specular;uniform float u_softness;
@@ -237,11 +256,16 @@ export class Renderer {
     // Shared pose arrays are immutable within a frame; each shader owns its uniforms.
     skinBones = null;
     shadowBones = null;
+    instanceBuffer;
+    instanceOffsets = new Map();
     frameModels = new Map();
     shadowFB;
     shadowTex;
     lampFB;
     lampTex;
+    lampStaticFB;
+    lampStaticMeshes = [];
+    lampStaticVP = null;
     shadowEnabled = true;
     lampShadowEnabled = true;
     u = {};
@@ -260,12 +284,13 @@ export class Renderer {
         if (!gl)
             throw new Error('WebGL2 is unavailable.');
         this.gl = gl;
+        this.instanceBuffer = gl.createBuffer();
         this.alphaCoverage = gl.getParameter(gl.SAMPLES) > 1;
         this.program = this.link(this.rigidVS(false), this.litFS());
         this.skinProgram = this.link(this.skinVS(false), this.litFS());
         this.depthProgram = this.link(this.rigidVS(true), this.depthFS());
         this.depthSkinProgram = this.link(this.skinVS(true), this.depthFS());
-        const litNames = ['u_maskCoverage', 'u_brownIris', 'u_irisCenters[0]', 'u_textured', 'u_alphaCutoff', 'u_albedo', 'u_model', 'u_vp', 'u_material', 'u_color', 'u_sun', 'u_ambient', 'u_alpha', 'u_unlit', 'u_emission', 'u_viewPos', 'u_warmth', 'u_roughness', 'u_specular', 'u_softness', 'u_pointPos[0]', 'u_pointColor[0]', 'u_pointParams[0]', 'u_lightVP', 'u_shadowMap', 'u_shadowStrength', 'u_shadowTexel', 'u_lampVP', 'u_lampShadow', 'u_lampStrength', 'u_lampDir', 'u_lampTexel', 'u_sunColor', 'u_skyColor', 'u_bounceColor'];
+        const litNames = ['u_instanced', 'u_maskCoverage', 'u_brownIris', 'u_irisCenters[0]', 'u_textured', 'u_alphaCutoff', 'u_albedo', 'u_model', 'u_vp', 'u_material', 'u_color', 'u_sun', 'u_ambient', 'u_alpha', 'u_unlit', 'u_emission', 'u_viewPos', 'u_warmth', 'u_roughness', 'u_specular', 'u_softness', 'u_pointPos[0]', 'u_pointColor[0]', 'u_pointParams[0]', 'u_lightVP', 'u_shadowMap', 'u_shadowStrength', 'u_shadowTexel', 'u_lampVP', 'u_lampShadow', 'u_lampStrength', 'u_lampDir', 'u_lampTexel', 'u_sunColor', 'u_skyColor', 'u_bounceColor'];
         const grab = (p, names, required) => {
             const map = {};
             for (const n of names) {
@@ -280,7 +305,7 @@ export class Renderer {
         // u_model/u_vp/u_color must exist; the rest are allowed to be optimised away.
         this.u = grab(this.program, litNames, ['u_model', 'u_vp', 'u_color']);
         this.su = grab(this.skinProgram, [...litNames, 'u_bones[0]', 'u_expression', 'u_handGrip', 'u_eyeYaw', 'u_eyeCenters[0]', 'u_skirt', 'u_skirtPelvis', 'u_skirtHips[0]', 'u_skirtKnees[0]'], ['u_model', 'u_vp', 'u_color', 'u_bones[0]']);
-        this.du = grab(this.depthProgram, ['u_model', 'u_lightVP', 'u_albedo', 'u_textured', 'u_alphaCutoff'], ['u_model', 'u_lightVP']);
+        this.du = grab(this.depthProgram, ['u_instanced', 'u_model', 'u_lightVP', 'u_albedo', 'u_textured', 'u_alphaCutoff'], ['u_model', 'u_lightVP']);
         this.dsu = grab(this.depthSkinProgram, ['u_model', 'u_lightVP', 'u_bones[0]', 'u_expression', 'u_handGrip', 'u_eyeYaw', 'u_eyeCenters[0]', 'u_skirt', 'u_skirtPelvis', 'u_skirtHips[0]', 'u_skirtKnees[0]', 'u_albedo', 'u_textured', 'u_alphaCutoff'], ['u_model', 'u_lightVP', 'u_bones[0]']);
         const foliage = foliageGeometry();
         this.geos.set('foliage', this.upload({ p: [...foliage.positions], n: [...foliage.normals] }));
@@ -296,6 +321,12 @@ export class Renderer {
         const [lfb, ltex] = this.makeShadowTarget(LAMP_SHADOW_RESOLUTION);
         this.lampFB = lfb;
         this.lampTex = ltex;
+        const [staticFB, staticTex, cacheReady] = this.makeShadowTarget(LAMP_SHADOW_RESOLUTION, false);
+        this.lampStaticFB = cacheReady ? staticFB : null;
+        if (!cacheReady) {
+            gl.deleteFramebuffer(staticFB);
+            gl.deleteTexture(staticTex);
+        }
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
         gl.enable(gl.CULL_FACE);
@@ -303,7 +334,7 @@ export class Renderer {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     }
-    makeShadowTarget(res) {
+    makeShadowTarget(res, required = true) {
         const gl = this.gl;
         const tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -320,11 +351,11 @@ export class Renderer {
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
         const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        if (status !== gl.FRAMEBUFFER_COMPLETE) {
+        if (status !== gl.FRAMEBUFFER_COMPLETE && required) {
             this.shadowEnabled = false;
             console.warn('Rally House: shadow map unavailable, falling back to ambient-only lighting.');
         }
-        return [fb, tex];
+        return [fb, tex, status === gl.FRAMEBUFFER_COMPLETE];
     }
     resize() { const dpr = Math.min(1.65, devicePixelRatio || 1) * this.renderScale, w = Math.max(1, Math.floor(this.canvas.clientWidth * dpr)), h = Math.max(1, Math.floor(this.canvas.clientHeight * dpr)); if (this.canvas.width !== w || this.canvas.height !== h) {
         this.canvas.width = w;
@@ -386,9 +417,11 @@ export class Renderer {
         gl.bindTexture(gl.TEXTURE_2D, this.lampTex);
         gl.activeTexture(gl.TEXTURE0);
         this.setupProgram(this.program, this.u, viewProjection, lighting, viewPosition, lightVP, strength, lampVP, lampStrength);
+        const opaqueGroups = rigidBatches(opaque);
+        this.prepareInstances(opaqueGroups);
         gl.depthMask(true);
-        for (const m of opaque)
-            this.drawMesh(m);
+        for (const group of opaqueGroups)
+            this.drawMesh(group[0], group);
         this.setupProgram(this.skinProgram, this.su, viewProjection, lighting, viewPosition, lightVP, strength, lampVP, lampStrength);
         for (const sk of skinOpaque)
             this.drawSkin(sk);
@@ -411,6 +444,7 @@ export class Renderer {
     }
     /** World architecture is immutable after construction. Reuse its CPU data in all three passes. */
     cacheStatic(meshes) {
+        this.lampStaticVP = null;
         for (const m of meshes)
             this.staticData.set(m, { model: compose(m.position, m.rotation ?? new Vec3(), m.scale), color: hexToRgb(m.color), material: this.materialParams(m.material) });
     }
@@ -425,9 +459,30 @@ export class Renderer {
     }
     shadowPass(meshes, skins, lightVP, fb, res) {
         const gl = this.gl;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        if (fb === this.lampFB && this.lampStaticFB) {
+            const fixed = meshes.filter(m => this.staticData.has(m) && this.casts(m));
+            const valid = this.lampStaticVP && lightVP.every((v, i) => v === this.lampStaticVP[i]) && fixed.length === this.lampStaticMeshes.length && fixed.every((m, i) => m === this.lampStaticMeshes[i]);
+            if (!valid) {
+                const casters = this.shadowCasters;
+                this.shadowPass(fixed, [], lightVP, this.lampStaticFB, res);
+                this.shadowCasters = casters;
+                this.lampStaticMeshes = fixed;
+                this.lampStaticVP = lightVP.slice();
+            }
+            // The fixed lamp and immutable architecture share exact depth. Actors, moved props
+            // and camera-dependent cutaways still redraw every frame over that depth.
+            gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.lampStaticFB);
+            gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
+            gl.blitFramebuffer(0, 0, res, res, 0, 0, res, res, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+            this.shadowCasters += fixed.length;
+            meshes = meshes.filter(m => !this.staticData.has(m));
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        }
+        else {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+            gl.clear(gl.DEPTH_BUFFER_BIT);
+        }
         gl.viewport(0, 0, res, res);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
         gl.colorMask(false, false, false, false);
         gl.enable(gl.POLYGON_OFFSET_FILL);
         gl.polygonOffset(1.6, 3.0);
@@ -435,18 +490,16 @@ export class Renderer {
         gl.uniform1f(this.du['u_textured'], 0);
         gl.uniform1i(this.du['u_albedo'], 2);
         gl.uniformMatrix4fv(this.du['u_lightVP'], false, lightVP);
-        for (const m of meshes) {
-            if (!this.casts(m))
-                continue;
-            const g = m.geometry ? this.skinGeometry(m.geometry) : this.geos.get(m.kind);
-            gl.uniformMatrix4fv(this.du['u_model'], false, this.model(m));
+        const groups = rigidBatches(meshes.filter(m => this.casts(m)), true);
+        this.prepareInstances(groups);
+        for (const group of groups) {
+            const m = group[0], g = m.geometry ? this.skinGeometry(m.geometry) : this.geos.get(m.kind);
             if (m.doubleSided)
                 gl.disable(gl.CULL_FACE);
-            gl.bindVertexArray(g.vao);
-            gl.drawArrays(gl.TRIANGLES, 0, g.count);
+            this.drawRigidGeometry(g, m, this.du, group);
             if (m.doubleSided)
                 gl.enable(gl.CULL_FACE);
-            this.shadowCasters++;
+            this.shadowCasters += group.length;
         }
         gl.useProgram(this.depthSkinProgram);
         gl.uniformMatrix4fv(this.dsu['u_lightVP'], false, lightVP);
@@ -532,10 +585,60 @@ export class Renderer {
             default: return { roughness: .82, specular: .028, softness: .04 };
         }
     }
-    drawMesh(m) { const gl = this.gl, g = m.geometry ? this.skinGeometry(m.geometry) : this.geos.get(m.kind); gl.uniformMatrix4fv(this.u['u_model'], false, this.model(m)); const cached = this.staticData.get(m), c = cached?.color ?? hexToRgb(m.color), mp = cached?.material ?? this.materialParams(m.material); gl.uniform1i(this.u['u_material'], this.materialId(m.material)); gl.uniform3f(this.u['u_color'], c[0], c[1], c[2]); gl.uniform1f(this.u['u_alpha'], m.alpha ?? 1); gl.uniform1f(this.u['u_unlit'], m.unlit ? 1 : 0); gl.uniform1f(this.u['u_emission'], m.emission ?? 0); gl.uniform1f(this.u['u_roughness'], mp.roughness); gl.uniform1f(this.u['u_specular'], mp.specular); gl.uniform1f(this.u['u_softness'], mp.softness); if (m.doubleSided)
+    drawMesh(m, group) { const gl = this.gl, g = m.geometry ? this.skinGeometry(m.geometry) : this.geos.get(m.kind); const cached = this.staticData.get(m), c = cached?.color ?? hexToRgb(m.color), mp = cached?.material ?? this.materialParams(m.material); gl.uniform1i(this.u['u_material'], this.materialId(m.material)); gl.uniform3f(this.u['u_color'], c[0], c[1], c[2]); gl.uniform1f(this.u['u_alpha'], m.alpha ?? 1); gl.uniform1f(this.u['u_unlit'], m.unlit ? 1 : 0); gl.uniform1f(this.u['u_emission'], m.emission ?? 0); gl.uniform1f(this.u['u_roughness'], mp.roughness); gl.uniform1f(this.u['u_specular'], mp.specular); gl.uniform1f(this.u['u_softness'], mp.softness); if (m.doubleSided)
         gl.disable(gl.CULL_FACE);
     else
-        gl.enable(gl.CULL_FACE); gl.bindVertexArray(g.vao); gl.drawArrays(gl.TRIANGLES, 0, g.count); this.drawCalls++; this.triangles += g.count / 3; }
+        gl.enable(gl.CULL_FACE); this.drawRigidGeometry(g, m, this.u, group); this.drawCalls++; this.triangles += g.count / 3 * (group?.length ?? 1); }
+    prepareInstances(groups) {
+        this.instanceOffsets.clear();
+        let count = 0;
+        for (const group of groups)
+            if (group.length > 1) {
+                this.instanceOffsets.set(group, count * 64);
+                count += group.length;
+            }
+        if (!count)
+            return;
+        const matrices = new Float32Array(count * 16);
+        let offset = 0;
+        for (const group of groups)
+            if (group.length > 1)
+                for (const item of group) {
+                    matrices.set(this.model(item), offset);
+                    offset += 16;
+                }
+        // One upload per pass avoids a driver synchronization for every small batch.
+        const gl = this.gl;
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.instanceBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, matrices, gl.STREAM_DRAW);
+    }
+    drawRigidGeometry(g, m, u, group) {
+        const gl = this.gl;
+        gl.bindVertexArray(g.vao);
+        const instanced = !!group && group.length > 1;
+        gl.uniform1i(u['u_instanced'], instanced ? 1 : 0);
+        if (instanced) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.instanceBuffer);
+            const offset = this.instanceOffsets.get(group);
+            for (let column = 0; column < 4; column++) {
+                const loc = 2 + column;
+                gl.enableVertexAttribArray(loc);
+                gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 64, offset + column * 16);
+                gl.vertexAttribDivisor(loc, 1);
+            }
+            gl.drawArraysInstanced(gl.TRIANGLES, 0, g.count, group.length);
+            this.instancedDraws++;
+            // Leave each shared VAO valid for ordinary draws and geometry inspection too.
+            for (let column = 0; column < 4; column++) {
+                gl.disableVertexAttribArray(2 + column);
+                gl.vertexAttribDivisor(2 + column, 0);
+            }
+        }
+        else {
+            gl.uniformMatrix4fv(u['u_model'], false, this.model(m));
+            gl.drawArrays(gl.TRIANGLES, 0, g.count);
+        }
+    }
     drawSkin(m) {
         const gl = this.gl, g = this.skinGeometry(m.skin);
         gl.uniformMatrix4fv(this.su['u_model'], false, this.model(m));
@@ -641,11 +744,11 @@ export class Renderer {
     } gl.bindVertexArray(null); const geo = { vao, count: data.positions.length / 3 }; this.skinGeos.set(data.id, geo); return geo; }
     rigidVS(depthOnly) {
         return `#version 300 es
-    precision highp float;layout(location=0) in vec3 a_position;layout(location=1) in vec3 a_normal;
-    uniform mat4 u_model;uniform mat4 ${depthOnly ? 'u_lightVP' : 'u_vp'};
+    precision highp float;layout(location=0) in vec3 a_position;layout(location=1) in vec3 a_normal;layout(location=2) in mat4 a_instance;
+    uniform int u_instanced;uniform mat4 u_model;uniform mat4 ${depthOnly ? 'u_lightVP' : 'u_vp'};
     out vec2 v_uv;${depthOnly ? '' : 'out vec3 v_normal;out vec3 v_world;out vec3 v_surface;'}
-    void main(){vec4 wp=u_model*vec4(a_position,1.0);
-    v_uv=vec2(0.0);${depthOnly ? '' : 'v_world=wp.xyz;mat3 basis=mat3(u_model);vec3 axisScale=vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));v_normal=normalize(basis*(a_normal/max(axisScale,vec3(.000001))));v_surface=a_position*sqrt(axisScale);'}
+    void main(){mat4 model=u_instanced==1?a_instance:u_model;vec4 wp=model*vec4(a_position,1.0);
+    v_uv=vec2(0.0);${depthOnly ? '' : 'v_world=wp.xyz;mat3 basis=mat3(model);vec3 axisScale=vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));v_normal=normalize(basis*(a_normal/max(axisScale,vec3(.000001))));v_surface=a_position*sqrt(axisScale);'}
     gl_Position=${depthOnly ? 'u_lightVP' : 'u_vp'}*wp;}`;
     }
     skinVS(depthOnly) {
@@ -708,9 +811,10 @@ export class Renderer {
       outColor=vec4(shade(N,v_world),u_alpha*coverage);
     }`;
     }
+    // Opaque textured surfaces cannot be cut out; skip their texture fetch in both shadow passes.
     depthFS() {
         return `#version 300 es
-    precision highp float;in vec2 v_uv;uniform sampler2D u_albedo;uniform float u_textured;uniform float u_alphaCutoff;void main(){if(u_textured>.5&&texture(u_albedo,v_uv).a<u_alphaCutoff)discard;}`;
+    precision highp float;in vec2 v_uv;uniform sampler2D u_albedo;uniform float u_textured;uniform float u_alphaCutoff;void main(){if(u_textured>.5&&u_alphaCutoff>0.0&&texture(u_albedo,v_uv).a<u_alphaCutoff)discard;}`;
     }
     link(vsSrc, fsSrc) {
         const gl = this.gl;

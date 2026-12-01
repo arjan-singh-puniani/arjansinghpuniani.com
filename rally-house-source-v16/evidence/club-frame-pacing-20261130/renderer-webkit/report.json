@@ -1,0 +1,28 @@
+{
+  "engine": "webkit",
+  "errors": [],
+  "before": {
+    "draws": 843,
+    "triangles": 511209,
+    "shadowCasters": 1116,
+    "instanced": 0,
+    "error": 0,
+    "throughputMs": {
+      "mean": 5.25,
+      "p50": 5,
+      "p95": 9
+    }
+  },
+  "after": {
+    "draws": 577,
+    "triangles": 511209,
+    "shadowCasters": 1116,
+    "instanced": 91,
+    "error": 0,
+    "throughputMs": {
+      "mean": 5,
+      "p50": 5,
+      "p95": 7
+    }
+  }
+}

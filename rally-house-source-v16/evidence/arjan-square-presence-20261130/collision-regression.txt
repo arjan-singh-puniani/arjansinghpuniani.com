@@ -1,0 +1,11 @@
+node tests/loose-props.mjs
+{"endpoints":[[1.5767745359567658,1.2717669659189952],[1.5767745359567669,1.2717669659189959],[1.5767745359567653,1.2717669659189959]],"cones":8}
+Loose props PASS: walking contact, transfer, friction, no cone overlap, swept solids, pause and static-cache exclusion.
+
+node tests/art-geometry.mjs
+Art geometry PASS: bounded non-degenerate foliage and sealed skinned joint rings
+Human garment topology PASS: four closed shoulder caps, one cuff opening per sleeve.
+
+node tests/life-variety.mjs
+LONG VARIETY {"day":3,"scenes":23,"pairs":{"coach|mika":9,"leo|nia":6,"leo|mika":5,"coach|nia":17,"mika|nia":6,"coach|leo":4},"places":13,"initiators":{"coach":32,"nia":47,"mika":27,"leo":29},"flags":[],"cancellations":1,"favorites":[["nia","leo","coach","mika"],["nia"],["mika","leo"]]}
+One simulated hour across days preserves variety, all initiators and built favorites.

@@ -7,10 +7,11 @@ import {Vec3,transformPoint,rigidFrame} from '../dist/rendering/Math3D.js';
 import {BONE} from '../dist/animation/CharacterSkin.js';
 import {Navigation} from '../dist/world/Navigation.js';
 import {loadAuthoredAthlete,authoredArmLengths,ATHLETE_REST_HAND} from '../dist/animation/AuthoredAthlete.js';
+import {loadArjanUpperBody} from '../dist/animation/ArjanUpperBody.js';
 globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};await loadAuthoredAthlete();
 const lengths=authoredArmLengths(),baseline=JSON.parse(fs.readFileSync(new URL('./fixtures/club-rest-baseline.json',import.meta.url),'utf8'));
 function vertices(mesh,indices){
- const g=mesh.skin,pose=mesh.rig.pose,right=Vec3.sub(pose.thighR,pose.thighL);right.y=0;right.normalize();const forward=Vec3.cross(right,new Vec3(0,1,0));
+ const g=mesh.skin,pose=mesh.rig?.pose,right=pose?Vec3.sub(pose.thighR,pose.thighL):new Vec3(1,0,0);right.y=0;right.normalize();const forward=Vec3.cross(right,new Vec3(0,1,0));
  return (indices??Array.from({length:g.positions.length/3},(_,v)=>v)).map(v=>{
   const point=new Vec3(...g.positions.subarray(v*3,v*3+3)),out=new Vec3();for(let channel=0;channel<(g.morphs?.length??0);channel++){const weight=channel===4?(mesh.handGrip?.[point.x<0?0:1]??0):(mesh.expression?.[channel]??0);if(weight)point.add(new Vec3(...g.morphs[channel].subarray(v*3,v*3+3)).scale(weight));}
   for(let j=0;j<4;j++){const w=g.boneWeights[v*4+j];if(w){const p=transformPoint(mesh.boneMatrices.subarray(g.boneIndices[v*4+j]*16,g.boneIndices[v*4+j]*16+16),point);out.add(new Vec3(p.x,p.y,p.z).scale(w));}}
@@ -26,7 +27,7 @@ function vertices(mesh,indices){
 }
 function bodySurface(meshes){
  const triangles=[],armBones=[5,6,7,8,9,10,17,18];
- for(const mesh of meshes.filter(m=>m.rig&&['humanSkin','performanceKnit'].includes(m.material))){const surface=vertices(mesh),g=mesh.skin;
+ for(const mesh of meshes.filter(m=>m.skin&&['humanSkin','performanceKnit'].includes(m.material))){const surface=vertices(mesh),g=mesh.skin;
   for(let i=0;i<surface.length;i+=3){if(!mesh.skirt&&[0,1,2].some(k=>[0,1,2,3].reduce((sum,j)=>sum+(armBones.includes(g.boneIndices[(i+k)*4+j])?g.boneWeights[(i+k)*4+j]:0),0)>.05))continue;const p=surface.slice(i,i+3);triangles.push({p,minY:Math.min(...p.map(v=>v.y)),maxY:Math.max(...p.map(v=>v.y)),minZ:Math.min(...p.map(v=>v.z)),maxZ:Math.max(...p.map(v=>v.z))});}
  }
  const bins=new Map();
@@ -77,5 +78,13 @@ for(const state of ['idle','walk']){
  }
 }
 assert(handSkirtSamples>100,'Inspect the real hand surfaces against standing rendered cloth');
+await loadArjanUpperBody();
+for(const time of [9,11,14]){
+ const c=new Character(playerSpec('arjan'),new Vec3(),new Navigation([]),{});c.racketStowed=true;
+ for(let i=0;i<time*60;i++)c.update(1/60);
+ const cloth=handSkirtDepth(c.meshes());
+ assert(cloth.samples>100,'Compare Arjan’s fingers against the skinned shorts, including meshes without authored rig metadata');
+ assert(cloth.maxDepth<.004,`Arjan's relaxed fingers must stay outside the actual shorts: ${JSON.stringify(cloth)}`);
+}
 console.log(JSON.stringify({checks,maxForearmError,minElbowDrop,maxHandSkirtDepth,handSkirtSamples}));
 console.log('Club rest PASS: native wrist lengths, lowered elbows, hip contact, original weight shift and identical walking pose.');

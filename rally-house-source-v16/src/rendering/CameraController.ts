@@ -20,6 +20,14 @@ export class CameraController {
   private targetVelocity=new Vec3();private distanceVelocity=0;private azimuthVelocity=0;private elevationVelocity=0;
   constructor(private canvas:HTMLCanvasElement){this.setAspect(1.6);this.distance=this.desiredDistance=this.fitDistance;this.update(0);}
 
+  /** Detail recovery must wait for both camera input and its spring motion to finish. */
+  get settled(){
+    return Vec3.sub(this.target,this.desiredTarget).len()<.01&&this.targetVelocity.len()<.01
+      &&Math.abs(this.distance-this.desiredDistance)<.01&&Math.abs(this.distanceVelocity)<.01
+      &&Math.abs(this.azimuth-nearestAngle(this.azimuth,this.desiredAzimuth))<.001&&Math.abs(this.azimuthVelocity)<.001
+      &&Math.abs(this.elevation-this.desiredElevation)<.001&&Math.abs(this.elevationVelocity)<.001;
+  }
+
   /**
    * Frames the whole academy for the current viewport.
    * Portrait phones get a wider lens and a tighter subject radius, otherwise the club
