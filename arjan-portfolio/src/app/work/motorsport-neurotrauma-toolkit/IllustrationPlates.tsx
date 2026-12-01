@@ -1,12 +1,11 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import styles from "./neurotrauma.module.css";
 
-export function CockpitImage({ hero = false }: { hero?: boolean }) {
-  return <Image src="/images/neurotrauma/cockpit-cutaway-plate.webp" width={1536} height={1024}
-    alt="Illustrated three-quarter cutaway of a helmeted driver, with a shoulder-borne frontal head restraint, helmet tether, teal harness, headrest padding and sectioned composite cockpit beneath a halo. Generic equipment relationships, not an installation drawing."
-    sizes={hero ? "(max-width: 800px) 112vw, 850px" : "(max-width: 800px) 90vw, 820px"}
-    priority={hero}/>;
-}
+const cockpitSrc = "/images/neurotrauma/cockpit-cutaway-plate.webp";
+const brainSrc = "/images/neurotrauma/brain-sagittal-plate.webp";
 
 const cockpitKey = [
   { x: 925, y: 80, name: "Halo", detail: "Structure above and around the exposed cockpit." },
@@ -25,32 +24,53 @@ const brainKey = [
   { x: 780, y: 64, name: "Cranial bone", detail: "Cut edge of the skull enclosing the cranial cavity." },
 ] as const;
 
-function PlateMarkers({ items }: { items: typeof cockpitKey | typeof brainKey }) {
-  return <svg className={styles.plateMarkers} viewBox="0 0 1536 1024" aria-hidden="true">
-    {items.map((item,index)=><g key={item.name} transform={`translate(${item.x} ${item.y})`}>
-      <circle r="26" fill="#173342" stroke="#f2f6f5" strokeWidth="3"/>
-      <text textAnchor="middle" dominantBaseline="central" fill="#fff" fontFamily="Arial, Helvetica, sans-serif" fontSize="26" fontWeight="700">{index+1}</text>
-    </g>)}
-  </svg>;
+function AnnotatedPlate({ src, alt, items, label }: {
+  src: string;
+  alt: string;
+  items: typeof cockpitKey | typeof brainKey;
+  label: string;
+}) {
+  const [selected, setSelected] = useState(0);
+  const { x, y, name, detail } = items[selected];
+  const right = x < 925;
+  const labelX = x + (right ? 96 : -96);
+  const labelY = y < 150 ? y + 140 : y - 112;
+  const sizes = "(max-width: 800px) 90vw, 760px";
+
+  return <>
+    <div className={styles.plateImage}>
+      <Image src={src} alt={alt} width={1536} height={1024} sizes={sizes}/>
+      <svg className={styles.plateMarkers} viewBox="0 0 1536 1024" aria-hidden="true">
+        {items.map(item => <circle className={styles.plateDot} key={item.name} cx={item.x} cy={item.y} r="12"/>)}
+        <g key={name} className={styles.plateFocus}>
+          <circle cx={x} cy={y} r="31"/>
+          <path d={`M${x} ${y} L${labelX} ${labelY} h${right ? 24 : -24}`}/>
+          <text x={labelX + (right ? 32 : -32)} y={labelY} dominantBaseline="central" textAnchor={right ? "start" : "end"}>{name}</text>
+        </g>
+      </svg>
+    </div>
+    <div className={`diagram-options ${styles.plateKey}`} role="group" aria-label={`Explore ${label} labels`}>
+      {items.map((item, index) => <button key={item.name} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>{item.name}</button>)}
+    </div>
+    <div className={styles.plateDetail}>
+      <div className={styles.plateLens} aria-hidden="true">
+        <Image src={src} alt="" width={1536} height={1024} sizes={sizes} style={{ transform: `translate(${-100 * x / 1536}%, ${-100 * y / 1024}%)` }}/>
+      </div>
+      <div aria-live="polite">
+        <strong>{name}</strong>
+        <p>{detail}</p>
+      </div>
+    </div>
+    <a className={styles.plateLink} href={src}>View full-size {label} illustration</a>
+  </>;
 }
 
 export function CockpitPlate() {
-  return <>
-    <div className={styles.plateImage}><CockpitImage/><PlateMarkers items={cockpitKey}/></div>
-    <ol className={styles.plateKey}>{cockpitKey.map(item=><li key={item.name}><strong>{item.name}</strong><span>{item.detail}</span></li>)}</ol>
-    <a className={styles.plateLink} href="/images/neurotrauma/cockpit-cutaway-plate.webp">View full-size cockpit illustration</a>
-  </>;
+  return <AnnotatedPlate src={cockpitSrc} label="cockpit" items={cockpitKey}
+    alt="Illustrated cutaway of a helmeted driver with a frontal head restraint, helmet tether, harness, headrest padding and sectioned composite cockpit beneath a halo." />;
 }
 
 export function BrainPlate() {
-  return <>
-    <div className={styles.plateImage}>
-      <Image src="/images/neurotrauma/brain-sagittal-plate.webp" width={1536} height={1024}
-        alt="Educational midsagittal head illustration facing right: cortical folds, corpus callosum, deep midline structures, cerebellar folia and branching white matter, pons, medulla, upper spinal cord and cranial cut edge. No lesion, patient imaging or measured tissue response is depicted."
-        sizes="(max-width: 800px) 90vw, 760px"/>
-      <PlateMarkers items={brainKey}/>
-    </div>
-    <ol className={styles.plateKey}>{brainKey.map(item=><li key={item.name}><strong>{item.name}</strong><span>{item.detail}</span></li>)}</ol>
-    <a className={styles.plateLink} href="/images/neurotrauma/brain-sagittal-plate.webp">View full-size anatomical illustration</a>
-  </>;
+  return <AnnotatedPlate src={brainSrc} label="anatomical" items={brainKey}
+    alt="Educational midsagittal head illustration facing right: cortical folds, corpus callosum, deep midline structures, cerebellar folia and branching white matter, pons, medulla, upper spinal cord and cranial cut edge. No lesion, patient imaging or measured tissue response is depicted." />;
 }
