@@ -1,0 +1,581 @@
+{
+  "engine": "chromium",
+  "width": 1728,
+  "height": 1000,
+  "dpr": 2,
+  "orbit": true,
+  "errors": [],
+  "resizes": [
+    {
+      "time": 12993.300000011921,
+      "ms": 59.10000002384186,
+      "scale": 0.8400000000000001
+    },
+    {
+      "time": 106393.80000001192,
+      "ms": 73.19999998807907,
+      "scale": 0.7600000000000001
+    },
+    {
+      "time": 107550.30000001192,
+      "ms": 63.89999997615814,
+      "scale": 0.6800000000000002
+    }
+  ],
+  "longTasks": [
+    {
+      "time": 12992.600000023842,
+      "ms": 65
+    },
+    {
+      "time": 106392.60000002384,
+      "ms": 78
+    },
+    {
+      "time": 107548.80000001192,
+      "ms": 70
+    }
+  ],
+  "heapStart": 115673763,
+  "heapEnd": 124970656,
+  "worstFrames": [
+    {
+      "time": 13056.6,
+      "dt": 66.60000000000036,
+      "actorUpdate": 1.899999976158142,
+      "simulation": 2.399999976158142,
+      "spatial": 0.09999996423721313,
+      "world": 0,
+      "dynamic": 0,
+      "actorMeshes": 0.800000011920929,
+      "gpuSubmit": 3.100000023841858,
+      "render": 4.100000023841858,
+      "draws": 577,
+      "scale": 0.8400000000000001
+    },
+    {
+      "time": 106469.6,
+      "dt": 83.40000000000873,
+      "actorUpdate": 0.8999999165534973,
+      "simulation": 1.2999999523162842,
+      "spatial": 0.09999996423721313,
+      "world": 0,
+      "dynamic": 0,
+      "actorMeshes": 0.5,
+      "gpuSubmit": 2,
+      "render": 2.900000035762787,
+      "draws": 574,
+      "scale": 0.7600000000000001
+    },
+    {
+      "time": 107602.9,
+      "dt": 66.69999999999709,
+      "actorUpdate": 1.2999998927116394,
+      "simulation": 1.899999976158142,
+      "spatial": 0,
+      "world": 0,
+      "dynamic": 0.09999996423721313,
+      "actorMeshes": 0.800000011920929,
+      "gpuSubmit": 3.5,
+      "render": 5,
+      "draws": 574,
+      "scale": 0.6800000000000002
+    }
+  ],
+  "frames": 7156,
+  "glError": 0,
+  "stats": {
+    "time": {
+      "mean": 68130.61397428729,
+      "p50": 68054.4,
+      "p95": 122202.3,
+      "max": 128152
+    },
+    "dt": {
+      "mean": 16.770807713806693,
+      "p50": 16.69999999999709,
+      "p95": 16.70000000001164,
+      "max": 83.40000000000873
+    },
+    "actorUpdate": {
+      "mean": 0.4811207374558894,
+      "p50": 0.40000003576278687,
+      "p95": 0.800000011920929,
+      "max": 20.599999964237213
+    },
+    "simulation": {
+      "mean": 0.5827138062760175,
+      "p50": 0.5,
+      "p95": 1,
+      "max": 25.599999964237213
+    },
+    "spatial": {
+      "mean": 0.039868641467718124,
+      "p50": 0,
+      "p95": 0.10000002384185791,
+      "max": 0.30000001192092896
+    },
+    "world": {
+      "mean": 0.01784516489492441,
+      "p50": 0,
+      "p95": 0.10000002384185791,
+      "max": 0.5
+    },
+    "dynamic": {
+      "mean": 0.06306595827961448,
+      "p50": 0.09999996423721313,
+      "p95": 0.19999998807907104,
+      "max": 0.40000003576278687
+    },
+    "actorMeshes": {
+      "mean": 0.6989100058196043,
+      "p50": 0.6000000238418579,
+      "p95": 1.100000023841858,
+      "max": 2
+    },
+    "gpuSubmit": {
+      "mean": 2.2500139745321937,
+      "p50": 2.100000023841858,
+      "p95": 3.199999988079071,
+      "max": 5.5
+    },
+    "render": {
+      "mean": 3.3384712135628525,
+      "p50": 3.199999988079071,
+      "p95": 4.599999964237213,
+      "max": 77.10000002384186
+    },
+    "draws": {
+      "mean": 575.4105645612074,
+      "p50": 574,
+      "p95": 596,
+      "max": 599
+    },
+    "scale": {
+      "mean": 0.8148910005590436,
+      "p50": 0.8400000000000001,
+      "p95": 0.8400000000000001,
+      "max": 0.92
+    }
+  },
+  "scene": [
+    [
+      "opaque:roundBox",
+      204
+    ],
+    [
+      "opaque:cylinder",
+      96
+    ],
+    [
+      "opaque:sphere",
+      83
+    ],
+    [
+      "transparent:sphere",
+      73
+    ],
+    [
+      "transparent:roundBox",
+      53
+    ],
+    [
+      "opaque:foliage",
+      42
+    ],
+    [
+      "opaque:box",
+      21
+    ],
+    [
+      "opaque:cone",
+      21
+    ],
+    [
+      "custom:arjan-aero-frame-v1",
+      14
+    ],
+    [
+      "custom:arjan-aero-fluo-panels-v1",
+      14
+    ],
+    [
+      "custom:arjan-aero-bumper-grommets-v1",
+      14
+    ],
+    [
+      "custom:arjan-aero-frame-wordmarks-v1",
+      14
+    ],
+    [
+      "custom:arjan-aero-16x19-strings-v1",
+      14
+    ],
+    [
+      "custom:arjan-aero-string-stencil-v1",
+      14
+    ],
+    [
+      "custom:arjan-aero-octagonal-grip-v1",
+      14
+    ],
+    [
+      "custom:arjan-aero-grip-wrap-v1",
+      14
+    ],
+    [
+      "custom:arjan-aero-butt-wordmark-v1",
+      14
+    ],
+    [
+      "transparent:box",
+      13
+    ],
+    [
+      "opaque:torus",
+      13
+    ],
+    [
+      "transparent:cylinder",
+      5
+    ],
+    [
+      "skin:taylor-human-groomed-hair-cap-v2",
+      4
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-3-0",
+      3
+    ],
+    [
+      "skin:taylor-human-side-part-v3",
+      3
+    ],
+    [
+      "skin:taylor-human-temple-strand-v2",
+      3
+    ],
+    [
+      "skin:taylor-human-face-framing-lock--1-v1",
+      3
+    ],
+    [
+      "skin:taylor-human-face-framing-lock-1-v1",
+      3
+    ],
+    [
+      "skin:arjan-aero-frame-v1",
+      2
+    ],
+    [
+      "skin:arjan-aero-fluo-panels-v1",
+      2
+    ],
+    [
+      "skin:arjan-aero-bumper-grommets-v1",
+      2
+    ],
+    [
+      "skin:arjan-aero-frame-wordmarks-v1",
+      2
+    ],
+    [
+      "skin:arjan-aero-16x19-strings-v1",
+      2
+    ],
+    [
+      "skin:arjan-aero-string-stencil-v1",
+      2
+    ],
+    [
+      "skin:arjan-aero-octagonal-grip-v1",
+      2
+    ],
+    [
+      "skin:arjan-aero-grip-wrap-v1",
+      2
+    ],
+    [
+      "skin:arjan-aero-butt-wordmark-v1",
+      2
+    ],
+    [
+      "skin:athlete-shaped-calves-v1",
+      2
+    ],
+    [
+      "skin:taylor-contoured-trainer-v1",
+      2
+    ],
+    [
+      "skin:taylor-contoured-sole-v1",
+      2
+    ],
+    [
+      "skin:athlete-court-trainer-laces-v1",
+      2
+    ],
+    [
+      "skin:athlete-court-trainer-heel-panel-v1",
+      2
+    ],
+    [
+      "skin:arjan-trainer-upper",
+      2
+    ],
+    [
+      "skin:arjan-trainer-sole",
+      2
+    ],
+    [
+      "skin:arjan-trainer-laces",
+      2
+    ],
+    [
+      "skin:arjan-trainer-side-panels",
+      2
+    ],
+    [
+      "skin:court-woven-net-v1",
+      1
+    ],
+    [
+      "skin:court-bound-net-tape-v1",
+      1
+    ],
+    [
+      "skin:court-post-hardware-v1",
+      1
+    ],
+    [
+      "skin:court-tension-hardware-v1",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-0-0:coach",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-1-0:coach",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-2-0:coach",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-4-0:coach",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-0-0:mika",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-1-0:mika",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-2-0:mika",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-4-0:mika",
+      1
+    ],
+    [
+      "skin:athlete-shoulder-length-waves-v1",
+      1
+    ],
+    [
+      "skin:athlete-soft-wave-lock--1-v2",
+      1
+    ],
+    [
+      "skin:athlete-soft-wave-lock-1-v2",
+      1
+    ],
+    [
+      "skin:athlete-performance-shirt-v2",
+      1
+    ],
+    [
+      "skin:athlete-shaped-arms-v1",
+      1
+    ],
+    [
+      "skin:athlete-shaped-legs-v1",
+      1
+    ],
+    [
+      "skin:athlete-performance-shorts-v1",
+      1
+    ],
+    [
+      "skin:athlete-court-socks-v1",
+      1
+    ],
+    [
+      "skin:athlete-performance-wristband-v1",
+      1
+    ],
+    [
+      "skin:athlete-relaxed-hands-v1",
+      1
+    ],
+    [
+      "skin:athlete-human-masculine-jaw-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-convex-sclera-v2",
+      1
+    ],
+    [
+      "skin:taylor-human-iris-v3",
+      1
+    ],
+    [
+      "skin:taylor-human-round-pupil-v3",
+      1
+    ],
+    [
+      "skin:taylor-human-lid--1-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-lid-1-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-lower-lid--1-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-lower-lid-1-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-orbital-fold--1-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-orbital-fold-1-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-nostril-contour-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-brow--1-v2",
+      1
+    ],
+    [
+      "skin:taylor-human-brow-1-v2",
+      1
+    ],
+    [
+      "skin:taylor-human-mouth-opening-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-upper-lip-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-lower-lip-v1",
+      1
+    ],
+    [
+      "skin:taylor-human-lip-seam-v1",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-0-0:nia",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-1-0:nia",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-2-0:nia",
+      1
+    ],
+    [
+      "skin:asset-2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604-4-0:nia",
+      1
+    ],
+    [
+      "skin:athlete-sculpted-bob-v2",
+      1
+    ],
+    [
+      "skin:asset-5d7722b90cfcd1e5f9ec5eed21ab4fff35ef9a67c5d2aa7e71e1234279f35ae8-0-0",
+      1
+    ],
+    [
+      "skin:asset-5d7722b90cfcd1e5f9ec5eed21ab4fff35ef9a67c5d2aa7e71e1234279f35ae8-1-0",
+      1
+    ],
+    [
+      "skin:arjan-shorts-exposed-legs-v1",
+      1
+    ],
+    [
+      "skin:arjan-continuous-tennis-shorts-v3",
+      1
+    ],
+    [
+      "skin:arjan-crew-socks",
+      1
+    ],
+    [
+      "skin:asset-28b7468e3f8321d8c283d82b1965fbc1015c93b387ec86e4723702204c463615-0-0",
+      1
+    ],
+    [
+      "skin:asset-28b7468e3f8321d8c283d82b1965fbc1015c93b387ec86e4723702204c463615-1-0",
+      1
+    ],
+    [
+      "skin:asset-28b7468e3f8321d8c283d82b1965fbc1015c93b387ec86e4723702204c463615-2-0",
+      1
+    ],
+    [
+      "skin:asset-28b7468e3f8321d8c283d82b1965fbc1015c93b387ec86e4723702204c463615-3-0",
+      1
+    ],
+    [
+      "skin:asset-28b7468e3f8321d8c283d82b1965fbc1015c93b387ec86e4723702204c463615-4-0",
+      1
+    ],
+    [
+      "skin:asset-28b7468e3f8321d8c283d82b1965fbc1015c93b387ec86e4723702204c463615-5-0",
+      1
+    ]
+  ],
+  "actors": [
+    {
+      "id": "coach",
+      "state": "sit",
+      "path": 0
+    },
+    {
+      "id": "mika",
+      "state": "ready",
+      "path": 0
+    },
+    {
+      "id": "leo",
+      "state": "ready",
+      "path": 0
+    },
+    {
+      "id": "nia",
+      "state": "walk",
+      "path": 8
+    }
+  ]
+}

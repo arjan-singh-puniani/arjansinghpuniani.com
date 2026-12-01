@@ -1,0 +1,7 @@
+{
+  "label": "before",
+  "motion": "normal",
+  "errors": [],
+  "elapsedMs": 11571,
+  "scenario": "Existing navigation: entrance → reception → café, autonomous NPCs, matched camera target and Shift-drag orbit. Playwright video is for motion review, not an FPS measurement."
+}

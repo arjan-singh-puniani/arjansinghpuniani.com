@@ -2529,11 +2529,13 @@ export class Game {
                 this.championshipCamera.update(this.championship.cameraMode, this.player.position, opponent.position, ball, aspect, this.settings.reducedMotion ? 0 : this.renderDt);
             }
         }
+        // A reduced-motion snap also clears spring velocity so it cannot masquerade as ongoing movement.
         if (this.settings.reducedMotion) {
             this.camera.target = this.camera.desiredTarget.clone();
             this.camera.distance = this.camera.desiredDistance;
             this.camera.azimuth = this.camera.desiredAzimuth;
             this.camera.elevation = this.camera.desiredElevation;
+            this.camera.pin();
             this.camera.update(0);
         }
         else
@@ -2600,7 +2602,9 @@ export class Game {
             return;
         const mean = this.frameSamples.reduce((a, b) => a + b, 0) / this.frameSamples.length, missed = this.frameSamples.filter(dt => dt > .025).length;
         this.frameSamples.length = 0;
-        this.fastFrameWindows = mean < .018 && missed <= 1 ? this.fastFrameWindows + 1 : 0;
+        // Canvas reallocations can stall Chrome: recover detail during quiet club moments, never mid-control or replay.
+        const quiet = this.player.state === 'idle' && this.camera.settled && !this.championship.active && !this.performanceLab.active;
+        this.fastFrameWindows = mean < .018 && missed <= 1 && quiet ? this.fastFrameWindows + 1 : 0;
         // An acceptable average can hide regular missed refreshes; ignore isolated hitches.
         // Require six smooth windows before restoring detail.
         if (mean > .020 || missed >= 4)
