@@ -2507,7 +2507,7 @@ export class Game {
         if (this.championship.active && this.championshipOpponentId && !this.performanceLab.active) {
             const opponent = this.byId(this.championshipOpponentId);
             if (opponent)
-                this.championshipHud.render(this.championship.snapshot(), this.player.spec.name, opponent.spec.name, this.interactiveMatch?.playerCue(), this.settings.reducedMotion, this.clock.paused, !this.audio.enabled || this.audio.volume === 0, this.motionRecorder.clip.frames.some(f => f.contact), this.interactiveMatch?.shotLesson());
+                this.championshipHud.render(this.championship.snapshot(), this.player.spec.name, opponent.spec.name, this.interactiveMatch?.playerCue(), this.settings.reducedMotion, this.clock.paused, !this.audio.enabled || this.audio.volume === 0, this.motionRecorder.clip.frames.some(f => f.contact), this.interactiveMatch?.shotLesson(), this.interactiveMatch?.shotControl());
         }
         else {
             this.championshipHud.hide();

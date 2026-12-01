@@ -1402,7 +1402,7 @@ export class Game {
     document.body.classList.toggle('championship-transitioning',this.championship.phase==='intro');
     if(this.championship.active&&this.championshipOpponentId&&!this.performanceLab.active){
       const opponent=this.byId(this.championshipOpponentId);
-      if(opponent)this.championshipHud.render(this.championship.snapshot(),this.player.spec.name,opponent.spec.name,this.interactiveMatch?.playerCue(),this.settings.reducedMotion,this.clock.paused,!this.audio.enabled||this.audio.volume===0,this.motionRecorder.clip.frames.some(f=>f.contact),this.interactiveMatch?.shotLesson());
+      if(opponent)this.championshipHud.render(this.championship.snapshot(),this.player.spec.name,opponent.spec.name,this.interactiveMatch?.playerCue(),this.settings.reducedMotion,this.clock.paused,!this.audio.enabled||this.audio.volume===0,this.motionRecorder.clip.frames.some(f=>f.contact),this.interactiveMatch?.shotLesson(),this.interactiveMatch?.shotControl());
     }else{
       this.championshipHud.hide();
     }

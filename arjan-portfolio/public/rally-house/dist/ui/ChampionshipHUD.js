@@ -22,6 +22,10 @@ export class ChampionshipHUD {
     touchPad;
     swingButton;
     lobButton;
+    shotControl;
+    shotLabel;
+    shotDetail;
+    shotMeter;
     nextObjective;
     controlsHint;
     pauseButton;
@@ -154,13 +158,24 @@ export class ChampionshipHUD {
         this.lobButton.addEventListener('pointerdown', event => { event.preventDefault(); this.input.queueSwing('lob'); });
         this.lobButton.addEventListener('click', event => { if (event.detail === 0)
             this.input.queueSwing('lob'); });
+        this.shotControl = document.createElement('div');
+        this.shotControl.className = 'championshipShotControl';
+        this.shotControl.hidden = true;
+        this.shotLabel = document.createElement('strong');
+        this.shotDetail = document.createElement('span');
+        this.shotMeter = document.createElement('meter');
+        this.shotMeter.min = 0;
+        this.shotMeter.max = 1;
+        this.shotMeter.value = 0;
+        this.shotMeter.setAttribute('aria-label', 'Directional hold');
+        this.shotControl.append(this.shotLabel, this.shotMeter, this.shotDetail);
         this.controlsHint = document.createElement('div');
         this.controlsHint.className = 'championshipControlsHint';
         this.controlsHint.textContent = 'WASD / ARROWS move & aim · Hold sideways for angle + spin · SPACE drive · Q lob · ESC pause';
         this.swingButton.addEventListener('click', event => { if (event.detail === 0)
             this.input.queueSwing(); });
         this.bindTouchPad();
-        this.root.append(this.score, this.message, this.results, this.touchPad, this.swingButton, this.lobButton, this.controlsHint, this.pauseButton, this.pausePanel);
+        this.root.append(this.score, this.message, this.results, this.touchPad, this.swingButton, this.lobButton, this.shotControl, this.controlsHint, this.pauseButton, this.pausePanel);
         document.getElementById('app')?.append(this.root);
     }
     show() {
@@ -169,6 +184,7 @@ export class ChampionshipHUD {
     hide() {
         this.root.hidden = true;
         this.results.hidden = true;
+        this.shotControl.hidden = true;
         this.resetTouch();
         this.paused = false;
         this.pausePanel.hidden = true;
@@ -185,7 +201,7 @@ export class ChampionshipHUD {
         this.touchPad.style.setProperty('--thumb-y', '0px');
         this.touchPad.classList.remove('is-held');
     }
-    render(snapshot, playerName, opponentName, cue = 'none', reducedMotion = false, paused = false, muted = false, canReview = false, lesson = { returns: 0, lobs: 0, lastShot: 'drive' }) {
+    render(snapshot, playerName, opponentName, cue = 'none', reducedMotion = false, paused = false, muted = false, canReview = false, lesson = { returns: 0, lobs: 0, lastShot: 'drive' }, control = null) {
         if (snapshot.phase === 'inactive') {
             // The challenge walk belongs to the dollhouse. Keep the sports HUD out
             // of the way until the camera actually begins its transformation.
@@ -243,6 +259,24 @@ export class ChampionshipHUD {
         this.lobButton.hidden = paused || snapshot.phase !== 'rally';
         this.lobButton.disabled = !this.input.enabled;
         this.controlsHint.hidden ||= paused;
+        const hideControl = paused || snapshot.phase !== 'rally' || !this.input.enabled || !control;
+        if (this.shotControl.hidden !== hideControl)
+            this.shotControl.hidden = hideControl;
+        if (!this.shotControl.hidden && control) {
+            const direction = control.direction === 'auto' ? 'Auto aim' : control.direction === 'left' ? 'Left' : 'Right';
+            text(this.shotLabel, control.shot === 'lob' ? 'Lob' : direction + ' drive');
+            text(this.shotDetail, control.locked ? 'Locked in' : control.amount >= .98 ? 'Full angle' : control.amount > 0 ? 'Building angle' : 'Hold sideways to shape');
+            if (this.shotControl.dataset.locked !== String(control.locked))
+                this.shotControl.dataset.locked = String(control.locked);
+            // Avoid invalidating WebKit's native meter layout on unchanged frames.
+            const hideMeter = control.shot === 'lob';
+            if (this.shotMeter.hidden !== hideMeter)
+                this.shotMeter.hidden = hideMeter;
+            // Five-percent steps keep the feedback responsive without rewriting the DOM every frame.
+            const amount = Math.round(control.amount * 20) / 20;
+            if (this.shotMeter.value !== amount)
+                this.shotMeter.value = amount;
+        }
     }
     gameplayPhase(phase) {
         return phase === 'serving' || phase === 'rally';

@@ -1,0 +1,210 @@
+[
+  {
+    "engine": "chromium",
+    "label": "before",
+    "mode": "match",
+    "viewport": {
+      "width": 1200,
+      "height": 900
+    },
+    "errors": [],
+    "frames": 677,
+    "p50": 16.700000000000728,
+    "p95": 33.400000000001455,
+    "over50": 2,
+    "perf": {
+      "simMs": 0.9517909946700149,
+      "renderMs": 17.3094656609536,
+      "drawCalls": 842,
+      "triangles": 510489,
+      "entities": 5,
+      "memoryMB": 103.95050048828125
+    },
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "renderScale": 0.92,
+    "contacts": 10,
+    "phase": "serving"
+  },
+  {
+    "engine": "chromium",
+    "label": "after",
+    "mode": "match",
+    "viewport": {
+      "width": 1200,
+      "height": 900
+    },
+    "errors": [],
+    "frames": 673,
+    "p50": 16.700000000000728,
+    "p95": 33.400000000001455,
+    "over50": 0,
+    "perf": {
+      "simMs": 0.8782586118193424,
+      "renderMs": 20.302890992110534,
+      "drawCalls": 860,
+      "triangles": 512409,
+      "entities": 5,
+      "memoryMB": 103.95050048828125
+    },
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "renderScale": 1,
+    "contacts": 12,
+    "phase": "rally"
+  },
+  {
+    "engine": "chromium",
+    "label": "after",
+    "mode": "match",
+    "viewport": {
+      "width": 1200,
+      "height": 900
+    },
+    "errors": [],
+    "frames": 621,
+    "p50": 16.700000000000728,
+    "p95": 33.400000000001455,
+    "over50": 0,
+    "perf": {
+      "simMs": 1.4987610187476215,
+      "renderMs": 21.85823794208256,
+      "drawCalls": 859,
+      "triangles": 511849,
+      "entities": 5,
+      "memoryMB": 117.30194091796875
+    },
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "renderScale": 0.92,
+    "contacts": 12,
+    "phase": "rally"
+  },
+  {
+    "engine": "chromium",
+    "label": "before",
+    "mode": "match",
+    "viewport": {
+      "width": 1200,
+      "height": 900
+    },
+    "errors": [],
+    "frames": 619,
+    "p50": 16.700000000000728,
+    "p95": 33.400000000001455,
+    "over50": 2,
+    "perf": {
+      "simMs": 1.4400477677872416,
+      "renderMs": 20.539302084464914,
+      "drawCalls": 860,
+      "triangles": 512409,
+      "entities": 5,
+      "memoryMB": 87.45193481445312
+    },
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "renderScale": 0.8400000000000001,
+    "contacts": 12,
+    "phase": "rally"
+  },
+  {
+    "engine": "webkit",
+    "label": "before",
+    "mode": "match",
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "errors": [],
+    "frames": 696,
+    "p50": 20,
+    "p95": 31,
+    "over50": 5,
+    "perf": {
+      "simMs": 2.1786683190788643,
+      "renderMs": 7.743500411370289,
+      "drawCalls": 860,
+      "triangles": 512409,
+      "entities": 5,
+      "memoryMB": null
+    },
+    "renderer": "Apple GPU",
+    "renderScale": 1,
+    "contacts": 12,
+    "phase": "rally"
+  },
+  {
+    "engine": "webkit",
+    "label": "after",
+    "mode": "match",
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "errors": [],
+    "frames": 587,
+    "p50": 24,
+    "p95": 39,
+    "over50": 12,
+    "perf": {
+      "simMs": 3.5799621050831183,
+      "renderMs": 7.619037767675357,
+      "drawCalls": 842,
+      "triangles": 510489,
+      "entities": 5,
+      "memoryMB": null
+    },
+    "renderer": "Apple GPU",
+    "renderScale": 0.64,
+    "contacts": 10,
+    "phase": "serving"
+  },
+  {
+    "engine": "webkit",
+    "label": "after",
+    "mode": "match",
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "errors": [],
+    "frames": 628,
+    "p50": 22,
+    "p95": 36,
+    "over50": 5,
+    "perf": {
+      "simMs": 2.578017155854648,
+      "renderMs": 8.992004601168093,
+      "drawCalls": 860,
+      "triangles": 512409,
+      "entities": 5,
+      "memoryMB": null
+    },
+    "renderer": "Apple GPU",
+    "renderScale": 0.64,
+    "contacts": 12,
+    "phase": "rally"
+  },
+  {
+    "engine": "webkit",
+    "label": "before",
+    "mode": "match",
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "errors": [],
+    "frames": 649,
+    "p50": 22,
+    "p95": 35,
+    "over50": 7,
+    "perf": {
+      "simMs": 2.806845503263815,
+      "renderMs": 7.1531295261981835,
+      "drawCalls": 842,
+      "triangles": 510489,
+      "entities": 5,
+      "memoryMB": null
+    },
+    "renderer": "Apple GPU",
+    "renderScale": 0.64,
+    "contacts": 10,
+    "phase": "serving"
+  }
+]

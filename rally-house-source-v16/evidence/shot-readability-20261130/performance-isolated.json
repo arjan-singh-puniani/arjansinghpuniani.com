@@ -1,0 +1,60 @@
+{
+  "environment": "WebKit on Mac; touch viewport emulation, fixed resolution, same-session readout on/off; not physical iPhone",
+  "samples": [
+    {
+      "enabled": false,
+      "frames": 587,
+      "p50": 17,
+      "p95": 24,
+      "over50": 0,
+      "contacts": 6,
+      "renderScale": 1
+    },
+    {
+      "enabled": true,
+      "frames": 547,
+      "p50": 17,
+      "p95": 28,
+      "over50": 2,
+      "contacts": 7,
+      "renderScale": 1
+    },
+    {
+      "enabled": true,
+      "frames": 562,
+      "p50": 17,
+      "p95": 26,
+      "over50": 1,
+      "contacts": 7,
+      "renderScale": 1
+    },
+    {
+      "enabled": false,
+      "frames": 571,
+      "p50": 17,
+      "p95": 26,
+      "over50": 2,
+      "contacts": 7,
+      "renderScale": 1
+    },
+    {
+      "enabled": false,
+      "frames": 406,
+      "p50": 17,
+      "p95": 38,
+      "over50": 11,
+      "contacts": 6,
+      "renderScale": 1
+    },
+    {
+      "enabled": true,
+      "frames": 525,
+      "p50": 17,
+      "p95": 31,
+      "over50": 1,
+      "contacts": 7,
+      "renderScale": 1
+    }
+  ],
+  "errors": []
+}

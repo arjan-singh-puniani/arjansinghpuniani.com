@@ -1,0 +1,8 @@
+{
+  "baseline": "5942e0278bd7c6def215dd1c57552e4e8c413168",
+  "flightCases": 54,
+  "fullPointTraces": 4,
+  "equal": true,
+  "baselineEvidence": "evidence/directional-hold-20261128/tactics.json",
+  "method": "Deep equality of parsed tactical-slice JSON before and after the presentation change"
+}

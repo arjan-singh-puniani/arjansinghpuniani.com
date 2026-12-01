@@ -316,3 +316,21 @@ button:focus-visible{outline:3px solid #d6a745;outline-offset:3px}
 @media(hover:hover) and (pointer:fine){.championshipLob{min-width:94px;bottom:max(80px,calc(env(safe-area-inset-bottom) + 70px))}.championshipSwing{width:auto;height:48px;min-width:94px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px))}}
 /* The result already contains the final score; avoid overlapping it in short windows. */
 @media(max-height:480px){.championshipHud[data-phase="matchResult"] .championshipScore{display:none}}
+
+/* Shot intent sits beside the action, outside the court's central sightline. */
+.championshipShotControl{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(140px,calc(env(safe-area-inset-bottom) + 130px));width:142px;padding:10px 12px;border-radius:12px;background:#f4f0e3;color:#294f43;display:grid;gap:4px;pointer-events:none}
+.championshipShotControl[hidden]{display:none}
+.championshipShotControl strong{font-size:12px;line-height:1.3;font-weight:800}
+.championshipShotControl span{font-size:10px;line-height:1.3;color:#405e51}
+.championshipShotControl[data-locked="true"]{background:#d8e8bb}
+.championshipShotControl meter{appearance:none;-webkit-appearance:none;width:100%;height:5px;border:0;border-radius:3px;overflow:hidden;background:#c7d1c3}
+.championshipShotControl meter::-webkit-meter-bar{border:0;border-radius:3px;background:#c7d1c3;height:5px}
+.championshipShotControl meter::-webkit-meter-optimum-value{background:#416d59;border-radius:3px}
+.championshipShotControl meter::-moz-meter-bar{background:#416d59;border-radius:3px}
+.championshipShotControl meter[hidden]{display:none}
+@media(hover:none),(pointer:coarse){.championshipShotControl{left:calc(50% - 52px);right:auto;bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));width:104px;padding:10px}}
+@media(max-width:360px) and (pointer:coarse){.championshipShotControl{left:auto;right:max(20px,env(safe-area-inset-right));bottom:max(190px,calc(env(safe-area-inset-bottom) + 180px));width:128px}}
+@media(max-height:480px){.championshipShotControl{left:auto;right:max(126px,calc(env(safe-area-inset-right) + 118px));bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));width:126px}}
+
+/* In shallow windows the shortcut strip would cover the shot controls. */
+@media(max-height:480px){.championshipControlsHint{display:none}}
