@@ -4,7 +4,7 @@ import styles from "./neurotrauma.module.css";
 export function CockpitImage({ hero = false }: { hero?: boolean }) {
   return <Image src="/images/neurotrauma/cockpit-cutaway-plate.webp" width={1536} height={1024}
     alt="Illustrated three-quarter cutaway of a helmeted driver, with a shoulder-borne frontal head restraint, helmet tether, teal harness, headrest padding and sectioned composite cockpit beneath a halo. Generic equipment relationships, not an installation drawing."
-    sizes={hero ? "(max-width: 800px) 92vw, 600px" : "(max-width: 800px) 90vw, 820px"}
+    sizes={hero ? "(max-width: 800px) 112vw, 850px" : "(max-width: 800px) 90vw, 820px"}
     priority={hero}/>;
 }
 

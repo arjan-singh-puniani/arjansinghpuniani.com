@@ -9,14 +9,14 @@ export const metadata: Metadata = {
     url,
     title: "From Impact to Informed Care | Arjan Singh Puniani",
     description:
-      "An independent, F1-focused educational overview of crash information, protection systems and neurological handoff. Designed and built by Arjan Singh Puniani. Not clinically validated.",
+      "Build a source-tagged handoff from a fictional motorsport incident. An independent F1-focused communication prototype by Arjan Singh Puniani. Not clinically validated.",
     images: [{ url: "/work/motorsport-neurotrauma-toolkit/opengraph-image", alt: "From impact to informed care — Arjan Singh Puniani" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "From Impact to Informed Care | Arjan Singh Puniani",
     description:
-      "An independent, F1-focused educational overview of crash information, protection systems and neurological handoff. Designed and built by Arjan Singh Puniani. Not clinically validated.",
+      "Build a source-tagged handoff from a fictional motorsport incident. An independent F1-focused communication prototype by Arjan Singh Puniani. Not clinically validated.",
     images: ["/work/motorsport-neurotrauma-toolkit/opengraph-image"],
   },
 };
@@ -29,7 +29,7 @@ export default function MotorsportNeurotraumaLayout({ children }: { children: Re
       "@id": `${url}#work`,
       name: "Motorsport Neurotrauma Toolkit",
       description:
-        "An independent, F1-focused educational overview of crash information, protection systems and neurological handoff. Designed and built by Arjan Singh Puniani. Not clinically validated.",
+        "Build a source-tagged handoff from a fictional motorsport incident. An independent F1-focused communication prototype by Arjan Singh Puniani. Not clinically validated.",
       url,
       author: { "@type": "Person", "@id": `${siteUrl}/#arjan-singh-puniani`, name: "Arjan Singh Puniani" },
       isAccessibleForFree: true,
