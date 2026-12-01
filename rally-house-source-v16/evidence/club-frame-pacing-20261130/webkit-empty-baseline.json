@@ -1,0 +1,10 @@
+{
+  "environment": "Desktop headless WebKit, empty about:blank, 1728x1000 DPR2; no game or WebGL work",
+  "frames": 1200,
+  "mean": 16.66583333333333,
+  "p50": 17,
+  "p95": 18,
+  "max": 18,
+  "over25": 0,
+  "over50": 0
+}

@@ -1453,10 +1453,11 @@ export class Game {
     if(!Number.isFinite(elapsed)||elapsed<=0){this.frameSamples.length=0;this.fastFrameWindows=0;return;}
     // Cap isolated stalls so they cannot outweigh the rest of a smooth window.
     this.frameSamples.push(Math.min(.1,elapsed));if(this.frameSamples.length<60)return;
-    const mean=this.frameSamples.reduce((a,b)=>a+b,0)/this.frameSamples.length;this.frameSamples.length=0;
-    this.fastFrameWindows=mean<.018?this.fastFrameWindows+1:0;
-    // React before play becomes choppy; require six smooth windows before restoring detail.
-    if(mean>.026)this.renderer.renderScale=Math.max(.64,this.renderer.renderScale-.08);
+    const mean=this.frameSamples.reduce((a,b)=>a+b,0)/this.frameSamples.length,missed=this.frameSamples.filter(dt=>dt>.025).length;this.frameSamples.length=0;
+    this.fastFrameWindows=mean<.018&&missed<=1?this.fastFrameWindows+1:0;
+    // An acceptable average can hide regular missed refreshes; ignore isolated hitches.
+    // Require six smooth windows before restoring detail.
+    if(mean>.020||missed>=4)this.renderer.renderScale=Math.max(.64,this.renderer.renderScale-.08);
     else if(this.fastFrameWindows>=6){this.renderer.renderScale=Math.min(1,this.renderer.renderScale+.04);this.fastFrameWindows=0;}
   }
 

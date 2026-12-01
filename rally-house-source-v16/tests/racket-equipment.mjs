@@ -83,7 +83,7 @@ for(const spec of [playerSpec('taylor'),...memberData])for(const state of ['read
 }
 // Both rigid render passes must draw the custom mesh rather than its primitive fallback.
 const calls=[],culls=[],gl=new Proxy({TRIANGLES:4,CULL_FACE:2884},{get:(o,k)=>k in o?o[k]:(...a)=>{if(k==='drawArrays')calls.push(a);if(k==='enable'||k==='disable')culls.push([k,...a]);}}),renderer=Object.create(Renderer.prototype);
-Object.assign(renderer,{gl,skinGeos:new Map([[RACKET_FRAME.id,{vao:'racket-vao',count:RACKET_FRAME.positions.length/3}]]),geos:new Map(),staticData:new WeakMap(),frameModels:new Map(),u:{},du:{},dsu:{},drawCalls:0,triangles:0,shadowCasters:0});
+Object.assign(renderer,{gl,skinGeos:new Map([[RACKET_FRAME.id,{vao:'racket-vao',count:RACKET_FRAME.positions.length/3}]]),geos:new Map(),staticData:new WeakMap(),frameModels:new Map(),instanceOffsets:new Map(),u:{},du:{},dsu:{},drawCalls:0,triangles:0,shadowCasters:0});
 const item={...shown[0],position:new Vec3(0,1,0),scale:new Vec3(1,1,1)};
 renderer.drawMesh({...item,doubleSided:true});renderer.drawMesh(item);assert(culls.some(a=>a[0]==='disable')&&culls.at(-1)[0]==='enable','A two-sided wordmark cannot leak disabled culling into later meshes');renderer.shadowPass([item],[],new Float32Array(16),null,64);
 assert.equal(calls.length,3);assert(calls.every(a=>a[2]===RACKET_FRAME.positions.length/3),'Custom geometry is shared by colour and shadow passes');

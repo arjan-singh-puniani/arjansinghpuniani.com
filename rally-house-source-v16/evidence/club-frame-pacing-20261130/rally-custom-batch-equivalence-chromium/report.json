@@ -1,0 +1,30 @@
+{
+  "engine": "chromium",
+  "errors": [],
+  "before": {
+    "gpuDraws": 933,
+    "draws": 577,
+    "triangles": 511209,
+    "shadowCasters": 1116,
+    "instanced": 91,
+    "error": 0,
+    "throughputMs": {
+      "mean": 14.523333331942558,
+      "p50": 14.900000035762787,
+      "p95": 25.899999976158142
+    }
+  },
+  "after": {
+    "gpuDraws": 682,
+    "draws": 460,
+    "triangles": 511209,
+    "shadowCasters": 1116,
+    "instanced": 103,
+    "error": 0,
+    "throughputMs": {
+      "mean": 13.738333333532015,
+      "p50": 14.300000011920929,
+      "p95": 25.799999952316284
+    }
+  }
+}
