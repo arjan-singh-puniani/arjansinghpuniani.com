@@ -195,6 +195,8 @@ export class World {
         for (const x of [-10.15, -9.15, -8.15]) {
             this.add('cylinder', x, .45, -4.70, .62, .12, .62, '#ac7d59');
             this.add('cylinder', x, .23, -4.70, .14, .47, .14, '#705744');
+            // Keep the seat footprint beside its geometry so café detours cannot walk through it.
+            this.nav.obstacles.push({ x, z: -4.70, w: .62, d: .62, radius: .31 });
         }
         this.shelf(-9.2, 2.15, -9.20, 4.1);
         for (let i = 0; i < 5; i++) {

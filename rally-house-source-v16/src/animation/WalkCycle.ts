@@ -27,8 +27,13 @@ export class WalkCycle {
     // With no travel, keep the in-flight target; a zero direction would teleport the receiving shoe.
     if(this.active&&distance===0)return false;
     if(this.settleHeights){
-      // Give the restarted step a full half-cycle so a nearly finished old step cannot snap to its new target.
-      this.phase=this.phase<.5?0:.5;
+      // Restart from the settled footprint so an almost finished step cannot snap to its target.
+      if(direction)this.phase=this.phase<.5?0:.5;
+      else {
+        // Start with the trailing shoe; keeping it planted for another half-stride stretches the rear leg.
+        const leftBehind=(this.feet[0].x-this.feet[1].x)*Math.sin(yaw)+(this.feet[0].z-this.feet[1].z)*Math.cos(yaw)<=0;
+        this.phase=leftBehind?shape.stance:(shape.stance+.5)%1;
+      }
       for(let i=0;i<2;i++){const phase=(this.phase+i*.5)%1;this.starts[i]=this.feet[i].clone();this.targets[i]=this.feet[i].clone();this.swingPhase[i]=phase;this.planted[i]=phase<shape.stance;}
       this.settleHeights=null;
     }

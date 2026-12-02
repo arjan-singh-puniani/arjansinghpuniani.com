@@ -7,10 +7,12 @@ try{
  const page=await browser.newPage({viewport:{width:1728,height:1000},deviceScaleFactor:2}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  if(baseline&&baseline!=='current')await page.route('**/dist/**/*.js',r=>{const file=baseline+'/'+new URL(r.request().url()).pathname.split('/dist/')[1];return fs.existsSync(file)?r.fulfill({path:file,contentType:'text/javascript'}):r.continue();});
- await page.addInitScript(()=>{window.startupFrames=[];const raf=window.requestAnimationFrame.bind(window);let last=0;window.requestAnimationFrame=cb=>raf(now=>{const g=window.__rh?.game;if(g&&last)window.startupFrames.push({dt:now-last,w:g.canvas.width,h:g.canvas.height,scale:g.renderer.renderScale});last=now;cb(now);});});
+ await page.addInitScript(()=>{window.startupFrames=[];const raf=window.requestAnimationFrame.bind(window);let last=0;window.requestAnimationFrame=cb=>raf(now=>{const g=window.__rh?.game;if(g&&last&&now>last&&window.startupMeasuring!==false)window.startupFrames.push({dt:now-last,time:now,w:g.canvas.width,h:g.canvas.height,scale:g.renderer.renderScale});last=now;cb(now);});});
  const started=Date.now();await page.goto('http://127.0.0.1:18135/?debug');await page.waitForFunction(()=>window.__rh?.ready);const readyMs=Date.now()-started;
  await page.evaluate(()=>{
   const g=window.__rh.game;window.startupCosts=[];window.startupLongTasks=[];
+  // End collection in the page, before serializing the report through browser automation.
+  setTimeout(()=>window.startupMeasuring=false,20000);
   if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(list=>{for(const e of list.getEntries())window.startupLongTasks.push({time:e.startTime,ms:e.duration});}).observe({type:'longtask'});
   const hooks=[[g,'render'],[g,'updateFixed'],[g.renderer,'render'],[g.world.nav.constructor.prototype,'path'],[g.player.constructor.prototype,'update']];
   for(const object of [g,g.schedule,g.world,g.activities,g.mind,g.everyday,g.grammar,g.audio])for(const key of Object.getOwnPropertyNames(Object.getPrototypeOf(object))){if(['constructor','render','updateFixed','loop'].includes(key))continue;const d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(object),key);if(typeof d?.value==='function')hooks.push([object,key]);}

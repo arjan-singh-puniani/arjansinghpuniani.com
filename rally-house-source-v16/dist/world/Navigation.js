@@ -130,31 +130,40 @@ export class Navigation {
         return routes.sort((a, b) => a.inside - b.inside || length(a.path) - length(b.path))[0]?.path ?? [];
     }
     clearSegment(a, b, padding = this.padding) {
-        if (this.isBlocked(a.x, a.z, padding) || this.isBlocked(b.x, b.z, padding))
+        // The segment tests include both endpoints; only room bounds need a separate check.
+        if (a.x < this.minX || a.x > this.maxX || a.z < this.minZ || a.z > this.maxZ || b.x < this.minX || b.x > this.maxX || b.z < this.minZ || b.z > this.maxZ)
             return false;
+        const dx = b.x - a.x, dz = b.z - a.z;
         for (const o of this.obstacles) {
             if (o.radius !== undefined) {
                 // Round props need round clearance; box corners can trap a walker beside a cone.
-                const dx = b.x - a.x, dz = b.z - a.z, length2 = dx * dx + dz * dz;
+                const length2 = dx * dx + dz * dz;
                 const t = length2 ? Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / length2)) : 0;
                 if (Math.hypot(a.x + dx * t - o.x, a.z + dz * t - o.z) < o.radius + padding)
                     return false;
                 continue;
             }
             let enter = 0, leave = 1;
-            const c = Math.cos(o.rotation ?? 0), s = Math.sin(o.rotation ?? 0), ax = a.x - o.x, az = a.z - o.z, dx = b.x - a.x, dz = b.z - a.z;
-            for (const [origin, delta, min, max] of [[c * ax - s * az, c * dx - s * dz, -o.w / 2 - padding, o.w / 2 + padding], [s * ax + c * az, s * dx + c * dz, -o.d / 2 - padding, o.d / 2 + padding]]) {
-                if (Math.abs(delta) < 1e-9) {
-                    if (origin <= min || origin >= max) {
-                        enter = 2;
-                        break;
-                    }
-                }
-                else {
-                    const x = (min - origin) / delta, y = (max - origin) / delta;
-                    enter = Math.max(enter, Math.min(x, y));
-                    leave = Math.min(leave, Math.max(x, y));
-                }
+            const c = Math.cos(o.rotation ?? 0), s = Math.sin(o.rotation ?? 0), ax = a.x - o.x, az = a.z - o.z;
+            const x = c * ax - s * az, z = s * ax + c * az, vx = c * dx - s * dz, vz = s * dx + c * dz, hw = o.w / 2 + padding, hd = o.d / 2 + padding;
+            // Slab intersections stay scalar: A* checks thousands of these per route.
+            if (Math.abs(vx) < 1e-9) {
+                if (x <= -hw || x >= hw)
+                    continue;
+            }
+            else {
+                const first = (-hw - x) / vx, last = (hw - x) / vx;
+                enter = Math.max(enter, Math.min(first, last));
+                leave = Math.min(leave, Math.max(first, last));
+            }
+            if (Math.abs(vz) < 1e-9) {
+                if (z <= -hd || z >= hd)
+                    continue;
+            }
+            else {
+                const first = (-hd - z) / vz, last = (hd - z) / vz;
+                enter = Math.max(enter, Math.min(first, last));
+                leave = Math.min(leave, Math.max(first, last));
             }
             if (enter <= leave)
                 return false;

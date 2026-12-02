@@ -1,0 +1,1863 @@
+{
+  "report": {
+    "seconds": 3600.0000000000005,
+    "uniqueScenes": 24,
+    "uniquePairs": 6,
+    "uniqueLocations": 13,
+    "idlePercent": 11.79861111111111,
+    "quietPercent": 62.99305555555556,
+    "mostRepeatedBehavior": [
+      "background",
+      44
+    ],
+    "mostRepeatedPair": [
+      "coach|nia",
+      12
+    ],
+    "flags": [],
+    "initiators": {
+      "coach": 28,
+      "nia": 49,
+      "mika": 27,
+      "leo": 26
+    },
+    "scenes": {
+      "observe": 1,
+      "object": 13,
+      "background": 44,
+      "practice": 6,
+      "care": 4,
+      "match": 3,
+      "reflect": 3,
+      "after-result": 6,
+      "bench-room": 2,
+      "usual": 3,
+      "gear": 1,
+      "counting": 3,
+      "rest": 8,
+      "small-win": 4,
+      "bonsai": 2,
+      "closing": 3,
+      "gear-advice": 2,
+      "shared-break": 12,
+      "cups": 3,
+      "watch-court": 1,
+      "witness-followup": 1,
+      "notes": 2,
+      "bench-reconnect": 1,
+      "cold-tea": 2
+    },
+    "pairs": {
+      "coach|mika": 7,
+      "leo|nia": 8,
+      "leo|mika": 8,
+      "coach|nia": 12,
+      "mika|nia": 10,
+      "coach|leo": 4
+    },
+    "places": {
+      "court": 4,
+      "furniture-1": 24,
+      "cafeTable": 21,
+      "furniture-3": 10,
+      "furniture-2": 4,
+      "cafe": 23,
+      "warmup": 16,
+      "built-bench": 2,
+      "stringing": 14,
+      "lounge": 2,
+      "training": 4,
+      "courtBench": 4,
+      "bonsai": 2
+    },
+    "interruptions": 4,
+    "cancellations": 2,
+    "meaningful": 130,
+    "memoryCount": 50,
+    "favoriteUses": 18,
+    "rituals": 23,
+    "log": [
+      {
+        "at": 26.000000000000025,
+        "day": 1,
+        "minute": 586.75,
+        "who": [
+          "coach",
+          "mika"
+        ],
+        "what": "Open court practice",
+        "why": "Opening club routine",
+        "changed": "Contessa and Lucresia finished a practice rally of 11 contacts.",
+        "next": "Return to the day"
+      },
+      {
+        "at": 35.00000000000003,
+        "day": 1,
+        "minute": 595.75,
+        "who": [
+          "nia",
+          "leo"
+        ],
+        "what": "Barbara and Leo found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Barbara and Leo took a break by your bench.",
+        "next": "Return to the day"
+      },
+      {
+        "at": 50.00000000000003,
+        "day": 1,
+        "minute": 610.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "Settling into the day"
+      },
+      {
+        "at": 55.00000000000003,
+        "day": 1,
+        "minute": 615.25,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia gives herself a slower count",
+        "why": "practice drive, personality, ritual, energy",
+        "changed": "Lucresia spent a few quiet minutes rehearsing recovery footwork.",
+        "next": "Settling into the day"
+      },
+      {
+        "at": 109.00000000000003,
+        "day": 1,
+        "minute": 669.25,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara checks the quiet corner",
+        "why": "personality, care object, opportunity, ritual",
+        "changed": "Barbara tended your planted corner and took a moment to look at it.",
+        "next": "At home here"
+      },
+      {
+        "at": 149.00000000000003,
+        "day": 1,
+        "minute": 709.5,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "In the mood for company"
+      },
+      {
+        "at": 151.00000000000003,
+        "day": 1,
+        "minute": 711.5,
+        "who": [
+          "leo",
+          "mika"
+        ],
+        "what": "First shared court",
+        "why": "Court opportunity and challenge readiness",
+        "changed": "Lucresia 3 · Leo 1. Lucresia takes their practice game. Longest rally: 17.",
+        "next": "Leo wants another try tomorrow."
+      },
+      {
+        "at": 175.00000000000003,
+        "day": 1,
+        "minute": 735.5,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa leaves a little space on the page",
+        "why": "personality, schedule, opportunity, ritual",
+        "changed": "Contessa kept her notes short and left room to look up.",
+        "next": "At home here"
+      },
+      {
+        "at": 178.00000000000003,
+        "day": 1,
+        "minute": 738,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "Settling into the day"
+      },
+      {
+        "at": 199.00000000000003,
+        "day": 1,
+        "minute": 759.5,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara and Coach Contessa found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Barbara and Coach Contessa took a break by your bench.",
+        "next": "Barbara is keeping a place for a post-court break."
+      },
+      {
+        "at": 220.00000000000003,
+        "day": 1,
+        "minute": 780.5,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo returns to the small things",
+        "why": "memory, practice drive, opportunity, personality",
+        "changed": "Leo quietly worked on recovery after the completed game.",
+        "next": "Settling into the day"
+      },
+      {
+        "at": 223.00000000000003,
+        "day": 1,
+        "minute": 783.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "At home here"
+      },
+      {
+        "at": 261.00000000000006,
+        "day": 1,
+        "minute": 821.5,
+        "who": [
+          "mika",
+          "leo"
+        ],
+        "what": "Making room, eventually",
+        "why": "energy, opportunity, shared time, social appetite",
+        "changed": "Lucresia asked Leo to make room. He eventually found somewhere else for his tactical thoughts.",
+        "next": "Settling into the day"
+      },
+      {
+        "at": 287.00000000000006,
+        "day": 1,
+        "minute": 847.25,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "Settling into the day"
+      },
+      {
+        "at": 299.00000000000006,
+        "day": 1,
+        "minute": 859.25,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara learns Lucresia’s usual",
+        "why": "personality, schedule, opportunity, shared time",
+        "changed": "Barbara learned that Lucresia likes extra foam. Lucresia stopped apologizing for asking.",
+        "next": "At home here"
+      },
+      {
+        "at": 318.00000000000006,
+        "day": 1,
+        "minute": 878.25,
+        "who": [
+          "mika",
+          "coach"
+        ],
+        "what": "Lucresia and Coach Contessa found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Lucresia and Coach Contessa took a break by your basket.",
+        "next": "Return to the day"
+      },
+      {
+        "at": 322.00000000000006,
+        "day": 1,
+        "minute": 882,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "At home here"
+      },
+      {
+        "at": 336.00000000000006,
+        "day": 1,
+        "minute": 896.25,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks what he already knows",
+        "why": "personality, opportunity, practice drive, ritual",
+        "changed": "Leo checked his strings and kept the racket he already knew.",
+        "next": "At home here"
+      },
+      {
+        "at": 363.00000000000006,
+        "day": 1,
+        "minute": 923.5,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "Settling into the day"
+      },
+      {
+        "at": 373.00000000000006,
+        "day": 1,
+        "minute": 933,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo works on the unglamorous part",
+        "why": "practice drive, opportunity, personality, ritual",
+        "changed": "Leo spent a few quiet minutes rehearsing recovery footwork.",
+        "next": "At home here"
+      },
+      {
+        "at": 405.00000000000006,
+        "day": 1,
+        "minute": 965.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "At home here"
+      },
+      {
+        "at": 408.00000000000006,
+        "day": 1,
+        "minute": 968.25,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia starts the count again",
+        "why": "personality, energy, practice drive, opportunity",
+        "changed": "Lucresia quietly rehearsed her footwork, then gave herself permission to count the imperfect rep.",
+        "next": "At home here"
+      },
+      {
+        "at": 443.00000000000006,
+        "day": 1,
+        "minute": 1003.75,
+        "who": [
+          "mika",
+          "nia"
+        ],
+        "what": "Lucresia and Barbara found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Lucresia and Barbara took a break by your basket. Lucresia has started treating this as a favorite spot.",
+        "next": "Return to the day"
+      },
+      {
+        "at": 444.00000000000006,
+        "day": 1,
+        "minute": 1004.75,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo takes a real minute",
+        "why": "schedule, opportunity, ritual, energy",
+        "changed": "Leo took an unhurried break.",
+        "next": "At home here"
+      },
+      {
+        "at": 468.00000000000006,
+        "day": 1,
+        "minute": 1028,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 492.00000000000006,
+        "day": 1,
+        "minute": 1052.25,
+        "who": [
+          "coach",
+          "mika"
+        ],
+        "what": "Contessa notices the second try",
+        "why": "personality, opportunity, shared time, confidence",
+        "changed": "Contessa noticed Lucresia resetting calmly. They agreed that could be the useful thing for today.",
+        "next": "At home here"
+      },
+      {
+        "at": 505.00000000000006,
+        "day": 1,
+        "minute": 1065.75,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "At home here"
+      },
+      {
+        "at": 535.0000000000001,
+        "day": 1,
+        "minute": 1095.25,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia lets the result sink in",
+        "why": "memory, opportunity, personality",
+        "changed": "Lucresia paused to enjoy the completed game.",
+        "next": "At home here"
+      },
+      {
+        "at": 550.0000000000001,
+        "day": 1,
+        "minute": 1110.25,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "At home here"
+      },
+      {
+        "at": 584.0000000000001,
+        "day": 1,
+        "minute": 1144,
+        "who": [
+          "leo",
+          "nia"
+        ],
+        "what": "Leo asks the wrong expert",
+        "why": "opportunity, shared time, authored performance, relationship",
+        "changed": "Leo tried to recruit the bonsai as a supporter. Barbara declined to speak for it.",
+        "next": "At home here"
+      },
+      {
+        "at": 589.0000000000001,
+        "day": 1,
+        "minute": 1149.25,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "At home here"
+      },
+      {
+        "at": 613.0000000000001,
+        "day": 1,
+        "minute": 1173.25,
+        "who": [
+          "mika",
+          "leo"
+        ],
+        "what": "Lucresia and Leo found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Lucresia and Leo took a break by your basket.",
+        "next": "Leo wants another try tomorrow."
+      },
+      {
+        "at": 625.0000000000001,
+        "day": 1,
+        "minute": 1185,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "The last cup takes two people",
+        "why": "personality, opportunity, shared time, authored performance",
+        "changed": "Contessa volunteered to help Barbara with the last cup. Her first contribution was drinking it.",
+        "next": "At home here"
+      },
+      {
+        "at": 640.0000000000001,
+        "day": 1,
+        "minute": 1200,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 663.0000000000001,
+        "day": 1,
+        "minute": 1223.5,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara remembers",
+        "why": "personality, opportunity, shared time, weather",
+        "changed": "Barbara remembered Lucresia’s extra foam without being asked.",
+        "next": "At home here"
+      },
+      {
+        "at": 686.0000000000001,
+        "day": 1,
+        "minute": 1246,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "At home here"
+      },
+      {
+        "at": 708.0000000000001,
+        "day": 1,
+        "minute": 1268.5,
+        "who": [
+          "coach",
+          "leo"
+        ],
+        "what": "Advice Leo almost takes",
+        "why": "personality, opportunity, shared time, authored performance",
+        "changed": "Leo asked Contessa about strings. She prescribed footwork, then allowed a future gear conversation.",
+        "next": "At home here"
+      },
+      {
+        "at": 751.0000000000001,
+        "day": 1,
+        "minute": 1311.25,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa takes a real minute",
+        "why": "opportunity, personality, weather, ritual",
+        "changed": "Contessa took an unhurried break.",
+        "next": "At home here"
+      },
+      {
+        "at": 826.0000000000001,
+        "day": 1,
+        "minute": 1386.5,
+        "who": [
+          "nia",
+          "leo"
+        ],
+        "what": "Barbara makes time for Leo",
+        "why": "personality, opportunity, shared time, weather",
+        "changed": "Barbara invited Leo to a shared break.",
+        "next": "At home here"
+      },
+      {
+        "at": 905.0000000000001,
+        "day": 2,
+        "minute": 25.25,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a real minute",
+        "why": "opportunity, ritual, weather, time of day",
+        "changed": "Barbara took an unhurried break.",
+        "next": "At home here"
+      },
+      {
+        "at": 979.0000000000001,
+        "day": 2,
+        "minute": 99.5,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara checks the quiet corner",
+        "why": "personality, care object, ritual, opportunity",
+        "changed": "Barbara tended your planted corner and took a moment to look at it.",
+        "next": "At home here"
+      },
+      {
+        "at": 1053.0000000000002,
+        "day": 2,
+        "minute": 173.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa leaves a little space on the page",
+        "why": "personality, opportunity, ritual, weather",
+        "changed": "Contessa kept her notes short and left room to look up.",
+        "next": "At home here"
+      },
+      {
+        "at": 1133.0000000000002,
+        "day": 2,
+        "minute": 253.25,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara makes time for Lucresia",
+        "why": "personality, opportunity, shared time, relationship",
+        "changed": "Barbara invited Lucresia to a shared break.",
+        "next": "At home here"
+      },
+      {
+        "at": 1205.0000000000002,
+        "day": 2,
+        "minute": 325,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo takes a real minute",
+        "why": "schedule, ritual, opportunity, weather",
+        "changed": "Leo took an unhurried break.",
+        "next": "At home here"
+      },
+      {
+        "at": 1283.0000000000002,
+        "day": 2,
+        "minute": 403.25,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara makes time for Contessa",
+        "why": "personality, opportunity, shared time, relationship",
+        "changed": "Barbara invited Contessa to a shared break.",
+        "next": "At home here"
+      },
+      {
+        "at": 1359.0000000000002,
+        "day": 2,
+        "minute": 479.25,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa takes a real minute",
+        "why": "opportunity, ritual, personality, social appetite",
+        "changed": "Contessa took an unhurried break.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 1411.0000000000002,
+        "day": 2,
+        "minute": 531.75,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "At home here"
+      },
+      {
+        "at": 1444.0000000000002,
+        "day": 2,
+        "minute": 563.75,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo works on the unglamorous part",
+        "why": "practice drive, energy, ritual, opportunity",
+        "changed": "Leo spent a few quiet minutes rehearsing recovery footwork.",
+        "next": "At home here"
+      },
+      {
+        "at": 1450.0000000000002,
+        "day": 2,
+        "minute": 570.5,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "At home here"
+      },
+      {
+        "at": 1470.0000000000002,
+        "day": 2,
+        "minute": 590.75,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara sets an extra cup",
+        "why": "personality, schedule, opportunity, authored performance",
+        "changed": "Barbara set out an extra cup before anyone asked.",
+        "next": "At home here"
+      },
+      {
+        "at": 1534.0000000000002,
+        "day": 2,
+        "minute": 654.5,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 1537.0000000000002,
+        "day": 2,
+        "minute": 657.25,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara checks the quiet corner",
+        "why": "personality, care object, opportunity, time of day",
+        "changed": "Barbara tended your planted corner and took a moment to look at it.",
+        "next": "At home here"
+      },
+      {
+        "at": 1563.0000000000002,
+        "day": 2,
+        "minute": 683.5,
+        "who": [
+          "nia",
+          "leo"
+        ],
+        "what": "Barbara and Leo found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Barbara and Leo took a break by your bench. Barbara has started treating this as a favorite spot.",
+        "next": "Leo wants another try tomorrow."
+      },
+      {
+        "at": 1586.0000000000002,
+        "day": 2,
+        "minute": 706.75,
+        "who": [
+          "coach",
+          "mika"
+        ],
+        "what": "Contessa notices the second try",
+        "why": "personality, opportunity, shared time, authored performance",
+        "changed": "Contessa noticed Lucresia resetting calmly. They agreed that could be the useful thing for today.",
+        "next": "At home here"
+      },
+      {
+        "at": 1599.0000000000002,
+        "day": 2,
+        "minute": 719,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "At home here"
+      },
+      {
+        "at": 1623.0000000000002,
+        "day": 2,
+        "minute": 743.75,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara makes time for Contessa",
+        "why": "personality, favorite place, opportunity, shared time",
+        "changed": "Barbara invited Contessa to a shared break at their familiar bench.",
+        "next": "At home here"
+      },
+      {
+        "at": 1647.0000000000002,
+        "day": 2,
+        "minute": 767.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 1683.0000000000002,
+        "day": 2,
+        "minute": 803.75,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara watches without interrupting",
+        "why": "live court, personality, ritual, opportunity",
+        "changed": "Barbara made time to watch the game.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 1684.0000000000002,
+        "day": 2,
+        "minute": 804.25,
+        "who": [
+          "leo",
+          "mika"
+        ],
+        "what": "Another friendly challenge",
+        "why": "Court opportunity and challenge readiness",
+        "changed": "Lucresia 1 · Leo 3. Leo takes their practice game. Longest rally: 14.",
+        "next": "Lucresia wants another chance with Leo tomorrow."
+      },
+      {
+        "at": 1710.0000000000002,
+        "day": 2,
+        "minute": 830.25,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "At home here"
+      },
+      {
+        "at": 1720.0000000000002,
+        "day": 2,
+        "minute": 840.5,
+        "who": [
+          "coach",
+          "leo"
+        ],
+        "what": "Contessa remembers what they saw",
+        "why": "memory, personality, opportunity, shared time",
+        "changed": "Contessa and Leo talked over a cup about the game.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 1741.0000000000002,
+        "day": 2,
+        "minute": 861,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara and Coach Contessa found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Barbara and Coach Contessa took a break by your bench.",
+        "next": "Barbara is keeping a place for a post-court break."
+      },
+      {
+        "at": 1749.0000000000002,
+        "day": 2,
+        "minute": 869.25,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 1761.0000000000002,
+        "day": 2,
+        "minute": 881,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia returns to the small things",
+        "why": "memory, personality, opportunity, energy",
+        "changed": "Lucresia quietly worked on recovery after the completed game.",
+        "next": "At home here"
+      },
+      {
+        "at": 1785.0000000000002,
+        "day": 2,
+        "minute": 905.25,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 1804.0000000000002,
+        "day": 2,
+        "minute": 924.75,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia gives herself a slower count",
+        "why": "personality, favorite place, opportunity, ritual",
+        "changed": "Lucresia spent a few quiet minutes rehearsing recovery footwork.",
+        "next": "At home here"
+      },
+      {
+        "at": 1835.0000000000002,
+        "day": 2,
+        "minute": 955,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 1843.0000000000002,
+        "day": 2,
+        "minute": 963.75,
+        "who": [
+          "mika",
+          "leo"
+        ],
+        "what": "Making room, eventually",
+        "why": "energy, opportunity, shared time, relationship",
+        "changed": "Lucresia asked Leo to make room. He eventually found somewhere else for his tactical thoughts.",
+        "next": "At home here"
+      },
+      {
+        "at": 1864.0000000000002,
+        "day": 2,
+        "minute": 984.75,
+        "who": [
+          "coach",
+          "leo"
+        ],
+        "what": "Coach Contessa and Leo found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Coach Contessa and Leo took a break by your bench.",
+        "next": "Return to the day"
+      },
+      {
+        "at": 1870.0000000000002,
+        "day": 2,
+        "minute": 990,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "At home here"
+      },
+      {
+        "at": 1878.0000000000002,
+        "day": 2,
+        "minute": 998.25,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara sets an extra cup",
+        "why": "personality, opportunity, authored performance",
+        "changed": "Barbara set out an extra cup before anyone asked.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 1910.0000000000002,
+        "day": 2,
+        "minute": 1030,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 1926.0000000000002,
+        "day": 2,
+        "minute": 1046.5,
+        "who": [
+          "coach",
+          "mika"
+        ],
+        "what": "Contessa notices the second try",
+        "why": "personality, opportunity, shared time, relationship",
+        "changed": "Contessa noticed Lucresia resetting calmly. They agreed that could be the useful thing for today.",
+        "next": "At home here"
+      },
+      {
+        "at": 1946.0000000000002,
+        "day": 2,
+        "minute": 1066.5,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 1966.0000000000002,
+        "day": 2,
+        "minute": 1086.25,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo lets the result sink in",
+        "why": "memory, favorite place, opportunity",
+        "changed": "Leo paused to enjoy the completed game.",
+        "next": "At home here"
+      },
+      {
+        "at": 1991.0000000000002,
+        "day": 2,
+        "minute": 1111.25,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "At home here"
+      },
+      {
+        "at": 2006.0000000000002,
+        "day": 2,
+        "minute": 1126.5,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara makes time for Lucresia",
+        "why": "personality, favorite place, relationship, opportunity",
+        "changed": "Barbara invited Lucresia to a shared break at their familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2032.0000000000002,
+        "day": 2,
+        "minute": 1152.75,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "At home here"
+      },
+      {
+        "at": 2049.0000000000005,
+        "day": 2,
+        "minute": 1169,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "The last cup takes two people",
+        "why": "personality, relationship, opportunity, shared time",
+        "changed": "Contessa volunteered to help Barbara with the last cup. Her first contribution was drinking it.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2071.0000000000005,
+        "day": 2,
+        "minute": 1191.75,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 2081.0000000000005,
+        "day": 2,
+        "minute": 1201,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia starts the count again",
+        "why": "personality, energy, opportunity, authored performance",
+        "changed": "Lucresia quietly rehearsed her footwork, then gave herself permission to count the imperfect rep.",
+        "next": "At home here"
+      },
+      {
+        "at": 2103.0000000000005,
+        "day": 2,
+        "minute": 1223.75,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara and Lucresia found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Barbara and Lucresia took a break by your bench.",
+        "next": "Lucresia wants another chance with Leo tomorrow."
+      },
+      {
+        "at": 2115.0000000000005,
+        "day": 2,
+        "minute": 1235,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa forgets her tea",
+        "why": "personality, opportunity, authored performance, time of day",
+        "changed": "Contessa got caught up in her notes and left her tea untouched.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2134.0000000000005,
+        "day": 2,
+        "minute": 1254.5,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2160.0000000000005,
+        "day": 2,
+        "minute": 1280,
+        "who": [
+          "leo",
+          "mika"
+        ],
+        "what": "The tactical thoughts can share",
+        "why": "opportunity, relationship, shared time, authored performance",
+        "changed": "Leo made room before Lucresia had to ask. They let the joke do the apologizing.",
+        "next": "At home here"
+      },
+      {
+        "at": 2207.0000000000005,
+        "day": 2,
+        "minute": 1327.5,
+        "who": [
+          "nia",
+          "leo"
+        ],
+        "what": "Barbara makes time for Leo",
+        "why": "personality, favorite place, relationship, opportunity",
+        "changed": "Barbara invited Leo to a shared break at their familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2280.0000000000005,
+        "day": 2,
+        "minute": 1400.75,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia takes a real minute",
+        "why": "favorite place, opportunity, ritual, time of day",
+        "changed": "Lucresia took an unhurried break at a familiar bench.",
+        "next": "At home here"
+      },
+      {
+        "at": 2355.0000000000005,
+        "day": 3,
+        "minute": 35.75,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara checks the quiet corner",
+        "why": "personality, favorite place, care object, opportunity",
+        "changed": "Barbara tended your planted corner and took a moment to look at it.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2433.0000000000005,
+        "day": 3,
+        "minute": 113.75,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara makes time for Lucresia",
+        "why": "personality, relationship, favorite place, opportunity",
+        "changed": "Barbara invited Lucresia to a shared break at their familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2505.0000000000005,
+        "day": 3,
+        "minute": 185.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa leaves a little space on the page",
+        "why": "personality, ritual, opportunity, weather",
+        "changed": "Contessa kept her notes short and left room to look up.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2587.0000000000005,
+        "day": 3,
+        "minute": 267.25,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara makes time for Contessa",
+        "why": "personality, relationship, favorite place, opportunity",
+        "changed": "Barbara invited Contessa to a shared break at their familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2659.0000000000005,
+        "day": 3,
+        "minute": 339.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa takes a real minute",
+        "why": "favorite place, ritual, opportunity, personality",
+        "changed": "Contessa took an unhurried break at a familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2740.0000000000005,
+        "day": 3,
+        "minute": 420.5,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara makes time for Lucresia",
+        "why": "relationship, personality, favorite place, opportunity",
+        "changed": "Barbara invited Lucresia to a shared break at their familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2817.0000000000005,
+        "day": 3,
+        "minute": 497,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara makes time for Contessa",
+        "why": "relationship, personality, favorite place, opportunity",
+        "changed": "Barbara invited Contessa to a shared break at their familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2851.0000000000005,
+        "day": 3,
+        "minute": 531.75,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "At home here"
+      },
+      {
+        "at": 2873.0000000000005,
+        "day": 3,
+        "minute": 553,
+        "who": [
+          "mika",
+          "coach"
+        ],
+        "what": "Lucresia and Coach Contessa found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Lucresia and Coach Contessa took a break by your bench.",
+        "next": "Lucresia wants another chance with Leo tomorrow."
+      },
+      {
+        "at": 2890.0000000000005,
+        "day": 3,
+        "minute": 570.5,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2895.0000000000005,
+        "day": 3,
+        "minute": 575.75,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo works on the unglamorous part",
+        "why": "practice drive, energy, favorite place, opportunity",
+        "changed": "Leo spent a few quiet minutes rehearsing recovery footwork.",
+        "next": "At home here"
+      },
+      {
+        "at": 2947.0000000000005,
+        "day": 3,
+        "minute": 627.25,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a real minute",
+        "why": "favorite place, opportunity, weather, ritual",
+        "changed": "Barbara took an unhurried break at a familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 2986.0000000000005,
+        "day": 3,
+        "minute": 666.5,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 2992.0000000000005,
+        "day": 3,
+        "minute": 672.5,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara remembers",
+        "why": "relationship, personality, opportunity, shared time",
+        "changed": "Barbara remembered Lucresia’s extra foam without being asked.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3012.0000000000005,
+        "day": 3,
+        "minute": 692,
+        "who": [
+          "nia",
+          "leo"
+        ],
+        "what": "Barbara and Leo found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Barbara and Leo took a break by your bench.",
+        "next": "Return to the day"
+      },
+      {
+        "at": 3026.0000000000005,
+        "day": 3,
+        "minute": 706.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3035.0000000000005,
+        "day": 3,
+        "minute": 715.25,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia gives herself a slower count",
+        "why": "personality, energy, favorite place, opportunity",
+        "changed": "Lucresia spent a few quiet minutes rehearsing recovery footwork.",
+        "next": "At home here"
+      },
+      {
+        "at": 3075.0000000000005,
+        "day": 3,
+        "minute": 755.5,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara rescues Contessa’s tea",
+        "why": "personality, relationship, schedule, opportunity",
+        "changed": "Barbara brought Contessa back to her forgotten tea. Contessa finally put the notes down.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3107.0000000000005,
+        "day": 3,
+        "minute": 787.5,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3134.0000000000005,
+        "day": 3,
+        "minute": 814,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara sets an extra cup",
+        "why": "personality, opportunity, authored performance",
+        "changed": "Barbara set out an extra cup before anyone asked.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3144.0000000000005,
+        "day": 3,
+        "minute": 824.25,
+        "who": [
+          "leo",
+          "mika"
+        ],
+        "what": "Another friendly challenge",
+        "why": "Court opportunity and challenge readiness",
+        "changed": "Lucresia 1 · Leo 0. Lucresia takes their practice game. Longest rally: 38.",
+        "next": "Leo wants another try tomorrow."
+      },
+      {
+        "at": 3168.0000000000005,
+        "day": 3,
+        "minute": 848.5,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 3172.0000000000005,
+        "day": 3,
+        "minute": 852.5,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia lets the result sink in",
+        "why": "memory, favorite place, opportunity, personality",
+        "changed": "Lucresia paused to enjoy the completed game.",
+        "next": "At home here"
+      },
+      {
+        "at": 3193.0000000000005,
+        "day": 3,
+        "minute": 873.5,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara and Coach Contessa found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Barbara and Coach Contessa took a break by your bench.",
+        "next": "Barbara is keeping a place for a post-court break."
+      },
+      {
+        "at": 3213.0000000000005,
+        "day": 3,
+        "minute": 893.75,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo returns to the small things",
+        "why": "memory, practice drive, opportunity, personality",
+        "changed": "Leo quietly worked on recovery after the completed game.",
+        "next": "At home here"
+      },
+      {
+        "at": 3216.0000000000005,
+        "day": 3,
+        "minute": 896.75,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3256.0000000000005,
+        "day": 3,
+        "minute": 936.5,
+        "who": [
+          "nia",
+          "mika"
+        ],
+        "what": "Barbara makes time for Lucresia",
+        "why": "relationship, personality, favorite place, opportunity",
+        "changed": "Barbara invited Lucresia to a shared break at their familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3279.0000000000005,
+        "day": 3,
+        "minute": 959.75,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "At home here"
+      },
+      {
+        "at": 3305.0000000000005,
+        "day": 3,
+        "minute": 985.75,
+        "who": [
+          "leo",
+          "nia"
+        ],
+        "what": "Leo asks the wrong expert",
+        "why": "relationship, opportunity, shared time, authored performance",
+        "changed": "Leo tried to recruit the bonsai as a supporter. Barbara declined to speak for it.",
+        "next": "At home here"
+      },
+      {
+        "at": 3330.0000000000005,
+        "day": 3,
+        "minute": 1010,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 3350.0000000000005,
+        "day": 3,
+        "minute": 1030.75,
+        "who": [
+          "coach",
+          "mika"
+        ],
+        "what": "Contessa notices the second try",
+        "why": "personality, relationship, opportunity, shared time",
+        "changed": "Contessa noticed Lucresia resetting calmly. They agreed that could be the useful thing for today.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3372.0000000000005,
+        "day": 3,
+        "minute": 1052.5,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3391.0000000000005,
+        "day": 3,
+        "minute": 1071.5,
+        "who": [
+          "coach",
+          "leo"
+        ],
+        "what": "Advice Leo almost takes",
+        "why": "personality, opportunity, shared time, relationship",
+        "changed": "Leo asked Contessa about strings. She prescribed footwork, then allowed a future gear conversation.",
+        "next": "At home here"
+      },
+      {
+        "at": 3417.0000000000005,
+        "day": 3,
+        "minute": 1097.5,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa reviews her practice notes",
+        "why": "An authored opportunity",
+        "changed": "Contessa reviewed her notes between sessions.",
+        "next": "At home here"
+      },
+      {
+        "at": 3433.0000000000005,
+        "day": 3,
+        "minute": 1113.25,
+        "who": [
+          "nia",
+          "leo"
+        ],
+        "what": "Barbara makes time for Leo",
+        "why": "relationship, personality, favorite place, opportunity",
+        "changed": "Barbara invited Leo to a shared break at their familiar bench.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3455.0000000000005,
+        "day": 3,
+        "minute": 1135,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia loosens up between rallies",
+        "why": "An authored opportunity",
+        "changed": "Lucresia made time to loosen up before her next rally.",
+        "next": "At home here"
+      },
+      {
+        "at": 3470.0000000000005,
+        "day": 3,
+        "minute": 1150.5,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "The last cup takes two people",
+        "why": "personality, relationship, opportunity, shared time",
+        "changed": "Contessa volunteered to help Barbara with the last cup. Her first contribution was drinking it.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3493.0000000000005,
+        "day": 3,
+        "minute": 1173,
+        "who": [
+          "mika",
+          "leo"
+        ],
+        "what": "Lucresia and Leo found a quiet spot",
+        "why": "Relationship and place preference",
+        "changed": "Lucresia and Leo took a break by your basket.",
+        "next": "Leo wants another try tomorrow."
+      },
+      {
+        "at": 3500.0000000000005,
+        "day": 3,
+        "minute": 1180,
+        "who": [
+          "coach"
+        ],
+        "what": "Contessa forgets her tea",
+        "why": "personality, schedule, opportunity, authored performance",
+        "changed": "Contessa got caught up in her notes and left her tea untouched.",
+        "next": "At home here"
+      },
+      {
+        "at": 3519.0000000000005,
+        "day": 3,
+        "minute": 1199.75,
+        "who": [
+          "leo"
+        ],
+        "what": "Leo checks his racket",
+        "why": "An authored opportunity",
+        "changed": "Leo checked his racket between games.",
+        "next": "At home here"
+      },
+      {
+        "at": 3545.0000000000005,
+        "day": 3,
+        "minute": 1225.25,
+        "who": [
+          "nia",
+          "coach"
+        ],
+        "what": "Barbara rescues Contessa’s tea",
+        "why": "personality, relationship, opportunity, shared time",
+        "changed": "Barbara brought Contessa back to her forgotten tea. Contessa finally put the notes down.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3568.0000000000005,
+        "day": 3,
+        "minute": 1248.75,
+        "who": [
+          "nia"
+        ],
+        "what": "Barbara takes a quiet tea break",
+        "why": "An authored opportunity",
+        "changed": "Barbara took a short tea break while the club carried on.",
+        "next": "Keen to try again"
+      },
+      {
+        "at": 3580.0000000000005,
+        "day": 3,
+        "minute": 1260,
+        "who": [
+          "mika"
+        ],
+        "what": "Lucresia starts the count again",
+        "why": "personality, energy, opportunity, authored performance",
+        "changed": "Lucresia quietly rehearsed her footwork, then gave herself permission to count the imperfect rep.",
+        "next": "At home here"
+      }
+    ]
+  },
+  "states": {
+    "coach": {
+      "energy": 0.9950500000000004,
+      "confidence": 0.8946784752003011,
+      "social": 0.027500000000000028,
+      "practice": 0.8274999999999904,
+      "comfort": 0.9878073561251779,
+      "tone": 0.9829302985752497
+    },
+    "mika": {
+      "energy": 0.9642500000000012,
+      "confidence": 0.8415059398387564,
+      "social": 0.03600000000000004,
+      "practice": 0.00700000000000001,
+      "comfort": 0.9924326390204553,
+      "tone": 0.9936938658503796
+    },
+    "leo": {
+      "energy": 1,
+      "confidence": 0.8064265970380877,
+      "social": 0.053500000000000054,
+      "practice": 0.5852499999998964,
+      "comfort": 0.9744434034566569,
+      "tone": 0.9755771498711613
+    },
+    "nia": {
+      "energy": 0.9895500000000009,
+      "confidence": 0.78,
+      "social": 0.010000000000000012,
+      "practice": 1,
+      "comfort": 0.9948390684207258,
+      "tone": 0.99283203947323
+    }
+  },
+  "objects": {
+    "objects": {
+      "furniture-1": {
+        "placedDay": 1,
+        "visits": {
+          "nia": 17,
+          "leo": 10,
+          "coach": 10,
+          "mika": 10
+        },
+        "memories": [
+          "Day 3 · nia and leo spent time here.",
+          "Day 3 · nia and mika spent time here.",
+          "Day 3 · nia and coach spent time here.",
+          "Day 3 · mika spent time here.",
+          "Day 3 · nia and leo spent time here.",
+          "Day 3 · nia spent time here."
+        ],
+        "favoriteOf": [
+          "nia",
+          "leo",
+          "coach",
+          "mika"
+        ],
+        "comfort": {
+          "nia": 17,
+          "leo": 10,
+          "coach": 10,
+          "mika": 10
+        },
+        "usageCount": 47,
+        "importantEvents": [
+          "Day 2 · nia made this a favorite.",
+          "Day 2 · leo made this a favorite.",
+          "Day 2 · coach made this a favorite.",
+          "Day 2 · mika made this a favorite."
+        ]
+      },
+      "furniture-2": {
+        "placedDay": 1,
+        "visits": {
+          "nia": 4
+        },
+        "memories": [
+          "Day 3 · nia spent time here.",
+          "Day 2 · nia spent time here.",
+          "Day 2 · nia spent time here.",
+          "Day 1 · nia spent time here."
+        ],
+        "favoriteOf": [
+          "nia"
+        ],
+        "comfort": {
+          "nia": 4
+        },
+        "usageCount": 4,
+        "importantEvents": [
+          "Day 2 · nia made this a favorite."
+        ]
+      },
+      "furniture-3": {
+        "placedDay": 1,
+        "visits": {
+          "mika": 7,
+          "coach": 1,
+          "leo": 5,
+          "nia": 1
+        },
+        "memories": [
+          "Day 3 · mika and leo spent time here.",
+          "Day 3 · mika spent time here.",
+          "Day 3 · leo spent time here.",
+          "Day 2 · mika spent time here.",
+          "Day 2 · leo spent time here.",
+          "Day 1 · mika and leo spent time here."
+        ],
+        "favoriteOf": [
+          "mika",
+          "leo"
+        ],
+        "comfort": {
+          "mika": 7,
+          "coach": 1,
+          "leo": 5,
+          "nia": 1
+        },
+        "usageCount": 14,
+        "importantEvents": [
+          "Day 1 · mika made this a favorite.",
+          "Day 2 · leo made this a favorite."
+        ]
+      }
+    },
+    "sequence": 3
+  },
+  "events": [
+    {
+      "id": "activity-108",
+      "kind": "match",
+      "subject": "mika",
+      "detail": "Lucresia 1 · Leo 0. Lucresia takes their practice game. Longest rally: 38.",
+      "winner": "mika",
+      "importance": 0.8,
+      "day": 3,
+      "place": "court",
+      "at": 3144.0000000000005,
+      "witnesses": [],
+      "pending": []
+    },
+    {
+      "id": "activity-57",
+      "kind": "match",
+      "subject": "leo",
+      "detail": "Lucresia 1 · Leo 3. Leo takes their practice game. Longest rally: 14.",
+      "winner": "leo",
+      "importance": 0.8,
+      "day": 2,
+      "place": "court",
+      "at": 1684.0000000000002,
+      "witnesses": [
+        "coach"
+      ],
+      "pending": []
+    },
+    {
+      "id": "activity-5",
+      "kind": "match",
+      "subject": "mika",
+      "detail": "Lucresia 3 · Leo 1. Lucresia takes their practice game. Longest rally: 17.",
+      "winner": "mika",
+      "importance": 1,
+      "day": 1,
+      "place": "court",
+      "at": 151.00000000000003,
+      "witnesses": [],
+      "pending": []
+    }
+  ]
+}

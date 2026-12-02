@@ -1,0 +1,307 @@
+[
+  {
+    "activity": {
+      "id": "activity-35",
+      "kind": "object",
+      "participants": [
+        "leo",
+        "coach"
+      ],
+      "resource": "furniture-1",
+      "phase": "traveling",
+      "elapsed": 65.01666666666426,
+      "phaseTime": 65.01666666666426,
+      "detail": "Leo and Coach Contessa found a quiet spot"
+    },
+    "people": [
+      {
+        "id": "leo",
+        "position": {
+          "x": -5.004856056268231,
+          "y": 0,
+          "z": 1.0367038062504448
+        },
+        "path": [
+          {
+            "x": -3.5,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "x": -5.55,
+            "y": 0,
+            "z": 1.05
+          }
+        ],
+        "index": 1,
+        "state": "walk",
+        "blocked": false
+      },
+      {
+        "id": "coach",
+        "position": {
+          "x": -4.104580705202326,
+          "y": 0,
+          "z": 1.1806153252937936
+        },
+        "path": [
+          {
+            "x": -3.723955043102983,
+            "y": 0,
+            "z": 1.33827563672258
+          },
+          {
+            "x": -4.45,
+            "y": 0,
+            "z": 1.05
+          }
+        ],
+        "index": 0,
+        "state": "walk",
+        "blocked": false
+      }
+    ]
+  },
+  {
+    "activity": {
+      "id": "activity-49",
+      "kind": "match",
+      "participants": [
+        "leo",
+        "mika"
+      ],
+      "resource": "court",
+      "phase": "traveling",
+      "elapsed": 65.01666666666426,
+      "phaseTime": 65.01666666666426,
+      "detail": "Another friendly challenge"
+    },
+    "people": [
+      {
+        "id": "leo",
+        "position": {
+          "x": 0.36888221802939425,
+          "y": 0,
+          "z": -4.42368554723836
+        },
+        "path": [
+          {
+            "x": 1,
+            "y": 0,
+            "z": -5
+          }
+        ],
+        "index": 0,
+        "state": "walk",
+        "blocked": false
+      },
+      {
+        "id": "mika",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 5
+        },
+        "path": [
+          {
+            "x": 1,
+            "y": 0,
+            "z": 5
+          }
+        ],
+        "index": 1,
+        "state": "watch",
+        "blocked": false
+      }
+    ]
+  },
+  {
+    "activity": {
+      "id": "activity-66",
+      "kind": "object",
+      "participants": [
+        "mika",
+        "nia"
+      ],
+      "resource": "furniture-1",
+      "phase": "traveling",
+      "elapsed": 65.01666666666426,
+      "phaseTime": 65.01666666666426,
+      "detail": "Lucresia and Barbara found a quiet spot"
+    },
+    "people": [
+      {
+        "id": "mika",
+        "position": {
+          "x": -5.004856056268231,
+          "y": 0,
+          "z": 1.0367038062504446
+        },
+        "path": [
+          {
+            "x": -3.5,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "x": -5.55,
+            "y": 0,
+            "z": 1.05
+          }
+        ],
+        "index": 1,
+        "state": "walk",
+        "blocked": false
+      },
+      {
+        "id": "nia",
+        "position": {
+          "x": -4.077878729698221,
+          "y": 0,
+          "z": 0.7963711786627624
+        },
+        "path": [
+          {
+            "x": -4.0007929734055425,
+            "y": 0,
+            "z": 0.7438313991050227
+          },
+          {
+            "x": -4.45,
+            "y": 0,
+            "z": 1.05
+          }
+        ],
+        "index": 1,
+        "state": "walk",
+        "blocked": false
+      }
+    ]
+  },
+  {
+    "activity": {
+      "id": "activity-72",
+      "kind": "object",
+      "participants": [
+        "mika",
+        "coach"
+      ],
+      "resource": "furniture-1",
+      "phase": "traveling",
+      "elapsed": 65.01666666666426,
+      "phaseTime": 65.01666666666426,
+      "detail": "Lucresia and Coach Contessa found a quiet spot"
+    },
+    "people": [
+      {
+        "id": "mika",
+        "position": {
+          "x": -5.216096234933676,
+          "y": 0,
+          "z": 0.9709004341293833
+        },
+        "path": [
+          {
+            "x": -5.55,
+            "y": 0,
+            "z": 1.05
+          }
+        ],
+        "index": 0,
+        "state": "walk",
+        "blocked": false
+      },
+      {
+        "id": "coach",
+        "position": {
+          "x": -4.242782003829091,
+          "y": 0,
+          "z": 1.1358325043817672
+        },
+        "path": [
+          {
+            "x": -3.933451390836988,
+            "y": 0,
+            "z": 1.2639614395402787
+          },
+          {
+            "x": -4.45,
+            "y": 0,
+            "z": 1.05
+          }
+        ],
+        "index": 0,
+        "state": "walk",
+        "blocked": false
+      }
+    ]
+  },
+  {
+    "activity": {
+      "id": "activity-115",
+      "kind": "object",
+      "participants": [
+        "nia",
+        "leo"
+      ],
+      "resource": "furniture-1",
+      "phase": "traveling",
+      "elapsed": 65.01666666666426,
+      "phaseTime": 65.01666666666426,
+      "detail": "Barbara and Leo found a quiet spot"
+    },
+    "people": [
+      {
+        "id": "nia",
+        "position": {
+          "x": -5.004856056268231,
+          "y": 0,
+          "z": 1.0367038062504448
+        },
+        "path": [
+          {
+            "x": -3.5,
+            "y": 0,
+            "z": 3
+          },
+          {
+            "x": -3.5,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "x": -5.55,
+            "y": 0,
+            "z": 1.05
+          }
+        ],
+        "index": 2,
+        "state": "walk",
+        "blocked": false
+      },
+      {
+        "id": "leo",
+        "position": {
+          "x": -4.057889923279165,
+          "y": 0,
+          "z": 1.160361729854717
+        },
+        "path": [
+          {
+            "x": -3.8335511464315415,
+            "y": 0,
+            "z": 1.2235032224005011
+          },
+          {
+            "x": -4.45,
+            "y": 0,
+            "z": 1.05
+          }
+        ],
+        "index": 1,
+        "state": "walk",
+        "blocked": false
+      }
+    ]
+  }
+]

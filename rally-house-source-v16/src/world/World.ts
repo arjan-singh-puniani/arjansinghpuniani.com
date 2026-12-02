@@ -137,7 +137,11 @@ export class World {
     // Matcha bar: cups, stools, shelf, tea tins, hanging menu.
     this.rb(-9.1,.55,-5.8,4.35,1.1,1.28,palette.woodDark,0,1,false,undefined,'wood');this.rb(-9.1,1.14,-5.8,4.45,.11,1.38,'#d0a47b',0,1,false,undefined,'wood');this.rb(-9.82,1.48,-5.64,.88,.56,.68,'#78a28a');
     for(const x of [-8.62,-8.08,-7.54]){this.add('cylinder',x,1.474,-5.57,.125,.008,.125,'#65804a',0,1,false,undefined,'ceramic');this.add('torus',x,1.472,-5.57,.18,.18,.13,'#fff5e7',0,1,false,undefined,'ceramic');this.meshes[this.meshes.length-1].rotation=new Vec3(Math.PI/2,0,0);this.add('cylinder',x,1.33,-5.57,.16,.28,.16,'#fff5e7',0,1,false,undefined,'ceramic');this.add('torus',x+.12,1.34,-5.57,.16,.16,.12,'#fff5e7',0,1,false,undefined,'ceramic');}
-    for(const x of [-10.15,-9.15,-8.15]){this.add('cylinder',x,.45,-4.70,.62,.12,.62,'#ac7d59');this.add('cylinder',x,.23,-4.70,.14,.47,.14,'#705744');}
+    for(const x of [-10.15,-9.15,-8.15]){
+      this.add('cylinder',x,.45,-4.70,.62,.12,.62,'#ac7d59');this.add('cylinder',x,.23,-4.70,.14,.47,.14,'#705744');
+      // Keep the seat footprint beside its geometry so café detours cannot walk through it.
+      this.nav.obstacles.push({x,z:-4.70,w:.62,d:.62,radius:.31});
+    }
     this.shelf(-9.2,2.15,-9.20,4.1);for(let i=0;i<5;i++){this.add('cylinder',-10.55+i*.65,2.47,-9.02,.34,.44,.34,[palette.sage,palette.gold,palette.peach,'#91a8a0','#c68a6e'][i]);}
     this.rb(-6.62,2.58,-9.33,2.65,1.15,.08,'#f2e6d4');this.rb(-6.62,2.58,-9.26,2.30,.82,.06,'#7e957f');
     this.objects.push({id:'cafe',label:'Matcha nook',kind:'cafe',position:new Vec3(-9.1,0,-5.8),radius:2.5,description:'Warm cups, little rituals, and half the club’s best conversations.'});
