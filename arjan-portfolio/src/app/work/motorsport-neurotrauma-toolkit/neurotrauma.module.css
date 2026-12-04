@@ -154,9 +154,29 @@
 .noScript { padding: 20px; }
 .inlineLink { display: inline-block; font-size: 14px; font-weight: 700; text-underline-offset: 5px; }
 .protectionGrid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 40px; align-items: start; }
-.occupant { margin: 0; background: #f2f6f5; padding: 24px; border: 1px solid #cad6db; }
-.occupant .figureTop { color: #526772; font-size: 12px; }
-.occupant figcaption { font: 14px/1.65 var(--font-sans); color: #536573; margin: 18px 0 0; }
+.occupant, .neuralFigure {
+  margin: 0;
+  padding: 24px;
+  color: var(--diagram-ink);
+  background: var(--diagram-paper);
+  border: 1px solid var(--diagram-line);
+}
+.occupant .figureTop, .neuralFigure .figureTop {
+  align-items: baseline;
+  color: var(--diagram-muted);
+  font: italic 14px/1.35 var(--diagram-serif);
+}
+.occupant .figureTop span:first-child, .neuralFigure .figureTop span:first-child {
+  color: var(--diagram-ink);
+  font: normal clamp(21px, 2.3vw, 31px)/1.15 var(--diagram-serif);
+}
+.occupant figcaption, .neuralFigure figcaption {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--diagram-line);
+  color: var(--diagram-muted);
+  font: italic 15px/1.55 var(--diagram-serif);
+}
 .protectionNotes article { border-top: 1px solid var(--nt-line); padding: 22px 0 10px; }
 .protectionNotes h3 { font-size: 20px; }
 .protectionNotes p { color: var(--nt-muted); margin-top: 12px; font-size: 16px; }
@@ -168,23 +188,61 @@
 .measurementChain b { color: var(--nt-peach); font-size: 30px; font-weight: 400; }
 .motionGrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); gap: 48px; align-items: start; padding: 48px 0 40px; }
 .motionGrid svg { max-width: 600px; }
-.neuralFigure { margin: 0; background: #f2f6f5; color: #173342; padding: 24px; border-top: 3px solid #a4dfd6; }
-.neuralFigure figcaption { margin-top: 18px; color: #405b68; font: 14px/1.65 var(--font-sans); }
-.information .neuralFigure .citation { color: #245f64; }
+.information .neuralFigure .citation { color: var(--diagram-blue); }
 .motionGrid .neuralFigure { align-self: start; }
-.plateImage { position: relative; margin-top: 20px; aspect-ratio: 3 / 2; }
-.plateImage img { display: block; width: 100%; height: auto; }
+.plateImage { position: relative; margin-top: 16px; aspect-ratio: 3 / 2; background: var(--diagram-wash); }
+.plateImage img { display: block; width: 100%; height: auto; filter: saturate(.83) sepia(.08); }
 .page .plateMarkers { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
-.plateKey { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; padding-left: 20px; margin: 24px 0 12px; font-size: 14px; }
-.plateKey li { list-style: decimal; }
-.plateKey li::marker { color: #275464; font-weight: 700; }
-.plateKey strong { display: block; font-weight: 700; color: #173342; }
-.plateKey span { display: block; color: #405b68; font-size: 13px; line-height: 1.55; margin-top: 4px; }
-.plateLink { display: inline-block; min-height: 44px; padding: 10px 0; color: #245f64; font-size: 14px; }
-.motionComponents { border-top: 1px solid #405663; margin-top: 30px; padding-top: 22px; }
-.motionComponents p { font-size: 14px; color: #b8cbd5; }
+.plateDot { fill: var(--diagram-ink); stroke: var(--diagram-paper); stroke-width: 5; }
+.plateFocus circle, .plateFocus path {
+  fill: none;
+  stroke: var(--diagram-paper);
+  stroke-width: 5;
+  filter: drop-shadow(0 1px 2px #292b2c);
+}
+.plateFocus circle { stroke-dasharray: 8 5; }
+.plateFocus text {
+  fill: var(--diagram-ink);
+  stroke: var(--diagram-paper);
+  stroke-width: 10;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 50px var(--diagram-serif);
+}
+.plateKey { margin: 14px 0; }
+.plateDetail {
+  display: grid;
+  grid-template-columns: clamp(72px, 22%, 122px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-block: 13px;
+  border-block: 1px dashed var(--diagram-line);
+}
+.plateDetail strong { font: 22px/1.15 var(--diagram-serif); color: var(--diagram-rust); }
+.plateDetail p { margin: 4px 0 0; color: var(--diagram-muted); font-size: 14px; }
+.plateLens {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--diagram-muted);
+  background: var(--diagram-wash);
+}
+.plateLens img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 330%;
+  max-width: none;
+  height: auto;
+  filter: saturate(.83) sepia(.08);
+  transition: transform 240ms ease-out;
+}
+.plateLink { display: inline-block; min-height: 44px; padding: 10px 0; color: var(--diagram-blue); font-size: 14px; }
+.motionComponents { margin-top: 30px; padding: 16px; border: 1px solid var(--diagram-line); background: var(--diagram-paper); }
+.motionComponents p { margin: 0; color: var(--diagram-muted); font: italic 15px/1.55 var(--diagram-serif); }
 .motionGrid h3 { font-size: 26px; }
-.motionGrid p { color: #bfd0d9; font-size: 16px; }
+.motionGrid > div > p { color: #bfd0d9; font-size: 16px; }
 .page p.small { font: 12px/1.65 var(--font-mono); color: #a4bdca; max-width: 460px; }
 .streams article, .streamHead { display: grid; grid-template-columns: .75fr 1.2fr 1.2fr; gap: 44px; padding: 28px 0; border-top: 1px solid #405663; }
 .streamHead { color: #acbfcb; font: 12px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding: 14px 0; }
@@ -328,7 +386,6 @@
   .protectionNotes { grid-template-columns: 1fr; }
   .occupant { padding: 18px; margin-inline: -5px; }
   .occupant figcaption { font-size: 14px; }
-  .plateKey { grid-template-columns: 1fr 1fr; gap: 16px 24px; }
   .neuralFigure { padding: 18px; }
   .measurementChain { padding-block: 24px; }
   .measurementChain span { font-size: 17px; }
@@ -411,8 +468,8 @@
   .heroCopy .primaryButton svg { display: none; }
   .projectMasthead a { white-space: nowrap; }
 }
-.studyOpening { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; padding: 24px 0; }
-.hero .studyOpening h1 { font-size: clamp(38px,3.8vw,54px); }
+.studyOpening { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; padding: 18px 0; }
+.hero .studyOpening h1 { font-size: clamp(36px,3.3vw,46px); }
 .studyOpening > div > p:first-child { font-size: 17px; line-height: 1.65; margin: 0; color: #3b5964; max-width: 540px; }
 .studyOpening .actions { margin-top: 18px; }
 .studyOpening .actions > a:last-child { font-size: 13px; }
@@ -421,7 +478,7 @@
 .motorcycleStudy iframe { display: block; width: 100%; height: 1900px; border: 0; background: #08131b; }
 .studyFallback { margin: 0 !important; padding: 16px 32px; font-size: 12px; color: #b9d0d7; border-top: 1px solid #38565f; }
 .studyFallback a { color: #bce4db; text-decoration: underline; text-underline-offset: 4px; }
-@media(max-width: 800px) { .studyOpening { grid-template-columns: 1fr; gap: 12px; padding: 20px 0 16px; } .hero .studyOpening h1 { font-size: 36px; } .studyOpening > div > p:first-child { font-size: 15px; } .studyByline { display: none; } .studyOpening .actions { gap: 18px; } .motorcycleStudy iframe { height: 2800px; } .studyFallback { padding-inline: 20px; } }
+@media(max-width: 800px) { .studyOpening { grid-template-columns: 1fr; gap: 10px; padding: 16px 0 12px; } .hero .studyOpening h1 { font-size: 36px; } .studyOpening > div > p:first-child { font-size: 15px; } .studyByline { display: none; } .studyOpening .actions { gap: 18px; } .motorcycleStudy iframe { height: 2800px; } .studyFallback { padding-inline: 20px; } }
 @media(max-width: 380px) { .hero .studyOpening h1 { font-size: 34px; } .studyOpening .actions { gap: 12px; } .studyOpening .primaryButton { font-size: 12px; padding-inline: 12px; } }
 @media(max-width: 800px) { .heroFooter a { display: none; } .heroFooter { padding-block: 12px; } }
 @media print {

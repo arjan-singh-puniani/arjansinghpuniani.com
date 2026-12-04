@@ -12,7 +12,7 @@ Existing Next.js portfolio route; web, including mobile. Reuse the established p
 
 ## Current capabilities
 
-A licensed Honda motorcycle reconstruction is the main interaction. Component-specific visual deformation, connected assemblies and source-tagged scene capture connect machine observations to a fictional handoff. The rider report is an independent authored source, not a consequence inferred from damage. Later edits mark a capture stale. Copy/print preserve source, capture time and unknowns. The F1 reference explorer and fixed M01 worksheet remain separate. No real patient information is entered, stored or transmitted. Clinical interpretation and assessment remain with qualified professionals.
+A licensed Honda motorcycle reconstruction is the main interaction. Component-specific visual deformation, weighted rigid-body pulling with authored mass/collision proxies, connected assemblies and source-tagged scene capture connect machine observations to a fictional handoff. The rider report is an independent authored source, not a consequence inferred from damage. Later edits mark a capture stale. Copy/print preserve source, capture time and unknowns. The F1 reference explorer and fixed M01 worksheet remain separate. No real patient information is entered, stored or transmitted. Clinical interpretation and assessment remain with qualified professionals.
 
 ## Open research question
 

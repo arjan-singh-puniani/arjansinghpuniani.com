@@ -19,6 +19,7 @@ try {
     const box=await page.locator("iframe[title*=motorcycle]").boundingBox();assert.ok(box.y<440,`Motorcycle begins too low at ${width}`);
     await page.screenshot({path:`${out}/${width}-opening.png`});
     const act=frame.locator("#try-contact");if(width<500)await act.tap();else {await act.focus();await page.keyboard.press("Enter");}
+    await frame.locator('#scene[data-settled="true"]').waitFor();
     const shape=await frame.locator("body").evaluate(()=>{
       const lab=window.motorcycleLab;
       const fork=lab.parts.get("fork"),wheel=lab.parts.get("front-wheel"),engine=lab.parts.get("engine");
@@ -36,10 +37,26 @@ try {
     });
     assert.ok(shape.top<.00001,"The held top of the fork must stay fixed");assert.ok(shape.bottom>.08);assert.ok(shape.wheelMoved>.02);assert.ok(Math.abs(shape.mountDisplacement-shape.wheelMoved)<.015,"The wheel must follow deformation at the fork attachment level");assert.equal(shape.engineChange,0);assert.ok(shape.wheelEdited>0&&shape.forkEdited>0&&shape.finite);
     assert.match(await frame.locator("#live-observations").innerText(),/Front fork/);
+    const comparisonBefore=await frame.locator("body").evaluate(()=>{
+      const lab=window.motorcycleLab;
+      return {camera:lab.camera.position.toArray(),target:lab.orbit.target.toArray(),wheel:[...lab.parts.get("front-wheel").meshes[0].geometry.attributes.position.array],actions:lab.actions.length};
+    });
+    await frame.locator("#compare-original").click();
+    assert.equal(await frame.locator("#capture-quick").isDisabled(),true,"The original reference must not be captured as edited geometry");
+    assert.equal(await frame.locator("body").evaluate(()=>window.motorcycleLab.referenceBike.visible),true);
+    assert.match(await frame.locator("#scene-caption").innerText(),/Original reconstruction/);
+    await page.screenshot({path:`${out}/${width}-comparison.png`});
+    await frame.locator("#compare-original").click();
+    assert.deepEqual(await frame.locator("body").evaluate(()=>{
+      const lab=window.motorcycleLab;
+      return {camera:lab.camera.position.toArray(),target:lab.orbit.target.toArray(),wheel:[...lab.parts.get("front-wheel").meshes[0].geometry.attributes.position.array],actions:lab.actions.length};
+    }),comparisonBefore,"Comparison must preserve the camera, edit geometry and action record");
     await page.locator("#case").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
     await page.screenshot({path:`${out}/${width}-contact.png`});
     if(width<500)await frame.locator("#capture-quick").tap();else await frame.locator("#capture-quick").click();
     await frame.locator("#capture-image").evaluate(img=>img.decode());
+    assert.equal(await frame.locator("body").evaluate(()=>document.activeElement.id),"handoff-paper","Capture must move keyboard focus to its artifact");
+    await page.screenshot({path:`${out}/${width}-capture.png`});
     assert.match(await frame.locator("#capture-time").innerText(),/Not an incident clock/);
     assert.match(await frame.locator("#captured-observations").innerText(),/wheel surfaces locally flattened/);
     assert.match(await frame.locator("#rider-observation").innerText(),/Not supplied/);
@@ -78,12 +95,23 @@ try {
       assert.ok(Math.hypot(...markerBefore.map((value,i)=>value-markerAfter.point[i]))>.1);
 
     }
-    results.push({width,height,hardwareWebGL:true,heldRegionFixed:true,connectedWheelFollowsBend:true,rigidEnginePreserved:true,capturedImageAndSource:true,riderReportIndependent:true,staleCaptureBlocked:true,copy:true,axeViolations:0});
+    for(const id of ["shrouds","rear-wheel"]) {
+      await frame.locator(`[data-contact="${id}"]`).click();
+      await frame.locator('#scene[data-settled="true"]').waitFor();
+      const study=await frame.locator("body").evaluate((_,id)=>{
+        const lab=window.motorcycleLab;
+        return {selected:lab.selected.id,edited:lab.parts.get(id).editedSurfaces,front:lab.parts.get("front-wheel").editedSurfaces,rider:document.getElementById("rider-observation").textContent};
+      },id);
+      assert.equal(study.selected,id);assert.ok(study.edited>0);assert.equal(study.front,0);assert.equal(study.rider,rider);
+      assert.equal(await frame.locator("#copy-handoff").isDisabled(),true);
+      await page.screenshot({path:`${out}/${width}-${id}.png`});
+    }
+    results.push({width,height,hardwareWebGL:true,heldRegionFixed:true,connectedWheelFollowsBend:true,rigidEnginePreserved:true,capturedImageAndSource:true,riderReportIndependent:true,staleCaptureBlocked:true,sameCameraComparison:true,threeIndependentContactStudies:true,copy:true,axeViolations:0});
     await context.close();
   }
   const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();
   await page.goto(base+"/motorcycle-mechanism-lab/index.html",{waitUntil:"domcontentloaded"});await page.locator('#scene[data-ready="true"]').waitFor({timeout:60000});
-  await page.locator("#try-contact").click();await page.locator("#capture-scene").click();await page.locator("#rider-report").check();await page.locator("#capture-image").evaluate(img=>img.decode());
+  await page.locator("#try-contact").click();await page.locator('#scene[data-settled="true"]').waitFor();await page.locator("#capture-scene").click();await page.locator("#rider-report").check();await page.locator("#capture-image").evaluate(img=>img.decode());
   await page.emulateMedia({media:"print"});await page.pdf({path:`${out}/motorcycle-captured-handoff.pdf`,preferCSSPageSize:true,printBackground:true});
   await context.close();
 } finally {await browser.close();}

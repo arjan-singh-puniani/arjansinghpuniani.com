@@ -115,7 +115,6 @@ function TheoryLevelDiagram() {
     <div className="qai-levels">
       {levels.map((level, index) => <div className="qai-level-wrap" key={level.code}>
         <article className="qai-level-card">
-          <span className="qai-level-code" aria-hidden="true">{level.code}</span>
           <p>{level.label}</p>
           <h3>{level.title}</h3>
           <div>{level.body}</div>
@@ -246,12 +245,7 @@ function OrchORInlineFigure() {
         <div className="qai-orch-boundary"><strong>Evidence boundary</strong><span>Tubulin quantum states, orchestrated coherence, and objective reduction remain theoretical propositions. The schematic visualizes the hypothesis rather than an experimental observation.</span></div>
       </div>
       <div className="qai-orch-visual" aria-hidden="true">
-        <svg viewBox="0 0 780 520">
-          <defs>
-            <linearGradient id="qai-orch-glow" x1="0" x2="1"><stop offset="0" stopColor="#45d0ff"/><stop offset="1" stopColor="#bd79ff"/></linearGradient>
-            <radialGradient id="qai-orch-node"><stop offset="0" stopColor="#d8f8ff"/><stop offset="0.35" stopColor="#5bb6ff"/><stop offset="1" stopColor="#234179"/></radialGradient>
-            <filter id="qai-orch-soft"><feGaussianBlur stdDeviation="8"/></filter>
-          </defs>
+        <svg viewBox="0 0 846 540">
           <g className="qai-orch-neuron">
             <circle cx="155" cy="254" r="52"/>
             <circle cx="155" cy="254" r="18" className="qai-orch-nucleus"/>
@@ -264,14 +258,14 @@ function OrchORInlineFigure() {
             <text x="24" y="34" className="qai-orch-svg-title">MICROTUBULE LATTICE · SCHEMATIC</text>
             {Array.from({length:9}).map((_,row)=>Array.from({length:6}).map((__,col)=>{
               const x=62+col*38+(row%2?19:0), y=82+row*26;
-              return <circle key={`${row}-${col}`} cx={x} cy={y} r="18" fill={col%2?"#7056b8":"#3478bd"} stroke="#8bd8ff" strokeWidth="0.8"/>;
+              return <circle key={`${row}-${col}`} cx={x} cy={y} r="18" fill={col%2?"var(--diagram-gold)":"var(--diagram-slate)"} stroke="var(--diagram-blue)" strokeWidth="0.8"/>;
             }))}
             <path d="M58 105 C130 45 172 192 252 112 S305 176 326 130" className="qai-orch-coherence"/>
             {[105,176,247,318].map((y,i)=><g key={y}><circle cx="265" cy={y} r="6" className="qai-orch-label-dot"/><line x1="271" y1={y} x2="322" y2={y} className="qai-orch-label-line"/><text x="330" y={y+5} className="qai-orch-label-text">{["candidate tubulin state","coherent evolution","orchestration / context","objective reduction"][i]}</text></g>)}
           </g>
           <g transform="translate(380 442)">
             <text x="0" y="0" className="qai-orch-cycle-label">PROPOSED DISCRETE UPDATE</text>
-            {[0,1,2,3].map(i=><g key={i} transform={`translate(${i*112} 32)`}><circle cx="22" cy="22" r="19" fill="url(#qai-orch-node)"/><text x="22" y="60" textAnchor="middle" className="qai-orch-cycle-text">{["superposition","orchestration","reduction","update"][i]}</text>{i<3&&<path d="M46 22 H96" className="qai-orch-cycle-arrow"/>}</g>)}
+            {[0,1,2,3].map(i=><g key={i} transform={`translate(${i*112} 32)`}><circle cx="22" cy="22" r="19" fill="var(--diagram-rose)" stroke="var(--diagram-rust)"/><text x="22" y="60" textAnchor="middle" className="qai-orch-cycle-text">{["superposition","orchestration","reduction","update"][i]}</text>{i<3&&<path d="M46 22 H96" className="qai-orch-cycle-arrow"/>}</g>)}
           </g>
         </svg>
       </div>

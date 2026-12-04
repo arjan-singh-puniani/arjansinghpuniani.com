@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { assemblies, classifyAssembly, clamp, responseFor, responseWeight, releaseVelocity, stepMotion } from "./mechanics.js";
+import { assemblies, classifyAssembly, clamp, responseFor, responseWeight } from "./mechanics.js";
+import { AssemblyDynamics, massFactors } from "./dynamics.js";
 
 import { sceneObservations, handoffText } from "./handoff.js";
 
@@ -16,7 +17,10 @@ const actions = [];
 const started = performance.now();
 let renderer, scene, camera, orbit, bike, selected, drag, mode = "orbit", separation = 0;
 let dirty = true, visible = true, previousFrame = 0, ready = false;
-let activeContact = null, contactMarker, capture = null, revision = 0;
+let activeContact = null, contactMarker, contactArrow, referenceBike, capture = null, revision = 0;
+let comparing = false, contactTransition = null;
+let dynamics, gripLine, standSpecification;
+let rigidRoots = new Map();
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const worldBox = new THREE.Box3();
@@ -40,6 +44,8 @@ function record(type, part, detail = {}) {
 }
 
 function setMode(value) {
+  if (drag) endDrag({ pointerId: drag.id },true);
+  setComparison(false);
   mode = value;
   host.dataset.mode = value;
   orbit.enabled = value === "orbit";
@@ -48,9 +54,10 @@ function setMode(value) {
   if (value === "pull") $("assembly-tools").open = true;
   $("gesture-help").textContent = {
     orbit: "Drag to orbit. Pinch or scroll to inspect.",
-    pull: "Grab an assembly. Pull farther to release its connection.",
+    pull: "Grab a point and pull free. Hold to feel its inertia; let go to drop it.",
     dent: "Touch a surface and drag downward to bend or compress it. Orbit to inspect the result.",
   }[value];
+  if (selected) updateInspector();
 }
 
 function updateInspector() {
@@ -69,6 +76,12 @@ function updateInspector() {
   const profile = responseFor(part.id);
   $("response-name").textContent = profile.name;
   $("response-description").textContent = { panel: "Opposite end held; the panel folds rather than forming a round dent.", beam: "Held region stays fixed. Connected parts follow the bend.", wheel: "Local wheel flattening; front contact also bends the connected fork.", local: "Local surface compression. Internal damage is not calculated.", rigid: "This assembly stays rigid. Internal failure is not represented." }[profile.kind];
+  $("response-label").textContent = mode === "pull" ? "Motion" : "Shape response";
+  if (mode === "pull") {
+    const free = parts.get(rigidRoots.get(part.id))?.released;
+    $("response-name").textContent = part.id === "frame" ? "Fixed on stand" : free ? "Compound rigid body" : "Connected assembly";
+    $("response-description").textContent = part.id === "frame" ? "The inspection stand holds the chassis fixed." : free ? "Gravity, inertia and friction act on the connected assembly. Your grab acts at a point, not its centre." : "Pull from a surface point. Connected travel resists before the illustrative connection releases.";
+  }
   $("dent").disabled = responseFor(part.id).kind === "rigid";
   $("dent").value = String(part.dentAmount);
   $("dent-value").textContent = `${part.dentAmount}%`;
@@ -76,6 +89,7 @@ function updateInspector() {
 }
 
 function selectPart(part) {
+  setComparison(false);
   selected = part;
   for (const item of parts.values()) for (const mesh of own(item)) {
     mesh.material.emissive.copy(mesh.userData.emissive);
@@ -162,12 +176,15 @@ function assembleModel(source) {
     for (const piece of splitSurface(geometry,object)) {
       const material = object.material.clone();
       material.fog = false;
+      // Display finishes for the artist mesh, not measured material properties.
+      if (/^(Honda_Red|FENDERS|NUMBERPLATES|SHROUDS|FORKGUARD)$/.test(material.name)) material.roughness = .42;
+      if (/^(METAL|RIMS|brakes|FORK)$/.test(material.name)) { material.metalness = .78; material.roughness = .38; }
       const mesh = new THREE.Mesh(piece.geometry,material);
       mesh.name = object.name;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       const definition = assemblies.find(item => item.id === piece.id);
-      if (!parts.has(piece.id)) parts.set(piece.id,{ ...definition, group: new THREE.Group(), meshes: [], home: new THREE.Vector3(), base: new THREE.Vector3(), offset: new THREE.Vector3(), velocity: new THREE.Vector3(), restRotation: new THREE.Quaternion(), released: false, moving: false, pullAmount: 0, dentAmount: 0, dentEdit: null, responseOffset: new THREE.Vector3(), editedSurfaces: 0 });
+      if (!parts.has(piece.id)) parts.set(piece.id,{ ...definition, group: new THREE.Group(), meshes: [], home: new THREE.Vector3(), base: new THREE.Vector3(), offset: new THREE.Vector3(), released: false, moving: false, pullAmount: 0, dentAmount: 0, dentEdit: null, responseOffset: new THREE.Vector3(), editedSurfaces: 0 });
       const part = parts.get(piece.id);
       mesh.userData.assembly = piece.id;
       mesh.userData.emissive = material.emissive.clone();
@@ -203,7 +220,45 @@ function assembleModel(source) {
   worldBox.setFromObject(bike);
   bike.position.y -= worldBox.min.y;
   bike.updateMatrixWorld(true);
+  referenceBike = new THREE.Group();
+  referenceBike.position.copy(bike.position);
+  const references = new Map();
+  for (const part of parts.values()) {
+    const group = new THREE.Group();
+    group.position.copy(part.base);
+    for (const mesh of own(part)) {
+      const reference = new THREE.Mesh(mesh.geometry.clone(),mesh.material.clone());
+      reference.castShadow = reference.receiveShadow = true;
+      group.add(reference);
+    }
+    references.set(part.id,group);
+  }
+  for (const part of parts.values()) (references.get(part.parent) ?? referenceBike).add(references.get(part.id));
+  referenceBike.visible = false;
+  scene.add(referenceBike);
   return { surfaces: meshes.length, triangles: Math.round(triangles) };
+}
+
+function setComparison(value) {
+  if (!referenceBike) return;
+  comparing = value;
+  referenceBike.visible = value;
+  bike.visible = !value;
+  host.dataset.comparing = String(value);
+  $("compare-original").setAttribute("aria-pressed",String(value));
+  $("compare-original").textContent = value ? "Return to edited" : "Compare original";
+  $("scene-caption").textContent = value ? "Original reconstruction · same camera" : activeContact ? "Edited geometry · illustrative only" : "Intact artist reconstruction";
+  $("contact-label").hidden = value || !activeContact;
+  contactMarker.visible = Boolean(activeContact) && !value;
+  contactArrow.visible = contactMarker.visible;
+  updateHandoff();
+  dirty = true;
+}
+
+function stopContactTransition() {
+  contactTransition = null;
+  host.dataset.settled = "true";
+  setComparison(false);
 }
 
 function placeAttached(part, snap = false) {
@@ -221,7 +276,7 @@ function fitView(view = "three-quarter") {
   const box = new THREE.Box3();
   for (const part of visibleParts) for (const mesh of own(part)) box.expandByObject(mesh);
   const target = box.getCenter(new THREE.Vector3());
-  const direction = inspected ? new THREE.Vector3(.08,.42,-1) : view === "side" ? new THREE.Vector3(1,.15,0) : view === "current" ? camera.position.clone().sub(orbit.target) : new THREE.Vector3(1,.28,.7);
+  const direction = inspected ? new THREE.Vector3(.08,.42,-1) : view === "side" ? new THREE.Vector3(1,.15,0) : view === "current" ? camera.position.clone().sub(orbit.target) : new THREE.Vector3(1,.2,.35);
   direction.normalize();
   camera.position.copy(target).add(direction);
   camera.lookAt(target);
@@ -233,7 +288,7 @@ function fitView(view = "three-quarter") {
     const step = Math.max(1,Math.floor(position.count / 300));
     for (let index = 0; index < position.count; index += step) {
       vertex.fromBufferAttribute(position,index).applyMatrix4(mesh.matrixWorld).sub(target).applyQuaternion(inverseRotation);
-      distance = Math.max(distance,Math.abs(vertex.x) / (tangent * camera.aspect * .9) + vertex.z,Math.abs(vertex.y) / (tangent * .77) + vertex.z);
+      distance = Math.max(distance,Math.abs(vertex.x) / (tangent * camera.aspect * .9) + vertex.z,Math.abs(vertex.y) / (tangent * .8) + vertex.z);
     }
   }
   camera.position.copy(target).addScaledVector(direction,distance);
@@ -247,19 +302,84 @@ function revealScene() {
   else host.scrollIntoView({ block: "start", behavior: "instant" });
 }
 
-function releasePart(part, velocity = [.15,.4,.1], source = "button") {
+function rebuildDynamics() {
+  if (!dynamics) return;
+  bike.updateMatrixWorld(true);
+  const islands = new Map(), nextRoots = new Map();
+  for (const part of parts.values()) {
+    let root = part;
+    while (!root.released && root.parent) root = parts.get(root.parent);
+    nextRoots.set(part.id,root.id);
+    if (!islands.has(root.id)) islands.set(root.id,[]);
+    islands.get(root.id).push(part);
+  }
+  const specifications = [...islands].map(([id,members]) => {
+    const root = parts.get(id), orientation = root.group.getWorldQuaternion(new THREE.Quaternion()), inverse = orientation.clone().invert();
+    const origin = root.group.getWorldPosition(new THREE.Vector3());
+    const center = new THREE.Vector3(); let mass = 0;
+    const shapes = [];
+    for (const part of members) {
+      const box = new THREE.Box3();
+      for (const mesh of own(part)) box.union(mesh.geometry.boundingBox);
+      const partCenter = part.group.localToWorld(box.getCenter(new THREE.Vector3()));
+      center.addScaledVector(partCenter,massFactors[part.id]); mass += massFactors[part.id];
+      const boxes = part.id.includes("wheel") ? [box] : own(part).map(mesh => mesh.geometry.boundingBox);
+      for (const bounds of boxes) {
+        const size = bounds.getSize(new THREE.Vector3());
+        if (size.lengthSq() < .000001) continue;
+        const position = part.group.localToWorld(bounds.getCenter(new THREE.Vector3()));
+        const rotation = part.group.getWorldQuaternion(new THREE.Quaternion());
+        const wheel = part.id.includes("wheel");
+        if (wheel) rotation.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2));
+        shapes.push({ kind:wheel ? "wheel" : "box", half:size.multiplyScalar(.5).max(new THREE.Vector3(.004,.004,.004)).toArray(), radius:Math.max(size.y,size.z), width:size.x * 2, position, rotation });
+      }
+    }
+    center.divideScalar(mass);
+    return { id,dynamic:root.released,mass,center:center.toArray(),quaternion:orientation.toArray(),originOffset:center.clone().sub(origin).applyQuaternion(inverse).toArray(),inherits:rigidRoots.get(id),shapes:shapes.map(shape => ({...shape,offset:shape.position.sub(center).applyQuaternion(inverse).toArray(),quaternion:inverse.clone().multiply(shape.rotation).toArray()})) };
+  });
+  if (standSpecification) specifications.push(standSpecification);
+  dynamics.rebuild(specifications);
+  rigidRoots = nextRoots;
+}
+
+function syncDynamics() {
+  if (!dynamics) return;
+  for (const part of parts.values()) if (part.released) {
+    const pose = dynamics.pose(part.id);
+    part.group.position.copy(bike.worldToLocal(new THREE.Vector3(...pose.position)));
+    part.group.quaternion.fromArray(pose.quaternion).premultiply(bike.getWorldQuaternion(new THREE.Quaternion()).invert());
+    part.moving = pose.moving;
+  }
+  bike.updateMatrixWorld(true);
+}
+
+function addInspectionStand() {
+  const guard = parts.get("frame").meshes.find(mesh => /BASH/.test(mesh.name));
+  if (!guard) return;
+  const box = new THREE.Box3().setFromObject(guard), center = box.getCenter(new THREE.Vector3());
+  const top = box.min.y, shapes = [];
+  const steel = new THREE.MeshStandardMaterial({ color:0x687b81,metalness:.7,roughness:.5 });
+  const rubber = new THREE.MeshStandardMaterial({ color:0x192b31,roughness:.95 });
+  function block(size,position,material) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size),material);
+    mesh.position.fromArray(position); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+    shapes.push({ kind:"box",half:size.map(value=>value/2),offset:position,quaternion:[0,0,0,1] });
+  }
+  block([.25,.025,.34],[center.x,top-.0125,center.z],rubber);
+  for (const x of [-.10,.10]) for (const z of [-.135,.135]) block([.018,top-.04,.018],[center.x+x,top/2,center.z+z],steel);
+  for (const x of [-.11,.11]) block([.055,.02,.4],[center.x+x,.01,center.z],steel);
+  standSpecification = { id:"inspection-stand",dynamic:false,mass:0,center:[0,0,0],quaternion:[0,0,0,1],originOffset:[0,0,0],shapes };
+}
+
+function releasePart(part, source = "button") {
+  stopContactTransition();
   if (part.released || part.id === "frame") return;
   bike.attach(part.group);
   part.released = true;
   part.moving = true;
-  part.velocity.fromArray(velocity);
-  part.restRotation.setFromEuler(new THREE.Euler(.12,0,Math.PI/2));
-  if (reducedMotion.matches) {
-    part.group.quaternion.copy(part.restRotation);
-    const box = new THREE.Box3().setFromObject(part.group);
-    part.group.position.y -= box.min.y;
-    part.velocity.set(0,0,0);
-    part.moving = false;
+  rebuildDynamics();
+  if (reducedMotion.matches && source !== "pointer travel") {
+    dynamics.settle(); syncDynamics();
   }
   record("connection released",part,{ source });
   announce(`${part.name} released. Attached child assemblies travel with it.`);
@@ -276,7 +396,10 @@ function clearDeformation() {
     placeAttached(item,true);
   }
   activeContact = null;
-  if (contactMarker) contactMarker.visible = false;
+  if (contactMarker) { contactMarker.visible = false; contactArrow.visible = false; }
+  $("contact-label").hidden = true;
+  for (const button of document.querySelectorAll("[data-contact]")) button.setAttribute("aria-pressed","false");
+  $("scene-caption").textContent = "Intact artist reconstruction";
 }
 
 function restorePart(part) {
@@ -286,7 +409,6 @@ function restorePart(part) {
   part.group.position.copy(part.base);
   part.group.quaternion.identity();
   part.offset.set(0,0,0);
-  part.velocity.set(0,0,0);
   part.released = false;
   part.moving = false;
   part.pullAmount = part.dentAmount = part.editedSurfaces = 0;
@@ -332,6 +454,9 @@ function beginDent(part, worldPoint, worldNormal) {
   part.dentEdit = deformationEdit(part,worldPoint,worldNormal);
   activeContact = part;
   contactMarker.position.copy(worldPoint); contactMarker.visible = true;
+  $("contact-label").hidden = false;
+  $("contact-part").textContent = part.name;
+  $("scene-caption").textContent = "Edited geometry · illustrative only";
   if (part.id === "front-wheel" && !part.released && !parts.get("fork").released) parts.get("fork").dentEdit = deformationEdit(parts.get("fork"),worldPoint,worldNormal);
 }
 
@@ -391,45 +516,58 @@ function applyShape(part, amount, depthScale = 1) {
 }
 
 function deform(part, amount) {
+  setComparison(false);
   if ((activeContact !== part || !part.dentEdit) && !centeredDent(part)) return;
   if (responseFor(part.id).kind === "rigid") { announce(`${part.name} is a rigid reference. Its contact can be recorded; no internal failure is modelled.`); return; }
   applyShape(part,amount);
   if (part.id === "front-wheel" && parts.get("fork").dentEdit) applyShape(parts.get("fork"),amount,.65);
+  revision++;
   updateContactMarker();
   updateInspector();
   dirty = true;
 }
 
 function updateContactMarker() {
-  if (!activeContact?.dentEdit || !contactMarker.visible) return;
+  if (!activeContact?.dentEdit || comparing) return;
   const part = activeContact, edit = part.dentEdit;
   const center = edit.center.toArray();
   const weight = responseWeight(center,center,edit.profile,edit.axis,edit.anchor,edit.span);
   part.group.updateWorldMatrix(true,false);
   contactMarker.position.copy(edit.center).addScaledVector(edit.normal,-edit.profile.depth * part.dentAmount / 100 * weight).applyMatrix4(part.group.matrixWorld);
+  const normal = edit.normal.clone().transformDirection(part.group.matrixWorld);
+  contactArrow.position.copy(contactMarker.position).addScaledVector(normal,.14);
+  contactArrow.setDirection(normal.negate());
+  contactArrow.visible = true;
 }
 
 function updateHandoff() {
   if (!$("live-observations")) return;
+  $("scene-caption").textContent = comparing ? "Original reconstruction · same camera" : activeContact ? "Edited geometry · illustrative only" : [...parts.values()].some(part => part.released) ? "Released assembly · frame fixed on stand" : "Frame fixed on inspection stand";
   const observations = sceneObservations([...parts.values()].map(part => ({ name: part.name, released: part.released, deformed: part.editedSurfaces > 0, contacted: activeContact === part && responseFor(part.id).kind === "rigid", response: responseFor(part.id).description })));
   $("live-observations").textContent = observations.join(" ");
   const hasCapture = Boolean(capture);
   const stale = hasCapture && capture.revision !== revision;
+  const busy = Boolean(contactTransition || drag || [...parts.values()].some(part => part.moving));
+  $("capture-scene").disabled = $("capture-quick").disabled = !ready || busy || comparing;
+  $("compare-original").disabled = !ready || busy;
   $("capture-state").textContent = stale ? "Scene changed since capture — capture again to update the handoff." : hasCapture ? "Scene captured. Source and capture time are preserved." : "Edit the machine, then capture the scene for the handoff.";
   $("capture-state").dataset.stale = String(stale);
   if (stale) $("handoff-status").textContent = "Scene changed after this capture. Capture again before copying or printing the handoff.";
   $("copy-handoff").disabled = !hasCapture || stale;
   $("print-handoff").disabled = !hasCapture || stale;
   const report = $("rider-report").checked;
+  $("live-rider").textContent = report ? "Fictional rider reports headache and dizziness. No examination result supplied." : "No report supplied. Damage does not fill this field.";
   $("rider-observation").textContent = report ? "Fictional rider reports headache and dizziness at first contact. No examination result supplied." : "Not supplied. Symptoms, head contact and loss of consciousness remain unknown.";
   if (hasCapture) $("handoff-text").textContent = handoffText(capture,report);
 }
 
 function captureScene() {
+  if (!ready || comparing || contactTransition || drag || [...parts.values()].some(part => part.moving)) return;
   updateContactMarker();
   renderer.render(scene,camera);
   capture = { revision, clock: "elapsed milliseconds since study module initialization", capturedAt: new Date().toISOString(), elapsedMs: Math.round(performance.now() - started), observations: sceneObservations([...parts.values()].map(part => ({ name: part.name, released: part.released, deformed: part.editedSurfaces > 0, contacted: activeContact === part && responseFor(part.id).kind === "rigid", response: responseFor(part.id).description }))), contact: activeContact?.dentEdit ? { assembly: activeContact.id, point: activeContact.dentEdit.worldPoint.toArray(), normal: activeContact.dentEdit.worldNormal.toArray(), pointPhase: "start of current contact study, before deformation", capturedMaterialPoint: contactMarker.position.toArray(), frame: "scene world; uncalibrated model units" } : null };
   capture.presentation = { explodedDisplayPercent: Math.round(separation * 100), camera: camera.position.toArray(), target: orbit.target.toArray() };
+  capture.motionModel = { engine:"cannon-es 0.20.0",basis:"authored relative masses and simplified collision proxies; no measured Honda weights or calibrated crash mechanics",frameSupport:"fixed inspection stand",releasedAssemblies:[...parts.values()].filter(part=>part.released).map(part=>({id:part.id,position:part.group.getWorldPosition(new THREE.Vector3()).toArray(),quaternion:part.group.getWorldQuaternion(new THREE.Quaternion()).toArray()})) };
   if (separation > 0) capture.observations.push(`Exploded inspection display at ${Math.round(separation * 100)}%; this separation is not a damage observation.`);
   $("capture-image").src = renderer.domElement.toDataURL("image/jpeg",.8);
   $("capture-image").hidden = false;
@@ -438,8 +576,9 @@ function captureScene() {
   $("capture-provenance").textContent = JSON.stringify(capture,null,2);
   $("handoff-status").textContent = "Scene captured. Add a separate fictional rider report if useful, then copy or print the demonstration.";
   updateHandoff();
-  if (embedded) parent.postMessage({ type: "motorcycle-scroll", top: $("medical-record").offsetTop },location.origin);
-  else $("medical-record").scrollIntoView({ block: "start", behavior: "instant" });
+  $("handoff-paper").focus({ preventScroll: true });
+  if (embedded) parent.postMessage({ type: "motorcycle-scroll", top: $("handoff-paper").offsetTop },location.origin);
+  else $("handoff-paper").scrollIntoView({ block: "start", behavior: "instant" });
 }
 
 function hitAt(event) {
@@ -463,15 +602,17 @@ function restContact(hit) {
 }
 
 function pointerDown(event) {
-  if (!ready || mode === "orbit" || !event.isPrimary || event.button !== 0) return;
+  if (!ready || comparing || mode === "orbit" || !event.isPrimary || event.button !== 0) return;
+  stopContactTransition();
   const hit = hitAt(event);
   if (!hit) return;
   const part = parts.get(hit.object.userData.assembly);
   selectPart(part);
-  if (mode === "pull" && part.id === "frame") { announce("The main frame is anchored. Choose an attached assembly, or switch to Dent."); return; }
-  if (part.moving) part.moving = false;
+  if (mode === "pull" && part.id === "frame") { announce("The inspection stand holds the frame. Choose another assembly to pull."); return; }
   const normal = camera.getWorldDirection(new THREE.Vector3());
   drag = { id: event.pointerId, pointerType: event.pointerType, part, point: hit.point.clone(), normal: hit.face.normal.clone().transformDirection(hit.object.matrixWorld), startY: event.clientY, time: performance.now(), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(normal,hit.point), worldStart: part.group.getWorldPosition(new THREE.Vector3()), end: hit.point.clone(), offset: part.offset.clone() };
+  if (mode === "pull" && parts.get(rigidRoots.get(part.id))?.released) dynamics.startGrab(rigidRoots.get(part.id),hit.point.toArray());
+  if (mode === "pull") record("assembly grabbed",part,{ source:"pointer",pointerType:event.pointerType,contactPoint:hit.point.toArray(),pointFrame:"scene world" });
   if (mode === "dent") {
     const contact = restContact(hit);
     const localPoint = part.group.worldToLocal(contact.point.clone());
@@ -480,9 +621,11 @@ function pointerDown(event) {
     const point = part.group.localToWorld(localPoint);
     const normal = localNormal.transformDirection(part.group.matrixWorld);
     drag.point.copy(point); drag.normal.copy(normal); beginDent(part,point,normal);
+    revision++;
     updateHandoff();
   }
   renderer.domElement.setPointerCapture(event.pointerId);
+  updateHandoff();
 }
 
 function pointerMove(event) {
@@ -499,18 +642,18 @@ function pointerMove(event) {
   if (!point) return;
   drag.end.copy(point);
   const delta = point.clone().sub(drag.point).clampLength(0,1.5);
-  if (!part.released && delta.length() > .48) releasePart(part,[0,0,0],"pointer travel");
-  if (part.released) {
-    part.moving = false;
-    part.group.position.copy(drag.worldStart).add(delta);
-    worldBox.setFromObject(part.group);
-    if (worldBox.min.y < .01) part.group.position.y += .01 - worldBox.min.y;
-  } else {
-    const distance = delta.length();
-    part.offset.copy(drag.offset).add(delta.transformDirection(part.group.parent.matrixWorld.clone().invert()).multiplyScalar(distance));
-    placeAttached(part,true);
+  if (!parts.get(rigidRoots.get(part.id))?.released && delta.length() > .18) {
+    releasePart(part,"pointer travel");
+    dynamics.startGrab(part.id,drag.point.toArray());
   }
-  part.pullAmount = Math.round(clamp(point.distanceTo(drag.point) / .48 * 100,0,100));
+  if (parts.get(rigidRoots.get(part.id))?.released) {
+    dynamics.moveGrab(point.toArray());
+  } else {
+    const distance = Math.min(delta.length(),.045);
+    part.offset.copy(drag.offset).add(delta.transformDirection(part.group.parent.matrixWorld.clone().invert()).multiplyScalar(distance));
+    placeAttached(part);
+  }
+  part.pullAmount = Math.round(clamp(point.distanceTo(drag.point) / .18 * 100,0,100));
   updateInspector();
   dirty = true;
 }
@@ -524,11 +667,10 @@ function endDrag(event, cancelled = false) {
   if (mode === "dent") {
     record(part.dentAmount > 0 ? "local deformation" : "surface contact",part,{ source: "pointer", pointerType: gesture.pointerType, amountPercent: part.dentAmount, point: gesture.point.toArray(), normal: gesture.normal.toArray(), pointFrame: "scene world", cancelled });
     announce(`${part.name}: local deformation ${part.dentAmount}%.`);
-  } else if (part.released) {
+  } else if (parts.get(rigidRoots.get(part.id))?.released) {
     const delta = gesture.end.clone().sub(gesture.point);
-    part.velocity.fromArray(cancelled ? [0,0,0] : releaseVelocity(delta.toArray(),(performance.now() - gesture.time) / 1000));
-    part.moving = !reducedMotion.matches;
-    if (reducedMotion.matches) { worldBox.setFromObject(part.group); part.group.position.y -= worldBox.min.y; }
+    dynamics.drop();
+    if (reducedMotion.matches) { dynamics.settle(); syncDynamics(); }
     record("released assembly moved",part,{ source: "pointer", pointerType: gesture.pointerType, modelTravel: delta.length(), contactPoint: gesture.point.toArray(), pointFrame: "scene world", cancelled });
   } else {
     record("assembly pulled",part,{ source: "pointer", pointerType: gesture.pointerType, modelTravel: part.offset.length(), contactPoint: gesture.point.toArray(), pointFrame: "scene world", cancelled });
@@ -536,6 +678,9 @@ function endDrag(event, cancelled = false) {
     part.pullAmount = 0;
     announce(`${part.name} returned to its visual connection.`);
   }
+  rebuildDynamics();
+  if (reducedMotion.matches) { dynamics.settle(); syncDynamics(); }
+  if (mode === "pull") fitView("current");
   updateInspector();
   dirty = true;
 }
@@ -544,61 +689,78 @@ function bindControls() {
   for (const button of document.querySelectorAll("button[data-mode]")) button.addEventListener("click",() => setMode(button.dataset.mode));
   for (const button of document.querySelectorAll("[data-view]")) button.addEventListener("click",() => fitView(button.dataset.view));
   $("fit-view").addEventListener("click",() => fitView("current"));
-  $("part-select").addEventListener("change",event => { selectPart(parts.get(event.target.value)); announce(`${selected.name} selected.`); });
+  $("compare-original").addEventListener("click",() => setComparison(!comparing));
+  $("part-select").addEventListener("change",event => { stopContactTransition(); selectPart(parts.get(event.target.value)); announce(`${selected.name} selected.`); });
   $("explode").addEventListener("input",event => {
+    stopContactTransition();
     separation = clamp(Number(event.target.value) / 100,0,1);
     $("explode-value").textContent = `${Math.round(separation * 100)}%`;
     for (const part of parts.values()) placeAttached(part,true);
-    fitView("current");
+    revision++; updateHandoff();
+    rebuildDynamics(); fitView("current");
   });
   $("explode").addEventListener("change",() => { record("assembly separation",null,{ amountPercent: Math.round(separation * 100), source: "range" }); announce(`Assembly separation: ${Math.round(separation * 100)}%.`); });
   $("pull").addEventListener("input",event => {
+    stopContactTransition();
     if (!selected || selected.released || selected.id === "frame") return;
     const amount = clamp(Number(event.target.value),0,100);
     selected.pullAmount = amount;
     selected.offset.fromArray(selected.spread).normalize().multiplyScalar(amount / 100 * .5);
     placeAttached(selected,true);
-    if (amount === 100) releasePart(selected,[.1,.2,.1],"range");
+    if (amount === 100) releasePart(selected,"range");
     updateInspector();
+    revision++; updateHandoff();
     dirty = true;
   });
   $("pull").addEventListener("change",() => { record("assembly pulled",selected,{ source: "range", amountPercent: selected.pullAmount }); if (!selected.released) announce(`${selected.name}: pull travel ${selected.pullAmount}%.`); });
-  $("dent").addEventListener("input",event => deform(selected,clamp(Number(event.target.value),0,100)));
+  $("dent").addEventListener("input",event => { stopContactTransition(); deform(selected,clamp(Number(event.target.value),0,100)); });
   $("dent").addEventListener("change",() => {
     record("local deformation",selected,{ source: "range", amountPercent: selected.dentAmount, modelPoint: selected.dentEdit?.center.toArray(), pointFrame: "selected assembly local" });
     announce(`${selected.name}: local deformation ${selected.dentAmount}%.`);
-    revealScene();
+    rebuildDynamics(); revealScene();
   });
   $("detach").addEventListener("click",() => releasePart(selected));
-  $("repair").addEventListener("click",() => { restoreTree(selected); record("assembly restored",selected); announce(`${selected.name} and its child assemblies restored.`); updateInspector(); dirty = true; });
+  $("repair").addEventListener("click",() => { stopContactTransition(); restoreTree(selected); rebuildDynamics(); record("assembly restored",selected); announce(`${selected.name} and its child assemblies restored.`); updateInspector(); dirty = true; });
   $("reset").addEventListener("click",() => {
+    stopContactTransition();
     separation = 0;
     $("explode").value = "0";
     $("explode-value").textContent = "0%";
     restoreTree(parts.get("frame"));
+    rebuildDynamics();
     setMode("orbit");
     selectPart(parts.get("front-fender") ?? parts.get("fork"));
     fitView();
     record("all assemblies reset",null);
     announce("The motorcycle is reassembled. All surface edits have been cleared.");
   });
-  $("try-contact").addEventListener("click",() => {
-    const part = parts.get("front-wheel");
+  for (const button of document.querySelectorAll("[data-contact]")) button.addEventListener("click",() => {
+    stopContactTransition();
+    const part = parts.get(button.dataset.contact);
     separation = 0; $("explode").value = "0"; $("explode-value").textContent = "0%";
     restoreTree(parts.get("frame"));
     clearDeformation();
+    rebuildDynamics();
     selectPart(part);
     part.group.updateWorldMatrix(true,false);
-    const point = new THREE.Vector3(0,0,part.bounds.max.z).applyMatrix4(part.group.matrixWorld);
-    const normal = new THREE.Vector3(0,0,1).transformDirection(part.group.matrixWorld);
-    beginDent(part,point,normal); deform(part,80); setMode("dent"); fitView("side");
-    record("front contact study",part,{ source: "preset", amountPercent: 80, point: point.toArray(), normal: normal.toArray(), pointFrame: "scene world" });
-    announce("Front-wheel contact illustrated. The fork bends and connected parts follow it. Capture the scene to preserve this observation.");
+    if (part.id.includes("wheel")) {
+      const direction = part.id === "front-wheel" ? 1 : -1;
+      const point = new THREE.Vector3(0,0,direction > 0 ? part.bounds.max.z : part.bounds.min.z).applyMatrix4(part.group.matrixWorld);
+      const normal = new THREE.Vector3(0,0,direction).transformDirection(part.group.matrixWorld);
+      beginDent(part,point,normal);
+    } else centeredDent(part);
+    setMode("dent"); fitView(part.id === "shrouds" ? "three-quarter" : "side");
+    for (const study of document.querySelectorAll("[data-contact]")) study.setAttribute("aria-pressed",String(study === button));
+    record("contact study",part,{ source: "preset", amountPercent: 80, point: part.dentEdit.worldPoint.toArray(), normal: part.dentEdit.worldNormal.toArray(), pointFrame: "scene world" });
+    if (reducedMotion.matches) deform(part,80);
+    else { contactTransition = { part, started: performance.now() }; host.dataset.settled = "false"; updateHandoff(); }
+    announce(`${part.name} contact illustrated. Compare the original or capture the changed scene for the handoff.`);
     revealScene();
   });
   $("capture-scene").addEventListener("click",captureScene);
   $("capture-quick").addEventListener("click",captureScene);
   $("rider-report").addEventListener("change",updateHandoff);
+  $("return-to-scene").addEventListener("click",() => { renderer.domElement.focus({ preventScroll: true }); revealScene(); });
   $("print-handoff").addEventListener("click",() => window.print());
   $("copy-handoff").addEventListener("click",async () => {
     try { await navigator.clipboard.writeText(handoffText(capture,$("rider-report").checked)); $("handoff-status").textContent = "Fictional handoff copied with provenance and limitations."; }
@@ -639,23 +801,19 @@ function tick(time) {
   previousFrame = time;
   if (!visible || document.hidden || !ready) return;
   let moving = false;
-  for (const part of parts.values()) {
-    if (part.released && part.moving && drag?.part !== part) {
-      const next = stepMotion(part.group.position.toArray(),part.velocity.toArray(),dt);
-      part.group.position.fromArray(next.position);
-      part.velocity.fromArray(next.velocity);
-      part.group.quaternion.slerp(part.restRotation,Math.min(1,dt * 2));
-      worldBox.setFromObject(part.group);
-      if (worldBox.min.y < .005) {
-        part.group.position.y += .005 - worldBox.min.y;
-        part.velocity.y *= -.2;
-        part.velocity.x *= .85;
-        part.velocity.z *= .85;
-        if (part.velocity.length() < .12 && part.group.quaternion.angleTo(part.restRotation) < .02) part.moving = false;
-      }
-      moving = true;
-    } else if (placeAttached(part)) moving = true;
+  if (contactTransition) {
+    const { part,started } = contactTransition;
+    const progress = clamp((time - started) / 650,0,1);
+    deform(part,Math.round(80 * (1 - (1 - progress) ** 4)));
+    if (progress === 1) { contactTransition = null; host.dataset.settled = "true"; updateHandoff(); }
   }
+  const wasMoving = [...parts.values()].some(part => part.moving);
+  moving = dynamics.step(dt); syncDynamics();
+  if (wasMoving !== [...parts.values()].some(part => part.moving)) updateHandoff();
+  for (const part of parts.values()) if (placeAttached(part)) moving = true;
+  const grip = dynamics.grabPoints();
+  gripLine.visible = Boolean(grip) && !comparing;
+  if (grip) { gripLine.geometry.attributes.position.array.set([...grip.anchor,...grip.target]); gripLine.geometry.attributes.position.needsUpdate = true; }
   if (orbit.update()) dirty = true;
   if (dirty || moving) { updateContactMarker(); renderer.render(scene,camera); dirty = false; }
 }
@@ -666,7 +824,7 @@ async function initialize() {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
@@ -686,33 +844,42 @@ async function initialize() {
   orbit.addEventListener("change",() => { dirty = true; });
   reducedMotion.addEventListener("change",() => {
     orbit.enableDamping = !reducedMotion.matches;
-    if (reducedMotion.matches) for (const part of parts.values()) if (part.released) {
-      part.group.quaternion.copy(part.restRotation); worldBox.setFromObject(part.group); part.group.position.y -= worldBox.min.y; part.moving = false;
+    if (reducedMotion.matches && contactTransition) {
+      const part = contactTransition.part; stopContactTransition(); deform(part,80);
     }
+    if (reducedMotion.matches && dynamics && !drag) { dynamics.settle(); syncDynamics(); updateHandoff(); }
     dirty = true;
   });
   const environment = new RoomEnvironment();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(environment,.04).texture;
+  scene.environmentIntensity = .7;
   environment.dispose(); pmrem.dispose();
-  scene.add(new THREE.HemisphereLight(0xd9edf4,0x183b40,1.2));
-  const key = new THREE.DirectionalLight(0xfff0de,3.3);
+  scene.add(new THREE.HemisphereLight(0xd9edf4,0x18313b,.85));
+  const key = new THREE.DirectionalLight(0xfff0de,2.6);
   key.position.set(-3,5,3); key.castShadow = true;
   key.shadow.mapSize.set(1024,1024);
   key.shadow.camera.left = key.shadow.camera.bottom = -4;
   key.shadow.camera.right = key.shadow.camera.top = 4;
   key.shadow.normalBias = .02;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x9bfff0,2.1);
+  const rim = new THREE.DirectionalLight(0xc3e5f0,1.8);
   rim.position.set(3,2,-3); scene.add(rim);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({ color: 0x000000, opacity: .35 }));
   floor.rotation.x = -Math.PI/2; floor.position.y = -.008; floor.receiveShadow = true; scene.add(floor);
   const grid = new THREE.GridHelper(24,80,0x317f84,0x173a44);
-  grid.position.y = -.004; grid.material.transparent = true; grid.material.opacity = .48; scene.add(grid);
-  contactMarker = new THREE.Mesh(new THREE.SphereGeometry(.022,16,12),new THREE.MeshBasicMaterial({ color: 0xffb081, depthTest: false }));
+  grid.position.y = -.004; grid.material.transparent = true; grid.material.opacity = .27; scene.add(grid);
+  contactMarker = new THREE.Mesh(new THREE.SphereGeometry(.014,16,12),new THREE.MeshBasicMaterial({ color: 0xffb081, depthTest: false }));
   contactMarker.renderOrder = 5; contactMarker.visible = false; scene.add(contactMarker);
+  contactArrow = new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),new THREE.Vector3(),.12,0xffb081,.035,.022);
+  for (const child of contactArrow.children) { child.material.depthTest = false; child.renderOrder = 5; }
+  contactArrow.visible = false; scene.add(contactArrow);
+  gripLine = new THREE.Line(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3)),new THREE.LineBasicMaterial({ color:0xa4dfd0,depthTest:false }));
+  gripLine.frustumCulled = false; gripLine.renderOrder = 6; gripLine.visible = false; scene.add(gripLine);
   const source = await new GLTFLoader().loadAsync("./model/scene.gltf");
   const stats = assembleModel(source.scene);
+  addInspectionStand();
+  dynamics = new AssemblyDynamics(); rebuildDynamics();
   $("asset-stat").textContent = `${parts.size} assemblies / ${stats.surfaces} surfaces`;
   $("part-select").replaceChildren(...assemblies.filter(part => parts.has(part.id)).map(part => { const option = document.createElement("option"); option.value = part.id; option.textContent = part.name; return option; }));
   for (const control of document.querySelectorAll("button:disabled,input:disabled,select:disabled")) control.disabled = false;
@@ -729,6 +896,7 @@ async function initialize() {
   new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) dirty = true; }).observe(host);
   canvas.addEventListener("webglcontextlost",event => { event.preventDefault(); host.dataset.ready = "false"; $("asset-stat").textContent = "3D paused"; $("load-status").hidden = false; $("load-status").textContent = "3D paused. Reload this page to restore the scene; source and methods remain available below."; ready = false; for (const control of document.querySelectorAll("button,input,select")) control.disabled = true; });
   ready = true;
+  host.dataset.settled = "true";
   host.dataset.ready = "true";
   $("load-status").hidden = true;
   announce("Rotate to inspect, or choose Deform and drag on a surface. Capture an observation when ready.");
@@ -738,7 +906,7 @@ async function initialize() {
   renderer.setAnimationLoop(tick);
   updateHandoff();
   // Expose scene state for real-renderer browser checks.
-  window.motorcycleLab = { parts, camera, orbit, renderer, stats, actions, get selected() { return selected; }, contactMarker, get capture() { return capture; } };
+  window.motorcycleLab = { parts, camera, orbit, renderer, stats, actions, dynamics, get rigidRoots() { return rigidRoots; }, get selected() { return selected; }, contactMarker, get comparing() { return comparing; }, get referenceBike() { return referenceBike; }, get capture() { return capture; } };
 }
 
 initialize().catch(error => {

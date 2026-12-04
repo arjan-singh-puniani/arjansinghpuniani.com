@@ -8,6 +8,8 @@ import { CONDUCTOR, ELECTRODES, SOURCE_PHASES, dipolePotential, frontPolarity, l
 import s from "./ECGSignalOrigin.module.css";
 
 const number = (x: number, digits = 3) => (Math.abs(x) < 0.5 * 10 ** -digits ? 0 : x).toFixed(digits);
+const cycleEnd = 820;
+const phaseFrames = [cycleEnd, ...SOURCE_PHASES.map(item => item.time).reverse(), 0];
 const px = (x: number) => 200 + x * 520;
 const py = (y: number) => 160 + y * 520;
 const torso = "M166 24 Q200 37 234 24 L244 48 Q282 48 322 75 L344 218 Q326 236 312 214 L296 142 L293 270 Q280 303 270 350 L130 350 Q120 303 107 270 L104 142 L88 214 Q74 236 56 218 L78 75 Q118 48 156 48 Z";
@@ -40,15 +42,15 @@ function TissueBoundary() {
       <div><p className={s.scrollHint}>− input at left · + input at right. Scroll horizontally to inspect the full circuit.</p><div ref={viewport} className={s.diagramScroll} role="region" tabIndex={0} aria-label="Tissue boundary diagram; scroll horizontally on a small screen"><svg viewBox="0 0 650 280" role="img" aria-label={`${recovery ? "Recovery" : "Activation"} boundary ${toward ? "toward" : "away from"} the positive input produces an ${sign > 0 ? "upward" : "downward"} deflection in this simple tissue model.`}>
         <text x="30" y="28">− input</text><text x="545" y="28">+ input</text>
         <path d="M52 45 V190 H270 M598 45 V190 H380" fill="none" stroke="#7a8b85" strokeWidth="2"/>
-        <rect x="80" y="56" width="490" height="92" rx="18" fill="#e6ebe4" stroke="#b6c6bd"/>
+        <rect x="80" y="56" width="490" height="92" rx="18" fill="var(--diagram-wash)" stroke="var(--diagram-line)"/>
         {Array.from({ length: 6 }, (_, i) => {
           const passed = toward ? i < 3 : i >= 3;
           const active = recovery ? !passed : passed;
-          return <g key={i}><rect x={96 + i * 78} y="76" width="66" height="51" rx="20" fill={active ? "#e0b8ab" : "#b6d1d4"} stroke={active ? "#80574c" : "#476d77"}/><text x={129 + i * 78} y="99" textAnchor="middle" fontSize="11">{active ? "Activated" : recovery && passed ? "Recovered" : "Resting"}</text><text x={129 + i * 78} y="116" textAnchor="middle" fontSize="10">{active ? "Vm ≈ +20 mV" : "Vm ≈ −90 mV"}</text></g>;
+          return <g key={i}><rect x={96 + i * 78} y="76" width="66" height="51" rx="20" fill={active ? "var(--diagram-rose)" : "var(--diagram-slate)"} stroke={active ? "#80574c" : "#476d77"}/><text x={129 + i * 78} y="99" textAnchor="middle" fontSize="11">{active ? "Activated" : recovery && passed ? "Recovered" : "Resting"}</text><text x={129 + i * 78} y="116" textAnchor="middle" fontSize="10">{active ? "Vm ≈ +20 mV" : "Vm ≈ −90 mV"}</text></g>;
         })}
         <path d="M325 50 V155" stroke="#665096" strokeWidth="2" strokeDasharray="4 4"/><text x="325" y="42" textAnchor="middle" fontSize="11">Boundary</text>
         <text x="105" y="174" fontSize="12">{toward ? "→" : "←"} Boundary sequence</text>
-        <circle cx="325" cy="193" r="29" fill="#f9faf5" stroke="#37685c"/><text x="325" y="199" textAnchor="middle" fontSize="20">{sign > 0 ? "+" : "−"}</text>
+        <circle cx="325" cy="193" r="29" fill="var(--diagram-paper)" stroke="#37685c"/><text x="325" y="199" textAnchor="middle" fontSize="20">{sign > 0 ? "+" : "−"}</text>
         <path d={sign > 0 ? "M400 218 H443 V188 H480 V218 H530" : "M400 198 H443 V228 H480 V198 H530"} stroke="#126b71" strokeWidth="2.5" fill="none"/>
         <text x="95" y="226" fontSize="12">Membrane voltage ≠ surface ECG voltage</text>
         <text x="95" y="261" fontSize="12">Equivalent source:</text><text x="255" y="264" fontSize="26" style={{ fill: "#64439c" }}>{sign > 0 ? "⟶" : "⟵"}</text><text x="320" y="261" fontSize="11">Opposes the spatial Vm gradient</text>
@@ -73,6 +75,36 @@ export function ECGSignalOrigin({ standalone = false }: { standalone?: boolean }
   const Heading = standalone ? "h1" : "h2";
   const traceViewport = useRef<HTMLDivElement>(null);
   const id = useId().replaceAll(":", ""), [time, setTime] = useState(240), [lead, setLead] = useState<BipolarLead>("II"), [reversed, setReversed] = useState(false);
+  const [playbackStart, setPlaybackStart] = useState<number | null>(null);
+  const playing = playbackStart !== null;
+  useEffect(() => {
+    if (playbackStart === null) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const start = performance.now();
+    let nextUpdate = start;
+    let frame: number;
+    const tick = (now: number) => {
+      const elapsed = Math.min(cycleEnd, playbackStart + Math.round((now - start) / 5));
+      if (now >= nextUpdate || elapsed === cycleEnd) {
+        const next = motion.matches ? Math.max(playbackStart, phaseFrames.find(value => value <= elapsed) ?? 0) : elapsed;
+        setTime(next);
+        nextUpdate = now + 32;
+      }
+      if (elapsed < cycleEnd) frame = requestAnimationFrame(tick);
+      else setPlaybackStart(null);
+    };
+    const pauseWhenHidden = () => { if (document.hidden) setPlaybackStart(null); };
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", pauseWhenHidden);
+    };
+  }, [playbackStart]);
+  const seek = (next: number) => {
+    setPlaybackStart(null);
+    setTime(next);
+  };
   const state = useMemo(() => leadReading(time, lead, reversed), [time, lead, reversed]);
   const trace = useMemo(() => syntheticLeadPath(lead, reversed), [lead, reversed]);
   const phase = sourcePhase(time), p = state.p;
@@ -91,20 +123,46 @@ export function ECGSignalOrigin({ standalone = false }: { standalone?: boolean }
   useEffect(() => {
     const view = traceViewport.current;
     if (!view) return;
-    const follow = () => { if (view.scrollWidth > view.clientWidth) view.scrollLeft = (44 + time / 820 * 992) / 1080 * view.scrollWidth - view.clientWidth / 2; };
+    const follow = () => {
+      if (view.scrollWidth > view.clientWidth) view.scrollLeft = (44 + time / cycleEnd * 992) / 1080 * view.scrollWidth - view.clientWidth / 2;
+    };
     follow();
+    if (playing) return;
     const observer = new ResizeObserver(follow);
     observer.observe(view);
     return () => observer.disconnect();
-  }, [time]);
+  }, [playing, time]);
   return <section className={s.origin} id="signal-origin" data-signal-origin aria-labelledby={`${id}heading`}>
     <Script id="signal-origin-katex" src="/quantum-computer-lab/vendor/katex.min.js" onLoad={() => window.dispatchEvent(new Event("reasonos-math-ready"))}/>
-    <header className={s.heading}><div><span className={s.eyebrow}>VECTOR EKG · SIGNAL ORIGIN</span><Heading id={`${id}heading`}>From cardiac cells to the ECG</Heading><p>The heart generates the electrical source. The recorder measures voltage differences at the skin.</p></div>{standalone ? <Link href="/work/vector-ekg-reasonos/workspace">Open ECG workspace ↗</Link> : <Link href="/work/vector-ekg-reasonos/signal">Open this explanation ↗</Link>}</header>
+    <header className={s.heading}><div><Heading id={`${id}heading`}>From cardiac cells to the ECG</Heading><p>The heart generates the electrical source. The recorder measures voltage differences at the skin.</p></div>{standalone ? <Link href="/work/vector-ekg-reasonos/workspace">Open ECG workspace ↗</Link> : <Link href="/work/vector-ekg-reasonos/signal">Open this explanation ↗</Link>}</header>
     <div className={s.notice}><strong>Calculated teaching model</strong><span>Prescribed source · idealized conductor · original schematic anatomy. These diagrams do not reconstruct the heart from an uploaded ECG.</span></div>
-    <div className={s.controls}><div className={s.phases} aria-label="Choose cardiac phase">{SOURCE_PHASES.map(item => <button key={item.id} aria-pressed={phase.id === item.id} onClick={() => setTime(item.time)}>{item.id === "rest" ? "Between beats" : item.id}</button>)}</div><label>Lead <select aria-label="Explanation lead" value={lead} onChange={e => setLead(e.target.value as BipolarLead)}>{(["I", "II", "III"] as const).map(item => <option key={item}>{item}</option>)}</select></label><button className={s.reverse} aria-pressed={reversed} onClick={() => setReversed(!reversed)}>Reverse recorder inputs</button><div className={s.timeRow}><label className={s.scrub}>Explore time <input aria-label="Cardiac cycle time" type="range" min="0" max="820" step="1" value={time} onChange={e => setTime(Number(e.target.value))}/><output>{time} ms</output></label><output className={s.compactVoltage} aria-label="Current calculated lead voltage">{reversed ? "Reversed " : ""}{lead}: {number(state.voltageMv)} mV</output></div></div>
+    <div className={s.controls}>
+      <div className={s.phases} role="group" aria-label="Choose cardiac phase">
+        {SOURCE_PHASES.map(item => <button key={item.id} aria-pressed={phase.id === item.id} onClick={() => seek(item.time)}>{item.id === "rest" ? "Between beats" : item.id}</button>)}
+      </div>
+      <label>Lead <select aria-label="Explanation lead" value={lead} onChange={e => setLead(e.target.value as BipolarLead)}>{(["I", "II", "III"] as const).map(item => <option key={item}>{item}</option>)}</select></label>
+      <button className={s.reverse} aria-pressed={reversed} onClick={() => setReversed(!reversed)}>Reverse recorder inputs</button>
+      <div className={s.timeRow}>
+        <button className={s.play} type="button" onClick={() => setPlaybackStart(playing ? null : time === cycleEnd ? 0 : time)}>{playing ? "Pause" : "Play cycle"}</button>
+        <label className={s.scrub}>Cycle time <input aria-label="Cardiac cycle time" aria-valuetext={`${time} milliseconds`} type="range" min="0" max={cycleEnd} step="1" value={time} onChange={e => seek(Number(e.target.value))}/><span>{time} ms</span></label>
+        <output className={s.compactVoltage} aria-live="off" aria-label="Current calculated lead voltage">{reversed ? "Reversed " : ""}{lead}: {number(state.voltageMv)} mV</output>
+      </div>
+    </div>
+    <figure className={s.trace}>
+      <figcaption><div><h3>Synthetic lead {lead}{reversed ? " · reversed inputs" : ""}</h3></div><p>The same cursor drives the source arrow, body field and electrode readings. Playback is slowed 5×.</p></figcaption>
+      <p className={s.scrollHint}>Scrollable cycle. Use the time slider to follow the cursor.</p><div ref={traceViewport} className={s.traceScroll} role="region" tabIndex={0} aria-label="Synthetic ECG cycle; scroll horizontally on a small screen"><svg viewBox="0 0 1080 205" role="img" aria-label={`Synthetic lead ${lead} waveform. At ${time} milliseconds, ${phase.title.toLowerCase()}, voltage is ${number(state.voltageMv)} millivolts.`}>
+        <defs><pattern id={`${id}grid`} x="44" y="10" width={992 * 50 / 820} height="30" patternUnits="userSpaceOnUse"><path d={`M${992 * 50 / 820} 0 H0 V30`} fill="none" stroke="var(--diagram-line)" strokeWidth=".7"/></pattern></defs>
+        <rect x="44" y="26" width="992" height="145" fill={`url(#${id}grid)`}/><path d="M44 100 H1036" stroke="var(--diagram-line)"/>
+        {(["P", "QRS", "T"] as const).map((item, i) => <text key={item} x={xTrace([80, 240, 530][i])} y="18" textAnchor="middle" fontSize="12">{item}</text>)}
+        <path data-synthetic-wave d={trace.map(([t, v], i) => `${i ? "L" : "M"}${number(xTrace(t), 2)} ${number(yTrace(v), 2)}`).join(" ")} fill="none" stroke="var(--diagram-rust)" strokeWidth="2.5"/>
+        <path d={`M${xTrace(time)} 27 V172`} stroke="#64439c" strokeDasharray="4 4" strokeWidth="1.5"/><circle cx={xTrace(time)} cy={yTrace(state.voltageMv)} r="5" fill="#64439c" stroke="var(--diagram-paper)" strokeWidth="2"/>
+        <text x="5" y="43" fontSize="10">1 mV</text><text x="13" y="103" fontSize="10">0</text>{[0, 200, 400, 600, 800].map(t => <text key={t} x={xTrace(t)} y="191" fontSize="11" textAnchor="middle">{t} ms</text>)}
+      </svg></div>
+      <p className={s.traceNote}><strong>Grid spacing: 50 ms horizontally · 0.5 mV vertically.</strong> Prescribed P/QRS/T source functions, not a cellular simulation or measured heartbeat. Changing a lead or reversing inputs changes the measurement; it does not change cardiac activity.</p>
+    </figure>
     <div className={s.figures}>
       <figure className={s.heart}>
-        <figcaption><span>01 / SOURCE</span><h3>{phase.title}</h3></figcaption>
+        <figcaption><span>Electrical source</span><h3>{phase.title}</h3></figcaption>
         <svg viewBox="0 0 350 350" role="img" aria-label={`Schematic cardiac chambers and conduction system. ${phase.title}. The violet arrow is an equivalent source, not an ion trajectory.`}>
           <defs><linearGradient id={`${id}muscle`} x2="1" y2="1"><stop stopColor="#b37d6d"/><stop offset=".48" stopColor="#e4b8a5"/><stop offset="1" stopColor="#81564f"/></linearGradient><marker id={`${id}source`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#64439c"/></marker><clipPath id={`${id}ventricle`}><path d="M109 143 Q65 161 80 222 Q92 284 201 319 Q276 276 272 184 Q265 140 218 131 Q167 147 109 143Z"/></clipPath></defs>
           <path d="M105 78 97 27 Q113 18 126 27 L132 76 M206 92 206 39 Q216 17 237 26 L260 59 M239 71 Q269 51 286 70 L303 93" fill="none" stroke="#b9bfb4" strokeWidth="19"/>
@@ -126,41 +184,29 @@ export function ECGSignalOrigin({ standalone = false }: { standalone?: boolean }
         <div className={s.dipoleValue}>p = ({number(p[0] * 1e6, 1)}, {number(p[1] * 1e6, 1)}) µA m<br/><small>Leftward, inferior components · prescribed source</small></div><p>{phase.text} <a href={phase.id === "T" ? sources.front : sources.activation}>Source ↗</a></p><small>Cutaway schematic; chamber geometry and activation boundary are illustrative. The arrow’s chosen origin is a drawing convention.</small>
       </figure>
       <figure className={s.field}>
-        <figcaption><span>02 / VOLUME CONDUCTION</span><h3>Potential at the electrodes</h3></figcaption>
+        <figcaption><span>Volume conduction</span><h3>Potential at the electrodes</h3></figcaption>
         <svg viewBox="0 0 400 375" role="img" aria-label={`Calculated frontal slice of a three-dimensional point-dipole field. ${minus} is the negative input and ${plus} the positive input. Blue indicates positive potential; amber negative, relative to infinity.`}>
           <defs><clipPath id={`${id}torso`}><path d={torso}/></clipPath><marker id={`${id}lead`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#8a6930"/></marker></defs>
-          <path d={torso} fill="#e9eee8"/>
-          <g clipPath={`url(#${id}torso)`}>{fieldCells}</g><path d={torso} fill="none" stroke="#a9b8ae" strokeWidth="1.2"/>
+          <path d={torso} fill="var(--diagram-wash)"/>
+          <g clipPath={`url(#${id}torso)`}>{fieldCells}</g><path d={torso} fill="none" stroke="var(--diagram-muted)" strokeWidth="1.2"/>
           <circle cx="200" cy="160" r="29" fill="#f2f5ee" stroke="#aab5ac" strokeDasharray="3 3"/>
           <path d={`M${px(a[0])} ${py(a[1])} L${px(b[0])} ${py(b[1])}`} stroke="#8a6930" strokeWidth="2" strokeDasharray="5 5" markerEnd={`url(#${id}lead)`}/>
           {sourceLength > 1e-10 && <path d={`M200 160 l${number(p[0] * dipoleScale, 2)} ${number(p[1] * dipoleScale, 2)}`} stroke="#64439c" strokeWidth="4" markerEnd={`url(#${id}source)`}/>}
           <circle cx="200" cy="160" r="4" fill="#64439c"/>
-          {Object.entries(ELECTRODES).map(([name, position]) => <g key={name} transform={`translate(${px(position[0])} ${py(position[1])})`}><circle r="7" fill="#f9faf5" stroke="#49675b" strokeWidth="2"/><rect x="-38" y={name === "LL" ? 14 : -44} width="76" height="33" rx="4" fill="#f9faf5"/><text y={name === "LL" ? 27 : -30} textAnchor="middle" fontSize="11">{name} {name === plus ? "+" : name === minus ? "−" : ""}</text><text y={name === "LL" ? 41 : -16} textAnchor="middle" fontSize="10">{number(state.potentials[name as keyof typeof ELECTRODES])} mV</text></g>)}
+          {Object.entries(ELECTRODES).map(([name, position]) => <g key={name} transform={`translate(${px(position[0])} ${py(position[1])})`}><circle r="7" fill="var(--diagram-paper)" stroke="#49675b" strokeWidth="2"/><rect x="-38" y={name === "LL" ? 14 : -44} width="76" height="33" rx="4" fill="var(--diagram-paper)"/><text y={name === "LL" ? 27 : -30} textAnchor="middle" fontSize="11">{name} {name === plus ? "+" : name === minus ? "−" : ""}</text><text y={name === "LL" ? 41 : -16} textAnchor="middle" fontSize="10">{number(state.potentials[name as keyof typeof ELECTRODES])} mV</text></g>)}
           <text x="200" y="365" textAnchor="middle" fontSize="10">Limb sites represented by idealized triangle vertices</text>
         </svg>
         <div className={s.legend}><span><i style={{ background: "#64439c" }}/>Source dipole</span><span><i className={s.dashed}/>Lead axis → +</span></div><div className={s.scale}><span>−1 mV</span><i/><span>+1 mV</span></div>
         <small>Relative to zero at infinity. Color saturates at ±1 mV. An authored 55 mm radius mask hides the central singularity; it is not an accuracy boundary. A 2D slice of a 3D analytic field; the torso outline imposes no boundary.</small>
       </figure>
       <div className={s.reading}>
-        <span className={s.eyebrow}>03 / MEASUREMENT</span><h3>{reversed ? "Reversed inputs" : `Lead ${lead}`}</h3><div className={s.voltage} data-voltage-mv={state.voltageMv}>{number(state.voltageMv)}<small> mV</small></div>
+        <span className={s.eyebrow}>Measurement</span><h3>{reversed ? "Reversed inputs" : `Lead ${lead}`}</h3><div className={s.voltage} data-voltage-mv={state.voltageMv}>{number(state.voltageMv)}<small> mV</small></div>
         <div className={s.subtract}><span>φ{plus} <b>{number(state.potentials[plus])}</b></span><span>− φ{minus} <b>{number(state.potentials[minus])}</b></span><span>= V <b>{number(state.voltageMv)} mV</b></span></div><small>Readings rounded; subtraction uses full precision.</small>
-        <svg viewBox="0 0 260 135" role="img" aria-label="Two sensing electrodes connect to the positive and negative inputs of a high-input-impedance differential amplifier."><path d="M15 32 H95 M15 96 H95 M95 18 178 64 95 112Z M178 64 H248" stroke="#52756b" strokeWidth="2" fill="none"/><circle cx="15" cy="32" r="5" fill="#f5f8ef" stroke="#52756b"/><circle cx="15" cy="96" r="5" fill="#f5f8ef" stroke="#52756b"/><text x="107" y="47">+</text><text x="107" y="91">−</text><text x="28" y="24" fontSize="11">{plus}</text><text x="28" y="88" fontSize="11">{minus}</text><text x="179" y="48" fontSize="10">To digitizer</text><text x="102" y="132" fontSize="10">High input impedance</text></svg>
+        <svg viewBox="0 0 260 135" role="img" aria-label="Two sensing electrodes connect to the positive and negative inputs of a high-input-impedance differential amplifier."><path d="M15 32 H95 M15 96 H95 M95 18 178 64 95 112Z M178 64 H248" stroke="var(--diagram-blue)" strokeWidth="2" fill="none"/><circle cx="15" cy="32" r="5" fill="var(--diagram-paper)" stroke="var(--diagram-blue)"/><circle cx="15" cy="96" r="5" fill="var(--diagram-paper)" stroke="var(--diagram-blue)"/><text x="107" y="47">+</text><text x="107" y="91">−</text><text x="28" y="24" fontSize="11">{plus}</text><text x="28" y="88" fontSize="11">{minus}</text><text x="179" y="48" fontSize="10">To digitizer</text><text x="102" y="132" fontSize="10">High input impedance</text></svg>
         <p>{reversed ? "Swapping the inputs flips the trace. The source and body-potential map stay unchanged." : "The recorder subtracts the two electrode potentials. It does not create the source dipole or pull ions through the heart."}</p><a href={sources.circuit}>Example acquisition electronics ↗</a>
         <small>This ideal measurement draws no input current. Real front ends have finite input impedance and may use bias or common-mode feedback circuits; those are not the mechanism generating the ECG.</small>
       </div>
     </div>
-    <figure className={s.trace}>
-      <figcaption><div><span>04 / SYNTHETIC DIFFERENCE OVER TIME</span><h3>Synthetic lead {lead}{reversed ? " · reversed inputs" : ""}</h3></div><p>The cursor, source arrow, body field and electrode readings use the same time.</p></figcaption>
-      <p className={s.scrollHint}>Scrollable cycle. Use the time slider to follow the cursor.</p><div ref={traceViewport} className={s.traceScroll} role="region" tabIndex={0} aria-label="Synthetic ECG cycle; scroll horizontally on a small screen"><svg viewBox="0 0 1080 205" role="img" aria-label={`Synthetic lead ${lead} waveform. At ${time} milliseconds, ${phase.title.toLowerCase()}, voltage is ${number(state.voltageMv)} millivolts.`}>
-        <defs><pattern id={`${id}grid`} x="44" y="10" width={992 * 50 / 820} height="30" patternUnits="userSpaceOnUse"><path d={`M${992 * 50 / 820} 0 H0 V30`} fill="none" stroke="#cedcd0" strokeWidth=".7"/></pattern></defs>
-        <rect x="44" y="26" width="992" height="145" fill={`url(#${id}grid)`}/><path d="M44 100 H1036" stroke="#b6c7bb"/>
-        {(["P", "QRS", "T"] as const).map((item, i) => <text key={item} x={xTrace([80, 240, 530][i])} y="18" textAnchor="middle" fontSize="12">{item}</text>)}
-        <path data-synthetic-wave d={trace.map(([t, v], i) => `${i ? "L" : "M"}${number(xTrace(t), 2)} ${number(yTrace(v), 2)}`).join(" ")} fill="none" stroke="#24594f" strokeWidth="2.5"/>
-        <path d={`M${xTrace(time)} 27 V172`} stroke="#64439c" strokeWidth="1.5"/><circle cx={xTrace(time)} cy={yTrace(state.voltageMv)} r="5" fill="#64439c" stroke="#f8faf2" strokeWidth="2"/>
-        <text x="5" y="43" fontSize="10">1 mV</text><text x="13" y="103" fontSize="10">0</text>{[0, 200, 400, 600, 800].map(t => <text key={t} x={xTrace(t)} y="191" fontSize="11" textAnchor="middle">{t} ms</text>)}
-      </svg></div>
-      <p className={s.traceNote}><strong>Grid spacing: 50 ms horizontally · 0.5 mV vertically.</strong> Prescribed P/QRS/T source functions, not a cellular simulation or measured heartbeat. Changing a lead or reversing inputs changes the measurement; it does not change cardiac activity.</p>
-    </figure>
     <div className={s.takeaway}><strong>Where does the vector start?</strong><p>The violet arrow is drawn near the heart for reference. Its length and direction represent an equivalent current dipole, <b>p</b>, summarizing the distributed source in this model. It is not emitted by an electrode. The dashed lead axis represents measurement sensitivity. Neither arrow is a stream of ions.</p></div>
     <TissueBoundary/>
     <details className={s.equations}><summary>Inspect the equations, units, assumptions and source evidence</summary><div className={s.depth}>

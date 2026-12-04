@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { DiagramSequence } from "./DiagramSequence";
 import styles from "./BciCalibrationCaseStudy.module.css";
 
 const experimentFacts = [
@@ -11,13 +12,13 @@ const experimentFacts = [
 ];
 
 const systemSteps = [
-  ["01", "Select channel", "Choose a spatially representative intracortical stimulation channel."],
-  ["02", "Run 2AFC trial", "Deliver the same two-alternative forced-choice detection-threshold paradigm."],
-  ["03", "Present game layer", "Replace sparse visual cues with an arcade-style stimulus and immediate feedback."],
-  ["04", "Capture response", "The participant reports which interval contained the perceived stimulation."],
-  ["05", "Estimate threshold", "Compare psychophysical detection-threshold data across task conditions."],
-  ["06", "Measure experience", "Use a short post-task survey to compare engagement, fatigue, reward, and motivation."],
-];
+  ["Select channel", "Choose a spatially representative intracortical stimulation channel."],
+  ["Run 2AFC trial", "Deliver the same two-alternative forced-choice detection-threshold paradigm."],
+  ["Present game layer", "Replace sparse visual cues with an arcade-style stimulus and immediate feedback."],
+  ["Capture response", "The participant reports which interval contained the perceived stimulation."],
+  ["Estimate threshold", "Compare psychophysical detection-threshold data across task conditions."],
+  ["Measure experience", "Use a short post-task survey to compare engagement, fatigue, reward, and motivation."],
+] as const;
 
 export function BciCalibrationCaseStudy() {
   return (
@@ -170,15 +171,7 @@ export function BciCalibrationCaseStudy() {
             This diagram follows the experimental pipeline used in the study, from channel selection and
             2AFC trials through response capture, threshold estimation, and participant experience.
           </p>
-          <div className={styles.pipeline}>
-            {systemSteps.map(([number, title, body]) => (
-              <article key={number}>
-                <span>{number}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
-          </div>
+          <DiagramSequence label="BCI experimental workflow" steps={systemSteps} />
         </div>
       </section>
 
