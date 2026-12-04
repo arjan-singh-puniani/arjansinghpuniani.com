@@ -6,6 +6,7 @@ import type {CharacterSpec} from '../entities/Character.js';
 import type {PhoneRecording} from './PhoneCapture.js';
 import {demonstration} from './LabDemonstrations.js';
 import {serveSnapshots,type ServeSnapshot} from './ServeSnapshots.js';
+import {ballRideView,ballMapPoint,ballMapPath,ballMapBounds} from './BallRide.js';
 import {ReplayTimeline,FOCUS_KEYS,JOINT_KEYS,LIMBS,METRIC_NAMES,jointTriplet,value,summary,type Joint,type LabMode,type MotionClip,type MotionFrame,type SampleKind} from './MotionCapture.js';
 
 const text=(node:HTMLElement,value:string)=>{if(node.textContent!==value)node.textContent=value;};
@@ -37,6 +38,13 @@ export class PerformanceLab {
   private plotTitle=document.createElement('p');
   private phase=document.createElement('p');
   private snapshots=document.createElement('section');
+  private journey=document.createElement('section');
+  private journeyMap=document.createElementNS(svgNS,'svg');
+  private journeyPath=document.createElementNS(svgNS,'path');
+  private journeyBall=document.createElementNS(svgNS,'circle');
+  private journeyStatus=document.createElement('p');
+  private rideFov:number|null=null;
+  private reducedMotion=false;
   private snapshotCards:{moment:ServeSnapshot;button:HTMLButtonElement}[]=[];
   private lens=document.createElement('button');
   private separation=document.createElement('button');
@@ -66,11 +74,18 @@ export class PerformanceLab {
     this.panel.className='lab-panel';this.panel.setAttribute('aria-labelledby','labTitle');this.heading.id='labTitle';this.heading.textContent='Analyze your swing.';
     this.provenance.className='lab-provenance';
     const modes=document.createElement('div');modes.className='lab-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label','Analysis view');
-    for(const [id,title] of [['court','Court'],['body','Body'],['combined','Both']] as [LabMode,string][]){
-      const b=document.createElement('button');b.textContent=title;b.title=id==='combined'?'Court and body together':id==='court'?'VectorCourt · court movement':'AnatomyMotion · body movement';b.dataset.mode=id;b.onclick=()=>{if(!this.timeline)return;this.timeline.mode=id;this.invalidate();this.frameCamera();this.syncControls();};modes.append(b);
+    for(const [id,title] of [['court','Court'],['body','Body'],['combined','Both'],['ball','Ball ride']] as [LabMode,string][]){
+      const b=document.createElement('button');b.textContent=title;b.title=id==='ball'?'Travel with the recorded ball':id==='combined'?'Court and body together':id==='court'?'VectorCourt · court movement':'AnatomyMotion · body movement';b.dataset.mode=id;b.onclick=()=>{if(!this.timeline)return;this.timeline.mode=id;this.invalidate();this.frameCamera();this.syncControls();};modes.append(b);
     }
     const label=document.createElement('label');label.textContent='Replay source';label.htmlFor='labSource';this.source.id='labSource';
     this.source.onchange=()=>this.load(this.source.value as SampleKind);
+    this.journey.className='lab-journey';this.journey.hidden=true;
+    const journeyTitle=document.createElement('h3');journeyTitle.textContent='The ball’s journey';
+    const map=this.journeyMap;map.setAttribute('viewBox','0 0 320 170');map.setAttribute('role','img');map.setAttribute('aria-label','Recorded ball path on the tennis court');
+    const court=document.createElementNS(svgNS,'path'),service=140*COURT.serviceDistance/COURT.halfLength,singles=65*COURT.singlesHalfWidth/COURT.doublesHalfWidth;
+    court.setAttribute('d',`M20 20H300V150H20Z M20 ${85-singles}H300 M20 ${85+singles}H300 M${160-service} ${85-singles}V${85+singles} M${160+service} ${85-singles}V${85+singles} M${160-service} 85H${160+service} M160 16V154`);court.setAttribute('class','lab-map-court');
+    this.journeyPath.setAttribute('class','lab-map-path');this.journeyBall.setAttribute('r','5');this.journeyBall.setAttribute('class','lab-map-ball');
+    map.append(court,this.journeyPath,this.journeyBall);this.journey.append(journeyTitle,map,this.journeyStatus);
     this.snapshots.className='lab-snapshots';this.snapshots.setAttribute('aria-label','Serve snapshots');this.snapshots.hidden=true;
     this.readout.className='lab-readout';this.readout.setAttribute('aria-label','Selected joint measurement');
     const focus=document.createElement('div');focus.className='lab-focus';focus.setAttribute('role','group');focus.setAttribute('aria-label','Joint focus');
@@ -92,7 +107,7 @@ export class PerformanceLab {
     this.phase.className='lab-phase';
     const inspection=document.createElement('div');inspection.className='lab-orbit';inspection.append(this.lens,this.separation);
     const metrics=document.createElement('div');metrics.className='lab-metrics';metrics.append(this.readout,this.plotTitle,this.plot);
-    this.panel.append(this.heading,this.provenance,modes,label,this.source,this.snapshots,focus,metrics,this.phase,this.stats,inspection,orbit,record,products,note);
+    this.panel.append(this.heading,this.provenance,modes,label,this.source,this.journey,this.snapshots,focus,metrics,this.phase,this.stats,inspection,orbit,record,products,note);
     this.transport.className='lab-transport';this.play.dataset.labAction='play';this.play.onclick=()=>this.togglePlay();
     this.scrub.type='range';this.scrub.min='0';this.scrub.max='1000';this.scrub.step='1';this.scrub.setAttribute('aria-label','Replay time');
     this.scrub.oninput=()=>{if(!this.timeline)return;this.timeline.playing=false;this.timeline.seek(this.timeline.start+(this.timeline.end-this.timeline.start)*Number(this.scrub.value)/1000);if(this.timeline.clip.kind==='phone'&&this.phone?.url){this.video.pause();this.video.currentTime=this.timeline.time;}this.invalidate();this.refresh();};
@@ -129,6 +144,7 @@ export class PerformanceLab {
   close(){
     if(!this.active)return;
     this.active=false;this.layer.hidden=true;document.body.classList.remove('lab-active');
+    this.rideFov=null;this.layer.classList.remove('lab-ball-ride');
     if(this.prior)this.camera.restoreState(this.prior);
     if(this.camera.aspect!==this.priorAspect){const aspect=this.camera.aspect;this.camera.aspect=0;this.camera.setAspect(aspect);this.camera.update(0);}
     this.video.pause();this.video.controls=false;this.video.removeAttribute('src');this.video.load();this.videoBox.hidden=true;this.phone=null;
@@ -141,6 +157,11 @@ export class PerformanceLab {
     const clip=this.clips.get(kind);if(!clip)return;
     const mode=this.timeline?.mode??'combined',focus=this.timeline?.clip.kind===kind?this.timeline.focus:kind==='gait'?'knee':'elbow';
     this.timeline=new ReplayTimeline(clip);this.timeline.mode=mode;this.timeline.focus=focus;
+    const hasBall=clip.frames.some(f=>f.ball);
+    this.panel.querySelector<HTMLButtonElement>('[data-mode=ball]')!.disabled=!hasBall;
+    if(mode==='ball'&&!hasBall)this.timeline.mode='combined';
+    this.journeyPath.setAttribute('d',ballMapPath(clip));
+    this.journeyMap.setAttribute('viewBox',ballMapBounds(clip).join(' '));
     this.cameraBodyLift=Math.max(0,Math.min(.7,Math.max(...clip.frames.map(f=>f.pose.head.y-f.root.y))-1.85));
     this.timeline.speed=Number(this.transport.querySelector<HTMLSelectElement>('select')?.value??1);
     this.source.value=kind;
@@ -192,6 +213,7 @@ export class PerformanceLab {
   }
   private invalidate(){this.renderKey='';}
   private syncControls(){
+    const ride=this.timeline?.mode==='ball';this.layer.classList.toggle('lab-ball-ride',ride);this.journey.hidden=!ride;
     for(const b of this.panel.querySelectorAll<HTMLButtonElement>('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===this.timeline?.mode));
     for(const b of this.panel.querySelectorAll<HTMLButtonElement>('[data-joint]'))b.setAttribute('aria-pressed',String(b.dataset.joint===this.timeline?.focus));
     this.lens.disabled=this.timeline?.clip.kind==='phone';
@@ -201,6 +223,13 @@ export class PerformanceLab {
   }
   private frameCamera(){
     const t=this.timeline;if(!t)return;const f=t.frame??t.clip.frames[0],portrait=this.camera.aspect<.9,tall=(this.cameraBodyLift??0)>.2;
+    if(t.mode==='ball'){
+      this.rideFov??=this.camera.fov;
+      this.camera.autoFrame=false;this.bodyViewport=null;
+      this.lastAspect=this.camera.aspect;this.lastWidth=this.canvas.clientWidth;this.lastHeight=this.canvas.clientHeight;
+      return;
+    }
+    if(this.rideFov!=null){this.camera.fov=this.rideFov;this.rideFov=null;}
     this.camera.autoFrame=false;
     this.camera.desiredAzimuth=t.mode==='court'?.36:t.clip.kind==='phone'?1.85:2.55;this.camera.desiredElevation=t.mode==='court'?.72:.36;
     this.camera.desiredDistance=t.mode==='court'?(portrait?48:35):t.clip.kind==='phone'?(t.mode==='body'?(portrait?(tall?11:12):8):(portrait?(tall?13:14):10)):t.mode==='body'?(portrait?(tall?10:14):9):(portrait?(tall?14:18):13);
@@ -224,6 +253,7 @@ export class PerformanceLab {
   }
   private trackCamera(f:MotionFrame){
     if(!this.timeline)return;
+    if(this.timeline.mode==='ball')return;
     const portrait=this.camera.aspect<.9,wide=this.canvas.clientWidth>850;
     const court=this.timeline.mode==='court';
     const review=this.timeline.mode==='body'&&this.timeline.clip.kind==='championship';
@@ -240,17 +270,34 @@ export class PerformanceLab {
   }
   update(dt:number,reducedMotion:boolean){
     if(!this.active||!this.timeline)return;
+    this.reducedMotion=reducedMotion;
     if(this.timeline.clip.kind==='phone'&&this.phone?.url){this.timeline.seek(this.video.currentTime);this.timeline.playing=!this.video.paused&&!this.video.ended;}else this.timeline.update(dt,this.contactLens&&!reducedMotion);
     if(this.lastAspect!==this.camera.aspect||this.lastWidth!==this.canvas.clientWidth||this.lastHeight!==this.canvas.clientHeight)this.frameCamera();
     if(this.timeline.clip.kind==='phone'&&this.timeline.mode!=='court')this.camera.desiredAzimuth=clamp(this.camera.desiredAzimuth,-.55,1.9);
     const f=this.timeline.frame;if(f)this.trackCamera(f);
     this.refresh();
   }
+  /** Applied after the orbit spring: the camera must stay registered to the recorded ball when scrubbing. */
+  applyBallCamera(){
+    const t=this.timeline;if(!this.active||t?.mode!=='ball')return;
+    const f=t.frame,view=f?ballRideView(t.clip,f,t.historyIndex()):null;
+    if(this.reducedMotion||!view){
+      this.camera.fov=50*Math.PI/180;this.camera.target.set(COURT.centerX,0,0);this.camera.position.set(COURT.centerX,25,.01);
+    }else{
+      this.camera.fov=68*Math.PI/180;this.camera.position=view.eye;this.camera.target=view.target;
+    }
+  }
   private refresh(){
     const t=this.timeline;if(!t)return;const f=t.frame;
     text(this.play,t.playing?'Pause':'Play');
     this.scrub.value=String(Math.round(1000*(t.time-t.start)/Math.max(.001,t.end-t.start)));
     text(this.timeLabel,`${(t.time-t.start).toFixed(2)} / ${(t.end-t.start).toFixed(2)}s`);
+    if(t.mode==='ball'){
+      const point=f?.ball?ballMapPoint(f.ball):null;
+      this.journeyBall.style.display=point?'':'none';
+      if(point){this.journeyBall.setAttribute('cx',String(point.x));this.journeyBall.setAttribute('cy',String(point.y));}
+      text(this.journeyStatus,!point?'No ball sample at this moment.':this.reducedMotion?'Steady court view · reduced motion':f?.contact?'Racket contact':f?.bounce?'Court bounce':'Travelling with the ball · scrub to explore');
+    }
     this.scrub.setAttribute('aria-valuetext',this.timeLabel.textContent??'');
     for(const card of this.snapshotCards)card.button.setAttribute('aria-pressed',String(!t.playing&&Math.abs(t.time-card.moment.frame.time)<.015));
     const j=t.focus,unit=j==='ankle'?'u':'°',v=f?value(f,j):null;
@@ -280,6 +327,7 @@ export class PerformanceLab {
     if(this.renderKey===key)return this.cached;
     this.renderKey=key;
     const m:RenderItem[]=[...f.body],frames=t.clip.frames.slice(0,t.historyIndex()+1);
+    if(t.mode==='ball'){if(f.opponent)m.push(...f.opponent.body);return this.cached=m;}
     const trailFrames=f.interpolated?[...frames,f]:frames;
     if(f.ball)m.push({kind:'sphere',position:f.ball,scale:new Vec3(.19,.19,.19),color:'#fff078',unlit:true,noShadow:true});
     if(t.mode!=='body'){

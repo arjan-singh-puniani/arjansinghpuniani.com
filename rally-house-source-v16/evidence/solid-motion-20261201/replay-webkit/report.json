@@ -1,0 +1,41 @@
+{
+  "engine": "webkit",
+  "errors": [],
+  "views": [
+    {
+      "width": 1440,
+      "height": 900,
+      "mode": "ball",
+      "finite": true,
+      "overflow": false,
+      "mapVisible": true,
+      "closeVisible": true,
+      "sourceVisible": true,
+      "gl": 0
+    },
+    {
+      "width": 402,
+      "height": 874,
+      "mode": "ball",
+      "finite": true,
+      "overflow": false,
+      "mapVisible": true,
+      "closeVisible": true,
+      "sourceVisible": true,
+      "gl": 0
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "mode": "ball",
+      "finite": true,
+      "overflow": false,
+      "mapVisible": true,
+      "closeVisible": true,
+      "sourceVisible": true,
+      "gl": 0
+    }
+  ],
+  "audioState": "running after user gesture",
+  "passed": true
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rally House — café clearance and grounded stops</title>
+<style>
+body{margin:0;background:#f1efe4;color:#203e34;font:17px/1.55 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:40px 24px}h1{font-size:clamp(30px,5vw,54px);line-height:1.1;letter-spacing:-.04em}h2{margin-top:48px;font-size:28px}p{max-width:780px}a{color:inherit}figure{margin:0}figcaption{padding:10px 0}img,video{display:block;width:100%;border-radius:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}.cta,button{display:inline-block;background:#203e34;color:#fff;padding:12px 22px;border:0;border-radius:8px;font:inherit;cursor:pointer}button{margin:0 8px 10px 0}button:focus-visible,a:focus-visible{outline:3px solid #9a6e25;outline-offset:4px}small{display:block;margin-top:32px}@media(max-width:650px){.pair{grid-template-columns:1fr}}
+</style>
+<main>
+<h1>Clear the stools.<br>Plant the next step.</h1>
+<p>A focused comparison of café collisions, crowd detours and a walking pause. These are controlled local recordings using the same routes and cameras. The tennis controls, shot timing and ball physics were not redesigned.</p>
+<a class="cta" href="/">Play the local preview ↗</a>
+<h2>Café clearance</h2>
+<p>The three stools now occupy real walking space. Café visitors gather in front of the seats, and passing characters find a route around both people and furniture.</p>
+<div class="pair"><figure><img src="walk-before/frame-90.png" alt="Before: Arjan taking a route through the café stool row"><figcaption>Before · baseline 998e5518</figcaption></figure><figure><img src="walk-after/frame-90.png" alt="After: Arjan passing in front of the stool row"><figcaption>After · same simulation frame and camera</figcaption></figure></div>
+<h2>Watch the route</h2>
+<p>The footage includes entering the controlled scene. Use each video's controls to compare the passing motion.</p>
+<div><button type="button" data-rate="1">Normal speed</button><button type="button" data-rate="0.25">Quarter speed</button></div>
+<div class="pair"><figure><video controls playsinline preload="metadata" poster="walk-before/frame-90.png" src="walk-before/walk.webm"></video><figcaption>Before · café passing</figcaption></figure><figure><video controls playsinline preload="metadata" poster="walk-after/frame-90.png" src="walk-after/walk.webm"></video><figcaption>After · café passing and saved-club recovery check</figcaption></figure></div>
+<h2>Waiting without a suspended shoe</h2>
+<p>The same walking step is blocked for one second. The revised character lands the shoe and restarts with the trailing foot, avoiding an oversized catch-up step. The support footprint and player position stay fixed while waiting.</p>
+<div class="pair"><figure><video controls playsinline preload="metadata" poster="pause-before/waiting.png" src="pause-before/walk.webm"></video><figcaption>Before · airborne shoe holds its height</figcaption></figure><figure><video controls playsinline preload="metadata" poster="pause-after/waiting.png" src="pause-after/walk.webm"></video><figcaption>After · timed landing, then walking resumes</figcaption></figure></div>
+<h2>Performance and verification</h2>
+<p>The route-planning benchmark fell from 84.5 ms to 37.9 ms for a batch of 120 routes. With identical obstacles, all 240 compared routes were unchanged. That is a navigation CPU improvement, not a claim that the whole game runs twice as fast.</p>
+<p>Chrome still showed one approximately 50 ms startup frame. WebKit had variable isolated stalls. Browser tests cover desktop and phone-sized views; no physical iPhone test was performed.</p>
+<small>Local preview only. <a href="README.md">Read the verification notes and remaining limitations</a>. The earlier <a href="../solid-replay-20261201/comparison.html">Ball ride replay preview</a> remains available.</small>
+</main>
+<script>document.querySelectorAll('[data-rate]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('video').forEach(video=>video.playbackRate=Number(button.dataset.rate));}));</script>
+</html>

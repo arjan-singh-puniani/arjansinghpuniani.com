@@ -1,0 +1,4 @@
+Studio regressions pass: camera restoration, movement at 3 rates, 4 competitors, contact authority, 180 safe flights, lighting, gaze cleanup, decor.
+Game-level tactile transaction, spectator tracking, legal-bounce scoring and movement-through-stroke pass.
+Ball feel passes: springier bounce, face-aligned compression, string recovery, bounded frame-rate-independent comet and reduced motion.
+Phone framing PASS: readable court width and visible baselines across nine viewports.

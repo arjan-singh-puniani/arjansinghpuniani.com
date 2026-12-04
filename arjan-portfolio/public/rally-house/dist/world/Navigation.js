@@ -5,6 +5,7 @@ const clearance = .22;
 // pedestrians must not skim the player while routing around a live court.
 const courtHalfWidth = COURT.doublesHalfWidth + 1, courtHalfDepth = COURT.baselineDepth + 1.15;
 export class Navigation {
+    padding;
     cell = .5;
     minX = -12.5;
     maxX = 12.5;
@@ -14,8 +15,11 @@ export class Navigation {
     courtReserved = () => false;
     limitStep = (_start, _target, step) => step;
     looseObstacles = () => [];
-    constructor(obstacles = []) { this.obstacles = obstacles; }
-    isBlocked(x, z, padding = clearance) { if (x < this.minX || x > this.maxX || z < this.minZ || z > this.maxZ)
+    constructor(obstacles = [], padding = clearance) {
+        this.padding = padding;
+        this.obstacles = obstacles;
+    }
+    isBlocked(x, z, padding = this.padding) { if (x < this.minX || x > this.maxX || z < this.minZ || z > this.maxZ)
         return true; return this.obstacles.some(o => { const c = Math.cos(o.rotation ?? 0), s = Math.sin(o.rotation ?? 0), dx = x - o.x, dz = z - o.z; return o.radius !== undefined ? Math.hypot(dx, dz) < o.radius + padding : Math.abs(c * dx - s * dz) < o.w / 2 + padding && Math.abs(s * dx + c * dz) < o.d / 2 + padding; }); }
     snap(v, min) { return Math.round((v - min) / this.cell); }
     world(ix, iz) { return new Vec3(this.minX + ix * this.cell, 0, this.minZ + iz * this.cell); }
@@ -24,6 +28,20 @@ export class Navigation {
             return [];
         if (this.isBlocked(end.x, end.z))
             return [];
+        // Keep shoulder room on ordinary walks; authored close interactions retain their reachable approach.
+        if (this.padding === clearance) {
+            const roomy = new Navigation(this.obstacles, .38);
+            roomy.minX = this.minX;
+            roomy.maxX = this.maxX;
+            roomy.minZ = this.minZ;
+            roomy.maxZ = this.maxZ;
+            roomy.cell = this.cell;
+            if (!roomy.isBlocked(start.x, start.z) && !roomy.isBlocked(end.x, end.z)) {
+                const route = roomy.path(start, end);
+                if (route.length)
+                    return route;
+            }
+        }
         if (this.clearSegment(start, end))
             return [new Vec3(end.x, 0, end.z)];
         const anchor = (p) => { const x = this.snap(p.x, this.minX), z = this.snap(p.z, this.minZ), options = []; for (let dx = -2; dx <= 2; dx++)
@@ -39,6 +57,17 @@ export class Navigation {
         const key = (x, z) => `${x},${z}`;
         const open = [{ x: sx, z: sz, f: 0 }], came = new Map(), g = new Map([[key(sx, sz), 0]]);
         const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+        // A search revisits the same grid edges; cache only within this request so moved furniture is never stale.
+        const nodes = new Map(), edges = new Map();
+        const node = (x, z) => { const k = key(x, z); let n = nodes.get(k); if (!n) {
+            const point = this.world(x, z);
+            n = { point, blocked: this.isBlocked(point.x, point.z) };
+            nodes.set(k, n);
+        } return n; };
+        const clearEdge = (x, z, nx, nz) => { const a = key(x, z), b = key(nx, nz), k = a < b ? `${a}:${b}` : `${b}:${a}`; let clear = edges.get(k); if (clear === undefined) {
+            clear = this.clearSegment(node(x, z).point, node(nx, nz).point);
+            edges.set(k, clear);
+        } return clear; };
         let guard = 0;
         while (open.length && guard++ < 12000) {
             open.sort((a, b) => a.f - b.f);
@@ -57,14 +86,11 @@ export class Navigation {
                 return this.simplify(out, start);
             }
             for (const [dx, dz] of dirs) {
-                const nx = cur.x + dx, nz = cur.z + dz, w = this.world(nx, nz);
-                if (!this.clearSegment(this.world(cur.x, cur.z), w))
+                const nx = cur.x + dx, nz = cur.z + dz;
+                if (node(nx, nz).blocked || !clearEdge(cur.x, cur.z, nx, nz))
                     continue;
-                if (dx && dz) {
-                    const a = this.world(cur.x + dx, cur.z), b = this.world(cur.x, cur.z + dz);
-                    if (this.isBlocked(a.x, a.z) || this.isBlocked(b.x, b.z))
-                        continue;
-                }
+                if (dx && dz && (node(cur.x + dx, cur.z).blocked || node(cur.x, cur.z + dz).blocked))
+                    continue;
                 const ng = (g.get(key(cur.x, cur.z)) ?? Infinity) + Math.hypot(dx, dz);
                 const nk = key(nx, nz);
                 if (ng < (g.get(nk) ?? Infinity)) {
@@ -103,32 +129,41 @@ export class Navigation {
         // Clear the nearest edge first, even when crossing the live court would be a shorter trip.
         return routes.sort((a, b) => a.inside - b.inside || length(a.path) - length(b.path))[0]?.path ?? [];
     }
-    clearSegment(a, b, padding = clearance) {
-        if (this.isBlocked(a.x, a.z, padding) || this.isBlocked(b.x, b.z, padding))
+    clearSegment(a, b, padding = this.padding) {
+        // The segment tests include both endpoints; only room bounds need a separate check.
+        if (a.x < this.minX || a.x > this.maxX || a.z < this.minZ || a.z > this.maxZ || b.x < this.minX || b.x > this.maxX || b.z < this.minZ || b.z > this.maxZ)
             return false;
+        const dx = b.x - a.x, dz = b.z - a.z;
         for (const o of this.obstacles) {
             if (o.radius !== undefined) {
                 // Round props need round clearance; box corners can trap a walker beside a cone.
-                const dx = b.x - a.x, dz = b.z - a.z, length2 = dx * dx + dz * dz;
+                const length2 = dx * dx + dz * dz;
                 const t = length2 ? Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / length2)) : 0;
                 if (Math.hypot(a.x + dx * t - o.x, a.z + dz * t - o.z) < o.radius + padding)
                     return false;
                 continue;
             }
             let enter = 0, leave = 1;
-            const c = Math.cos(o.rotation ?? 0), s = Math.sin(o.rotation ?? 0), ax = a.x - o.x, az = a.z - o.z, dx = b.x - a.x, dz = b.z - a.z;
-            for (const [origin, delta, min, max] of [[c * ax - s * az, c * dx - s * dz, -o.w / 2 - padding, o.w / 2 + padding], [s * ax + c * az, s * dx + c * dz, -o.d / 2 - padding, o.d / 2 + padding]]) {
-                if (Math.abs(delta) < 1e-9) {
-                    if (origin <= min || origin >= max) {
-                        enter = 2;
-                        break;
-                    }
-                }
-                else {
-                    const x = (min - origin) / delta, y = (max - origin) / delta;
-                    enter = Math.max(enter, Math.min(x, y));
-                    leave = Math.min(leave, Math.max(x, y));
-                }
+            const c = Math.cos(o.rotation ?? 0), s = Math.sin(o.rotation ?? 0), ax = a.x - o.x, az = a.z - o.z;
+            const x = c * ax - s * az, z = s * ax + c * az, vx = c * dx - s * dz, vz = s * dx + c * dz, hw = o.w / 2 + padding, hd = o.d / 2 + padding;
+            // Slab intersections stay scalar: A* checks thousands of these per route.
+            if (Math.abs(vx) < 1e-9) {
+                if (x <= -hw || x >= hw)
+                    continue;
+            }
+            else {
+                const first = (-hw - x) / vx, last = (hw - x) / vx;
+                enter = Math.max(enter, Math.min(first, last));
+                leave = Math.min(leave, Math.max(first, last));
+            }
+            if (Math.abs(vz) < 1e-9) {
+                if (z <= -hd || z >= hd)
+                    continue;
+            }
+            else {
+                const first = (-hd - z) / vz, last = (hd - z) / vz;
+                enter = Math.max(enter, Math.min(first, last));
+                leave = Math.min(leave, Math.max(first, last));
             }
             if (enter <= leave)
                 return false;

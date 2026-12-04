@@ -1,0 +1,64 @@
+
+> arjan-singh-puniani-portfolio@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.28
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 7.2s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/39) ...
+   Generating static pages (9/39) 
+   Generating static pages (19/39) 
+   Generating static pages (29/39) 
+ ✓ Generating static pages (39/39)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                  Size  First Load JS
+┌ ○ /                                                       762 B         113 kB
+├ ○ /_not-found                                             159 B         104 kB
+├ ○ /about                                                  419 B         112 kB
+├ ƒ /api/atlas/fda                                          159 B         104 kB
+├ ƒ /api/contact                                            159 B         104 kB
+├ ○ /contact                                                987 B         104 kB
+├ ○ /cv                                                     173 B         107 kB
+├ ○ /icon.svg                                                 0 B            0 B
+├ ○ /manifest.webmanifest                                   159 B         104 kB
+├ ○ /notes                                                  173 B         107 kB
+├ ○ /playground                                             456 B         112 kB
+├ ○ /playground/hemodynamic-observatory                     523 B         107 kB
+├ ○ /playground/holoanatomy                                 312 B         107 kB
+├ ○ /playground/hospitalsim                               2.79 kB         115 kB
+├ ○ /playground/pit-stop                                    274 B         107 kB
+├ ○ /playground/rally-house                               3.34 kB         115 kB
+├ ○ /playground/replisome                                 2.11 kB         114 kB
+├ ○ /playground/vector-tennis                             23.6 kB         130 kB
+├ ○ /privacy                                                159 B         104 kB
+├ ○ /research                                               402 B         107 kB
+├ ○ /robots.txt                                             159 B         104 kB
+├ ○ /sitemap.xml                                            159 B         104 kB
+├ ○ /work                                                 10.1 kB         117 kB
+├ ● /work/[slug]                                          4.57 kB         117 kB
+├   ├ /work/hospitalsim
+├   ├ /work/body-atlas
+├   ├ /work/seizefreeze
+├   └ [+5 more paths]
+├ ○ /work/belmont-motorsport-systems                        173 B         107 kB
+├ ○ /work/motorsport-neurotrauma-toolkit                  14.4 kB         126 kB
+├ ○ /work/motorsport-neurotrauma-toolkit/opengraph-image    159 B         104 kB
+├ ○ /work/vector-ekg-reasonos                             59.5 kB         223 kB
+├ ○ /work/vector-ekg-reasonos/demo                        1.23 kB         138 kB
+├ ○ /work/vector-ekg-reasonos/signal                      13.7 kB         150 kB
+└ ○ /work/vector-ekg-reasonos/workspace                   1.23 kB         138 kB
++ First Load JS shared by all                              103 kB
+  ├ chunks/1255-dc3ddf72a1dc71a7.js                       46.6 kB
+  ├ chunks/4bd1b696-f785427dddbba9fb.js                   54.2 kB
+  └ other shared chunks (total)                           2.63 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

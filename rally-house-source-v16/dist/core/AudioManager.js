@@ -20,6 +20,24 @@ export class AudioManager {
     ambienceFilter;
     ambienceTick = 0;
     ambienceTarget = -1;
+    /** Open the audio device behind loading, with no sources or sound until normal playback. */
+    async prepare() {
+        if (this.ctx)
+            return;
+        try {
+            const c = new AudioContext();
+            try {
+                await c.suspend();
+                this.ctx = c;
+            }
+            catch {
+                void c.close().catch(() => { });
+            }
+        }
+        catch { }
+    }
+    unlock() { if (this.ctx?.state === 'suspended')
+        void this.ctx.resume().catch(() => { }); }
     ensure() { if (!this.ctx)
         this.ctx = new AudioContext(); if (this.ctx.state === 'suspended')
         void this.ctx.resume().catch(() => { }); return this.ctx; }

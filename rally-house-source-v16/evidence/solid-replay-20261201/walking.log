@@ -1,0 +1,88 @@
+[
+  {
+    "id": "coach",
+    "hz": 30,
+    "slide": 0,
+    "maxFootFrameDistance": 0.18313752796395003,
+    "maxSpeed": 1.5189970252516733
+  },
+  {
+    "id": "coach",
+    "hz": 60,
+    "slide": 0,
+    "maxFootFrameDistance": 0.08999605754326434,
+    "maxSpeed": 1.5189972134593477
+  },
+  {
+    "id": "coach",
+    "hz": 120,
+    "slide": 0,
+    "maxFootFrameDistance": 0.044222898277884004,
+    "maxSpeed": 1.518997103667632
+  },
+  {
+    "id": "mika",
+    "hz": 30,
+    "slide": 0,
+    "maxFootFrameDistance": 0.20136726702401567,
+    "maxSpeed": 1.5189975284788098
+  },
+  {
+    "id": "mika",
+    "hz": 60,
+    "slide": 0,
+    "maxFootFrameDistance": 0.09455455321084483,
+    "maxSpeed": 1.5189975109591691
+  },
+  {
+    "id": "mika",
+    "hz": 120,
+    "slide": 0,
+    "maxFootFrameDistance": 0.04637549356666349,
+    "maxSpeed": 1.5189974909292814
+  },
+  {
+    "id": "leo",
+    "hz": 30,
+    "slide": 0,
+    "maxFootFrameDistance": 0.20685544278749468,
+    "maxSpeed": 1.5189973327078354
+  },
+  {
+    "id": "leo",
+    "hz": 60,
+    "slide": 0,
+    "maxFootFrameDistance": 0.10361386335200477,
+    "maxSpeed": 1.518997302227424
+  },
+  {
+    "id": "leo",
+    "hz": 120,
+    "slide": 0,
+    "maxFootFrameDistance": 0.050768049522050454,
+    "maxSpeed": 1.5189974274150608
+  },
+  {
+    "id": "nia",
+    "hz": 30,
+    "slide": 0,
+    "maxFootFrameDistance": 0.1884785051182662,
+    "maxSpeed": 1.5189966495768104
+  },
+  {
+    "id": "nia",
+    "hz": 60,
+    "slide": 0,
+    "maxFootFrameDistance": 0.08944857595730013,
+    "maxSpeed": 1.5189968362649986
+  },
+  {
+    "id": "nia",
+    "hz": 120,
+    "slide": 0,
+    "maxFootFrameDistance": 0.04481342815207683,
+    "maxSpeed": 1.5189967068639154
+  }
+]
+12 walking scenarios passed (four members, three update rates, starts, corners and stops).
+Obstacle clearance, small destinations and animated ankle attachment passed.

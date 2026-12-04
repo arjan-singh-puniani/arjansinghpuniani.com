@@ -1,0 +1,30 @@
+Tactical slice PASS: buffer lifecycle, 54 flights, three live lob contacts, four real point traces [
+  {
+    id: 'leo',
+    shot: 'drive',
+    contacts: 33,
+    result: null,
+    minDepth: 5.4
+  },
+  {
+    id: 'leo',
+    shot: 'lob',
+    contacts: 10,
+    result: { winner: 'player', reason: 'wide' },
+    minDepth: 5.4
+  },
+  {
+    id: 'mika',
+    shot: 'drive',
+    contacts: 28,
+    result: { winner: 'player', reason: 'wide' },
+    minDepth: 6.65
+  },
+  {
+    id: 'mika',
+    shot: 'lob',
+    contacts: 28,
+    result: null,
+    minDepth: 6.65
+  }
+]

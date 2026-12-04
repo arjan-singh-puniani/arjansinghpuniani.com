@@ -268,9 +268,27 @@ export class Game {
         for (const c of this.characters)
             this.schedule.update(c, this.clock.minutes);
         this.updateObjective();
+        // Compile/upload the visible scene behind the loading screen, before controls become available.
+        this.renderer.renderScale = this.settings.visuals === 'auto' ? this.renderer.startupScale() : 1;
+        await this.audio.prepare();
+        const player = this.player;
+        try {
+            for (const avatar of ['arjan', 'taylor']) {
+                this.player = new Character(playerSpec(avatar), player.position.clone(), this.world.nav, destinations);
+                await new Promise(resolve => requestAnimationFrame(() => resolve()));
+                this.render(performance.now());
+            }
+        }
+        finally {
+            this.player = player;
+        }
+        await new Promise(resolve => requestAnimationFrame(() => resolve()));
+        this.render(performance.now());
+        await new Promise(resolve => requestAnimationFrame(() => resolve()));
         this.ui.hideLoading();
         this.exposeDebugHooks();
-        this.loop(performance.now());
+        this.last = performance.now();
+        this.loop(this.last);
         if (!this.playerAvatar)
             this.openAvatarPicker();
     }
@@ -339,6 +357,9 @@ export class Game {
         this.ui.onSave = () => void this.save(true);
     }
     bindInput() {
+        // Resume the prepared, silent device inside a real gesture, including Safari's first interaction.
+        document.addEventListener('pointerdown', () => this.audio.unlock(), { passive: true });
+        document.addEventListener('keydown', () => this.audio.unlock());
         this.canvas.addEventListener('dblclick', e => { if (this.championship.active || this.performanceLab.active || this.phoneCapture?.active)
             return; this.spatial.dismiss(); const c = this.pickCharacter(e.clientX, e.clientY); if (c) {
             this.camera.focus(c.position.x, c.position.z, 17, 1);
@@ -2541,6 +2562,7 @@ export class Game {
         }
         else
             this.camera.update(this.renderDt);
+        this.performanceLab.applyBallCamera();
         this.noticeTimer -= this.renderDt;
         if (this.noticeTimer <= 0) {
             this.noticeTimer = .5;
@@ -2640,7 +2662,7 @@ export class Game {
         while (this.simAcc >= step && loops++ < maxSteps) {
             this.updateFixed(step);
             if (!this.clock.paused && !this.performanceLab.active && this.interactiveMatch && ['serving', 'rally'].includes(this.championship.phase))
-                this.motionRecorder.record(step, this.player, this.interactiveMatch.visibleBallPosition());
+                this.motionRecorder.record(step, this.player, this.interactiveMatch.visibleBallPosition(), this.championshipOpponentId ? this.byId(this.championshipOpponentId) : undefined);
             this.simAcc -= step;
         }
         const simMs = performance.now() - simStart;

@@ -1,0 +1,16 @@
+
+> arjan-singh-puniani-portfolio@1.0.0 test
+> vitest run tests
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:6:41). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.12 /private/tmp/rally-house-release-20261203/arjan-portfolio
+
+
+ Test Files  40 passed (40)
+      Tests  327 passed (327)
+   Start at  18:18:56
+   Duration  10.71s (transform 1.01s, setup 1.28s, import 2.14s, tests 5.98s, environment 8.71s)
+

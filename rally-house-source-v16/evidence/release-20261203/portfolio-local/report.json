@@ -1,0 +1,26 @@
+{
+  "base": "http://127.0.0.1:18136",
+  "views": [
+    {
+      "mobile": false,
+      "url": "http://127.0.0.1:18136/playground/rally-house",
+      "serving": true,
+      "overflow": false
+    },
+    {
+      "mobile": true,
+      "url": "http://127.0.0.1:18136/rally-house/index.html",
+      "serving": true,
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "http": [],
+  "touchSwingSize": {
+    "x": 288,
+    "y": 758,
+    "width": 94,
+    "height": 94
+  },
+  "passed": true
+}

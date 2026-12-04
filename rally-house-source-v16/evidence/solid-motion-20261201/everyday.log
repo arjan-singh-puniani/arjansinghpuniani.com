@@ -1,0 +1,15 @@
+✓ An invitation does not write a memory or invent familiarity
+✓ Busy members never enter an everyday scene
+✓ A failed route leaves no completed story and backs off
+✓ Cold tea is a consequence of finished notes, not starting notes
+✓ Learned usual changes the next conversation
+✓ Post-match conversation quotes actual score and respects consumed result
+✓ Rain and closing scenes require their world conditions
+✓ A completed scene gets breathing room and a repetition cooldown
+✓ Followups, learned rituals and bounded history survive save
+✓ Invalid everyday state fails visibly instead of propagating NaN
+✓ v13 saves migrate unchanged and newly written envelopes use schema 12
+✓ An everyday caption has no wall-clock expiry while the simulation is paused
+✓ Unchanged HUD labels do not rewrite DOM text, while real changes still appear
+✓ Cafe-to-bonsai circulation does not cut through a reserved playing area
+14 everyday-life checks passed.

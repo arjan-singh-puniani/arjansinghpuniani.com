@@ -1,0 +1,58 @@
+[
+  {
+    "test": "loose-props",
+    "exit": 0
+  },
+  {
+    "test": "life-integration",
+    "exit": 0
+  },
+  {
+    "test": "life-variety",
+    "exit": 0
+  },
+  {
+    "test": "object-identity",
+    "exit": 0
+  },
+  {
+    "test": "court-entry",
+    "exit": 0
+  },
+  {
+    "test": "studio-polish",
+    "exit": 0
+  },
+  {
+    "test": "performance-lab",
+    "exit": 0
+  },
+  {
+    "test": "ball-ride",
+    "exit": 0
+  },
+  {
+    "test": "replay-deformation",
+    "exit": 0
+  },
+  {
+    "test": "replay-smoothness",
+    "exit": 0
+  },
+  {
+    "test": "serve-snapshots",
+    "exit": 0
+  },
+  {
+    "test": "avatar-switch-lockout",
+    "exit": 0
+  },
+  {
+    "test": "decor-use",
+    "exit": 0
+  },
+  {
+    "test": "court-sound",
+    "exit": 0
+  }
+]
