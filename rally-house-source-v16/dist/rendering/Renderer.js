@@ -358,9 +358,9 @@ export class Renderer {
         return [fb, tex, status === gl.FRAMEBUFFER_COMPLETE];
     }
     startupScale() {
-        // High-density canvases start near the observed steady-state budget instead of resizing repeatedly on arrival.
+        // Large Retina views start at the measured steady-state budget, avoiding visible buffer reallocations on arrival.
         const dpr = Math.min(1.65, devicePixelRatio || 1), pixels = this.canvas.clientWidth * this.canvas.clientHeight * dpr * dpr;
-        return Math.max(.64, Math.min(dpr > 1.25 ? .76 : 1, Math.sqrt(2800000 / Math.max(1, pixels))));
+        return Math.max(.64, Math.min(dpr > 1.25 ? .76 : 1, Math.sqrt(1900000 / Math.max(1, pixels))));
     }
     resize() { const dpr = Math.min(1.65, devicePixelRatio || 1) * this.renderScale, w = Math.max(1, Math.floor(this.canvas.clientWidth * dpr)), h = Math.max(1, Math.floor(this.canvas.clientHeight * dpr)); if (this.canvas.width !== w)
         this.canvas.width = w; if (this.canvas.height !== h)

@@ -109,9 +109,8 @@ try{
   report.cycles.push({cycle:i+1,...row});
  }
  const counts=report.cycles.map(c=>c.dom);
- // A transient club UI node can vary the total count. Test bounded lifetime,
- // not an invariant that the ordinary club UI does not promise.
- assert(Math.max(...counts)-Math.min(...counts)<=1);
+ // The club allows two transient notices; every session-owned node must still return exactly.
+ assert(Math.max(...counts)-Math.min(...counts)<=2);
  // Native arrival leaves a live club notice that can expire between samples.
  // The diagnostic DOM diff identifies exactly .world-notice; retain an exact
  // per-cycle lifetime check for every other node, including all replay options.
@@ -123,7 +122,7 @@ try{
  console.log(`${cycles} lifecycle cycles PASS`,JSON.stringify(report.summary));
  await context.close();
 }catch(error){report.failure=error.message;throw error;}finally{
- report.limits=['Manual fixed ticks accelerate approach/exit; paused freeze, Resume click and short flight use live RAF. Autonomous scheduling is held during this lifecycle isolation test.','Total DOM is bounded to a one-node range; identified .world-notice nodes are separately bounded, and all other DOM must return exactly after every cycle.','AudioNode instrumentation starts after initial ambience and tracks later outgoing connections, not browser-internal allocation.','Heap is coarse, without forced garbage collection or long-duration leak proof.'];
+ report.limits=['Manual fixed ticks accelerate approach/exit; paused freeze, Resume click and short flight use live RAF. Autonomous scheduling is held during this lifecycle isolation test.','Total DOM is bounded to a two-notice range; identified .world-notice nodes are separately bounded, and all other DOM must return exactly after every cycle.','AudioNode instrumentation starts after initial ambience and tracks later outgoing connections, not browser-internal allocation.','Heap is coarse, without forced garbage collection or long-duration leak proof.'];
  fs.mkdirSync(out,{recursive:true});
  fs.writeFileSync(path.join(out,'optimizer-lifecycle.json'),JSON.stringify(report,null,2));
  await browser.close();

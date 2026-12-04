@@ -14,7 +14,7 @@ try{
   // End collection in the page, before serializing the report through browser automation.
   setTimeout(()=>window.startupMeasuring=false,20000);
   if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(list=>{for(const e of list.getEntries())window.startupLongTasks.push({time:e.startTime,ms:e.duration});}).observe({type:'longtask'});
-  const hooks=[[g,'render'],[g,'updateFixed'],[g.renderer,'render'],[g.world.nav.constructor.prototype,'path'],[g.player.constructor.prototype,'update']];
+  const hooks=[[g,'render'],[g,'updateFixed'],[g.renderer,'render'],[g.renderer,'resize'],[g.renderer,'skinGeometry'],[g.world.nav.constructor.prototype,'path'],[g.player.constructor.prototype,'update']];
   for(const object of [g,g.schedule,g.world,g.activities,g.mind,g.everyday,g.grammar,g.audio])for(const key of Object.getOwnPropertyNames(Object.getPrototypeOf(object))){if(['constructor','render','updateFixed','loop'].includes(key))continue;const d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(object),key);if(typeof d?.value==='function')hooks.push([object,key]);}
   for(const [object,key] of hooks){const original=object[key];object[key]=function(...args){const t=performance.now(),result=original.apply(this,args),ms=performance.now()-t;if(ms>8)window.startupCosts.push({key,time:t,ms});return result;};}
  });

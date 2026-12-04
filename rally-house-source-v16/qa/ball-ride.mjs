@@ -1,12 +1,12 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';
 import {chromium,webkit,browserOptions} from './runtime.mjs';
 import {enterClub} from './enter-club.mjs';
-const [out,engine='chromium']=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
+const [out,engine='chromium',base='http://127.0.0.1:18135/']=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
 const browser=await(engine==='webkit'?webkit.launch({headless:true}):chromium.launch({...browserOptions,args:['--use-angle=metal']}));
 const report={engine,errors:[],views:[]};let page;
 try{
  page=await browser.newPage({viewport:{width:1440,height:900},recordVideo:{dir:out+'/video',size:{width:1440,height:900}}});page.on('pageerror',e=>report.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());});
- await page.goto('http://127.0.0.1:18135/?debug');await page.waitForFunction(()=>window.__rh?.ready);assert.equal(await page.evaluate(()=>window.__rh.game.audio.ctx?.state),'suspended');await enterClub(page,'Arjan');await page.waitForFunction(()=>window.__rh.game.audio.ctx?.state==='running');report.audioState='running after user gesture';
+ const url=new URL(base);url.searchParams.set('debug','');await page.goto(url.href);await page.waitForFunction(()=>window.__rh?.ready);assert.equal(await page.evaluate(()=>window.__rh.game.audio.ctx?.state),'suspended');await enterClub(page,'Arjan');await page.waitForFunction(()=>window.__rh.game.audio.ctx?.state==='running');report.audioState='running after user gesture';
  await page.evaluate(()=>{const g=window.__rh.game;for(const a of [...g.activities.active])g.cancelActivity(a);g.startChampionship(g.actor('leo'));for(let i=0;i<6000&&g.championship.phase!=='serving';i++)g.updateFixed(1/60);if(g.championship.phase!=='serving')throw Error('Match cannot start');g.canvas.focus();});
  await page.locator('#game').press('Space');await page.waitForFunction(()=>window.__rh.game.championship.phase==='pointResult',null,{timeout:30000});
  await page.locator('.championshipQuickReview').click();await page.locator('[data-mode=ball]').click();

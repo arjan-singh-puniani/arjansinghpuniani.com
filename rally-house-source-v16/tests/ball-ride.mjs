@@ -22,7 +22,8 @@ assert.deepEqual(ballMapPoint(new Vec3(COURT.centerX-COURT.doublesHalfWidth,0,-C
 assert.deepEqual(ballMapPoint(new Vec3(COURT.centerX+COURT.doublesHalfWidth,0,COURT.halfLength)),{x:300,y:150});
 assert.equal((ballMapPath({frames:[frames[0],frames[1],{time:.1,ball:null},frames[15],frames[60]]}).match(/M/g)||[]).length,3,'Missing samples and time gaps break the path');
 globalThis.devicePixelRatio=2;
-const renderer=Object.create(Renderer.prototype);renderer.canvas={clientWidth:1728,clientHeight:1000};assert(renderer.startupScale()<=.76);
+const renderer=Object.create(Renderer.prototype);renderer.canvas={clientWidth:1728,clientHeight:1000};assert.equal(renderer.startupScale(),.64,'Large Retina canvases must not need two immediate buffer reallocations');
+renderer.canvas={clientWidth:1280,clientHeight:800};assert.equal(renderer.startupScale(),.76,'Ordinary Retina views retain their existing detail');
 renderer.canvas={clientWidth:402,clientHeight:874};assert.equal(renderer.startupScale(),.76);
 globalThis.devicePixelRatio=1;renderer.canvas={clientWidth:1200,clientHeight:800};assert.equal(renderer.startupScale(),1);
 console.log('Ball ride PASS: deterministic seeking, steady pitch, missing samples, real court projection, unchanged recording, bounded startup pixels.');
