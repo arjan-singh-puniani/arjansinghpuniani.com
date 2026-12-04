@@ -147,12 +147,12 @@ export const sources = {
     limits: "Used for physical design principles only, not as the current circuit licensing rule or a claim about any named barrier in the fictional incident.", where: "Barrier annotation",
   },
   guidelines: {
-    label: "2027 medical guidance", kind: "Future-year FIA guidance", title: "Medical Guidelines for Drivers 2027", date: "Published 4 November 2026 · 2027 edition",
+    label: "2027 medical guidance", kind: "FIA medical guidance", title: "Medical Guidelines for Drivers 2027", date: "Published 4 November 2026 · 2027 edition",
     url: "https://www.fia.com/sites/default/files/medical_guidelines_for_drivers_2027.pdf",
-    locator: "Neurological conditions · head injury section",
-    claim: "Publication date and applicable season must remain distinct.",
-    supports: "Provides ASN doctors with driver medical-examination guidance for the 2027 edition.",
-    limits: "Reviewed for currency, not used as a 2026 F1 incident protocol. Its suggested time periods are not turned into a return-to-race countdown here.", where: "Methods and source currency note",
+    locator: "PDF pp. 4–6 (scope); p. 9 (cardiology); pp. 17–18 (head injury); p. 22 (vision)",
+    claim: "Selected medical references can be linked to an original evidence-review workflow.",
+    supports: "Nonbinding medical guidance, including review context and selected published reference points. Official publication: 4 November 2026.",
+    limits: "The original checklist is not an FIA form, complete examination, clearance calculation or 2026 incident protocol. Confirm applicable regulations and individual medical judgment.", where: "FIA medical evidence review; methods and source currency note",
   },
 } as const;
 

@@ -19,6 +19,7 @@ let renderer, scene, camera, orbit, bike, selected, drag, mode = "orbit", separa
 let dirty = true, visible = true, previousFrame = 0, ready = false;
 let activeContact = null, contactMarker, contactArrow, referenceBike, capture = null, revision = 0;
 let comparing = false, contactTransition = null;
+let reviewSentRevision = null;
 let dynamics, gripLine, standSpecification;
 let rigidRoots = new Map();
 const raycaster = new THREE.Raycaster();
@@ -555,6 +556,11 @@ function updateHandoff() {
   if (stale) $("handoff-status").textContent = "Scene changed after this capture. Capture again before copying or printing the handoff.";
   $("copy-handoff").disabled = !hasCapture || stale;
   $("print-handoff").disabled = !hasCapture || stale;
+  $("review-medical").disabled = !hasCapture || stale;
+  if (embedded && reviewSentRevision !== null && revision !== reviewSentRevision) {
+    parent.postMessage({type:"motorcycle-medical-review-stale"},location.origin);
+    reviewSentRevision = null;
+  }
   const report = $("rider-report").checked;
   $("live-rider").textContent = report ? "Fictional rider reports headache and dizziness. No examination result supplied." : "No report supplied. Damage does not fill this field.";
   $("rider-observation").textContent = report ? "Fictional rider reports headache and dizziness at first contact. No examination result supplied." : "Not supplied. Symptoms, head contact and loss of consciousness remain unknown.";
@@ -760,6 +766,13 @@ function bindControls() {
   $("capture-scene").addEventListener("click",captureScene);
   $("capture-quick").addEventListener("click",captureScene);
   $("rider-report").addEventListener("change",updateHandoff);
+  $("review-medical").textContent = embedded ? "Use scene in medical review" : "Open FIA review · scene stays here";
+  $("review-medical").addEventListener("click",() => {
+    if (!capture || capture.revision !== revision) return;
+    if (!embedded) { location.assign("/work/motorsport-neurotrauma-toolkit#fia-review"); return; }
+    reviewSentRevision = capture.revision;
+    parent.postMessage({type:"motorcycle-medical-review",capturedAt:capture.capturedAt,observations:capture.observations},location.origin);
+  });
   $("return-to-scene").addEventListener("click",() => { renderer.domElement.focus({ preventScroll: true }); revealScene(); });
   $("print-handoff").addEventListener("click",() => window.print());
   $("copy-handoff").addEventListener("click",async () => {

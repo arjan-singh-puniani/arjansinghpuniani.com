@@ -18,7 +18,7 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     const response = await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
     assert.equal(response.status(), 200);
-    assert.match(await page.title(), /From Impact to Informed Care/);
+    assert.match(await page.title(), /Motorsport Medicine/);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://arjansinghpuniani.com${route}`);
     const study = page.locator('iframe[title="Interactive motorcycle deformation and fictional medical handoff"]');
     assert.ok(await study.isVisible());
