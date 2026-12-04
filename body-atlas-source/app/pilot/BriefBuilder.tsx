@@ -6,6 +6,9 @@ import CompanyMark from "@/components/CompanyMark";
 import { pilotDraftKey, readPilotDraft, type PilotDraft } from "@/lib/pilot-draft";
 import CachedFdaRecord, { archiveKey, type ArchiveVerification } from "./CachedFdaRecord";
 import SupplementHistory, { loadSupplementArchive, type SelectedSupplement } from "./SupplementHistory";
+import { isTremorPair, tremorEvidenceMarkdown, tremorQuestion } from "@/lib/tremor-lab";
+import { TremorComparison } from "@/components/TremorEvidence";
+import "../learn/tremor/tremor.css";
 
 export type BriefCase = {
   application: string;
@@ -56,6 +59,8 @@ export default function BriefBuilder({ cases, snapshot }: { cases: BriefCase[]; 
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [question, setQuestion] = useState("");
+  const [fromLearning, setFromLearning] = useState(false);
+  useEffect(() => { setFromLearning(new URLSearchParams(window.location.search).get("from") === "tremor"); }, []);
   const [selectedSupplements, setSelectedSupplements] = useState<Record<string, SelectedSupplement | undefined>>({});
   const [verifications, setVerifications] = useState<Record<string, ArchiveVerification>>({});
   const [notes, setNotes] = useState<Record<string, { finding: string; gap: string }>>({});
@@ -272,6 +277,7 @@ export default function BriefBuilder({ cases, snapshot }: { cases: BriefCase[]; 
         `Evidence limits: ${markdownText(item.limits)}`,
       ];
     }),
+    ...(isTremorPair(pair.map(item => item.application)) ? ["", tremorEvidenceMarkdown()] : []),
     "",
   ].join("\n");
 
@@ -293,6 +299,10 @@ export default function BriefBuilder({ cases, snapshot }: { cases: BriefCase[]; 
         </details>
       </div>
       <fieldset className="pilot-draft-fields" disabled={draftPhase === "loading"} aria-label="Worksheet builder">
+      {fromLearning && <div className="pilot-learning-handoff"><h3>Continue the tremor investigation</h3>
+        <p>Load the two original decisions to compare mechanisms, populations and evidence. Your existing question and pair-specific notes are preserved.</p>
+        <button className="pilot-outline" type="button" onClick={() => { loadExample(); setQuestion(current => current || tremorQuestion); }}>Use the learning comparison</button>
+      </div>}
       {cases.some(item => item.application === "P960009") && cases.some(item => item.application === "P150038") &&
         <button type="button" className="pilot-outline" onClick={loadExample}>Load Activa and ExAblate example</button>}
       <noscript><p>Open the FDA links in the example below or download the cited example.</p></noscript>
@@ -359,7 +369,10 @@ export default function BriefBuilder({ cases, snapshot }: { cases: BriefCase[]; 
           </header>
           <div className="pilot-comparison-heading">
             <h3 ref={comparisonHeading} tabIndex={-1}>Review the two FDA decisions</h3>
+            <div className="pilot-actions">
+            {isTremorPair(pair.map(item => item.application)) && <a href="#tremor-comparison">Compare mechanisms and evidence</a>}
             <a href="#worksheet-notes">Jump to notes and export</a>
+            </div>
           </div>
           <div className="pilot-grid">
             {pair.map(item => (
@@ -429,6 +442,7 @@ export default function BriefBuilder({ cases, snapshot }: { cases: BriefCase[]; 
             ))}
           </div>
           <p>{scope}</p>
+          {isTremorPair(pair.map(item => item.application)) && <TremorComparison />}
           <h3 id="worksheet-notes" tabIndex={-1}>Notes and export</h3>
           <div className="pilot-fields pilot-grid">
             <label>What do the sources support?

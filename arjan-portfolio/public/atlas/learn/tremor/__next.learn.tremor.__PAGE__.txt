@@ -1,0 +1,33 @@
+1:"$Sreact.fragment"
+2:I[7344,[],""]
+3:I[6262,[],""]
+c:"static/chunks/57-4be5fb39a60f73f4.js"
+d:"static/chunks/728-db6ac262a4441b74.js"
+e:"static/chunks/app/learn/tremor/page-65da614361d58b67.js"
+f:I[6779,["57","$c","728","$d","69","$e"],"default"]
+11:I[9469,[],"OutletBoundary"]
+12:"$Sreact.suspense"
+15:"ViewportBoundary"
+16:I[9469,[],"$15"]
+17:"MetadataBoundary"
+18:I[9469,[],"$17"]
+:HL["/atlas/_next/static/css/21fa24f33656e4d8.css","style"]
+:HL["/atlas/_next/static/css/bd693796ce9adec5.css","style"]
+5:X
+8:X
+8:C
+10:["$","section",null,{"className":"lab-section","children":[["$","h2",null,{"children":"Read the original evidence without JavaScript"}],["$","p",null,{"children":"The interactive lab requires JavaScript. You can still inspect the primary sources and download the existing workbench example."}],["$","ul",null,{"children":[["$","li",null,{"children":["$","a",null,{"href":"https://www.accessdata.fda.gov/cdrh_docs/pdf/P960009B.pdf","children":"Activa original FDA summary"}]}],["$","li",null,{"children":["$","a",null,{"href":"https://www.accessdata.fda.gov/cdrh_docs/pdf15/p150038b.pdf","children":"ExAblate original FDA summary"}]}],["$","li",null,{"children":["$","a",null,{"href":"https://pubmed.ncbi.nlm.nih.gov/27557301/","children":"Elias et al. original study"}]}],["$","li",null,{"children":["$","a",null,{"href":"/atlas/pilot#example","children":"Source-linked workbench example"}]}]]}]]}]
+b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"learning-lab","children":[["$","a",null,{"className":"skip-link","href":"#lab-content","children":"Skip to content"}],["$","header",null,{"className":"lab-nav","children":[["$","a",null,{"className":"lab-brand","href":"/atlas/","children":["BODY",["$","span",null,{"children":"//"}],"ATLAS"]}],["$","nav",null,{"aria-label":"Learning navigation","children":[["$","a",null,{"href":"/atlas/","children":"Explore Atlas"}],["$","a",null,{"href":"/atlas/pilot","children":"Evidence workbench"}]]}]]}],["$","main",null,{"id":"lab-content","children":[["$","header",null,{"className":"lab-intro","children":[["$","h1",null,{"children":"Essential tremor: one target, two mechanisms."}],["$","p",null,{"children":"Explore where the thalamus sits, distinguish an implanted stimulator from focused ultrasound, and decide what the original evidence can actually support."}],["$","details",null,{"children":[["$","summary",null,{"children":"What you’ll practice"}],["$","ul",null,{"children":[["$","li",null,{"children":"Separate the intended target from the hardware’s physical placement."}],["$","li",null,{"children":"Interpret original FDA decisions, later supplements and trial comparators."}],["$","li",null,{"children":"Take an unanswered question into a source-linked evidence worksheet."}]]}]]}],["$","p",null,{"className":"lab-limit","children":"Formative learning for students, educators and researchers. No patient-specific advice."}]]}],["$","$Lf",null,{}],["$","noscript",null,{"children":"$10"}]]}]]}],[["$","link","0",{"rel":"stylesheet","href":"/atlas/_next/static/css/bd693796ce9adec5.css","precedence":"next"}]],["$","$L11",null,{"children":["$","$12",null,{"name":"Next.MetadataOutlet","children":"$@13"}]}]]}],"p":"$@14","v":null,"s":"$5"}}]]
+9:[["children",{"s":"tremor","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"p":"$@a","v":"$8","s":"$5"},"c":"$Qb"}]]
+6:[["children",{"s":"learn","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"p":"$@7","v":"$8","s":"$5"},"c":"$Q9"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/atlas/_next/static/css/21fa24f33656e4d8.css","precedence":"next"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@4","v":null,"s":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L16",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L18",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$12",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Essential tremor learning lab | BODY//ATLAS"}],["$","meta","1",{"name":"description","content":"Explore thalamic anatomy, compare stimulation and ablation, and appraise dated original FDA and trial evidence."}]]}]}],null]}],null]}],"p":"$@19","v":null,"s":"$5"}},"a":"$@1a","u":"$@1b","b":"3vL0JAY4QCc9aNoI4rtXk"}
+13:null
+5:300
+1b:true
+5:C
+1a:0
+a:"$undefined"
+7:"$undefined"
+4:"$undefined"
+19:"$undefined"
+14:"$undefined"

@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 if (process.argv.includes('--self-test')) {
   const temporary = await mkdtemp(path.join(tmpdir(), 'atlas-export-check-'));
   try {
-    for (const name of ['app/api', 'components', 'lib', 'public/anatomy', 'public/company-marks', 'scripts', 'data']) await mkdir(path.join(temporary, name), { recursive: true });
+    for (const name of ['app/api', 'components', 'lib', 'public/anatomy', 'public/company-marks', 'public/learning', 'scripts', 'data']) await mkdir(path.join(temporary, name), { recursive: true });
     for (const name of ['package.json', 'tsconfig.json', ...['atlas', 'catalogue', 'body-regions', 'dossier-summary', 'source-hosts', 'fda-applications'].map(name => `data/${name}.json`)]) await writeFile(path.join(temporary, name), '{}');
     const before = await exportDigest(temporary);
     assert.equal(before, await exportDigest(temporary));
@@ -20,7 +20,10 @@ if (process.argv.includes('--self-test')) {
     assert.notEqual(before, withMark);
     await writeFile(path.join(temporary, 'components/view.tsx'), 'changed UI');
     assert.notEqual(withMark, await exportDigest(temporary));
-    console.log('Export digest determinism, server-route exclusion, SVG and UI checks passed.');
+    const beforeLearning = await exportDigest(temporary);
+    await writeFile(path.join(temporary, 'public/learning/tremor-sources.json'), '{"version":"changed"}');
+    assert.notEqual(beforeLearning, await exportDigest(temporary));
+    console.log('Export digest determinism, server-route exclusion, SVG, UI and learning-source checks passed.');
   } finally { await rm(temporary, { recursive: true, force: true }); }
 } else {
   const destination = path.join(root, '../arjan-portfolio/public/atlas');
@@ -36,5 +39,7 @@ if (process.argv.includes('--self-test')) {
   for (const file of await readdir(markDirectory)) {
     assert.deepEqual(await readFile(path.join(destination, 'company-marks', file)), await readFile(path.join(markDirectory, file)));
   }
+  assert.deepEqual(await readFile(path.join(destination,'learning/tremor-sources.json')), await readFile(path.join(root,'public/learning/tremor-sources.json')));
+  assert.ok((await readFile(path.join(destination,'learn/tremor/index.html'),'utf8')).includes('one target, two mechanisms'));
   console.log('Checked-in Atlas export and share card match the source.');
 }
