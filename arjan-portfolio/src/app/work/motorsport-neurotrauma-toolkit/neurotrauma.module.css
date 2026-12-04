@@ -505,3 +505,11 @@
   .printSources { font-size: 7pt; margin-top: 14px; break-inside: avoid; }
   .printSources p { margin: 6px 0; }
 }
+
+.studyPurpose { font-size:12px !important; color:#48656c; margin:12px 0 0 !important; }
+.studyLinks { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+.studyLinks a { min-height:36px; display:inline-flex; align-items:center; font-size:13px; color:#176754; text-decoration:underline; text-underline-offset:4px; }
+@media print {
+ :global(body[data-print-fia="true"]) .page > .motorcycleSection { display:block !important; background:#fff; padding:0; }
+ :global(body[data-print-fia="true"]) .motorcycleStudy, :global(body[data-print-fia="true"]) .handoffSection { display:none !important; }
+}

@@ -1,0 +1,73 @@
+{
+  "base": "http://127.0.0.1:3236",
+  "checkedAt": "2026-12-04T02:48:32.560Z",
+  "results": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "allFocuses": true,
+      "keyboard": true,
+      "touchViewport": false,
+      "graphicsBlocked": true,
+      "noFitnessInference": true,
+      "axeViolations": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "allFocuses": true,
+      "keyboard": true,
+      "touchViewport": false,
+      "graphicsBlocked": true,
+      "noFitnessInference": true,
+      "axeViolations": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "allFocuses": true,
+      "keyboard": true,
+      "touchViewport": true,
+      "graphicsBlocked": true,
+      "noFitnessInference": true,
+      "axeViolations": 0
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "allFocuses": true,
+      "keyboard": true,
+      "touchViewport": true,
+      "graphicsBlocked": true,
+      "noFitnessInference": true,
+      "axeViolations": 0
+    },
+    {
+      "width": 1440,
+      "realWebGLBridge": true,
+      "focusTransfer": true,
+      "clinicalStatesIndependent": true,
+      "staleReceipt": true,
+      "wrongWindowAndMalformedMessagesRejected": true
+    },
+    {
+      "width": 390,
+      "realWebGLBridge": true,
+      "focusTransfer": true,
+      "clinicalStatesIndependent": true,
+      "staleReceipt": true,
+      "wrongWindowAndMalformedMessagesRejected": true
+    },
+    {
+      "javascriptDisabled": true,
+      "sourceReferenceAvailable": true
+    },
+    {
+      "browser": "WebKit",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "reducedMotion": true
+    }
+  ]
+}

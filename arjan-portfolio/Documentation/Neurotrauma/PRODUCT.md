@@ -17,3 +17,7 @@ A licensed Honda motorcycle reconstruction is the main interaction. Component-sp
 ## Open research question
 
 Whether readers using this format distinguish reported, observed and unknown information more accurately than readers using an unstructured summary. No participant study or external evaluation of this interface has occurred.
+
+## FIA evidence review — 3 December 2026
+
+The new native review workspace connects selected topics in the FIA Medical Guidelines for Drivers 2027 to fictional evidence statuses. It covers head injury, cardiovascular and vision references, with a source-linked index for other topics. Same-origin scene transfer preserves a capture receipt only; clinical status remains independent. Copy and print include sources, unknowns and a decision boundary. Medical-school preparation is explicit in the personal narrative, without claiming clinical authority or admissions benefit. The 2027 guide is nonbinding; the checked public regulatory listing still showed Appendix L 2026, so applicable licensing edition remains an open item. See EVIDENCE-2026-12-03.md.

@@ -1,0 +1,75 @@
+{
+  "base": "http://127.0.0.1:3236",
+  "checkedAt": "2026-12-04T02:45:25.371Z",
+  "results": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "hardwareWebGL": true,
+      "heldRegionFixed": true,
+      "connectedWheelFollowsBend": true,
+      "rigidEnginePreserved": true,
+      "capturedImageAndSource": true,
+      "riderReportIndependent": true,
+      "staleCaptureBlocked": true,
+      "sameCameraComparison": true,
+      "threeIndependentContactStudies": true,
+      "copy": true,
+      "axeViolations": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "hardwareWebGL": true,
+      "heldRegionFixed": true,
+      "connectedWheelFollowsBend": true,
+      "rigidEnginePreserved": true,
+      "capturedImageAndSource": true,
+      "riderReportIndependent": true,
+      "staleCaptureBlocked": true,
+      "sameCameraComparison": true,
+      "threeIndependentContactStudies": true,
+      "copy": true,
+      "axeViolations": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "hardwareWebGL": true,
+      "heldRegionFixed": true,
+      "connectedWheelFollowsBend": true,
+      "rigidEnginePreserved": true,
+      "capturedImageAndSource": true,
+      "riderReportIndependent": true,
+      "staleCaptureBlocked": true,
+      "sameCameraComparison": true,
+      "threeIndependentContactStudies": true,
+      "copy": true,
+      "axeViolations": 0
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "hardwareWebGL": true,
+      "heldRegionFixed": true,
+      "connectedWheelFollowsBend": true,
+      "rigidEnginePreserved": true,
+      "capturedImageAndSource": true,
+      "riderReportIndependent": true,
+      "staleCaptureBlocked": true,
+      "sameCameraComparison": true,
+      "threeIndependentContactStudies": true,
+      "copy": true,
+      "axeViolations": 0
+    },
+    {
+      "browser": "WebKit",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "reducedMotion": true,
+      "rendered": true,
+      "usableFallback": false
+    }
+  ]
+}
