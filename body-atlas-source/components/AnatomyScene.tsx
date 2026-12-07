@@ -151,11 +151,27 @@ class SceneBoundary extends Component<
     return { failed: true };
   }
   componentDidCatch() {
+    // A failed loader promise must not make an explicit retry fail from cache.
+    useGLTF.clear(atlasPath("/anatomy/brain.glb"));
     this.props.onError();
   }
   render() {
     return this.state.failed ? null : this.props.children;
   }
+}
+function BrainView({ opposite, revision, isolated }: { opposite:boolean; revision:number; isolated:boolean }) {
+  const { camera, controls, invalidate } = useThree();
+  useEffect(() => {
+    camera.position.set(opposite ? -4 : 4, 1.4, opposite ? -5 : 5);
+    if (isolated) camera.position.multiplyScalar(.45);
+    camera.lookAt(0,0,0);
+    if (controls && 'target' in controls && controls.target instanceof Vector3) {
+      controls.target.set(0,0,0);
+      if ('update' in controls && typeof controls.update === 'function') controls.update();
+    }
+    invalidate();
+  }, [opposite, revision, isolated, camera, controls, invalidate]);
+  return null;
 }
 export default function AnatomyScene({
   onProjection,
@@ -165,6 +181,7 @@ export default function AnatomyScene({
   onReady,
   onUnavailable,
   onHover,
+  view,
 }: {
   onProjection?: (projection: LabelProjection) => void;
   region: string;
@@ -173,6 +190,7 @@ export default function AnatomyScene({
   onReady: () => void;
   onUnavailable: () => void;
   onHover?: (label: string) => void;
+  view?: { opposite:boolean; revision:number };
 }) {
   const [failed, setFailed] = useState(false),
     [supported, setSupported] = useState(false);
@@ -238,10 +256,11 @@ export default function AnatomyScene({
         <OrbitControls
           makeDefault
           enablePan={false}
-          minDistance={3}
+          minDistance={view ? 1 : 3}
           maxDistance={10}
           enableDamping={false}
         />
+        {view && <BrainView opposite={view.opposite} revision={view.revision} isolated={dissect} />}
       </Canvas>
     </SceneBoundary>
   );
