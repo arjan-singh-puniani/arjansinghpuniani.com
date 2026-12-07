@@ -9,13 +9,19 @@ export type ProjectStatus =
   | "Exploratory"
   | "Proposal"
   | "Under development"
-  | "Playground experiment";
+  | "Playground experiment"
+  | "APK built";
+export type ProjectMedia = { src: string; alt: string; caption?: string };
 export type Project = {
   slug: string; title: string; shortDescription: string; category: string[]; status: ProjectStatus;
   yearStart?: number; yearEnd?: number | "Present"; role: string; problem: string; approach: string[];
   results: string[]; limitations?: string[]; collaborators?: string[];
   links?: { label: string; href: string }[]; featured: boolean; evidence: Evidence[];
-  media?: { src: string; alt: string; caption?: string }[];
+  media?: ProjectMedia[];
+  technicalHighlights?: string[];
+  validation?: { status: string; summary: string; metrics: { label: string; value: string }[] };
+  architecture?: ProjectMedia;
+  drivetrainVisualization?: ProjectMedia;
 };
 export type Publication = {
   title: string;

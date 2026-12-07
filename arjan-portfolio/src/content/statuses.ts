@@ -11,6 +11,7 @@ export const statusLabels: Record<ProjectStatus, string> = {
   Proposal: "PROPOSAL",
   "Under development": "UNDER DEVELOPMENT",
   "Playground experiment": "PLAYGROUND EXPERIMENT",
+  "APK built": "APK BUILT",
 };
 
 export const statusNotes = {
