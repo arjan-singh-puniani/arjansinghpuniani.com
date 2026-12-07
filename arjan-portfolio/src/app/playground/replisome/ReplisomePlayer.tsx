@@ -67,7 +67,7 @@ export default function ReplisomePlayer() {
       <div>{playing && <><button onClick={close}>Close experience</button><button onClick={fullscreen}>Enter fullscreen ↗</button></>}<a href="/replisome/index.html" target="_blank" rel="noreferrer">Open in a new tab ↗</a></div>
     </div>
     {message && <p role="status">{message}</p>}
-    <p className={styles.controls} id="replisome-controls">Choose Watch, Explore, or Play inside the experience. Space pauses playback; L toggles labels. In Explore, drag to orbit and pinch or scroll to zoom. Closing the experience ends the current session.</p>
+    <p className={styles.controls} id="replisome-controls">Watch starts with a guided tour. Use the Next button to continue at each checkpoint. Explore and Play remain available at any time. Space pauses playback; L toggles labels. In Explore, drag to orbit and pinch or scroll to zoom. Closing the experience ends the current session.</p>
     <noscript><p>Open <a href="/replisome/index.html">REPLISOME in its own page</a>. JavaScript and WebGL2 are required for the interactive view; the descriptions and structural references below remain available.</p></noscript>
   </>;
 }

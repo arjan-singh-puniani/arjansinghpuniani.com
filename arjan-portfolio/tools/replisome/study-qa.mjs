@@ -38,12 +38,16 @@ for (const [name, type] of [
       await expect(
         page.getByText("Preparing molecular structures…"),
       ).toBeHidden({ timeout: 30000 });
-      // Begin while running: the studio must freeze counters and preserve state on close.
-      const launch = page.getByRole("button", {
-        name: "MCAT lens",
-        exact: true,
-      });
-      await launch.click();
+      await expect(page.getByRole("button", { name: "Start the tour", exact: true })).toBeVisible();
+      const openingAudit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      expect(openingAudit.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([]);
+      await page.getByRole("button", { name: "Take control", exact: true }).click();
+      const openStudio = async () => {
+        if (viewport.width <= 700) await page.getByRole("button", { name: "Settings", exact: true }).click();
+        await page.getByRole("button", { name: "MCAT lens", exact: true }).click();
+      };
+      // Begin while running: the studio must freeze playback and preserve state on close.
+      await openStudio();
       const studio = page.getByRole("dialog", {
         name: "See it. Predict it. Explain it.",
       });
@@ -52,13 +56,13 @@ for (const [name, type] of [
         "data-render-state",
         "suspended",
       );
-      const counter = await page.locator(".hud").innerText();
+      const counter = await page.getByLabel("Replay simulation timeline").inputValue();
       await page.waitForTimeout(350);
-      expect(await page.locator(".hud").innerText()).toBe(counter);
+      expect(await page.getByLabel("Replay simulation timeline").inputValue()).toBe(counter);
       await studio.getByRole("region", { name: "Visual lab content" }).focus();
       await page.keyboard.press("Space");
       await page.waitForTimeout(200);
-      expect(await page.locator(".hud").innerText()).toBe(counter);
+      expect(await page.getByLabel("Replay simulation timeline").inputValue()).toBe(counter);
       const audit = await new AxeBuilder({ page })
         .include(".study-dialog")
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -189,7 +193,7 @@ for (const [name, type] of [
       ).toBe(true);
       await page.keyboard.press("Escape");
       await expect(studio).toBeHidden();
-      await expect(launch).toBeFocused();
+      await expect(page.getByRole("button", { name: viewport.width <= 700 ? "Settings" : "MCAT lens", exact: true })).toBeFocused();
       await expect(
         page.getByRole("button", { name: "Pause simulation", exact: true }),
       ).toBeVisible();
@@ -197,7 +201,7 @@ for (const [name, type] of [
       await page
         .getByRole("button", { name: "Pause simulation", exact: true })
         .click();
-      await launch.click();
+      await openStudio();
       await expect(reveal()).toBeDisabled();
       await studio
         .getByRole("button", { name: "Close reasoning studio", exact: true })
@@ -239,6 +243,7 @@ for (const [name, type] of [
       };
     });
     await fallback.goto(`${base}/replisome/index.html`);
+    await fallback.getByRole("button", { name: "Settings", exact: true }).click();
     await fallback
       .getByRole("button", { name: "MCAT lens", exact: true })
       .click();

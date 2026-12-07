@@ -1,0 +1,121 @@
+/* Reserve separate space for the molecule and its current instruction. */
+.experience { --panel-width: 340px; --header-height: 76px; --transport-height: 90px; min-height: 620px; }
+.experience .molecular-canvas { inset: var(--header-height) var(--panel-width) var(--transport-height) 0; }
+.experience .vignette { display: none; }
+.experience .topbar { height: var(--header-height); padding: 14px 24px; gap: 12px; background: #101c2a; }
+.experience .brand { font-size: 14px; letter-spacing: 2px; gap: 10px; }
+.experience .brand-symbol { width: 36px; height: 36px; }
+.experience .brand small { display: none; }
+.experience .mode-tabs { gap: 2px; padding: 3px; }
+.experience .mode-tabs button { padding: 10px 17px; font-size: 11px; letter-spacing: .5px; }
+.experience .study-launch { border: 0; background: transparent; padding: 8px; font-size: 11px; }
+.experience .study-launch svg { display: none; }
+.experience .header-right { gap: 7px; }
+.experience .guide-panel, .experience .motion-panel, .experience .challenge, .experience .inspector, .experience .settings-panel {
+  position: absolute; z-index: 8; inset: var(--header-height) 0 var(--transport-height) auto;
+  width: var(--panel-width); height: auto; max-height: none; border-radius: 0;
+  padding: 26px; background: #101d2c; border: 0; box-shadow: none; overflow-y: auto;
+}
+.experience .guide-panel { display: flex; flex-direction: column; }
+.tour-progress { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; color: #afc4d5; font-size: 12px; }
+.tour-progress ol { display: flex; list-style: none; gap: 5px; padding: 0; margin: 0; flex: 1; }
+.tour-progress li { flex: 1; height: 3px; background: #385164; border-radius: 4px; }
+.tour-progress li[aria-current], .tour-progress li.complete { background: #b5dadd; }
+.guide-panel h1 { font-family: Georgia, serif; font-size: 32px; font-weight: 400; line-height: 1.14; letter-spacing: -.7px; margin: 0 0 20px; text-wrap: balance; }
+.guide-panel p { font-size: 14px; line-height: 1.65; color: #cedae5; margin: 0 0 18px; }
+.tour-body { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #58748a #101d2c; }
+.tour-body:focus-visible { outline: 2px solid var(--cyan); outline-offset: -3px; }
+.guide-panel .tour-look { color: #b5dadd; font-size: 12px; margin: 22px 0; }
+.tour-strands { margin: 24px 0; display: grid; gap: 15px; }
+.tour-strands dt { color: #e0ecf4; font-size: 13px; }
+.tour-strands dd { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #b0c4d5; }
+.tour-result { margin: 24px 0 16px; }
+.tour-result p { font-size: 12px; color: #b0c4d5; }
+.tour-actions { flex-shrink: 0; padding-top: 14px; }
+.tour-actions .primary { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 13px; min-height: 48px; padding: 14px; background: #c6e1e3; color: #122936; border-radius: 9px; }
+.tour-secondary { display: flex; justify-content: space-between; gap: 10px; }
+.tour-secondary button, .tour-skip { display: flex; align-items: center; gap: 5px; font-size: 12px; min-height: 44px; color: #b0c4d5; padding: 10px 0; }
+.tour-skip { align-self: flex-end; }
+.experience .bottom-area { inset: auto 0 0; height: var(--transport-height); padding: 0 24px; background: #0d1926; z-index: 9; }
+.experience .current-reaction { display: none; }
+.experience .transport { padding: 9px 0; border: 0; background: transparent; box-shadow: none; }
+.experience .bottom-area footer { padding: 4px 0; border: 0; justify-content: flex-end; }
+.experience .bottom-area footer > span { display: none; }
+.experience .bottom-area footer button { font-size: 10px; }
+.experience[data-mode=watch] .timeline, .experience[data-mode=watch] .view-controls > button:not(:last-child) { display: none; }
+.experience .timeline { flex: 1; }
+.experience[data-mode=explore] .exploration-tools { top: calc(var(--header-height) + 12px); left: 12px; bottom: auto; transform: none; padding: 4px; background: #102030e0; border-radius: 9px; }
+.experience .exploration-tools > span { display: none; }
+.experience .actor-pin { font-size: 12px; padding: 8px 10px; }
+.experience .motion-panel h2 { font-size: 26px; margin: 18px 0 12px; display: block; }
+.experience .motion-panel .beat-copy { display: block; font-size: 13px; }
+.experience .motion-panel .motion-instruction, .experience .motion-panel .motion-effect { font-size: 12px; }
+.experience .motion-select { font-size: 10px; letter-spacing: .7px; }
+.experience .motion-select select { font-size: 13px; min-height: 44px; }
+.experience .motion-tools button, .experience .motion-actions button { min-height: 44px; font-size: 12px; }
+.experience .motion-extra { margin-top: 20px; }
+.experience .motion-extra summary { display: block; cursor: pointer; font-size: 12px; color: #b5d4e1; padding: 12px 0; }
+.experience .motion-extra summary::after { content: ' +'; }
+.experience .motion-extra[open] summary::after { content: ' −'; }
+.experience .motion-readout { display: flex; margin: 8px 0 12px; }
+.experience .motion-cues button { min-height: 44px; font-size: 10px; }
+.experience .motion-cues > span { display: none; }
+.experience .challenge h2 { font-size: 28px; }
+.experience .challenge p { font-size: 13px; line-height: 1.65; }
+.experience .challenge .game-actions > button { min-height: 44px; font-size: 13px; padding: 12px; }
+.experience .challenge .game-actions > button span { font-size: 10px; }
+.experience .challenge .game-feedback { font-size: 12px; }
+.experience .game-footer > span { display: none; }
+.experience .asset-status { top: calc(var(--header-height) + 12px); left: 20px; right: auto; max-width: calc(100% - var(--panel-width) - 40px); font-size: 11px; }
+.settings-study { display: none; }
+.session-details { margin-top: 22px; font-size: 12px; color: #b0c4d5; }
+.session-details summary { cursor: pointer; min-height: 44px; padding: 12px 0; }
+.experience ::selection { background: #b5dadd; color: #122936; }
+@media (max-width: 900px) and (min-width: 701px) {
+  .experience { --panel-width: 310px; }
+  .experience .brand-symbol { display: none; }
+  .experience .topbar { padding: 12px 16px; }
+}
+@media (max-width: 700px) {
+  .experience { --header-height: 64px; --transport-height: 80px; --panel-height: 330px; min-height: 640px; }
+  .experience[data-mode=watch] { --panel-height: 380px; }
+  .experience .topbar { padding: 10px 12px; align-items: center; }
+  .experience .brand { font-size: 11px; letter-spacing: 1px; }
+  .experience .brand-symbol { display: none; }
+  .experience .header-right .study-launch { display: none; }
+  .experience .header-right { gap: 0; }
+  .experience .mode-tabs { position: static; transform: none; }
+  .experience .mode-tabs button { min-height: 44px; padding: 9px 10px; font-size: 10px; letter-spacing: 0; }
+  .experience .mode-tabs svg { display: none; }
+  .experience .molecular-canvas { right: 0; bottom: calc(var(--panel-height) + var(--transport-height)); }
+  .experience .guide-panel, .experience .motion-panel, .experience .challenge, .experience .settings-panel, .experience .inspector {
+    inset: auto 0 var(--transport-height); width: 100%; height: var(--panel-height); padding: 16px 20px; transform: none;
+  }
+  .tour-progress { font-size: 11px; margin-bottom: 14px; }
+  .guide-panel h1 { font-size: 25px; margin-bottom: 10px; }
+  .guide-panel p { font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
+  .tour-strands { display: flex; gap: 16px; margin: 14px 0; }
+  .tour-strands > div { flex: 1; }
+  .tour-strands dt { font-size: 12px; }
+  .tour-strands dd { font-size: 11px; }
+  .guide-panel .tour-look { margin: 14px 0; }
+  .tour-result { margin: 14px 0 0; }
+  .tour-actions { padding-top: 10px; }
+  .tour-actions .primary { min-height: 44px; font-size: 12px; }
+  .tour-skip { position: absolute; bottom: 16px; right: 20px; }
+  .tour-secondary { padding-right: 100px; }
+  .tour-secondary:has(button:nth-child(3)) { padding-right: 0; }
+  .experience .bottom-area { padding: 0 12px; }
+  .experience .transport { padding: 4px 0; gap: 8px; }
+  .experience .timeline { display: none; }
+  .experience .view-controls { margin-left: auto; }
+  .experience .speed-button { min-height: 44px; padding: 0 10px; }
+  .experience .motion-panel h2 { margin: 10px 0; font-size: 24px; }
+  .experience .motion-panel .motion-model { display: none; }
+  .experience .challenge h2 { font-size: 24px; }
+  .experience .challenge .panel-eyebrow { font-size: 9px; }
+  .experience .level-name, .experience .game-footer button { font-size: 12px; }
+  .experience .asset-status { top: 74px; max-width: calc(100% - 40px); }
+  .experience .settings-panel label, .experience .settings-panel select { font-size: 13px; }
+  .settings-study { display: block; }
+}

@@ -18,7 +18,6 @@ import {
   EyeOff,
   Check,
   BookOpen,
-  ChevronDown,
   Crosshair,
   ArrowLeft,
   ArrowRight,
@@ -39,6 +38,8 @@ import {
 import { molecules } from "./data/molecules";
 import StudyStudio from "./study/StudyStudio";
 import MotionPanel, { beats } from "./motion/MotionPanel";
+import GuidePanel from "./guide/GuidePanel";
+import { chapters, prepareChapter, advanceChapter } from "./guide/chapters";
 
 const read = (key: string, fallback: string) => {
   try {
@@ -80,6 +81,9 @@ export default function App() {
   const engine = useRef(new ReplicationEngine()).current;
   const [, render] = useState(0);
   const [mode, setMode] = useState<Mode>("watch");
+  const [chapter, setChapter] = useState(0);
+  const chapterRef = useRef(0);
+  chapterRef.current = chapter;
   const [selected, setSelected] = useState("cmg");
   const [inspector, setInspector] = useState(false);
   const [tool, setTool] = useState<"orbit" | "grab">("orbit");
@@ -116,13 +120,14 @@ export default function App() {
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
   useEffect(() => {
-    if (!study) return;
+    if (!study && !settings && !sources && !(mode === "watch" && inspector)) return;
     const wasPaused = engine.paused;
+    const pausedMode = engine.mode;
     engine.paused = true;
     return () => {
-      engine.paused = wasPaused;
+      if (engine.mode === pausedMode) engine.paused = wasPaused;
     };
-  }, [study, engine]);
+  }, [study, settings, sources, mode, inspector, engine]);
   useEffect(() => {
     if (!sources) return;
     const previous = document.activeElement as HTMLElement | null;
@@ -153,15 +158,19 @@ export default function App() {
   }, [sources]);
   const molecule = molecules.find((m) => m.id === selected)!;
   const f = engine.active;
+  const guide = mode === "watch";
+  const focus = guide ? (inspector ? selected : chapters[chapter].actor) : mode === "play" ? beats[f.stage].actor : selected;
   const stage = STAGES.indexOf(f.stage);
   useEffect(() => {
+    prepareChapter(engine, 0);
     let frame = 0,
       last = performance.now(),
       lastUI = 0;
     const run = (now: number) => {
       const dt = Math.min((now - last) / 1000, Math.max(0, 600 - engine.time));
       last = now;
-      engine.advance(dt * speedRef.current);
+      if (engine.mode === "watch") advanceChapter(engine, chapterRef.current, dt * speedRef.current);
+      else engine.advance(dt * speedRef.current);
       if (engine.time >= 600) engine.paused = true;
       if (!studyRef.current && now - lastUI > 80) {
         render((n) => n + 1);
@@ -199,12 +208,11 @@ export default function App() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (study) return;
-      if ((e.target as HTMLElement).closest("button,input,select,textarea"))
+      if ((e.target as HTMLElement).closest('button,input,select,textarea,[role="region"]'))
         return;
       if (e.code === "Space") {
         e.preventDefault();
-        engine.paused = !engine.paused;
-        render((n) => n + 1);
+        togglePlayback();
       }
       if (e.key === "Escape") {
         setSettings(false);
@@ -218,10 +226,14 @@ export default function App() {
   const switchMode = (m: Mode) => {
     if (m === mode) return;
     if (m === "explore" || m === "play") setRep("surface");
-    if (m === "play") engine.reset("play");
+    if (m === "watch") {
+      prepareChapter(engine, 0);
+      setChapter(0);
+    } else if (m === "play") engine.reset("play");
     else {
       if (mode === "play") engine.reset(m);
       engine.mode = m;
+      engine.paused = false;
     }
     setMode(m);
     setCamera(m === "explore" ? "free" : "cinematic");
@@ -247,8 +259,23 @@ export default function App() {
     }
     setMuted((v) => !v);
   };
+  const loadChapter = (index: number, play = false) => {
+    prepareChapter(engine, index, play);
+    setChapter(index);
+    setInspector(false);
+    setRep("surface");
+    render(n => n + 1);
+  };
+  const togglePlayback = () => {
+    const index = chapterRef.current;
+    if (engine.mode === "watch" && index === 0) loadChapter(1, true);
+    else if (engine.mode === "watch" && engine.time + 1e-8 >= chapters[index].end) loadChapter(index, true);
+    else engine.paused = !engine.paused;
+    render(n => n + 1);
+  };
   const reset = () => {
-    engine.reset(mode);
+    if (guide) loadChapter(0);
+    else engine.reset(mode);
     setResetKey((n) => n + 1);
     setNotice("Simulation restarted.");
     render((n) => n + 1);
@@ -319,13 +346,15 @@ export default function App() {
       <MolecularScene
         engine={engine}
         representation={rep}
-        cameraMode={follow ? "follow" : camera}
+        cameraMode={guide && !inspector ? (chapter === 0 ? "cinematic" : "follow") : mode === "play" ? "follow" : follow ? "follow" : camera}
         quality={quality}
         reduceMotion={reduced}
-        onSelect={choose}
+        onSelect={guide ? () => {} : choose}
         onReady={setStatus}
         resetKey={resetKey}
-        selected={follow && mode === "watch" ? beats[f.stage].actor : selected}
+        selected={focus}
+        guided={guide && !inspector}
+        overview={guide && chapter === 0 && !inspector}
         manipulationTool={mode === "explore" ? tool : "orbit"}
         onHeld={(id, held) => {
           engine.setHeld(id, held);
@@ -388,76 +417,6 @@ export default function App() {
           </IconButton>
         </div>
       </header>
-      <section className="intro">
-        <div className="eyebrow">
-          <span>01</span> INSIDE THE REPLICATION FORK
-        </div>
-        <h1>
-          Life.
-          <br />
-          <em>Copied.</em>
-        </h1>
-        <p>
-          One fork. Two strands.
-          <br />
-          Billions of instructions.
-        </p>
-        <button className="text-button" onClick={() => setSources(true)}>
-          Discover the science <ArrowUpRight size={15} />
-        </button>
-      </section>
-      <div className="scene-top-note">
-        <span className="thin-line" /> A LIVING MOLECULAR MACHINE
-      </div>
-      <section className="hud" aria-label="Live simulation counters">
-        <div className="hud-card">
-          <div className="hud-label cyan">
-            DNA REPLICATED <Dna size={13} />
-          </div>
-          <strong>
-            {String(engine.replicated).padStart(3, "0")}
-            <small>bp</small>
-          </strong>
-          <span className="hud-caption">Mature copied positions</span>
-        </div>
-        <div className="hud-card">
-          <div className="hud-label gold">
-            MODELED ATP USED <span>ϟ</span>
-          </div>
-          <strong>
-            {String(engine.atp).padStart(3, "0")}
-            <small>ATP</small>
-          </strong>
-          <span className="hud-caption">Illustrative reaction model</span>
-        </div>
-        <div className="hud-card fragment-card">
-          <div
-            className="progress-ring"
-            style={
-              {
-                "--progress": `${engine.percent * 3.6}deg`,
-              } as React.CSSProperties
-            }
-          >
-            <span>
-              {engine.percent}
-              <small>%</small>
-            </span>
-          </div>
-          <div>
-            <div className="hud-label cyan">
-              OKAZAKI
-              <br />
-              FRAGMENT {String(f.id).padStart(2, "0")}
-            </div>
-            <div className="stage-dots">
-              {[0, 2, 4, 5, 7, 10].map((s) => (
-                <i key={s} className={stage >= s ? "filled" : ""} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
       {mode === "watch" && inspector && !sources && !settings && (
         <aside className="inspector glass">
           <div className="panel-eyebrow">
@@ -517,14 +476,14 @@ export default function App() {
           </div>
         </aside>
       )}
-      {mode !== "play" &&
+      {guide && !sources && !settings && !inspector && <GuidePanel engine={engine} index={chapter} onChapter={loadChapter} onToggle={togglePlayback} onExplore={() => switchMode("explore")} onPlay={() => switchMode("play")} />}
+      {mode === "explore" &&
         !sources &&
-        !settings &&
-        !(mode === "watch" && inspector) && (
+        !settings && (
           <MotionPanel
             engine={engine}
             selected={selected}
-            interactive={mode === "explore"}
+            interactive={true}
             tool={tool}
             follow={follow}
             onTool={(t) => {
@@ -540,6 +499,7 @@ export default function App() {
             }}
             onChoose={(id) => {
               setSelected(id);
+              setFollow(true);
               setInspector(false);
             }}
             onReplay={(id) => {
@@ -741,6 +701,7 @@ export default function App() {
             Camera
             <select
               aria-label="Camera"
+              disabled={guide}
               value={camera}
               onChange={(e) => {
                 setFollow(false);
@@ -754,6 +715,7 @@ export default function App() {
               <option value="detail">Molecular detail</option>
             </select>
           </label>
+          {guide && <p className="subtle">The tour frames each handoff. Switch to Explore to choose a camera view.</p>}
           <label>
             Quality
             <select
@@ -787,6 +749,13 @@ export default function App() {
             />{" "}
             Show molecular labels
           </label>
+          <label>Inspect a molecule
+            <select aria-label="Inspect a molecule" value={selected} onChange={e => { choose(e.target.value); setSettings(false); }}>
+              {molecules.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+          </label>
+          <button className="settings-study secondary" onClick={() => { setSettings(false); setStudy(true); }}>MCAT lens</button>
+          <details className="session-details"><summary>Simulation counters</summary><p>Copied: {engine.replicated} bp · Modeled ATP: {engine.atp} · Fragment: {engine.percent}%</p></details>
           <p className="subtle">
             Quality adapts to slow rendering. Structural view keeps the original
             relationships within each independently solved assembly.
@@ -817,10 +786,7 @@ export default function App() {
           <div className="playback">
             <IconButton
               label={engine.paused ? "Resume simulation" : "Pause simulation"}
-              onClick={() => {
-                engine.paused = !engine.paused;
-                render((n) => n + 1);
-              }}
+              onClick={togglePlayback}
             >
               {engine.paused ? <Play size={17} /> : <Pause size={17} />}
             </IconButton>
@@ -856,7 +822,7 @@ export default function App() {
               max="90"
               step=".1"
               value={Math.min(90, engine.time)}
-              disabled={mode === "play"}
+              disabled={mode !== "explore"}
               onChange={(e) => {
                 engine.seek(Number(e.target.value));
                 render((n) => n + 1);
@@ -939,35 +905,6 @@ export default function App() {
           </div>
         </div>
       )}
-      <div className="molecule-picker">
-        <button
-          className="picker-trigger"
-          onClick={() => setInspector((v) => !v)}
-        >
-          <span style={{ background: molecule.color }} /> {molecule.name}
-          <ChevronDown size={13} />
-        </button>
-        <div className="picker-options" aria-label="Select a molecule">
-          {molecules.map((m) => (
-            <button
-              key={m.id}
-              title={m.name}
-              aria-label={`Inspect ${m.name}`}
-              onClick={() => choose(m.id)}
-              className={selected === m.id ? "selected" : ""}
-            >
-              <i style={{ background: m.color }} />
-              {m.id === "epsilon"
-                ? "Pol ε"
-                : m.id === "alpha"
-                  ? "Pol α"
-                  : m.id === "delta"
-                    ? "Pol δ"
-                    : m.id.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      </div>
       <div className="sr-only" role="status">
         {notice}
       </div>
@@ -975,7 +912,11 @@ export default function App() {
         <StudyStudio
           onClose={() => {
             setStudy(false);
-            requestAnimationFrame(() => studyLaunchRef.current?.focus());
+            requestAnimationFrame(() => {
+              const launch = studyLaunchRef.current;
+              if (launch?.offsetParent) launch.focus();
+              else document.querySelector<HTMLButtonElement>('button[aria-label="Settings"]')?.focus();
+            });
           }}
         />
       )}
