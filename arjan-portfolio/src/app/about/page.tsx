@@ -99,7 +99,6 @@ export default function About() {
           <h2>Background</h2>
           <div>
             {profile.biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            <p>I co-produced and co-directed a <a className="text-link" href={links.myelinatedFilms}>Myelinated Films documentary project</a> exploring Parkinson’s disease and agricultural pesticide exposure in California’s Central Valley.</p>
             <Link className="text-link" href="/cv">View my CV →</Link>
           </div>
         </div>
@@ -169,7 +168,7 @@ export default function About() {
                 height={1800}
                 sizes="(max-width: 560px) calc(100vw - 48px), (max-width: 900px) 48vw, 30vw"
               />
-              <figcaption>Photography</figcaption>
+              <figcaption>Behind the camera for <a className="text-link" href={links.myelinatedFilms}>Myelinated Films</a>, our documentary project on Parkinson’s disease and pesticide exposure in California’s Central Valley.</figcaption>
             </figure>
             <figure className={styles.photoWide}>
               <Image
