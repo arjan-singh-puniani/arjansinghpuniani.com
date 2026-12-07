@@ -99,6 +99,7 @@ export default function About() {
           <h2>Background</h2>
           <div>
             {profile.biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <p>I co-produced and co-directed a <a className="text-link" href={links.myelinatedFilms}>Myelinated Films documentary project</a> exploring Parkinson’s disease and agricultural pesticide exposure in California’s Central Valley.</p>
             <Link className="text-link" href="/cv">View my CV →</Link>
           </div>
         </div>
