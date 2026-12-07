@@ -4,4 +4,5 @@ export const links = {
   architecture: "/work/vector-ekg-reasonos",
   github: "https://github.com/arjan-singh-puniani",
   physicsWorldAuthor: "https://physicsworld.com/author/arjan-singh-puniani/",
+  myelinatedFilms: "https://myelinatedfilms.weebly.com/about.html",
 } as const;
