@@ -467,6 +467,7 @@ export default function AtlasExperience() {
           </button>
           <button onClick={() => setDialog("questions")}>Questions</button>
           <a className="atlas-pilot-link" href={atlasPath("/pilot")}>Pilot</a>
+          <a className="atlas-pilot-link" href={atlasPath("/learn/tremor")}>Learn</a>
           <a className="atlas-pilot-link" href={atlasPath("/contour")}>Hologram</a>
           </>}
         </nav>

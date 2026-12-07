@@ -2,6 +2,7 @@ import { familyMappings, familyById } from './atlas';
 import { interventionSummaries } from './intervention-summaries';
 import { humanRegionLocators, referenceSurfaceAnchors } from './annotations';
 import organs from '../public/anatomy/organ-regions.json';
+import { tremorMechanisms } from './tremor-mechanisms';
 
 export interface DeviceAction {
   kind: 'recording' | 'bci' | 'electrode' | 'coil' | 'ultrasound' | 'valve' | 'pump' | 'joint';
@@ -20,9 +21,9 @@ export const deviceActions: Record<string, DeviceAction> = {
   neuralink:{kind:'bci',region:'UBERON:0000956',steps:['Record brain activity through implanted threads','Transmit signals wirelessly and decode intended actions','Use decoded commands to control an external device'],sourceUrl:'https://www.uclh.nhs.uk/news/uclh-evaluate-safety-and-functionality-neuralinks-brain-computer-interface-bci-technology',locator:'31 July 2025; Q&A: How is the device intended to work?',limit:'Illustrative recording threads, electronics and external computer, not Neuralink CAD or a surgical plan. The R1 robot inserts threads and is not implanted. No therapeutic stimulation, universal thread count or restored limb movement is depicted.'},
   rns: neuro('rns', 'recording', 'UBERON:0000955', ['Sense brain electrical activity', 'Detect configured activity patterns', 'Deliver responsive stimulation'], 'Historical RNS configuration. Foci and lead paths are patient-specific; the diagram does not predict seizure control.'),
   tms: neuro('tms', 'coil', 'UBERON:0000956', ['Coil contacts the external head', 'Brief magnetic pulses are delivered', 'Electrical currents are induced in cortex'], 'No hemisphere, gyrus, field distribution or treatment dose is modeled.'),
-  activa: neuro('activa', 'electrode', 'UBERON:0001897', ['Implanted generator supplies pulses', 'Extension connects to the DBS lead', 'Electrodes stimulate thalamic VIM'], 'Original unilateral tremor indication. Reference thalamus is shown; no VIM-specific coordinate or surgical lead trajectory is assigned.'),
+  activa: tremorMechanisms.activa,
   vns: neuro('vns', 'electrode', 'UBERON:0001759', ['Generator is implanted in the left chest', 'Lead connects to the left vagus nerve', 'Electrical pulses stimulate the nerve'], 'The neck locator is regional. Neither the vagus nerve nor a surgical lead path is reconstructed.'),
-  exablate: neuro('exablate', 'ultrasound', 'UBERON:0001897', ['External transducer emits ultrasound', 'Energy is focused at thalamic VIM', 'Target tissue is thermally ablated'], 'Beam lines are explanatory. No acoustic propagation, temperature, dose or treatment planning is simulated.'),
+  exablate: tremorMechanisms.exablate,
   precision: neuro('precision', 'electrode', 'UBERON:0002240', ['Generator supplies electrical pulses', 'Leads sit in the epidural space', 'Electrical stimulation acts on spinal pathways'], 'Epidural placement does not mean spinal cord penetration. Vertebral level and lead trajectory are not assigned.'),
 };
 const wholeBody: [string, DeviceAction['kind'], string, DeviceAction['steps'], string][] = [

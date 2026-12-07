@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-12-01T01:57:25.731Z",
+  "base": "http://127.0.0.1:3275",
+  "prefix": "/atlas",
+  "sourceDigest": "196d397fa80c516a2ca3910648e00f771be901c3ab3b43b4523e812522296356",
+  "viewports": [
+    "1440x1000",
+    "390x664 emulated phone",
+    "320x740 narrow touch"
+  ],
+  "routeChecks": "Six portfolio/Atlas routes returned 200; main Atlas intervention markers visible in all three viewports.",
+  "exports": [
+    "tremor-worksheet.md",
+    "tremor-worksheet.pdf"
+  ],
+  "limits": "Automated local public-source rehearsal, not buyer or learner behavior. No email sent or payment attempted."
+}

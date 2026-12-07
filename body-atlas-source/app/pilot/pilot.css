@@ -195,3 +195,4 @@
   .pilot-print-notes p{white-space:pre-wrap}
   .pilot .pilot-print-provenance p{font-size:9pt}
 }
+.pilot-comparison-heading .pilot-actions { margin: 0; }

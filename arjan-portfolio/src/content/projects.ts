@@ -31,7 +31,7 @@ export const projects: Project[] = [
     ],
     results: [
       "The cached collection contains 2,497 authentic records, 92 explained entries and 12 source-linked mechanism schematics. Neuralink is represented as an investigational recording/decoding system, with six registered studies and separately attributed manufacturer reports.",
-      "The research workflow provides source-first summaries, comparisons that separate placement, recording, action and provisional context, and an exportable 108-assertion packet for independent review.",
+      "The research workflow provides source-first summaries, comparisons that separate placement, recording, action and provisional context, and an exportable 109-assertion packet for independent review.",
       "Every explained entry has a sourced dossier. The historical FDA inventory includes 6,505 PMA decisions, 105 original label links across 76 entries, and application-based recall checks for 89 marketing applications. Live checks retrieve recent public decisions for the exact selected FDA application."
     ],
     limitations: [

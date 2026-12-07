@@ -6,6 +6,7 @@ import { BciCalibrationCaseStudy } from "@/components/BciCalibrationCaseStudy";
 import { SeizeFreezeCaseStudy } from "@/components/SeizeFreezeCaseStudy";
 import { QuantumActiveInferenceCaseStudy } from "@/components/QuantumActiveInferenceCaseStudy";
 import { RigettiQuantumCaseStudy } from "@/components/RigettiQuantumCaseStudy";
+import { AtlasResearchCaseStudy } from "@/components/AtlasResearchCaseStudy";
 import { projects, getProject } from "@/content/projects";
 import { statusLabels } from "@/content/statuses";
 import { siteUrl } from "@/lib/site";
@@ -127,6 +128,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {project.validation && <section className="validation-panel"><p className="eyebrow">Validation status</p><h2>{project.validation.status}</h2><p>{project.validation.summary}</p><dl className="metric-grid">{project.validation.metrics.map((metric) => <div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}</dl></section>}
       <section><h2>Problem</h2><p>{project.problem}</p></section>
       <section><h2>My contribution</h2><ul>{project.approach.map((item) => <li key={item}>{item}</li>)}</ul></section>
+      {project.slug === "body-atlas" && <AtlasResearchCaseStudy />}
       {project.technicalHighlights && <section><h2>Technical highlights</h2><ul>{project.technicalHighlights.map((item) => <li key={item}>{item}</li>)}</ul></section>}
       {project.architecture && <section><h2>Architecture</h2><figure className="case-visual"><Image src={project.architecture.src} alt={project.architecture.alt} width={1800} height={900} /><figcaption>{project.architecture.caption}</figcaption></figure></section>}
       {project.drivetrainVisualization && <section><h2>Drivetrain visualization</h2><figure className="case-visual"><Image src={project.drivetrainVisualization.src} alt={project.drivetrainVisualization.alt} width={1600} height={900} /><figcaption>{project.drivetrainVisualization.caption}</figcaption></figure></section>}

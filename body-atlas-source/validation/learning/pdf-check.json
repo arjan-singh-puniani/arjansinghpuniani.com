@@ -1,0 +1,13 @@
+{
+  "pages": 4,
+  "wordsPerPage": [
+    317,
+    281,
+    215,
+    121
+  ],
+  "outOfBoundsWords": 0,
+  "originalAndSupplementIdsAndDatesPresent": true,
+  "verifiedOriginalStatuses": 2,
+  "limits": "Visual and text-layout checks; not PDF/UA certification or independent scientific review."
+}
