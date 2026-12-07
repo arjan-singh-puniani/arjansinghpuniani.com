@@ -149,6 +149,8 @@ export default function Research() {
 
     <section className="section"><div className="shell"><div className="section-head"><div><p className="eyebrow">Science journalism</p><h2>Selected science writing</h2></div><p>Research features written by Arjan Singh Puniani for Physics World. These articles report on other researchers’ work.</p></div><p><a className="text-link" href={links.physicsWorldAuthor} target="_blank" rel="noreferrer">Physics World contributor archive <span aria-hidden="true">↗</span></a></p>{scienceWriting.map((article) => <article className="publication" key={article.href}><p className="publication-meta">By Arjan Singh Puniani · {article.venue} · {article.publishedAt}</p><h3>{article.title}</h3><p>{article.summary}</p><a className="text-link" href={article.href} target="_blank" rel="noreferrer">Read at Physics World <span aria-hidden="true">↗</span><span className="sr-only">: {article.title}</span></a></article>)}</div></section>
 
+    <section className="section"><div className="shell"><h2>Medical education</h2><p>Explore incretin pharmacotherapy, clinical evidence, addiction neuroscience and pulmonary toxicology.</p><Link className="text-link" href="/modern-preventive-medicine">Open Modern Preventive Medicine</Link></div></section>
+
     <section className="section"><div className="shell bio-grid"><div><p className="eyebrow">Research projects</p><h2>Research topics</h2></div><div>{researchProjects.map((project, index) => <article className="publication" key={project}><span className="publication-meta">0{index + 1}</span><h3>{project}</h3></article>)}</div></div></section>
 
   </>;

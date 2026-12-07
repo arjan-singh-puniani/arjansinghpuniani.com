@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/work",
     "/atlas",
     "/research",
+    "/modern-preventive-medicine",
     "/notes",
     "/contact",
     "/playground",
