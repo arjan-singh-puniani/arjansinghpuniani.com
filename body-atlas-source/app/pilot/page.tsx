@@ -87,6 +87,7 @@ export default function PilotPage() {
           <a href="#build">Brief builder</a>
           <a href="#example">Example</a>
           <a href="#offer">Pilot</a>
+          <a href={atlasPath("/learn/tremor")}>Learning lab</a>
           <a href={atlasPath("/")}>Explore Atlas</a>
         </nav>
       </header>

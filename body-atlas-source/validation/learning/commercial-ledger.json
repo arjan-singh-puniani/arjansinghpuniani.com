@@ -1,0 +1,11 @@
+{
+  "purpose": "Empty template. Keep identifiable prospect records outside the public repository.",
+  "priceHypothesisUSD": 1500,
+  "verifiedCollectedRevenueUSD": 0,
+  "revenueStatus": "No customer payment has been verified in this work; zero is not an audited account balance.",
+  "stages": ["inquiry", "qualified", "proposal-issued", "payment-settled", "delivered", "repeat-purchase"],
+  "requiredObservationFields": ["observedAt", "stage", "evidenceReference", "publicQuestion", "reviewDeadline", "budgetOwnerRole", "quotedUSD", "settledUSD", "deliveryHours", "directCostUSD", "buyerAssessment", "nextAction"],
+  "evidenceClasses": ["verified-customer-behavior", "published-market-evidence", "founder-assumption", "hypothetical-scenario"],
+  "rules": ["A quote request is not revenue.", "Record settled funds and payment evidence, not merely an invoice.", "Record refunds, delivery cost and repeats separately.", "Do not insert simulation or test activity as customer behavior."],
+  "observations": []
+}
