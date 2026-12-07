@@ -1,0 +1,256 @@
+{
+  "baseCommit": "5d7201dc62f7efac0fb8a274076afa43bc94cdb1",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "dimensions": {
+        "scroll": 1440,
+        "client": 1440,
+        "inner": 1440
+      },
+      "homeMatchesLive": true,
+      "orthoAndOtherProjectsPreserved": true,
+      "noNativeAnatomyMotionPromotion": true,
+      "gameDeferred": true,
+      "actualPlay": true,
+      "errors": []
+    },
+    {
+      "name": "mobile",
+      "width": 393,
+      "dimensions": {
+        "scroll": 393,
+        "client": 393,
+        "inner": 393
+      },
+      "homeMatchesLive": true,
+      "orthoAndOtherProjectsPreserved": true,
+      "noNativeAnatomyMotionPromotion": true,
+      "gameDeferred": true,
+      "actualPlay": true,
+      "errors": []
+    },
+    {
+      "name": "narrow",
+      "width": 320,
+      "dimensions": {
+        "scroll": 320,
+        "client": 320,
+        "inner": 320
+      },
+      "homeMatchesLive": false,
+      "orthoAndOtherProjectsPreserved": true,
+      "noNativeAnatomyMotionPromotion": true,
+      "gameDeferred": true,
+      "actualPlay": false,
+      "errors": []
+    }
+  ],
+  "routes": [
+    {
+      "route": "/robots.txt",
+      "status": 200
+    },
+    {
+      "route": "/cv",
+      "status": 200
+    },
+    {
+      "route": "/manifest.webmanifest",
+      "status": 200
+    },
+    {
+      "route": "/modern-preventive-medicine",
+      "status": 200
+    },
+    {
+      "route": "/icon.svg",
+      "status": 200
+    },
+    {
+      "route": "/",
+      "status": 200
+    },
+    {
+      "route": "/playground/holoanatomy",
+      "status": 200
+    },
+    {
+      "route": "/playground/hospitalsim",
+      "status": 200
+    },
+    {
+      "route": "/playground",
+      "status": 200
+    },
+    {
+      "route": "/sitemap.xml",
+      "status": 200
+    },
+    {
+      "route": "/playground/pit-stop",
+      "status": 200
+    },
+    {
+      "route": "/playground/replisome",
+      "status": 200
+    },
+    {
+      "route": "/playground/vector-tennis",
+      "status": 200
+    },
+    {
+      "route": "/privacy",
+      "status": 200
+    },
+    {
+      "route": "/research",
+      "status": 200
+    },
+    {
+      "route": "/playground/hemodynamic-observatory",
+      "status": 200
+    },
+    {
+      "route": "/work",
+      "status": 200
+    },
+    {
+      "route": "/notes",
+      "status": 200
+    },
+    {
+      "route": "/contact",
+      "status": 200
+    },
+    {
+      "route": "/work/bci-calibration",
+      "status": 200
+    },
+    {
+      "route": "/work/body-atlas",
+      "status": 200
+    },
+    {
+      "route": "/work/clutchlab-vr",
+      "status": 200
+    },
+    {
+      "route": "/work/doctors-without-reservations",
+      "status": 200
+    },
+    {
+      "route": "/work/hospitalsim",
+      "status": 200
+    },
+    {
+      "route": "/work/quantum-active-inference",
+      "status": 200
+    },
+    {
+      "route": "/work/rigetti-quantum-operations",
+      "status": 200
+    },
+    {
+      "route": "/work/seizefreeze",
+      "status": 200
+    },
+    {
+      "route": "/work/ucsf-eureka",
+      "status": 200
+    },
+    {
+      "route": "/work/vector-ekg-reasonos/workspace",
+      "status": 200
+    },
+    {
+      "route": "/work/vector-ekg-reasonos/demo",
+      "status": 200
+    },
+    {
+      "route": "/work/belmont-motorsport-systems",
+      "status": 200
+    },
+    {
+      "route": "/work/motorsport-neurotrauma-toolkit",
+      "status": 200
+    },
+    {
+      "route": "/work/motorsport-neurotrauma-toolkit/opengraph-image",
+      "status": 200
+    },
+    {
+      "route": "/work/vector-ekg-reasonos/signal",
+      "status": 200
+    },
+    {
+      "route": "/playground/rally-house",
+      "status": 200
+    },
+    {
+      "route": "/work/vector-ekg-reasonos",
+      "status": 200
+    },
+    {
+      "route": "/about",
+      "status": 200
+    },
+    {
+      "route": "/hospitalsim/ortho/index.html",
+      "status": 200
+    },
+    {
+      "route": "/hospitalsim/index.html",
+      "status": 200
+    },
+    {
+      "route": "/replisome/index.html",
+      "status": 200
+    },
+    {
+      "route": "/rally-house/index.html",
+      "status": 200
+    },
+    {
+      "route": "/atlas/index.html",
+      "status": 200
+    },
+    {
+      "route": "/seizefreeze-lab/index.html",
+      "status": 200
+    },
+    {
+      "route": "/quantum-computer-lab/index.html",
+      "status": 200
+    },
+    {
+      "route": "/holoanatomy/index.html",
+      "status": 200
+    },
+    {
+      "route": "/holoanatomy/shoulder/index.html",
+      "status": 200
+    },
+    {
+      "route": "/holoanatomy/conference/index.html",
+      "status": 200
+    },
+    {
+      "route": "/pit-stop-lab/index.html",
+      "status": 200
+    },
+    {
+      "route": "/motorcycle-mechanism-lab/index.html",
+      "status": 200
+    },
+    {
+      "route": "/hemodynamic-observatory/index.html",
+      "status": 200
+    }
+  ],
+  "reducedMotion": {
+    "noAutomaticMediaRequest": true,
+    "explicitPlayPause": true
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { RallyHouseFeature } from "@/components/RallyHouseFeature";
 import { siteUrl } from "@/lib/site";
 import OrthoShowcase, { orthoPreview } from "./OrthoShowcase";
 import styles from "./playground.module.css";
@@ -26,22 +27,12 @@ export const metadata: Metadata = {
 
 const cards = [
   {
-    title: "Rally House",
-    description: "A browser tennis game with a clubhouse and a swing analysis view.",
-    href: "/playground/rally-house",
-    button: "Play Rally House",
-    image: "/rally-house/media/guide-club-living.webp",
-    alt: "Rally House clubhouse beside the tennis court",
-    tone: "light",
-  },
-  {
     title: "HoloAnatomy",
     description: "Rotate and inspect 3D models of the head and neck, shoulder, and heart.",
     href: "/playground/holoanatomy",
     button: "Open HoloAnatomy",
     image: "/images/playground/anatomy-learner.webp",
     alt: "Detailed anatomical heart cutaway used as the Anatomy Learner project thumbnail",
-    tone: "dark",
   },
   {
     title: "Vector Tennis",
@@ -50,7 +41,6 @@ const cards = [
     button: "Play Vector Tennis",
     image: "/images/playground/endless-rally.webp",
     alt: "Tennis racket and ball in motion for the Endless Rally game",
-    tone: "dark",
   },
   {
     title: "Pit Stop Lab",
@@ -59,7 +49,6 @@ const cards = [
     button: "Open Pit Stop Lab",
     image: "/images/playground/pit-stop-simulator.webp",
     alt: "Original racing car and circuit with synchronized historical telemetry",
-    tone: "dark",
   },
   {
     title: "Carotid Flow Visualizer",
@@ -68,7 +57,6 @@ const cards = [
     button: "Open Carotid Flow Visualizer",
     image: "/images/playground/cardio-visualizer.webp",
     alt: "Heart with red and blue computational flow streamlines",
-    tone: "dark",
   },
 ] as const;
 
@@ -80,11 +68,13 @@ export default function Playground() {
       </div>
     </header>
 
-    <section className={styles.stack}>
+    <RallyHouseFeature />
+
+    <section className={styles.stack} id="more-experiments" aria-label="More experiments">
       <div className="shell">
         <OrthoShowcase clinicHref="/playground/hospitalsim#clinic" />
         {cards.map((card) => (
-          <article className={`project-tile ${styles.card} ${card.tone === "light" ? styles.light : styles.dark}`} key={card.href}>
+          <article className={`project-tile ${styles.card} ${styles.dark}`} key={card.href}>
             <div className={styles.copy}>
               <h2>{card.title}</h2>
               <p>{card.description}</p>

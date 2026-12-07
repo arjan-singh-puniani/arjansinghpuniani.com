@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-07",
+  "source": "Actual Rally House automated browser recording; original qa/experience-film.mjs and evidence/README.md in rally-house-source-v16",
+  "edit": "Court 16.75\u201326.68 seconds, then club 1.24\u20134.45 seconds; silent H.264 transcode with no generated frames or altered game state",
+  "posterOrigin": "Original game screenshot; public/rally-house/media/art-captures.json",
+  "humanPlaytesting": false,
+  "assets": [
+    {
+      "path": "public/rally-house/media/club-to-court.webm",
+      "sha256": "43d60d2d8be5cf44af8712749ad6c659454c7b6fa8aac03e6adc38fa67124a9b",
+      "bytes": 3366092
+    },
+    {
+      "path": "public/rally-house/media/home-gameplay.mp4",
+      "sha256": "7e186119c3f6d6b8b5611b448941d9849cb8eacf845e7ebc3a6a03697cd2bc1f",
+      "bytes": 1336193
+    },
+    {
+      "path": "public/rally-house/media/home-gameplay.vtt",
+      "sha256": "61cb68a39f9378f3a9e7e88db6614d3a8161fcf29d31277d3aca4be16127843b",
+      "bytes": 267
+    },
+    {
+      "path": "public/rally-house/media/rally.webp",
+      "sha256": "07d4304d5ad0aacfbad912e23f63bddf1129467b0a0c2b04f50de506f9b45f59",
+      "bytes": 67366
+    }
+  ],
+  "encodedDurationSeconds": 13.16
+}

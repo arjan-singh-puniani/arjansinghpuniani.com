@@ -1,0 +1,17 @@
+{
+  "base": "5d7201dc62f7efac0fb8a274076afa43bc94cdb1",
+  "changedExistingFiles": [
+    "arjan-portfolio/src/app/playground/page.tsx",
+    "arjan-portfolio/src/app/playground/playground.module.css",
+    "arjan-portfolio/tests/rally-house-integration.test.ts"
+  ],
+  "homepageSourceUnchanged": true,
+  "allExistingApplicationFilesRetained": true,
+  "homeSourceSHA256": "8eee07bff177eb339f77866d1e39faad40b84063f7e7c94e5bcafc71059fab2d",
+  "finishReview": {
+    "disposition": "ship",
+    "scope": "Playground insertion and current home/work preservation",
+    "materialFixes": [],
+    "physicalDevicePlaytest": false
+  }
+}
