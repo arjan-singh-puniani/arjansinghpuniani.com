@@ -15,3 +15,7 @@ FIRST VIEWPORT: Existing Playground heading, large Rally House title and Play ac
 FORM: Existing-surface extension; seed: none (pinned), “put your rallyhouse experience as the centerpiece of the playground”. Code-led reuse of authentic shipped assets and the reviewed interaction. Homepage and all other current source/assets remain untouched.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance. Ordinary extension exception: preserve the incumbent system and do not introduce a new DESIGN.md. Verify source preservation, current destinations, ORTHO Lab on both pages, no native Anatomy Motion promotion, desktop/phone layouts and actual play.
+
+## Publication and asset refresh
+
+The user explicitly authorized publication on December 7 and rejected the stale character visuals in the earlier film. Replace both film and poster with fresh captures of the current released runtime; keep ordinary gameplay, camera and models intact. New dated media URLs prevent reuse of the previous cached assets. Re-review the new evidence, publish only this Playground update, then check the live homepage and retained work against the prepublication reference. No further permission round is needed for this authorized publication.

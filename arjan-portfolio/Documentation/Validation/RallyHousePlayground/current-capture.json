@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-07",
+  "sourceBaseCommit": "5d7201dc62f7efac0fb8a274076afa43bc94cdb1",
+  "source": "Current released runtime served without source changes",
+  "method": "Automated real UI play; ordinary game camera, actual serve/rallies; diagnostics read only, no pose/score fabrication",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "runtime": {
+    "files": 135,
+    "sha256": "abc9ce20401250c3a6a4ae47182ee574d040877cef18f7f09621a3c59e40e359"
+  },
+  "events": [
+    {
+      "name": "court-start",
+      "seconds": 15.828
+    },
+    {
+      "name": "poster",
+      "seconds": 20.583
+    },
+    {
+      "name": "court-end",
+      "seconds": 33.472
+    }
+  ],
+  "courtStart": 15.828,
+  "courtEnd": 33.472,
+  "clubStart": null,
+  "clubEnd": null,
+  "maxRally": 10,
+  "errors": [],
+  "humanPlaytest": false
+}

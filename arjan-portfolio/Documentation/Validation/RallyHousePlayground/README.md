@@ -4,7 +4,7 @@ December 7, 2026. Base: `5d7201dc62f7efac0fb8a274076afa43bc94cdb1`, the publishe
 
 The published homepage, its CSS, shared layout, project content, ORTHO Lab, application routes and existing game runtime are unchanged. The update inserts the reviewed Rally House gameplay feature at the beginning of Playground and removes its redundant older card. ORTHO Lab and its hospitalSIM link remain immediately below the new feature, followed by every other current card. More experiments advances to that retained collection. The native Anatomy Motion app is not promoted on either page.
 
-The feature uses a 13.16-second silent H.264 edit of actual automated gameplay. Its source cuts, hashes and poster provenance are recorded in `media.json`; this is not human playtesting evidence. The desktop game loads on Play intent, with a return to the film and focus restoration. Compact/touch screens use direct full-page play. The film pauses offscreen and when hidden, honors reduced motion/data saving, and provides explicit play/pause.
+The feature uses a fresh 15-second silent H.264 recording of the current released game, captured through actual UI play on December 7. Its source cuts, hashes and poster provenance are recorded in `media.json`; this is not human playtesting evidence. The desktop game loads on Play intent, with a return to the film and focus restoration. Compact/touch screens use direct full-page play. The film pauses offscreen and when hidden, honors reduced motion/data saving, and provides explicit play/pause.
 
 ## Executed verification
 
@@ -26,3 +26,7 @@ node node_modules/vitest/vitest.mjs run --dir tests tests/home.test.tsx tests/ra
 Physical-device gameplay performance, human enjoyment and the native Anatomy Motion app’s readiness remain outside this verification. Public deployment is not claimed by this local record.
 
 Independent finish review: ship for the Playground insertion and current homepage/work preservation, with no material fixes. Paired homepage captures match composition and dimensions; exact pixel equality is not claimed.
+
+The earlier draft reused an outdated gameplay recording and poster. Both have been replaced by fresh current-runtime captures with new dated URLs. The capture reached ten actual rally contacts through automated input; no score, pose or character model was manufactured. Existing published game files were not changed.
+
+Fresh-media review: ship with no material fixes. The reviewer compared the obsolete toy-style film reference with newly captured current-runtime poster and video frames, confirming the updated characters, racquets and mesh net. Final prepublication checks again pass all 17 targeted tests, the production build, responsive film/play behavior and 50 retained destinations.

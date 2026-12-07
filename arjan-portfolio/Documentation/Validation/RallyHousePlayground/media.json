@@ -1,30 +1,37 @@
 {
   "date": "2026-12-07",
-  "source": "Actual Rally House automated browser recording; original qa/experience-film.mjs and evidence/README.md in rally-house-source-v16",
-  "edit": "Court 16.75\u201326.68 seconds, then club 1.24\u20134.45 seconds; silent H.264 transcode with no generated frames or altered game state",
-  "posterOrigin": "Original game screenshot; public/rally-house/media/art-captures.json",
+  "sourceBaseCommit": "5d7201dc62f7efac0fb8a274076afa43bc94cdb1",
+  "source": "Fresh recording of the current released Rally House runtime, served without runtime modifications",
+  "method": "Automated real UI play; ordinary game camera, actual serve/rallies; diagnostics read only, no pose/score fabrication",
+  "automated": true,
   "humanPlaytesting": false,
+  "camera": "Ordinary game camera",
+  "runtimeFingerprint": {
+    "files": 135,
+    "sha256": "abc9ce20401250c3a6a4ae47182ee574d040877cef18f7f09621a3c59e40e359"
+  },
+  "runtimeUnchangedDuringCapture": true,
+  "actualMaximumRallyContacts": 10,
+  "sourceInterval": {
+    "startSeconds": 16,
+    "durationSeconds": 15
+  },
   "assets": [
     {
-      "path": "public/rally-house/media/club-to-court.webm",
-      "sha256": "43d60d2d8be5cf44af8712749ad6c659454c7b6fa8aac03e6adc38fa67124a9b",
-      "bytes": 3366092
+      "path": "public/rally-house/media/playground-gameplay-20261207.mp4",
+      "sha256": "9564734b02d56adf40a7476fbbede9545ec67b289f60c92cd0361f781cc90b9b",
+      "bytes": 3030483
     },
     {
-      "path": "public/rally-house/media/home-gameplay.mp4",
-      "sha256": "7e186119c3f6d6b8b5611b448941d9849cb8eacf845e7ebc3a6a03697cd2bc1f",
-      "bytes": 1336193
+      "path": "public/rally-house/media/playground-poster-20261207.webp",
+      "sha256": "c2147bfd708b7d71abea776cce5a6490f52f10f462e845080b93598b9e48ef6c",
+      "bytes": 86180
     },
     {
-      "path": "public/rally-house/media/home-gameplay.vtt",
-      "sha256": "61cb68a39f9378f3a9e7e88db6614d3a8161fcf29d31277d3aca4be16127843b",
-      "bytes": 267
-    },
-    {
-      "path": "public/rally-house/media/rally.webp",
-      "sha256": "07d4304d5ad0aacfbad912e23f63bddf1129467b0a0c2b04f50de506f9b45f59",
-      "bytes": 67366
+      "path": "public/rally-house/media/playground-gameplay-20261207.vtt",
+      "sha256": "284336d24a2a6847f9e74ab0479ceea17ede6dd07cd6f79e1da8c3ed61aaeebe",
+      "bytes": 213
     }
   ],
-  "encodedDurationSeconds": 13.16
+  "artCredits": "/rally-house/assets/characters/CREDITS.html"
 }

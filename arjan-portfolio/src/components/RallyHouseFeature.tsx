@@ -75,9 +75,9 @@ export function RallyHouseFeature() {
         {playing ? <>
           <iframe ref={frame} src="/rally-house/index.html" title="Play Rally House" allow="fullscreen" allowFullScreen aria-describedby="rally-house-inputs" onLoad={() => { setLoaded(true); frame.current?.focus({ preventScroll: true }); }} />
           {!loaded && <p className={styles.loading} role="status">Opening your club…</p>}
-        </> : <video ref={film} muted loop playsInline preload="none" poster="/rally-house/media/rally.webp" aria-label="Recorded Rally House gameplay: Championship tennis and the miniature clubhouse" onPlay={() => setFilmPlaying(true)} onPause={() => setFilmPlaying(false)} onError={() => setFilmFailed(true)}>
-          <source src="/rally-house/media/home-gameplay.mp4" type="video/mp4" />
-          <track kind="captions" src="/rally-house/media/home-gameplay.vtt" srcLang="en" label="Scene descriptions" />
+        </> : <video ref={film} muted loop playsInline preload="none" poster="/rally-house/media/playground-poster-20261207.webp" aria-label="Recorded Rally House gameplay: Championship tennis and the miniature clubhouse" onPlay={() => setFilmPlaying(true)} onPause={() => setFilmPlaying(false)} onError={() => setFilmFailed(true)}>
+          <source src="/rally-house/media/playground-gameplay-20261207.mp4" type="video/mp4" />
+          <track kind="captions" src="/rally-house/media/playground-gameplay-20261207.vtt" srcLang="en" label="Scene descriptions" />
         </video>}
       </div>
 
@@ -99,7 +99,7 @@ export function RallyHouseFeature() {
       {filmFailed && !playing && <p role="status">The film couldn’t load. You can still enter the club with Play Rally House.</p>}
 
       <div className={styles.bottom}>
-        <p id="rally-house-inputs">{playing ? <><strong>Club:</strong> click to walk. <strong>Court:</strong> arrows or WASD to move, Space to swing.</> : <>A miniature club, Championship tennis and a world to make your own. Built for the browser.</>}</p>
+        <p id="rally-house-inputs">{playing ? <><strong>Club:</strong> click to walk. <strong>Court:</strong> arrows or WASD to move, Space to swing.</> : <>A miniature club, Championship tennis and a world to make your own. Built for the browser. <a href="/rally-house/assets/characters/CREDITS.html">Game art credits</a></>}</p>
         <Link href="#more-experiments">More experiments <Arrow /></Link>
       </div>
     </div>
