@@ -27,7 +27,13 @@ export const metadata: Metadata = {
 
 export default function Work() {
   return <>
-    <header className="page-hero"><div className="shell"><p className="eyebrow">Project index</p><h1>Work</h1><p>Experimental BCI interfaces, educational software, theoretical reviews, and proposed medical devices. The cards list my role, each project’s status, and its output.</p><p><Link className="text-link" href="/notes">For shorter notes on design choices and lessons, read Notes →</Link></p></div></header>
-    <section className="section"><div className="shell"><CuratedProjectFilter/></div></section>
+    <header className="page-hero work-hero">
+      <div className="shell">
+        <h1>Work</h1>
+        <p>Brain–computer interfaces, research software, medical education, and early-stage device concepts.</p>
+        <p><Link className="text-link" href="/notes">Read project notes</Link></p>
+      </div>
+    </header>
+    <section className="section work-index"><div className="shell"><CuratedProjectFilter/></div></section>
   </>;
 }

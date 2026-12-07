@@ -53,22 +53,18 @@ main#main:focus {
 .v2-photo-caption{font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .v2-feature dt{font-size:12px}
 .v2-feature dd{font-size:14px}
-.work-tier{padding:34px 0 54px}
+.work-hero{padding-block:clamp(32px,5.5vw,72px) clamp(28px,4vw,52px)}
+.work-index{padding-top:clamp(28px,4vw,48px)}
+.work-tier{padding:30px 0 48px}
 .work-tier+.work-tier{border-top:1px solid var(--line);padding-top:64px}
-.work-tier-head{display:grid;grid-template-columns:1fr minmax(280px,520px);gap:48px;align-items:end;margin-bottom:28px}
-.work-tier-head h2{font-size:clamp(34px,5vw,60px)}
-.work-tier-head>p{margin:0;color:var(--muted);max-width:520px}
+.work-tier>h2{font-size:clamp(30px,4vw,44px);margin-bottom:20px}
 .work-tier-secondary .project-card{min-height:330px}
 .work-tier-secondary .project-card h3{font-size:22px}
 .case-source-list p{padding:10px 0;margin:0;border-top:1px solid var(--line)}
-.contact-fit h2{font-size:clamp(30px,4vw,48px);max-width:580px}
-.contact-fit-list{list-style:none;padding:0;margin:30px 0;border-top:1px solid var(--line)}
-.contact-fit-list li{padding:12px 0;border-bottom:1px solid var(--line)}
 .contact-direct-links{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.contact-direct-links h2{font-size:clamp(28px,3vw,36px)}
+.contact-direct-links a{max-width:100%;overflow-wrap:anywhere}
 #main:focus{outline:none}
-@media(max-width:900px){
-  .work-tier-head{grid-template-columns:1fr;gap:16px;align-items:start}
-}
 @media(prefers-reduced-motion:reduce){
   .skip-link{transition:none}
   .v2-ticker{width:100%;animation:none;transform:none;overflow:hidden}

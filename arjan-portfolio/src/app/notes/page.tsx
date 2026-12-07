@@ -96,19 +96,18 @@ export default function Notes() {
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-    <header className="page-hero"><div className="shell"><p className="eyebrow">Notes</p><h1>Project notes.</h1><p>Short notes on interface design, recorded reasoning, medical handoff, and spatial anatomy.</p></div></header>
+    <header className="page-hero"><div className="shell"><h1>Project notes</h1><p>Design choices from four projects, from BCI calibration to interactive anatomy.</p></div></header>
     <section className="section"><div className="shell">
-      <div className="section-head"><div><p className="eyebrow">Four notes</p><h2>Four project notes.</h2></div><p>Links below lead to the corresponding project.</p></div>
-      {notes.map((note, index) => (
+      {notes.map((note) => (
         <article className="publication" id={note.id} key={note.id} style={{ scrollMarginTop: "96px" }}>
-          <p className="publication-meta">0{index + 1} · {note.meta}</p>
+          <p className="publication-meta">{note.meta}</p>
           <h2>{note.title}</h2>
           {note.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          <p><strong>Takeaway:</strong> {note.takeaway}</p>
+          <p>{note.takeaway}</p>
           <p><Link className="text-link" href={note.href}>{note.linkLabel} →</Link></p>
         </article>
       ))}
     </div></section>
-    <section className="section"><div className="shell bio-grid"><div><p className="eyebrow">Scope</p><h2>Limits.</h2></div><div><p className="large" style={{ fontSize: "22px" }}>BCI findings are preliminary. ReasonOS and HoloAnatomy have no demonstrated learning benefit, and the motorsport toolkit has not been clinically validated.</p><p><Link className="text-link" href="/work">Browse the projects →</Link></p></div></div></section>
+    <section className="section"><div className="shell bio-grid"><h2>Project limitations</h2><div><p>BCI findings are preliminary. Learning outcomes for ReasonOS and HoloAnatomy remain unverified. The motorsport toolkit still needs clinical validation.</p><p><Link className="text-link" href="/work">Browse the projects</Link></p></div></div></section>
   </>;
 }

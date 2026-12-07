@@ -91,9 +91,8 @@ export default function Research() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(scienceWritingSchema) }} />
     <header className="page-hero">
       <div className="shell">
-        <p className="eyebrow">Research record</p>
-        <h1>Research by Arjan Singh Puniani</h1>
-        <p>My research spans theoretical neuroscience at Wellesley, implanted brain-computer interfaces and neural data analysis at Pitt, and digital clinical trials at UCSF. I co-authored two peer-reviewed theoretical reviews, submitted a first-author BCI calibration manuscript, and wrote about neuroscience for Physics World.</p>
+        <h1>Research</h1>
+        <p>I worked on theoretical neuroscience at Wellesley, implanted brain–computer interfaces and neural data analysis at Pitt, and digital clinical trials at UCSF.</p>
         <div className="cv-actions">
           <Link className="button" href="/cv">View CV</Link>
           <a className="button-secondary" href={links.resume} download data-analytics-event="download_resume">Download résumé (PDF)</a>
@@ -122,7 +121,7 @@ export default function Research() {
       </section>
     ))}
 
-    <section className="section"><div className="shell"><div className="section-head"><div><p className="eyebrow">Publications</p><h2>Peer-reviewed work and manuscripts</h2></div></div>{publications.map((publication) => {
+    <section className="section"><div className="shell"><div className="section-head"><h2>Publications and manuscripts</h2></div>{publications.map((publication) => {
       const citation = `${publication.authors} (${publication.year}). ${publication.title}. ${publication.venue}.`;
       const relatedHref = publication.title.includes("active inference")
         ? "/work/quantum-active-inference"
@@ -142,7 +141,7 @@ export default function Research() {
           {publication.correction && <a className="text-link" href={publication.correction.href} target="_blank" rel="noreferrer">Corrigendum ↗</a>}
         </p>}
         {publication.correction && <p className="publication-meta">{publication.correction.label}.</p>}
-        {relatedHref && <p><Link className="text-link" href={relatedHref}>Related project context →</Link></p>}
+        {relatedHref && <p><Link className="text-link" href={relatedHref}>Read the related case study</Link></p>}
         <CitationButton citation={citation}/>
       </article>;
     })}</div></section>

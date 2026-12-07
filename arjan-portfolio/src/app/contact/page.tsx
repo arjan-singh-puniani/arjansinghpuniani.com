@@ -25,7 +25,22 @@ export const metadata: Metadata = {
 
 export default function Contact() {
   return <>
-    <header className="page-hero"><div className="shell"><p className="eyebrow">Contact</p><h1>Contact.</h1><p>Email is the easiest way to reach me.</p></div></header>
-    <section className="section"><div className="shell contact-grid"><aside className="contact-fit"><p className="eyebrow">Work</p><h2>Research and engineering.</h2><ul className="contact-fit-list"><li>Neural engineering and BCI experiments</li><li>Research software and scientific visualization</li><li>Clinical research</li><li>Early-stage neurotechnology</li></ul><div className="contact-direct-links"><a className="text-link" href={`mailto:${profile.email}`}>Email directly ↗</a><a className="text-link" href={links.resume} download>Download CV ↗</a><a className="text-link" href={links.github} target="_blank" rel="noreferrer">GitHub ↗</a></div></aside><ContactForm/></div></section>
+    <header className="page-hero">
+      <div className="shell">
+        <h1>Contact</h1>
+        <p>Email is the easiest way to reach me.</p>
+      </div>
+    </header>
+    <section className="section">
+      <div className="shell contact-grid">
+        <div className="contact-direct-links">
+          <h2>Email</h2>
+          <a className="text-link" href={links.email}>{profile.email}</a>
+          <a className="text-link" href={links.resume} download>Download résumé (PDF)</a>
+          <a className="text-link" href={links.github} target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+        <ContactForm/>
+      </div>
+    </section>
   </>;
 }

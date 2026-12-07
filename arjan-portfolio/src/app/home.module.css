@@ -53,10 +53,8 @@
 .home h1, .home h2, .home h3 { font-weight: 400; }
 .eyebrow { margin: 0; font: 12px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; }
 .intro { padding: 34px 0 44px; }
-.intro > .eyebrow { color: var(--home-muted); margin-bottom: 23px; }
 .introGrid { display: grid; grid-template-columns: 1fr 280px; gap: 100px; align-items: center; }
-.intro h1 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(64px, 6.2vw, 88px); line-height: .98; letter-spacing: -.065em; }
-.intro h1 span { color: #52796d; }
+.intro h1 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(64px, 6.2vw, 88px); line-height: .98; letter-spacing: -.04em; }
 .introLead { margin: 22px 0 8px; font-size: 23px; line-height: 1.4; letter-spacing: -.02em; }
 .introBody { margin: 0; max-width: 660px; font-size: 17px; line-height: 1.65; color: var(--home-muted); }
 .introLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 28px; margin-top: 25px; }
@@ -69,7 +67,6 @@
 .portrait figcaption a { color: var(--home-ink); }
 .work { padding-bottom: 55px; scroll-margin-top: 96px; }
 .sectionHead { display: flex; justify-content: space-between; align-items: end; gap: 20px; border-top: 1px solid var(--home-line); padding: 26px 0 30px; }
-.sectionHead .eyebrow { color: var(--home-muted); margin-bottom: 8px; }
 .sectionHead h2 { font: 44px/1.1 Georgia, 'Times New Roman', serif; letter-spacing: -.045em; }
 .sectionHead > a { font-size: 15px; padding: 8px 0; }
 .ortho { margin-top: 74px; }
@@ -99,12 +96,10 @@
 .supporting > p:not(.eyebrow) { max-width: 530px; margin: 15px 0 20px; color: var(--home-muted); font-size: 16px; line-height: 1.65; }
 .textLink { display: inline-block; padding: 6px 0; margin-top: auto; font-size: 15px; font-weight: 600; }
 .moreWork { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 36px; margin-top: 52px; padding-top: 24px; border-top: 1px solid var(--home-line); }
-.moreWork p { margin: 0 auto 0 0; font-size: 14px; color: var(--home-muted); }
 .moreWork a { font-size: 15px; }
 .contact { background: #eaf0e9; border-top: 1px solid var(--home-line); padding: 62px 0 68px; }
 .contactGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
-.contact h2 { margin-top: 16px; font: 54px/1.1 Georgia, 'Times New Roman', serif; letter-spacing: -.055em; }
-.contact p:not(.eyebrow) { margin: 18px 0 0; color: var(--home-muted); font-size: 16px; }
+.contact h2 { font: 54px/1.1 Georgia, 'Times New Roman', serif; letter-spacing: -.04em; }
 .contactLinks { display: flex; flex-wrap: wrap; align-content: end; gap: 15px 26px; }
 .contactLinks a { font-size: 15px; min-height: 32px; padding: 4px 0; }
 .contactLinks a:first-child { width: 100%; overflow-wrap: anywhere; font-size: 18px; }
@@ -144,20 +139,19 @@
 }
 
 @media (max-width: 600px) {
-  .intro { position: relative; }
-  .intro > .eyebrow { max-width: 200px; font-size: 11px; margin-bottom: 24px; }
-  .introGrid { display: block; }
-  .intro h1 { font-size: clamp(48px, 11.5vw, 66px); max-width: calc(100% - 98px); line-height: 1.02; }
-  .portrait { position: absolute; top: 74px; right: 0; width: 86px; }
+  .introGrid { grid-template-columns: minmax(0, 1fr) 86px; gap: 0 12px; }
+  .introGrid > div { display: contents; }
+  .intro h1 { font-size: clamp(35px, 11.2vw, 62px); line-height: 1.02; }
+  .portrait { grid-area: 1 / 2; }
   .portrait img { aspect-ratio: 1 / 1.28; }
   .portrait figcaption { justify-content: end; margin-top: 8px; }
   .portrait figcaption span { display: none; }
-  .introLead { margin-top: 30px; font-size: 20px; }
+  .introLead, .introBody, .introLinks { grid-column: 1 / -1; }
+  .introLead { margin-top: 22px; font-size: 20px; }
   .introLinks { gap: 14px 20px; margin-top: 22px; }
   .introLinks > a:not(.primaryLink) { font-size: 14px; }
   .primaryLink { padding-inline: 16px; }
   .sectionHead { padding: 22px 0; }
-  .sectionHead .eyebrow { font-size: 11px; }
   .sectionHead h2 { font-size: 34px; }
   .sectionHead > a { font-size: 14px; }
   .projectHeading { display: block; }
@@ -174,7 +168,6 @@
   .supporting .eyebrow { margin-top: 20px; }
   .supporting h3 { font-size: 31px; }
   .moreWork { display: grid; gap: 8px; margin-top: 36px; }
-  .moreWork p { margin-bottom: 8px; }
   .moreWork a { padding: 5px 0; }
   .work { padding-bottom: 36px; }
   .contact h2 { font-size: 44px; }

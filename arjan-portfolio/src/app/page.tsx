@@ -37,15 +37,15 @@ export default function Home() {
   return (
     <div className={styles.home}>
       <section className={`${styles.wrap} ${styles.intro}`} aria-labelledby="intro-title">
-        <p className={styles.eyebrow}>Neural engineering · California</p>
         <div className={styles.introGrid}>
           <div>
-            <h1 id="intro-title">Arjan Singh<br />Puniani<span>.</span></h1>
+            <h1 id="intro-title">Arjan Singh<br />Puniani</h1>
             <p className={styles.introLead}>I’m a neural engineer pursuing medicine.</p>
-            <p className={styles.introBody}>My background includes implanted brain–computer interface research at Pitt, clinical research at UCSF, and work in emergency departments. I build research software and interactive tools for medical education, and develop neurotechnology concepts.</p>
+            <p className={styles.introBody}>My background includes implanted brain–computer interface research at Pitt, clinical research at UCSF, and emergency department work. I build research software and interactive tools for medical education.</p>
             <nav className={styles.introLinks} aria-label="Introduction">
-              <a className={styles.primaryLink} href="#selected-work" data-analytics-event="hero_project_click">Explore the work</a>
-              <Link href="/research">Research &amp; publications</Link>
+              <a className={styles.primaryLink} href="#selected-work" data-analytics-event="hero_project_click">Selected work</a>
+              <Link href="/research">Research</Link>
+              <Link href="/cv">View CV</Link>
             </nav>
           </div>
           <figure className={styles.portrait}>
@@ -57,7 +57,7 @@ export default function Home() {
 
       <section className={`${styles.wrap} ${styles.work}`} id="selected-work" aria-labelledby="work-heading">
         <header className={styles.sectionHead}>
-          <div><p className={styles.eyebrow}>Projects &amp; research</p><h2 id="work-heading">Selected work</h2></div>
+          <h2 id="work-heading">Selected work</h2>
           <Link href="/work">All projects</Link>
         </header>
 
@@ -72,7 +72,7 @@ export default function Home() {
             <a href="/hospitalsim/ortho/index.html" aria-label="Open ORTHO Lab’s interactive fracture case">
               <Image src="/images/home/ortho-lab-capture.webp" alt="Actual ORTHO Lab interface: a clamp at a displaced femur fracture, with front and side views and alignment controls" width={2440} height={1618} unoptimized />
             </a>
-            <figcaption>Gameplay capture · Fracture reduction in the operative view</figcaption>
+            <figcaption>Aligning a displaced femur fracture in ORTHO Lab</figcaption>
           </figure>
           <div className={styles.projectDetails}>
             <p className={styles.projectSummary}>An interactive 3D case for exploring fracture alignment, fixation, and imaging in two views.</p>
@@ -102,14 +102,14 @@ export default function Home() {
           </article>
         </div>
         <nav className={styles.moreWork} aria-label="More of my work">
-          <p>More to explore</p><Link href="/research">Publications &amp; research</Link><Link href="/playground">Games &amp; experiments</Link><Link href="/cv">Curriculum vitae</Link>
+          <Link href="/research">Publications &amp; research</Link><Link href="/playground">Games &amp; experiments</Link><Link href="/cv">Curriculum vitae</Link>
         </nav>
       </section>
 
       <section className={styles.contact} aria-labelledby="contact-heading">
         <div className={`${styles.wrap} ${styles.contactGrid}`}>
-          <div><p className={styles.eyebrow}>Contact</p><h2 id="contact-heading">Get in touch.</h2><p>For questions about a project, research, or working together.</p></div>
-          <div className={styles.contactLinks}><a href={links.email}>arjan.singh.puniani.main@gmail.com</a><Link href="/contact">Contact form</Link><a href={links.resume} download>Download CV</a></div>
+          <h2 id="contact-heading">Contact</h2>
+          <div className={styles.contactLinks}><a href={links.email}>{profile.email}</a><Link href="/contact">Contact form</Link><a href={links.resume} download>Download résumé (PDF)</a></div>
         </div>
       </section>
     </div>
