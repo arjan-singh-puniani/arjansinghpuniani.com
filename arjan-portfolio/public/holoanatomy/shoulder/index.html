@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      if (new URLSearchParams(location.search).get("demo") === "conference") {
+        location.replace("../conference/index.html" + location.search + location.hash);
+      }
+    </script>
     <meta charset="utf-8" />
     <meta
       name="viewport"
