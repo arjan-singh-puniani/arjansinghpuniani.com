@@ -1,4 +1,3 @@
-// Portfolio Hiring-Clarity Redesign v2
 "use client";
 
 import { useState } from "react";
@@ -47,16 +46,7 @@ export function CuratedProjectFilter() {
       {active === "All" ? (
         <>
           <section className="work-tier" aria-labelledby="flagship-work-heading">
-            <div className="work-tier-head">
-              <div>
-                <p className="eyebrow">Selected projects</p>
-                <h2 id="flagship-work-heading">BCI research, software, and device concepts</h2>
-              </div>
-              <p>
-                Experimental interfaces from RNEL, an anatomical evidence index, independent educational models,
-                an ECG prototype, and an early cortical-cooling concept.
-              </p>
-            </div>
+            <h2 id="flagship-work-heading">Selected projects</h2>
             <div className="project-grid">
               {flagship.map((project) => (
                 <ProjectCard key={project.slug} project={project} />
@@ -68,16 +58,7 @@ export function CuratedProjectFilter() {
             className="work-tier work-tier-secondary"
             aria-labelledby="additional-work-heading"
           >
-            <div className="work-tier-head">
-              <div>
-                <p className="eyebrow">More work</p>
-                <h2 id="additional-work-heading">Publications, clinical research, and planning studies</h2>
-              </div>
-              <p>
-                Clinical research, motorsport systems, public-health concepts, and
-                exploratory documentation projects.
-              </p>
-            </div>
+            <h2 id="additional-work-heading">More projects</h2>
             <div className="project-grid">
               {additional.map((project) => (
                 <ProjectCard key={project.slug} project={project} />

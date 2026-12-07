@@ -33,9 +33,8 @@ export default function CV() {
     <>
       <header className="page-hero">
         <div className="shell">
-          <p className="eyebrow">Curriculum vitae</p>
-          <h1>Arjan Singh Puniani — CV</h1>
-          <p>Education, clinical experience, research, teaching, and service.</p>
+          <h1>Curriculum vitae</h1>
+          <p>Arjan Singh Puniani</p>
           <div className="cv-actions">
             <a className="button" href={links.resume} download data-analytics-event="download_resume">
               Download résumé (PDF)

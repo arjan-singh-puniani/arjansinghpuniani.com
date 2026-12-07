@@ -33,15 +33,6 @@ export const metadata: Metadata = {
   },
 };
 
-const interests = [
-  "Tennis",
-  "Formula 1",
-  "Buffalo Bills",
-  "Cooking",
-  "Virtual reality",
-  "Sketching",
-] as const;
-
 export default function About() {
   const personId = `${siteUrl}/#arjan-singh-puniani`;
   const schema = {
@@ -75,10 +66,10 @@ export default function About() {
       <header className={`page-hero ${styles.intro}`}>
         <div className={`shell ${styles.introGrid}`}>
           <div>
-            <p className="eyebrow">About</p>
             <h1>Arjan Singh Puniani</h1>
             <p>{profile.headline}</p>
             <p>{profile.location}</p>
+            <div className="cv-actions"><Link className="text-link" href="/cv">View CV</Link></div>
           </div>
           <figure className={styles.introPortrait}>
             <Image
@@ -89,7 +80,6 @@ export default function About() {
               priority
               sizes="(max-width: 480px) calc(100vw - 48px), 360px"
             />
-            <figcaption>Arjan Singh Puniani</figcaption>
           </figure>
         </div>
       </header>
@@ -99,7 +89,6 @@ export default function About() {
           <h2>Background</h2>
           <div>
             {profile.biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            <Link className="text-link" href="/cv">View my CV →</Link>
           </div>
         </div>
       </section>
@@ -107,30 +96,23 @@ export default function About() {
       <section className="section">
         <div className="shell">
           <div className="section-head">
-            <div>
-              <p className="eyebrow">Personal projects</p>
-              <h2>Tennis, motorsport, and interactive models.</h2>
-            </div>
-            <p>Some of my independent projects grew out of tennis and motorsport.</p>
+            <h2>Personal projects</h2>
           </div>
           <div className="directions">
             <article className="direction project-tile">
-              <span>01 / Tennis</span>
               <h3>Tennis</h3>
-              <p>I play and teach tennis. I also built a small arcade tennis game.</p>
-              <p><Link href="/playground/vector-tennis">Open Vector Tennis →</Link></p>
+              <p>I built a one-button tennis rally game.</p>
+              <p><Link href="/playground/vector-tennis">Play Vector Tennis</Link></p>
             </article>
             <article className="direction project-tile">
-              <span>02 / Motorsport</span>
               <h3>Motorsport</h3>
-              <p>I follow motorsport closely. That led to work on crash mechanics, neurological assessment, emergency operations, and medical handoff.</p>
-              <p><Link href="/work/motorsport-neurotrauma-toolkit">Open the neurotrauma work →</Link></p>
+              <p>I developed a draft tool for documenting crashes and handing off drivers to medical teams.</p>
+              <p><Link href="/work/motorsport-neurotrauma-toolkit">View the neurotrauma toolkit</Link></p>
             </article>
             <article className="direction project-tile">
-              <span>03 / Interactive models</span>
               <h3>Interactive models</h3>
-              <p>The Playground uses interactive models for anatomy, physiology, mechanical systems, and games.</p>
-              <p><Link href="/playground">Explore the Playground →</Link></p>
+              <p>My prototypes include rotatable anatomy models and a carotid blood flow visualizer.</p>
+              <p><Link href="/playground">Browse the Playground</Link></p>
             </article>
           </div>
         </div>
@@ -139,11 +121,7 @@ export default function About() {
       <section className="section">
         <div className="shell">
           <div className="section-head">
-            <div>
-              <p className="eyebrow">Science writing</p>
-              <h2>Selected writing for Physics World</h2>
-            </div>
-            <p>I wrote reported features for <em>Physics World</em> on neural engineering, brain–computer interfaces, and neuroimaging research.</p>
+            <h2>Writing for Physics World</h2>
           </div>
           <p><a className="text-link" href={links.physicsWorldAuthor} target="_blank" rel="noreferrer">Physics World contributor archive <span aria-hidden="true">↗</span></a></p>
           <p><Link className="text-link" href="/research">See publications and research topics →</Link></p>
@@ -178,27 +156,11 @@ export default function About() {
                 height={1800}
                 sizes="(max-width: 560px) calc(100vw - 48px), (max-width: 900px) 44vw, 25vw"
               />
-              <figcaption>Outside work</figcaption>
             </figure>
           </div>
           <div className={styles.personalCopy}>
-            <p className="eyebrow">Outside work</p>
-            <h2>Mostly tennis, cooking, sports, and making things.</h2>
-            <div className={styles.personalProse}>
-              <p>I play and teach tennis, cook often, follow Formula 1 and the Buffalo Bills, and spend a lot of time with interactive media and VR.</p>
-              <p>I also sketch and keep a camera around.</p>
-            </div>
-            <div className={styles.interests}>
-              <h3>Also into</h3>
-              <ul className={styles.interestList}>
-                {interests.map((interest, index) => (
-                  <li key={interest}>
-                    <span className={styles.interestNumber} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                    <span>{interest}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <h2>Outside work</h2>
+            <p>I play and teach tennis, cook, and sketch. I follow Formula 1 and the Buffalo Bills and spend a lot of time with interactive media and VR.</p>
           </div>
         </div>
       </section>

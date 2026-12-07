@@ -26,7 +26,6 @@ export const metadata: Metadata = {
 
 const cards = [
   {
-    eyebrow: "Rally House",
     title: "Rally House",
     description: "A browser tennis game with a clubhouse and a swing analysis view.",
     href: "/playground/rally-house",
@@ -36,29 +35,26 @@ const cards = [
     tone: "light",
   },
   {
-    eyebrow: "HoloAnatomy",
-    title: "Anatomy Learner",
-    description: "An anatomy prototype with rotatable head and neck, shoulder, and heart models.",
+    title: "HoloAnatomy",
+    description: "Rotate and inspect 3D models of the head and neck, shoulder, and heart.",
     href: "/playground/holoanatomy",
-    button: "Open Anatomy Learner",
+    button: "Open HoloAnatomy",
     image: "/images/playground/anatomy-learner.webp",
     alt: "Detailed anatomical heart cutaway used as the Anatomy Learner project thumbnail",
     tone: "dark",
   },
   {
-    eyebrow: "Vector Tennis",
-    title: "Endless Rally",
-    description: "A simple one-input tennis rally game.",
+    title: "Vector Tennis",
+    description: "Keep a rally going with a single button.",
     href: "/playground/vector-tennis",
-    button: "Play Endless Rally",
+    button: "Play Vector Tennis",
     image: "/images/playground/endless-rally.webp",
     alt: "Tennis racket and ball in motion for the Endless Rally game",
     tone: "dark",
   },
   {
-    eyebrow: "Pit Stop Lab",
     title: "Pit Stop Lab",
-    description: "A cinematic telemetry-driven lap, slow-motion pit crew and traceable race-strategy experiments.",
+    description: "Replay a lap with synchronized telemetry, watch a pit stop in slow motion, and compare race strategies.",
     href: "/playground/pit-stop",
     button: "Open Pit Stop Lab",
     image: "/images/playground/pit-stop-simulator.webp",
@@ -66,9 +62,8 @@ const cards = [
     tone: "dark",
   },
   {
-    eyebrow: "Hemodynamic Observatory",
     title: "Carotid Flow Visualizer",
-    description: "A synthetic carotid-flow model using a reduced-order velocity field, not a full Navier–Stokes solver.",
+    description: "Explore simulated blood flow through the carotid artery with a reduced-order model.",
     href: "/playground/hemodynamic-observatory",
     button: "Open Carotid Flow Visualizer",
     image: "/images/playground/cardio-visualizer.webp",
@@ -91,7 +86,6 @@ export default function Playground() {
         {cards.map((card) => (
           <article className={`project-tile ${styles.card} ${card.tone === "light" ? styles.light : styles.dark}`} key={card.href}>
             <div className={styles.copy}>
-              <p className="eyebrow">{card.eyebrow}</p>
               <h2>{card.title}</h2>
               <p>{card.description}</p>
               <Link className="button" href={card.href}>{card.button}</Link>
