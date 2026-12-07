@@ -21,18 +21,12 @@ for (const [name, type] of [['chromium', chromium], ['webkit', webkit]]) {
       page.on('request', r => requests.push(r.url()));
       page.on('pageerror', e => errors.push({ case: label, message: e.message }));
       page.on('response', r => { if (r.status() >= 400) failed.push({ case: label, status: r.status(), url: r.url() }); });
-      await page.goto(`${base}/playground`);
-      const cards = page.locator('article');
-      expect(await cards.count()).toBeGreaterThanOrEqual(2);
-      await expect(cards.nth(0).getByRole('heading')).toHaveText('Anatomy Learner');
-      await expect(cards.nth(1).getByRole('heading')).toHaveText('REPLISOME');
-      expect(await cards.nth(1).getByRole('heading').evaluate(h => h.scrollWidth <= h.clientWidth + 1)).toBe(true);
+      await page.goto(`${base}/playground/hospitalsim`);
+      const standaloneLink = page.getByRole('link', { name: 'Standalone REPLISOME', exact: true });
+      await expect(standaloneLink).toHaveAttribute('href', '/playground/replisome');
       const runtimeRequests = () => requests.filter(url => /\/replisome\/(?:index\.html|assets\/|molecules\/|fonts\/)/.test(url));
       expect(runtimeRequests()).toEqual([]);
-      await cards.nth(1).scrollIntoViewIfNeeded();
-      await expect.poll(() => cards.nth(1).locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-      await page.screenshot({ path: `${out}/${label}-card.png` });
-      await page.getByRole('link', { name: 'Explore DNA replication', exact: true }).click();
+      await standaloneLink.click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('REPLISOME');
       await expect(page.locator('iframe')).toHaveCount(0);
       expect(runtimeRequests()).toEqual([]);
@@ -81,13 +75,13 @@ for (const [name, type] of [['chromium', chromium], ['webkit', webkit]]) {
       await expect(frame.locator('canvas')).toBeVisible({ timeout: 30000 });
       await page.getByRole('button', { name: 'Close experience', exact: true }).click();
       await page.getByRole('link', { name: '← Playground', exact: true }).click();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Playground.');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Playground');
       const xml = await page.request.get(`${base}/sitemap.xml`);
       expect(await xml.text()).toContain('https://arjansinghpuniani.com/playground/replisome');
       const standalone = await page.request.get(`${base}/replisome/index.html`);
       expect(await standalone.text()).toContain('noindex,follow');
       expect(standalone.headers()['x-frame-options']).toBe('SAMEORIGIN');
-      results.push({ case: label, checks: ['card placement', 'no eager runtime requests', 'canonical/sitemap', 'responsive layout', 'WCAG scan', 'keyboard launch', 'embedded assets/fonts', 'Watch/Explore/Play', 'fullscreen/fallback', 'close and focus restoration', 'reopen', 'back navigation'] });
+      results.push({ case: label, checks: ['hospitalSIM entry link', 'no eager runtime requests', 'canonical/sitemap', 'responsive layout', 'WCAG scan', 'keyboard launch', 'embedded assets/fonts', 'Watch/Explore/Play', 'fullscreen/fallback', 'close and focus restoration', 'reopen', 'back navigation'] });
       await context.close();
     }
     const fallback = await browser.newPage({ viewport: { width: 390, height: 844 } });
