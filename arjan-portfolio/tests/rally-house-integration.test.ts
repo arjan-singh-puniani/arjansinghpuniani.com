@@ -9,10 +9,11 @@ describe("Rally House portfolio integration", () => {
     const page = read("src/app/playground/page.tsx");
     for (const route of [
       "/playground/vector-tennis",
-      "/playground/rally-house",
       "/playground/pit-stop",
       "/playground/hemodynamic-observatory",
     ]) expect(page).toContain(`href: "${route}"`);
+    expect(page).toContain("OrthoShowcase");
+    expect(read("src/components/RallyHouseFeature.tsx")).toContain("/playground/rally-house");
   });
 
   it("ships an accessible, full-screen-capable game frame", () => {

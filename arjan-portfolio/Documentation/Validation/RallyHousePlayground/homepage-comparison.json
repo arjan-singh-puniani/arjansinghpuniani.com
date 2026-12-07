@@ -1,0 +1,24 @@
+{
+  "desktop": {
+    "liveSize": [
+      1440,
+      3864
+    ],
+    "localSize": [
+      1440,
+      3864
+    ],
+    "pixelIdentical": false
+  },
+  "mobile": {
+    "liveSize": [
+      393,
+      4456
+    ],
+    "localSize": [
+      393,
+      4456
+    ],
+    "pixelIdentical": false
+  }
+}

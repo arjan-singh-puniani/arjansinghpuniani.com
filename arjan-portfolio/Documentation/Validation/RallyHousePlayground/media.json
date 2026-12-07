@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-07",
+  "sourceBaseCommit": "5d7201dc62f7efac0fb8a274076afa43bc94cdb1",
+  "source": "Fresh recording of the current released Rally House runtime, served without runtime modifications",
+  "method": "Automated real UI play; ordinary game camera, actual serve/rallies; diagnostics read only, no pose/score fabrication",
+  "automated": true,
+  "humanPlaytesting": false,
+  "camera": "Ordinary game camera",
+  "runtimeFingerprint": {
+    "files": 135,
+    "sha256": "abc9ce20401250c3a6a4ae47182ee574d040877cef18f7f09621a3c59e40e359"
+  },
+  "runtimeUnchangedDuringCapture": true,
+  "actualMaximumRallyContacts": 10,
+  "sourceInterval": {
+    "startSeconds": 16,
+    "durationSeconds": 15
+  },
+  "assets": [
+    {
+      "path": "public/rally-house/media/playground-gameplay-20261207.mp4",
+      "sha256": "9564734b02d56adf40a7476fbbede9545ec67b289f60c92cd0361f781cc90b9b",
+      "bytes": 3030483
+    },
+    {
+      "path": "public/rally-house/media/playground-poster-20261207.webp",
+      "sha256": "c2147bfd708b7d71abea776cce5a6490f52f10f462e845080b93598b9e48ef6c",
+      "bytes": 86180
+    },
+    {
+      "path": "public/rally-house/media/playground-gameplay-20261207.vtt",
+      "sha256": "284336d24a2a6847f9e74ab0479ceea17ede6dd07cd6f79e1da8c3ed61aaeebe",
+      "bytes": 213
+    }
+  ],
+  "artCredits": "/rally-house/assets/characters/CREDITS.html"
+}
