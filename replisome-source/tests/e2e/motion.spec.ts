@@ -53,7 +53,7 @@ for (const size of [
     await expect
       .poll(() => page.locator(".current-reaction small").innerText())
       .not.toBe(stopped);
-    if (size.width < 700) await page.locator(".motion-extra summary").click();
+    await page.locator(".motion-extra summary").click();
     await page.getByRole("button", { name: "Copy", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Following", exact: true }),

@@ -8,18 +8,18 @@ test("launches, inspects molecules, changes representations, pauses, and restore
   await page.goto("/");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(page.getByText("Preparing molecular structures…")).toBeHidden();
-  await page
-    .getByRole("button", { name: "Pause simulation", exact: true })
-    .click();
-  const counter = await page.locator(".hud-card").first().innerText();
+  await expect(page.getByRole("button", { name: "Start the tour", exact: true })).toBeVisible();
+  const counter = await page.getByLabel("Replay simulation timeline").inputValue();
   await page.waitForTimeout(250);
-  expect(await page.locator(".hud-card").first().innerText()).toBe(counter);
-  await page
-    .getByRole("button", { name: "Inspect PCNA sliding clamp", exact: true })
-    .click();
+  expect(await page.getByLabel("Replay simulation timeline").inputValue()).toBe(counter);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("Inspect a molecule", { exact: true }).selectOption("pcna");
   await expect(
     page.getByRole("heading", { name: "PCNA sliding clamp" }),
   ).toBeVisible();
+  const beforeFocus = await page.getByTestId("molecular-canvas").getAttribute("data-camera");
+  await page.getByRole("button", { name: "Focus", exact: true }).click();
+  await expect.poll(() => page.getByTestId("molecular-canvas").getAttribute("data-camera")).not.toBe(beforeFocus);
   await page.getByRole("button", { name: "evidence", exact: true }).click();
   await expect(page.getByRole("link", { name: "PDB 6TNZ" })).toBeVisible();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -117,7 +117,6 @@ test("completes the first fragment and recovers from wrong biological actions", 
   await expect(
     page.getByRole("heading", { name: "One fragment. One continuous strand." }),
   ).toBeVisible();
-  await expect(page.locator(".hud-card").first()).toContainText("150");
   await expect(page.getByText(/150 nt matured/)).toBeVisible();
   await page.screenshot({
     path: `evidence/${test.info().project.name}-level-complete.png`,
@@ -139,9 +138,7 @@ for (const [width, height] of [
     await expect(
       page.getByText("Preparing molecular structures…"),
     ).toBeHidden();
-    await page
-      .getByRole("button", { name: "Pause simulation", exact: true })
-      .click();
+    await expect(page.getByRole("button", { name: "Start the tour", exact: true })).toBeVisible();
     await expect(
       page.getByRole("button", { name: "PLAY", exact: true }),
     ).toBeVisible();
@@ -154,11 +151,10 @@ for (const [width, height] of [
     await page.screenshot({
       path: `evidence/${browserName}-${width}x${height}.png`,
     });
-    if (width >= 1101) {
-      const intro = await page.locator(".intro").boundingBox(),
-        hud = await page.locator(".hud").boundingBox();
-      expect(intro!.y + intro!.height + 5).toBeLessThan(hud!.y);
-    }
+    const canvas = await page.getByTestId("molecular-canvas").boundingBox();
+    const panel = await page.locator(".guide-panel").boundingBox();
+    if (width > 700) expect(canvas!.x + canvas!.width).toBeLessThanOrEqual(panel!.x);
+    else expect(canvas!.y + canvas!.height).toBeLessThanOrEqual(panel!.y);
     await page.getByRole("button", { name: "PLAY", exact: true }).click();
     const button = page.getByRole("button", { name: /Just behind the fork/ });
     await expect(button).toBeVisible();

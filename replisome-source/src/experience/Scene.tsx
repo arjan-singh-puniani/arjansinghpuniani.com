@@ -36,6 +36,8 @@ interface SceneProps {
   onReady: (status: string) => void;
   resetKey: number;
   selected: string;
+  guided?: boolean;
+  overview?: boolean;
   suspended?: boolean;
   labels?: boolean;
   manipulationTool?: "orbit" | "grab";
@@ -812,7 +814,7 @@ export function MolecularScene(props: SceneProps) {
       lagTemplate.group.visible = p.representation !== "structure";
       lagDaughter.group.visible = p.representation !== "structure";
       const t = p.engine.time;
-      const active = p.engine.active;
+      const active = p.guided ? p.engine.fragments[0] : p.engine.active;
       const s = STAGES.indexOf(active.stage);
       const previous = p.engine.fragments
         .filter((f) => f.id !== active.id)
@@ -840,15 +842,15 @@ export function MolecularScene(props: SceneProps) {
         trail.dna.beads[1].count = Math.floor(
           (trail.dna.n * (f.rna + f.dna)) / 150,
         );
-        trail.dna.group.visible = p.representation !== "structure";
+        trail.dna.group.visible = !p.guided && p.representation !== "structure";
         trail.clamp.position.set(1.3, y, 0.3);
         trail.polymerase.position.set(1.55, y - 0.65, 0.3);
         trail.clamp.visible =
-          p.representation !== "structure" &&
+          !p.guided && p.representation !== "structure" &&
           f.pcna &&
           f.stage !== "MATURE_FRAGMENT";
         trail.polymerase.visible =
-          p.representation !== "structure" && f.polymerase === "delta";
+          !p.guided && p.representation !== "structure" && f.polymerase === "delta";
       }
       root.dataset.tool = p.manipulationTool ?? "orbit";
       controls.enabled =
@@ -888,7 +890,7 @@ export function MolecularScene(props: SceneProps) {
                 ? 30
                 : 32;
         desired.set(
-          target.x + (p.reduceMotion ? 0 : Math.sin(t * 0.07) * 0.9),
+          target.x + (p.reduceMotion || p.guided ? 0 : Math.sin(t * 0.07) * 0.9),
           target.y + 1,
           target.z + distance,
         );
@@ -986,6 +988,14 @@ export function MolecularScene(props: SceneProps) {
         lagTemplate.updateFlow(0);
       }
       const activeProtein = proteins[p.selected];
+      if (p.representation !== "structure") {
+        for (const [id, protein] of Object.entries(proteins)) {
+          protein.visible = !p.guided || !!p.overview || id === p.selected ||
+            (p.selected === "cmg" && id === "epsilon") ||
+            (["delta", "rfc", "fen1"].includes(p.selected) && id === "pcna") ||
+            (p.selected === "fen1" && id === "delta");
+        }
+      }
       docking.visible =
         p.representation !== "structure" &&
         p.engine.mode === "explore" &&
@@ -1023,7 +1033,7 @@ export function MolecularScene(props: SceneProps) {
             .add(new T.Vector3(0, (sizes[p.selected] ?? 2) * 0.55, 0)),
           p.labels !== false &&
             p.representation !== "structure" &&
-            p.engine.mode !== "play",
+            !p.overview,
         );
       endPin.textContent =
         p.selected === "epsilon" ? "3′ · leading end" : "3′ · growing end";
@@ -1045,7 +1055,7 @@ export function MolecularScene(props: SceneProps) {
           strandPins[index],
           point.add(new T.Vector3(index === 1 ? -0.8 : 0.6, 0.2, 0.4)),
           p.labels !== false &&
-            p.engine.mode === "watch" &&
+            p.overview === true &&
             p.representation !== "structure" &&
             p.cameraMode !== "follow" &&
             p.cameraMode !== "detail",
@@ -1057,7 +1067,8 @@ export function MolecularScene(props: SceneProps) {
         const screen = activeProtein
           .getWorldPosition(new T.Vector3())
           .project(camera);
-        root.dataset.actorScreen = `${(screen.x * 0.5 + 0.5) * root.clientWidth},${(-screen.y * 0.5 + 0.5) * root.clientHeight}`;
+        const bounds = root.getBoundingClientRect();
+        root.dataset.actorScreen = `${bounds.left + (screen.x * 0.5 + 0.5) * root.clientWidth},${bounds.top + (-screen.y * 0.5 + 0.5) * root.clientHeight}`;
       }
       if (activeProtein)
         root.dataset.actorPosition = activeProtein.position
@@ -1143,7 +1154,8 @@ export function MolecularScene(props: SceneProps) {
         particles.setMatrixAt(i, obj.matrix);
       }
       particles.instanceMatrix.needsUpdate = true;
-      world.rotation.z = -0.13;
+      world.rotation.z = p.guided ? 0 : -0.13;
+      particles.visible = false;
       renderer.render(scene, camera);
       root.dataset.camera = camera.position
         .toArray()

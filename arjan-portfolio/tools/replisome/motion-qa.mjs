@@ -68,8 +68,7 @@ for (const [name, type] of [
       await expect
         .poll(() => frame.locator(".current-reaction small").innerText())
         .not.toBe(frozen);
-      if (viewport.width < 700)
-        await frame.locator(".motion-extra summary").click();
+      await frame.locator(".motion-extra summary").click();
       await frame.getByRole("button", { name: "Copy", exact: true }).click();
       await expect(
         frame.getByRole("button", { name: "Following", exact: true }),

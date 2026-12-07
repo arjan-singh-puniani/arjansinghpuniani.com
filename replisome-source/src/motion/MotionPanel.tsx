@@ -122,8 +122,8 @@ export default function MotionPanel(p: Props) {
           {p.engine.paused ? "PAUSED" : "LIVE"}
         </span>
       </div>
-      <h2>{beat.title}</h2>
-      <p className="beat-copy">{beat.text}</p>
+      <h2>{p.interactive ? molecule.name : beat.title}</h2>
+      <p className="beat-copy">{p.interactive ? molecule.role : beat.text}</p>
       {!p.interactive ? (
         <div className="motion-entry">
           <button className="primary" onClick={p.onEnter}>
@@ -202,7 +202,7 @@ export default function MotionPanel(p: Props) {
               WAITING FOR {molecules.find((m) => m.id === blocked)?.short}
             </div>
           )}
-          <details className="motion-extra" open={window.innerWidth >= 700}>
+          <details className="motion-extra" >
             <summary>Replay a handoff</summary>
             <div className="motion-readout" aria-label="Reaction consequences">
               <span>

@@ -9,6 +9,7 @@ try {
   await expect(page.getByText('Preparing molecular structures…')).toBeHidden({ timeout: 30000 });
   await expect(page.locator('canvas')).toBeVisible();
   await page.getByRole('button', { name: 'Take control', exact: true }).click();
+  await page.locator('.motion-extra summary').click();
   await page.getByRole('button', { name: 'Copy', exact: true }).click();
   const pause = page.getByRole('button', { name: 'Pause simulation', exact: true });
   if (await pause.isVisible()) await pause.click();

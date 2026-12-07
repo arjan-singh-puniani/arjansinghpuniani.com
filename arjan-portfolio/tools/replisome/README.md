@@ -16,12 +16,15 @@ npm run verify
 REPLISOME_QA_URL=http://127.0.0.1:3000 node tools/replisome/browser-qa.mjs
 REPLISOME_QA_URL=http://127.0.0.1:3000 node tools/replisome/study-qa.mjs
 REPLISOME_QA_URL=http://127.0.0.1:3000 node tools/replisome/motion-qa.mjs
+REPLISOME_QA_URL=http://127.0.0.1:3000 node tools/replisome/tour-qa.mjs
 ```
 
 Start the production portfolio server separately before browser QA. The QA tool
 uses the portfolio's existing Playwright dependency. It verifies lazy loading,
 embedded paths, keyboard access, responsive layout, error-free rendering,
 closing/reopening, existing routes, and WebGL fallback in Chromium and WebKit.
+Watch now opens a guided tour that pauses at each reaction checkpoint. Phone users open the MCAT lens from Settings. Source browser tests also cover the full tour, stable checkpoint timing, scroll reset, and enzyme dragging.
+
 The additional study tool verifies the optional MCAT lens, first-attempt
 feedback, diagrams, confidence, modal focus and rendering suspension. For the
 source molecular suite, `REPLISOME_TEST_CHROME=1 npm run test:e2e` selects installed
