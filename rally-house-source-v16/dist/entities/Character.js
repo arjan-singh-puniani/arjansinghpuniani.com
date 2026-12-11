@@ -1296,8 +1296,10 @@ export class Character {
                 const offset = Vec3.sub(result.racketCenter, result.racketGrip);
                 let grip = this.contactTarget ? Vec3.sub(this.contactTarget, offset) : result.racketGrip.clone();
                 const load = this.contactTarget ? 1 : t * (1 - smoothstep(.8, 1, result.sp));
-                if (this.state === 'swingForehand' || this.state === 'swingBackhand')
-                    grip = result.racketGrip.clone();
+                if (this.state === 'swingForehand' || this.state === 'swingBackhand') {
+                    const strike = this.shotContactTime(this.state) / this.shotDuration(this.state);
+                    grip = Vec3.lerp(result.racketGrip, grip, smoothstep(strike, strike + .12, result.sp));
+                }
                 posture = { weight: load * bell(result.sp - this.shotContactTime(this.state) / this.shotDuration(this.state), .34), right: grip, left: this.state === 'swingBackhand' ? secondRacketHand(grip, offset) : undefined };
             }
             const design = CAST_DESIGN[this.spec.avatar ?? this.spec.id] ?? CAST_DESIGN.taylor;
