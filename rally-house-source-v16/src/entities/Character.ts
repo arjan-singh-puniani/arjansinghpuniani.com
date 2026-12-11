@@ -581,7 +581,7 @@ export class Character {
       const impactOffset=racketRight.clone().scale(Math.sqrt(RACKET.gripDistance**2-.14**2-rise**2)*side).add(racketForward.clone().scale(.14)).add(new Vec3(0,rise,0));
       const impact=Vec3.sub(this.contactTarget??this.worldLocal(side*.65,1.02,.75),impactOffset),start=this.worldLocal(.10,1.18,.36),finish=this.worldLocal(state==='swingBackhand'?.18:-.36,2.02,.40,torsoYaw);
       const approach=racketForward.clone().scale(.32).add(new Vec3(0,.16,0)),exit=approach.clone().scale((1-contact)/contact);
-      const loadTime=.58,slot=this.worldLocal(.54*side,clamp(impact.y-.13,.66,1.18),-.20),tangent=racketForward.clone().scale(.025);
+      const backhand=state==='swingBackhand',loadTime=.58,slot=this.worldLocal((backhand?.08:.54)*side,clamp(impact.y+(backhand?.24:-.13),backhand?1.24:.66,backhand?1.52:1.18),backhand?.16:-.20),tangent=racketForward.clone().scale(.025);
       // A slow unit turn enters the low slot, then accelerates through the ball; segment tangents share one clock.
       handR=sp<contact?(pre<loadTime?strokeCurve(start,this.worldLocal(.50*side,1.42,.02),slot.clone().sub(tangent),slot,pre/loadTime):strokeCurve(slot,slot.clone().add(tangent.clone().scale((1-loadTime)/loadTime)),impact.clone().sub(approach.clone().scale(1-loadTime)),impact,(pre-loadTime)/(1-loadTime))):strokeCurve(impact,impact.clone().add(exit),finish.clone().add(racketForward.clone().scale(.24)),finish,post);
       const faceTurn=side*this.handednessSign*(-.85*smoothstep(0,.35,pre)*(1-smoothstep(.55,1,pre))+.90*smoothstep(0,.75,post)),faceYaw=Math.atan2(racketForward.x,racketForward.z)+faceTurn;
