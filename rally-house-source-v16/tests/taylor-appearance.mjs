@@ -130,10 +130,10 @@ for(const hz of [30,60,120])for(const yaw of [0,.7,Math.PI]){
  for(let i=0;i<hz*3;i++)c.update(1/hz);c.yaw=yaw;
  const p=c.analysisPose(),mesh=c.meshes().find(m=>m.skin===CHARACTER_SKIN.taylorHands),expected=skinMatrices(rigFromPose(p,c.position,yaw));
  assert.deepEqual(mesh.boneMatrices,expected,'Folded-arm skin and analysis use exactly the same landmarks');
- const localX=v=>Math.cos(yaw)*(v.x-c.position.x)-Math.sin(yaw)*(v.z-c.position.z);
+ const localX=v=>-Math.cos(yaw)*(v.x-c.position.x)+Math.sin(yaw)*(v.z-c.position.z);
  assert(localX(p.handL)>0&&localX(p.handR)<0,'Resting paws cross coherently in front of the torso');
  for(const side of ['L','R']){
-  const bone=mesh.boneMatrices.slice(BONE['hand'+side]*16,BONE['hand'+side]*16+16),rest=new Vec3(side==='L'?-.50:.50,.94,.01),local=transformPoint(bone,rest),world=transformPoint(compose(mesh.position,mesh.rotation),new Vec3(local.x,local.y,local.z)),hand=p['hand'+side];
+  const bone=mesh.boneMatrices.slice(BONE['hand'+side]*16,BONE['hand'+side]*16+16),rest=new Vec3(side==='L'?-.50:.50,.94,.01),local=transformPoint(bone,rest),world=transformPoint(compose(mesh.position,mesh.rotation),new Vec3(local.x,local.y,local.z)),hand=p['hand'+(side==='L'?'R':'L')];
   assert(Math.hypot(world.x-hand.x,world.y-hand.y,world.z-hand.z)<1e-6,'Actual GPU hand anchors remain registered');
   for(const column of [0,4,8])assert(Math.abs(Math.hypot(...bone.slice(column,column+3))-1)<1e-6,'Paws never stretch when the forearm changes length');
  }

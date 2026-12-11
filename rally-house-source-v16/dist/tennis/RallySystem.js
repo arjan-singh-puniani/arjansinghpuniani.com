@@ -209,7 +209,7 @@ export class RallySystem {
         const receiverZ = receiver.position.z;
         let targetDepth = receiverZ + side * (1.85 + ((this.shotCount % 3) - 1) * .18);
         let flight = .79 + (this.shotCount % 4) * .04;
-        const incomingSide = this.capturedIncoming ? (this.capturedIncoming.x - hitter.position.x) * -Math.sign(hitter.position.z) : 1;
+        const incomingSide = this.capturedIncoming ? (this.capturedIncoming.x - hitter.position.x) * Math.sign(hitter.position.z) * hitter.handednessSign : 1;
         let state = this.shotCount === 0 ? 'serve' : this.shotCount % 7 === 5 ? 'volley' : incomingSide < 0 ? 'swingBackhand' : 'swingForehand';
         if (state !== 'serve' && hitter.practiceCue === 'preparation')
             state = 'swingForehand';

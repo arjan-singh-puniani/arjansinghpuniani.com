@@ -92,18 +92,19 @@ export async function loadAuthoredAthlete(){
   for(const side of [0,1])for(let axis=0;axis<3;axis++){let lo=Infinity,hi=-Infinity;for(let i=0;i<eyes.length;i+=3)if((eyes[i]<0?0:1)===side){lo=Math.min(lo,eyes[i+axis]);hi=Math.max(hi,eyes[i+axis]);}centers[side*3+axis]=(lo+hi)/2;}
   looks.set(id,{parts,eyeCenters:centers,skin:'#ffffff'});
  }
- bind.headUp=new Vec3(0,1,0);athlete={looks,parts:result.primitives,bind:bind as unknown as RigPoseLocal,images,gripSign:meta.gripSign,eyeCenters,neckRatio,neckDepth,spineRatio,spineDepth,armLengths:{...armLengths,wristOffsets,palmOffsets,restPalm:ATHLETE_REST_HAND.palm}};
+ bind.headUp=new Vec3(0,1,0);athlete={looks,parts:result.primitives,bind:bind as unknown as RigPoseLocal,images,gripSign:meta.gripSign,eyeCenters,neckRatio,neckDepth,spineRatio,spineDepth,armLengths:{...armLengths,wristOffsets:{L:wristOffsets.R,R:wristOffsets.L},palmOffsets:{L:palmOffsets.R,R:palmOffsets.L},restPalm:ATHLETE_REST_HAND.palm}};
 }
 
 export const authoredArmLengths=()=>athlete?.armLengths;
 
+// Hand orientation channels retain authored bone-slot names.
 export interface AuthoredHandPose{handDirectionL:Vec3;handDirectionR:Vec3;handForwardL:Vec3;handForwardR:Vec3;}
 
 /** Advance once with the actor; rendering and replay only consume the result. */
 export function advanceAuthoredHands(p:CharacterPose,position:Vec3,yaw:number,previous:AuthoredHandPose|undefined,dt:number,serving=false,hugWeight=0,gripSign=athlete?.gripSign,style?:{restFingers:Vec3;tossFingers:Vec3;tossNormal:Vec3}):AuthoredHandPose|undefined{
  if(!gripSign)return;
  const rig=rigFromPose(p,position,yaw),result={} as AuthoredHandPose;
- const racketGrip=[p.handGripL,p.handRacketWeight],origin=new Vec3(),racket=compose(origin,p.racketRot),c=Math.cos(yaw),s=Math.sin(yaw);
+ const racketGrip=p.handedness==='left'?[p.handGripR,p.handRacketWeight]:[p.handRacketWeight,p.handGripL],origin=new Vec3(),racket=compose(origin,p.racketRot),c=Math.cos(yaw),s=Math.sin(yaw);
  const local=(v:Vec3)=>new Vec3(c*v.x-s*v.z,v.y,s*v.x+c*v.z);
  for(const [i,side] of (['L','R'] as const).entries()){
   const direction=Vec3.sub(rig[`hand${side}`],rig[`foreArm${side}`]),pole=Vec3.cross(Vec3.sub(rig[`foreArm${side}`],rig[`upperArm${side}`]),direction).scale(side==='L'?1:-1);
@@ -111,7 +112,7 @@ export function advanceAuthoredHands(p:CharacterPose,position:Vec3,yaw:number,pr
   // Keep a free stroke hand's roll when the elbow plane passes through straight.
   if(p.shot&&racketGrip[i]<.001&&previous)frame=transportedFrame(rigidFrame(origin,previous[`handDirection${side}`],previous[`handForward${side}`]),origin,direction);
   // The tossing palm faces the court instead of carrying the previous racket-support roll.
-  if(serving&&side==='L')frame=rigidFrame(origin,style?.tossFingers??direction,style?.tossNormal??rig.forward);
+  if(serving&&side===(p.handedness==='left'?'L':'R'))frame=rigidFrame(origin,style?.tossFingers??direction,style?.tossNormal??rig.forward);
   const add=(target:ReturnType<typeof rigidFrame>,amount:number)=>{if(amount>0){frame=interpolateRigidFrame(frame,target,amount/(weight+amount));weight+=amount;}};
   const resting=!p.shot&&!p.walking&&p.handRestWeight>.5;
   const sign=side==='L'?-1:1;
@@ -141,8 +142,8 @@ export function authoredAthleteMeshes(p:CharacterPose,position:Vec3,yaw:number,f
  rig.spine=Vec3.lerp(rig.pelvis,rig.chest,athlete.spineRatio).add(rig.forward.clone().scale(athlete.spineDepth));
  rig.neck=Vec3.lerp(rig.chest,rig.head,athlete.neckRatio).add(rig.forward.clone().scale(athlete.neckDepth));rig.headUp??=new Vec3(0,1,0);rig.headForward??=new Vec3(Math.sin(p.headYaw-yaw),0,Math.cos(p.headYaw-yaw));
  const hands=p.handDirectionL&&p.handDirectionR&&p.handForwardL&&p.handForwardR?p as AuthoredHandPose:advanceAuthoredHands(p,position,yaw,undefined,0)!;for(const side of ['L','R'] as const){rig[`handDirection${side}`]=hands[`handDirection${side}`];rig[`handForward${side}`]=hands[`handForward${side}`];rig[`foreArmForward${side}`]=hands[`handForward${side}`];}
- const hugGrip=.22*(p.hugWeight??0),handGrip:[number,number]=[Math.max(p.handGripL,hugGrip),Math.max(p.handGripR,hugGrip)];
- for(const [i,side] of (['L','R'] as const).entries()){const f=feet[i],angle=f.yaw-yaw;rig[`footForward${side}`]=new Vec3(Math.sin(angle)*Math.cos(f.pitch),-Math.sin(f.pitch),Math.cos(angle)*Math.cos(f.pitch));rig[`footUp${side}`]=new Vec3(Math.sin(angle)*Math.sin(f.pitch),Math.cos(f.pitch),Math.cos(angle)*Math.sin(f.pitch));}
+ const hugGrip=.22*(p.hugWeight??0),handGrip:[number,number]=[Math.max(p.handGripR,hugGrip),Math.max(p.handGripL,hugGrip)];
+ for(const [i,side] of (['L','R'] as const).entries()){const f=feet[1-i],angle=f.yaw-yaw;rig[`footForward${side}`]=new Vec3(Math.sin(angle)*Math.cos(f.pitch),-Math.sin(f.pitch),Math.cos(angle)*Math.cos(f.pitch));rig[`footUp${side}`]=new Vec3(Math.sin(angle)*Math.sin(f.pitch),Math.cos(f.pitch),Math.cos(angle)*Math.sin(f.pitch));}
  const bones=skinMatrices(rig,athlete.bind,smoothstep(0,.15,p.sp)),phase=(time+.47)%3.75,blink=phase<.05?smoothstep(0,.05,phase):1-smoothstep(.05,.18,phase);const expression:[number,number,number,number]=[p.face.smile,p.face.mouthOpen,Math.min(1,blink+p.face.squint*.35),p.face.browRaise];
  // Thigh pitch alone also occurs during a serve; retain the seated transition gate.
  // shortcut: seated/crouched correctives; use cloth simulation for unrestricted contact folds.
@@ -150,7 +151,7 @@ export function authoredAthleteMeshes(p:CharacterPose,position:Vec3,yaw:number,f
  const seated=p.seatedWeight??0,crouch=(1-seated)*smoothstep(.08,.34,athlete.bind.pelvis.y-rig.pelvis.y);
  const drape:[number,number,number,number]=[seated*smoothstep(.5,.99,(thighPitch('L')+thighPitch('R'))/2),crouch,0,0];
  const sourceRig={bind:athlete.bind,pose:rig};
- const look=athlete.looks.get(identity),parts=look?.parts??athlete.parts;
- const meshes:SkinnedMesh[]=parts.map(part=>({poseRig:true,eyeCenters:part.materialSlot==='eyes'?(look?.eyeCenters??athlete!.eyeCenters):undefined,eyeYaw:part.materialSlot==='eyes'?p.eyeYaw??0:0,skirt:part.materialSlot==='skirt',rig:sourceRig,expression:part.materialSlot==='skirt'?drape:expression,handGrip,skin:part.geometry,boneMatrices:bones,position:new Vec3(position.x,0,position.z),rotation:new Vec3(0,yaw,0),color:part.materialSlot==='skin'&&look?look.skin:part.materialSlot==='hair'?'#65584f':'#ffffff',material:part.materialSlot==='skin'?'humanSkin':part.materialSlot==='eyes'?'iris':part.materialSlot==='teeth'?'ceramic':['hair','brows','lashes'].includes(part.materialSlot)?'groomedHair':'performanceKnit',diffuse:part.albedo?athlete!.images.get(look?(part.materialSlot==='skin'||part.materialSlot==='eyes'?`${identity}-skin.webp`:part.materialSlot==='kit'?`${identity}-kit.webp`:part.materialSlot==='skirt'?`${identity}-skirt.webp`:part.albedo):part.albedo):undefined,alphaCutoff:part.alphaCutoff,doubleSided:part.doubleSided}));
+ const textureId=identity==='eala'?'mika':identity,look=athlete.looks.get(textureId),parts=look?.parts??athlete.parts;
+ const meshes:SkinnedMesh[]=parts.map(part=>({poseRig:true,eyeCenters:part.materialSlot==='eyes'?(look?.eyeCenters??athlete!.eyeCenters):undefined,eyeYaw:part.materialSlot==='eyes'?p.eyeYaw??0:0,skirt:part.materialSlot==='skirt',rig:sourceRig,expression:part.materialSlot==='skirt'?drape:expression,handGrip,skin:part.geometry,boneMatrices:bones,position:new Vec3(position.x,0,position.z),rotation:new Vec3(0,yaw,0),color:identity==='eala'&&part.materialSlot==='kit'?'#257f8c':identity==='eala'&&part.materialSlot==='skirt'?CAST_DESIGN.eala.bottom:part.materialSlot==='skin'&&look?look.skin:part.materialSlot==='hair'?'#65584f':'#ffffff',material:part.materialSlot==='skin'?'humanSkin':part.materialSlot==='eyes'?'iris':part.materialSlot==='teeth'?'ceramic':['hair','brows','lashes'].includes(part.materialSlot)?'groomedHair':'performanceKnit',diffuse:identity==='eala'&&['kit','skirt'].includes(part.materialSlot)?undefined:part.albedo?athlete!.images.get(look?(part.materialSlot==='skin'||part.materialSlot==='eyes'?`${textureId}-skin.webp`:part.materialSlot==='kit'?`${textureId}-kit.webp`:part.materialSlot==='skirt'?`${textureId}-skirt.webp`:part.albedo):part.albedo):undefined,alphaCutoff:part.alphaCutoff,doubleSided:part.doubleSided}));
  return look?[...meshes,...humanHairMeshes(p.head,p.headYaw,0,{...CAST_DESIGN[identity].head,pitch:p.headPitch})]:meshes;
 }

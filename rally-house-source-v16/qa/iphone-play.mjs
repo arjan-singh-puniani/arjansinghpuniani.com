@@ -84,16 +84,17 @@ try {
       await page.waitForFunction(()=>window.__rh.game.performanceLab.active);
       for(const [view,width,height] of views.slice(0,2)) {
         await page.setViewportSize({width,height});
-        for(const [phase,joint]of [['load','knee'],['contact','elbow'],['finish','shoulder']]) {
-          const button=page.locator('[data-serve-phase='+phase+']');await button.tap();
+        for(const phase of ['load','contact','finish']) {
+          const button=page.locator('[data-stroke-phase='+phase+']');await button.tap();
           assert.equal(await button.getAttribute('aria-pressed'),'true');
           const timeline=await page.evaluate(()=>{const t=window.__rh.game.performanceLab.timeline;return {playing:t.playing,focus:t.focus,source:t.clip.source};});
-          assert.deepEqual(timeline,{playing:false,focus:joint,source:'game-recording'});
+          assert.deepEqual(timeline,{playing:false,focus:'elbow',source:'game-recording'});
           result.phases.push(view+':'+phase);
         }
         if(view==='portrait'){
-          const panel=await page.locator('.lab-panel').boundingBox(),measurement=await page.locator('.lab-readout').boundingBox();
-          assert(measurement.y>=panel.y&&measurement.y+measurement.height<=panel.y+panel.height,'Primary measurement requires scrolling');
+          await page.locator('.lab-panel').evaluate(panel=>panel.scrollTop=0);
+          const panel=await page.locator('.lab-panel').boundingBox(),measurement=await page.locator('.lab-comparison tbody tr').first().boundingBox();
+          assert(measurement.y>=panel.y&&measurement.y+measurement.height<=panel.y+panel.height,'Contact-height comparison is visible before scrolling');
         }
         await page.screenshot({path:out+'/'+name+'-analysis-'+view+'.png'});
       }

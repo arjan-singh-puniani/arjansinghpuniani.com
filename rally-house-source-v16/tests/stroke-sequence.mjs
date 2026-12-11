@@ -9,7 +9,7 @@ try{
  let cases=0,minContinuity=1,maxContactError=0;
  for(const spec of [playerSpec('taylor'),playerSpec('arjan'),...memberData])for(const hz of [30,60,120])for(const stroke of ['swingForehand','swingBackhand'])for(const height of [.66,1.02,1.38]){
   const c=new Character(spec,new Vec3(1,0,2),new Navigation([]),{});c.yaw=.7;c.targetYaw=.7;c.matchCompetitor=true;c.setAnimation('ready');for(let i=0;i<hz;i++)c.update(1/hz);
-  const front=new Vec3(Math.sin(c.yaw),0,Math.cos(c.yaw)),side=new Vec3(front.z,0,-front.x),target=c.position.clone().add(front.clone().scale(.8)).add(side.clone().scale(stroke==='swingForehand'?.6:-.6));target.y=height;
+  const front=new Vec3(Math.sin(c.yaw),0,Math.cos(c.yaw)),side=new Vec3(-front.z,0,front.x),target=c.position.clone().add(front.clone().scale(.8)).add(side.clone().scale(stroke==='swingForehand'?.6:-.6));target.y=height;
   c.setIncomingContact(target);c.triggerShot(stroke,c.position.clone().add(front.clone().scale(5)));const contact=c.shotContactTime(),duration=c.shotDuration(),times=[contact*.30,contact*.60,contact-.005,contact,contact+.005,duration*.98],poses=[];
   for(const time of times){while(c.animTime<time-1e-9)c.update(Math.min(1/hz,time-c.animTime));poses.push(c.analysisPose());}
   const [raised,drop,before,hit,after,finish]=poses;

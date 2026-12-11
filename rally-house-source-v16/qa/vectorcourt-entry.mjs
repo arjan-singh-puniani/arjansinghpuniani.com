@@ -16,7 +16,7 @@ try{for(const width of [1440,390]){
   await page.locator('[data-action=analyze]').click();
   // Advance only the walk to the existing physical instrument; replay uses RAF.
   await page.evaluate(()=>{const g=window.__rh.game;g.clock.paused=false;for(let i=0;i<6000&&!g.performanceLab.active;i++)g.updateFixed(1/60);});
-  await page.locator('.performance-lab').waitFor({state:'visible'});assert.equal(await page.locator('#labTitle').textContent(),'Analyze your swing.');
+  await page.locator('.performance-lab').waitFor({state:'visible'});assert.equal(await page.locator('#labTitle').textContent(),'Swing review');
   await page.locator('[data-mode=court]').click();
   report.court=await page.evaluate(()=>{const g=window.__rh.game;return {kind:g.performanceLab.timeline.clip.kind,mode:g.performanceLab.timeline.mode,sameWorld:g.world===window.entryWorld.world&&g.characters.every((c,i)=>c===window.entryWorld.cast[i])};});assert.equal(report.court.kind,'forehand');assert.equal(report.court.mode,'court');assert(report.court.sameWorld);
   await page.screenshot({path:`${out}/${width}-court.png`});

@@ -3,7 +3,7 @@ import {secondRacketHand,supportRacketHand} from './RacketGeometry.js';
 import type {CharacterPose} from '../entities/Character.js';
 
 export const TAYLOR_BODY={pelvisHeight:1.245,strokePelvisFloor:.86,torsoScale:1.20,headScale:.62,upperArm:.425,forearm:.415,thigh:.56,shin:.55} as const;
-interface Constraints {courtFeet?:{feet:Vec3[];weight:number};armLengths?:{upperArm:number;forearm:number;wristForearm?:number;wristOffsets?:{L:Vec3;R:Vec3};palmOffsets?:{L:Vec3;R:Vec3};restPalm?:Vec3};sitting:boolean;seatWeight?:number;folded:boolean;rightWorld:number;leftWorld:number;human?:boolean;serve?:{roll:number;load:number;lean:number};affection?:{kind:'hug'|'kiss';target:Vec3;weight:number;upper:boolean;back?:{L:Vec3;R:Vec3}};shoulderScale?:number;restWeight?:number;squareRest?:boolean;rigidReach?:boolean;readyWeight?:number;backhandWeight?:number;strokeWeight?:number;groundstrokeWeight?:number;walk?:{phase:number;weight:number;swing:number;stance:number;planted?:[boolean,boolean]};posture?:{weight:number;right:Vec3;left?:Vec3};}
+interface Constraints {handedness?:'left'|'right';courtFeet?:{feet:Vec3[];weight:number};armLengths?:{upperArm:number;forearm:number;wristForearm?:number;wristOffsets?:{L:Vec3;R:Vec3};palmOffsets?:{L:Vec3;R:Vec3};restPalm?:Vec3};sitting:boolean;seatWeight?:number;folded:boolean;rightWorld:number;leftWorld:number;human?:boolean;serve?:{roll:number;load:number;lean:number};affection?:{kind:'hug'|'kiss';target:Vec3;weight:number;upper:boolean;back?:{L:Vec3;R:Vec3}};shoulderScale?:number;restWeight?:number;squareRest?:boolean;rigidReach?:boolean;readyWeight?:number;backhandWeight?:number;strokeWeight?:number;groundstrokeWeight?:number;walk?:{phase:number;weight:number;swing:number;stance:number;planted?:[boolean,boolean]};posture?:{weight:number;right:Vec3;left?:Vec3};}
 const smooth=(t:number)=>{const u=clamp(t,0,1);return u*u*(3-2*u);};
 // Two-bone IK uses the law of cosines to place the elbow/knee; the pole picks its bend plane.
 function joint(a:Vec3,b:Vec3,first:number,second:number,pole:Vec3,fallback:Vec3){
@@ -18,13 +18,14 @@ function joint(a:Vec3,b:Vec3,first:number,second:number,pole:Vec3,fallback:Vec3)
 /** Retarget the authoritative pose, including its world-space constraints.
  * The existing bind mesh is deformed by this same pose in live play and replay. */
 export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constraints:Constraints):CharacterPose{
+ const sideSign=constraints.handedness==='left'?-1:1;
  const arms=constraints.armLengths??TAYLOR_BODY,stroke=clamp(constraints.strokeWeight??0,0,1);
  const wristOffset={L:new Vec3(),R:new Vec3()},fullWristOffset={L:new Vec3(),R:new Vec3()},palmOffset={L:new Vec3(),R:new Vec3()};let forearm=arms.forearm,hasWrist=false;
  const fitted=constraints.armLengths;
  if(fitted?.wristOffsets&&fitted.wristForearm&&source.handDirectionL&&source.handDirectionR&&source.handForwardL&&source.handForwardR){
   // Reach, clearance and IK must agree on the wrist while the palm owns the grip.
   const c=Math.cos(yaw),s=Math.sin(yaw),wristWeight=Math.max(stroke,constraints.restWeight??0,constraints.affection?.kind==='hug'?constraints.affection.weight:0);
-  for(const side of ['L','R'] as const){const offset=transformPoint(rigidFrame(new Vec3(),source[`handDirection${side}`]!,source[`handForward${side}`]!),fitted.wristOffsets[side]);fullWristOffset[side]=new Vec3(c*offset.x+s*offset.z,offset.y,-s*offset.x+c*offset.z);wristOffset[side]=fullWristOffset[side].clone().scale(wristWeight);if((constraints.restWeight||constraints.affection?.kind==='hug')&&fitted.palmOffsets){const palm=transformPoint(rigidFrame(new Vec3(),source[`handDirection${side}`]!,source[`handForward${side}`]!),fitted.palmOffsets[side]);palmOffset[side]=new Vec3(c*palm.x+s*palm.z,palm.y,-s*palm.x+c*palm.z);}}
+  for(const side of ['L','R'] as const){const anatomicalSide=sideSign<0?(side==='L'?'R':'L'):side,assetSide=anatomicalSide==='L'?'R':'L';const offset=transformPoint(rigidFrame(new Vec3(),source[`handDirection${assetSide}`]!,source[`handForward${assetSide}`]!),fitted.wristOffsets[anatomicalSide]);fullWristOffset[side]=new Vec3(c*offset.x+s*offset.z,offset.y,-s*offset.x+c*offset.z);wristOffset[side]=fullWristOffset[side].clone().scale(wristWeight);if((constraints.restWeight||constraints.affection?.kind==='hug')&&fitted.palmOffsets){const palm=transformPoint(rigidFrame(new Vec3(),source[`handDirection${assetSide}`]!,source[`handForward${assetSide}`]!),fitted.palmOffsets[anatomicalSide]);palmOffset[side]=new Vec3(c*palm.x+s*palm.z,palm.y,-s*palm.x+c*palm.z);}}
   forearm+=(fitted.wristForearm-forearm)*wristWeight;hasWrist=true;
  }
  const armEnd=(side:'L'|'R',palm:Vec3)=>Vec3.add(palm,wristOffset[side]);
@@ -38,7 +39,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
  // An adult human needs a narrower shoulder girdle; solve the arms from these
  // real landmarks so skin, contact and tracking agree on the new proportion.
  if(constraints.human){const center=Vec3.lerp(p.shoulderL,p.shoulderR,.5),scale=constraints.shoulderScale??.83;for(const side of ['L','R'] as const){const delta=Vec3.sub(p[`shoulder${side}`],center);delta.x*=scale;delta.z*=scale;p[`shoulder${side}`]=center.clone().add(delta);}}
- if(constraints.folded){const right=new Vec3(Math.cos(p.torsoYaw),0,-Math.sin(p.torsoYaw)),center=Vec3.lerp(p.shoulderL,p.shoulderR,.5);p.shoulderL=center.clone().add(right.clone().scale(-.284));p.shoulderR=center.clone().add(right.scale(.284));}
+ if(constraints.folded){const right=new Vec3(-Math.cos(p.torsoYaw)*sideSign,0,Math.sin(p.torsoYaw)*sideSign),center=Vec3.lerp(p.shoulderL,p.shoulderR,.5);p.shoulderL=center.clone().add(right.clone().scale(-.284));p.shoulderR=center.clone().add(right.scale(.284));}
  const shoulder=Vec3.lerp(p.shoulderL,p.shoulderR,.5);
  p.head=horizontal(source.head,.80);p.head.y=shoulder.y+(source.head.y-oldShoulder.y)*.82-(constraints.human?.065:0);
  for(const side of ['L','R'] as const){const key=`hip${side}` as const;p[key]=horizontal(source[key],.90);p[key].y=pelvisY+(source[key].y-source.pelvisCenter.y)*1.20;}
@@ -46,7 +47,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
  // Feet retain their anchors and the knees/arms are solved below. This same
  // stance is recorded and analysed, rather than being a visual-only offset.
  if(constraints.human&&constraints.restWeight&&!constraints.squareRest){
-  const w=clamp(constraints.restWeight,0,1),right=new Vec3(Math.cos(yaw),0,-Math.sin(yaw));
+  const w=clamp(constraints.restWeight,0,1),right=new Vec3(-Math.cos(yaw)*sideSign,0,Math.sin(yaw)*sideSign);
   for(const key of ['pelvisCenter','hipL','hipR'] as const)p[key].add(right.clone().scale(.060*w));
   p.torsoCenter.add(right.clone().scale(.006*w));
   for(const key of ['shoulderL','shoulderR','head'] as const)p[key].add(right.clone().scale(-.007*w));
@@ -75,7 +76,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
  };
  if(groundstroke){
   // Balance the longer frame over the support feet instead of folding the wrist into the torso.
-  const balance=.18*groundstroke*Math.sin(Math.PI*source.sp)**2*(2*(constraints.backhandWeight??0)-1),shift=new Vec3(Math.cos(yaw)*balance,0,-Math.sin(yaw)*balance);
+  const balance=.18*groundstroke*Math.sin(Math.PI*source.sp)**2*(2*(constraints.backhandWeight??0)-1),shift=new Vec3(-Math.cos(yaw)*balance*sideSign,0,Math.sin(yaw)*balance*sideSign);
   for(const key of bodyKeys)p[key].add(shift);if(p.chest)p.chest.add(shift);
  }
  // Loading and exact hand contact share one vertical budget. Applying each
@@ -108,7 +109,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
  }
  // Carry the loading hand with the torso so the head cannot move into the fixed racket path.
  if(constraints.human&&constraints.serve?.roll){
-  const angle=constraints.serve.roll,c=Math.cos(angle),s=Math.sin(angle),right=new Vec3(Math.cos(yaw),0,-Math.sin(yaw));
+  const angle=constraints.serve.roll,c=Math.cos(angle),s=Math.sin(angle),right=new Vec3(-Math.cos(yaw)*sideSign,0,Math.sin(yaw)*sideSign);
   for(const key of ['torsoCenter','shoulderL','shoulderR','head','handL','handR'] as const){const v=p[key],d=Vec3.sub(v,p.pelvisCenter),x=Vec3.dot(d,right),weight=key==='handL'?1-constraints.leftWorld:key==='handR'?constraints.serve.load:1;v.add(right.clone().scale((x*(c-1)-d.y*s)*weight));v.y+=(x*s+d.y*(c-1))*weight;}
  }
 
@@ -124,7 +125,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
  const affection=constraints.affection;
  if(affection&&affection.weight>0){
   const w=affection.weight,toward=Vec3.sub(affection.target,root);toward.y=0;toward.normalize();
-  const hugging=affection.kind==='hug',right=new Vec3(toward.z,0,-toward.x),lean=toward.clone().scale((hugging?.14:.16)*w);
+  const hugging=affection.kind==='hug',right=new Vec3(-toward.z,0,toward.x),lean=toward.clone().scale((hugging?.14:.16)*w);
   if(hugging)p.hugWeight=w;
   for(const key of ['shoulderL','shoulderR','head'] as const)p[key].add(lean);p.torsoCenter.add(lean.clone().scale(.5));
   p.headYaw=yaw+(hugging?-.35:affection.upper?.09:-.09)*w;
@@ -146,7 +147,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
   }
   p.face.smile=Math.max(p.face.smile,.45*w);
  }
- const forward=new Vec3(Math.sin(yaw),0,Math.cos(yaw)),torsoForward=new Vec3(Math.sin(p.torsoYaw),0,Math.cos(p.torsoYaw)),torsoRight=new Vec3(Math.cos(p.torsoYaw),0,-Math.sin(p.torsoYaw));
+ const forward=new Vec3(Math.sin(yaw),0,Math.cos(yaw)),torsoForward=new Vec3(Math.sin(p.torsoYaw),0,Math.cos(p.torsoYaw)),torsoRight=new Vec3(-Math.cos(p.torsoYaw)*sideSign,0,Math.sin(p.torsoYaw)*sideSign);
  // Reaching shoulder blades must not drag the sternum and jersey after them.
  if(constraints.armLengths&&affection?.kind!=='hug')p.chest=Vec3.lerp(p.shoulderL,p.shoulderR,.5);
  // The shoulder blade advances when an arm reaches across the chest.
@@ -176,7 +177,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
    // shortcut: toe lever fits the current shoes; refit it when footwear geometry changes.
    const toe=(p[`footPivot${side}`]??foot).clone().add(forward.clone().scale(.28)).add(new Vec3(0,-.11,0)),depth=.28*Math.cos(pitch)-.11*Math.sin(pitch);
    foot.set(toe.x-Math.sin(angle)*depth,toe.y+.11*Math.cos(pitch)+.28*Math.sin(pitch),toe.z-Math.cos(angle)*depth);
-   foot.add(new Vec3(Math.cos(yaw)*(side==='R'?-.06:.06)*recover+Math.sin(yaw)*.16*recover,.055*Math.sin(Math.PI*recover)**2,-Math.sin(yaw)*(side==='R'?-.06:.06)*recover+Math.cos(yaw)*.16*recover));
+   foot.add(new Vec3(-Math.cos(yaw)*(side==='R'?-.06:.06)*recover*sideSign+Math.sin(yaw)*.16*recover,.055*Math.sin(Math.PI*recover)**2,Math.sin(yaw)*(side==='R'?-.06:.06)*recover*sideSign+Math.cos(yaw)*.16*recover));
   }
   // Recovery steps change the legs after the calibrated body/contact solve, so the racket and ball retain their trajectory.
   if(constraints.courtFeet){const w=constraints.courtFeet.weight;p[`foot${side}`]=Vec3.lerp(p[`foot${side}`],constraints.courtFeet.feet[side==='L'?0:1],w);p[`footPitch${side}`]=(p[`footPitch${side}`]??0)*(1-w);p[`footRecovery${side}`]=(p[`footRecovery${side}`]??0)*(1-w);p[`footYaw${side}`]=(p[`footYaw${side}`]??yaw)*(1-w)+yaw*w;}

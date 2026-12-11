@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const [out,dist=new URL('../dist/',import.meta.url).pathname]=process.argv.slice(2);
+const [out,dist=fileURLToPath(new URL('../dist/',import.meta.url))]=process.argv.slice(2);
 const load=name=>import(pathToFileURL(`${dist}/${name}.js`));
 const [{Character},{Navigation},{Vec3},{playerSpec}]=await Promise.all(['entities/Character','world/Navigation','rendering/Math3D','content/PlayerAvatars'].map(load));
 const current=process.argv[3]===undefined;

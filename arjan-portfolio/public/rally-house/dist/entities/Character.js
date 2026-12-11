@@ -15,6 +15,12 @@ import { CAST_DESIGN } from '../content/CastDesign.js';
 import { authoredAthleteMeshes, authoredArmLengths, advanceAuthoredHands } from '../animation/AuthoredAthlete.js';
 export function locomotionStyleFor(id) {
     // Arjan takes longer, lower steps with restrained hip rotation.
+    if (id === 'alcaraz')
+        return { cadence: 4.72, bounce: .025, armSwing: .20, hipSwing: .048, torsoCounter: .065, stride: 1.07, headStabilize: .76, turnSharpness: 9.4 };
+    if (id === 'sinner')
+        return { cadence: 4.38, bounce: .014, armSwing: .15, hipSwing: .030, torsoCounter: .048, stride: 1.10, headStabilize: .82, turnSharpness: 9.0 };
+    if (id === 'eala')
+        return { cadence: 4.58, bounce: .020, armSwing: .18, hipSwing: .040, torsoCounter: .060, stride: .98, headStabilize: .74, turnSharpness: 9.2 };
     if (id === 'arjan')
         return { cadence: 4.16, bounce: .018, armSwing: .17, hipSwing: .022, torsoCounter: .044, stride: 1.06, headStabilize: .72, turnSharpness: 8.2 };
     if (id === 'coach')
@@ -52,6 +58,7 @@ export class Character {
     nav;
     destinations;
     get id() { return this.spec.id; }
+    get handednessSign() { return this.spec.handedness === 'left' ? -1 : 1; }
     acting;
     crowd = [];
     majorActivity = false;
@@ -375,6 +382,12 @@ export class Character {
         return { roll: -loadRoll * smoothstep(.12, .55, pre) * (1 - smoothstep(.70, 1, pre)) + .20 * smoothstep(.70, 1, pre) * (1 - smoothstep(0, .85, post)), load: 1 - smoothstep(.70, 1, pre), lean: -.055 * Math.sin(pre * Math.PI) ** 2 + .12 * smoothstep(.45, 1, pre) };
     }
     strokeStyle() {
+        if (this.spec.id === 'alcaraz')
+            return { timing: .96, tempo: 1.05, coil: 1.16, follow: 1.15, reach: 1.06 };
+        if (this.spec.id === 'sinner')
+            return { timing: .88, tempo: .94, coil: .86, follow: .90, reach: 1.02 };
+        if (this.spec.id === 'eala')
+            return { timing: .93, tempo: .98, coil: 1.02, follow: 1.02, reach: .98 };
         if (this.spec.id === 'coach')
             return { timing: 1.08, tempo: .92, coil: .88, follow: .92, reach: .96 };
         if (this.spec.id === 'leo')
@@ -437,7 +450,7 @@ export class Character {
         this.transitionAge += dt;
         this.courtPhaseAge += strokeDt;
         this.racketVibration = expDamp(this.racketVibration, 0, 18, dt);
-        if (this.spec.appearance === 'human' && (this.state === 'swingForehand' || this.state === 'swingBackhand') && this.animTime - strokeDt < this.shotDuration() && this.animTime >= this.shotDuration())
+        if (this.spec.appearance === 'human' && !this.strokeStepping && (this.state === 'swingForehand' || this.state === 'swingBackhand') && this.animTime - strokeDt < this.shotDuration() && this.animTime >= this.shotDuration())
             this.stepEvent = true;
         if (this.emotionUntil > 0) {
             this.emotionUntil = Math.max(0, this.emotionUntil - dt);
@@ -529,13 +542,13 @@ export class Character {
         this.yaw = dampAngle(this.yaw, this.targetYaw, isShot(this.state) ? 12 : this.acting.role === 'speak' || this.acting.role === 'listen' ? 2.8 : locomotionStyle.turnSharpness, dt);
         const worldVel = Vec3.sub(this.position, before).scale(dt > 0 ? 1 / dt : 0);
         const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
-        this.localVelocity.set(c * worldVel.x - s * worldVel.z, 0, s * worldVel.x + c * worldVel.z);
+        this.localVelocity.set((-c * worldVel.x + s * worldVel.z) * this.handednessSign, 0, s * worldVel.x + c * worldVel.z);
         const instantaneous = dt > 0 ? moved / dt : 0;
         this.horizontalSpeed = expDamp(this.horizontalSpeed, instantaneous, 14, dt);
         const targetLoc = MOVING.has(this.state) ? .98 : 0;
         this.locomotion = expDamp(this.locomotion, targetLoc, 10, dt);
         // A moving stroke keeps the existing court steps; only stationary shots use the planted pivot.
-        if (!this.strokeStepping && moved > 0 && this.spec.avatar === 'arjan' && (this.state === 'swingForehand' || this.state === 'swingBackhand')) {
+        if (!this.strokeStepping && moved > 0 && (this.spec.avatar === 'taylor' || this.spec.appearance === 'human') && (this.state === 'swingForehand' || this.state === 'swingBackhand')) {
             if (this.previousState !== 'shuffle' || this.transitionAge > this.transitionDuration) {
                 const p = this.lastPose ?? this.poseFor(this.state, this.animTime);
                 this.shuffleCycle.reset([p.footL, p.footR]);
@@ -545,11 +558,11 @@ export class Character {
         // A one-tick detour pause keeps its stride; land only once the walking motion has slowed.
         if (this.state === 'walk' || this.state === 'jog') {
             const stride = this.walkingStride();
-            this.stepEvent = (moved === 0 && this.horizontalSpeed < .8 ? this.walkCycle.settle(dt) : this.walkCycle.update(this.position, this.yaw, moved, stride, this.walkingShape())) || this.stepEvent;
+            this.stepEvent = (moved === 0 && this.horizontalSpeed < .8 ? this.walkCycle.settle(dt) : this.walkCycle.update(this.position, this.yaw, moved, stride, this.walkingShape(), undefined, this.handednessSign)) || this.stepEvent;
             this.gaitPhase = this.walkCycle.phase * Math.PI * 2;
         }
         else if (this.state === 'shuffle' || this.strokeStepping) {
-            this.stepEvent = (moved === 0 ? this.shuffleCycle.settle(dt) : this.shuffleCycle.update(this.position, this.yaw, moved, 1.4, this.shuffleShape, worldVel.clone().normalize())) || this.stepEvent;
+            this.stepEvent = (moved === 0 ? this.shuffleCycle.settle(dt) : this.shuffleCycle.update(this.position, this.yaw, moved, 1.4, this.shuffleShape, worldVel.clone().normalize(), this.handednessSign)) || this.stepEvent;
             this.gaitPhase = this.shuffleCycle.phase * Math.PI * 2;
         }
         else if (this.locomotion > .02)
@@ -570,10 +583,10 @@ export class Character {
         for (const key of Object.keys(hands))
             this.handPose[key] = expDamp(this.handPose[key], hands[key], 12, dt);
         this.clubIdleRelax = expDamp(this.clubIdleRelax, this.canRelaxClubIdle() ? 1 : 0, 7, dt);
-        if (this.spec.avatar === 'arjan' && hasArjanHands())
+        if (this.spec.appearance === 'human' && this.spec.presentation === 'masculine' && hasArjanHands())
             this.authoredHands = advanceArjanHands(this.pose(), this.position, this.yaw, this.authoredHands, dt, this.state === 'serve', this.affection?.kind === 'hug' ? this.affection.weight : 0);
         else if (this.spec.presentation === 'feminine' && this.spec.appearance === 'human')
-            this.authoredHands = advanceAuthoredHands(this.pose(), this.position, this.yaw, this.authoredHands, dt, this.state === 'serve', this.affection?.kind === 'hug' ? this.affection.weight : 0);
+            this.authoredHands = advanceAuthoredHands(this.anatomicalPose(), this.position, this.yaw, this.authoredHands, dt, this.state === 'serve', this.affection?.kind === 'hug' ? this.affection.weight : 0);
         if (tossHand && this.state === 'serve' && this.animTime >= this.shotContactTime('serve') * SERVE_RELEASE) {
             const release = this.shotContactTime('serve') * SERVE_RELEASE;
             const origin = Vec3.lerp(tossHand, this.serveTossPoint(), clamp((release - tossTime) / Math.max(.001, this.animTime - tossTime), 0, 1));
@@ -583,7 +596,8 @@ export class Character {
     }
     racketContactPoint() { const pose = this.pose(); return pose.racketCenter.clone(); }
     racketContactFrame() { const pose = this.pose(); return { center: pose.racketCenter.clone(), rotation: pose.racketRot.clone(), horizontal: rotateEulerVector(new Vec3(1, 0, 0), pose.racketRot).normalize(), vertical: rotateEulerVector(new Vec3(0, 1, 0), pose.racketRot).normalize(), normal: rotateEulerVector(new Vec3(0, 0, 1), pose.racketRot).normalize() }; }
-    debugKinematics() { const p = this.pose(); const err = this.contactTarget ? Vec3.sub(p.racketCenter, this.contactTarget).len() : 0; const lateral = Math.min(1, Math.abs(this.localVelocity.x) / Math.max(.01, this.courtSpeed)), forward = Math.min(1, Math.max(0, this.localVelocity.z) / Math.max(.01, this.courtSpeed)), backward = Math.min(1, Math.max(0, -this.localVelocity.z) / Math.max(.01, this.courtSpeed)), jog = Math.min(1, Math.max(0, (this.horizontalSpeed - 1.45) / .8)), walk = Math.min(1, this.horizontalSpeed / 1.55) * (1 - jog); return { leftFoot: p.footL.clone(), rightFoot: p.footR.clone(), leftHand: p.handL.clone(), rightHand: p.handR.clone(), leftFootPlanted: this.strokeStepping ? this.shuffleCycle.planted[0] : this.leftFootLock !== null, rightFootPlanted: this.strokeStepping ? this.shuffleCycle.planted[1] : this.rightFootLock !== null, racketGrip: p.racketGrip.clone(), racketCenter: p.racketCenter.clone(), contactTarget: this.contactTarget?.clone() ?? null, contactError: err, state: this.state, transition: clamp(this.transitionAge / this.transitionDuration, 0, 1), locomotion: this.locomotion, courtPhase: this.courtPhase, development: this.development, racketVibration: this.racketVibration, strokePlant: this.strokeSupport(), motionBlend: { idle: 1 - this.locomotion, walk, jog, lateral, forward, backward } }; }
+    debugKinematics() { const p = this.anatomicalPose(), support = this.strokeSupport(); if (support && this.handednessSign < 0)
+        support.foot = support.foot === 'L' ? 'R' : 'L'; const err = this.contactTarget ? Vec3.sub(p.racketCenter, this.contactTarget).len() : 0; const lateral = Math.min(1, Math.abs(this.localVelocity.x) / Math.max(.01, this.courtSpeed)), forward = Math.min(1, Math.max(0, this.localVelocity.z) / Math.max(.01, this.courtSpeed)), backward = Math.min(1, Math.max(0, -this.localVelocity.z) / Math.max(.01, this.courtSpeed)), jog = Math.min(1, Math.max(0, (this.horizontalSpeed - 1.45) / .8)), walk = Math.min(1, this.horizontalSpeed / 1.55) * (1 - jog); return { leftFoot: p.footL.clone(), rightFoot: p.footR.clone(), leftHand: p.handL.clone(), rightHand: p.handR.clone(), leftFootPlanted: this.strokeStepping ? this.shuffleCycle.planted[this.handednessSign < 0 ? 1 : 0] : (this.handednessSign < 0 ? this.rightFootLock : this.leftFootLock) !== null, rightFootPlanted: this.strokeStepping ? this.shuffleCycle.planted[this.handednessSign < 0 ? 0 : 1] : (this.handednessSign < 0 ? this.leftFootLock : this.rightFootLock) !== null, racketGrip: p.racketGrip.clone(), racketCenter: p.racketCenter.clone(), contactTarget: this.contactTarget?.clone() ?? null, contactError: err, state: this.state, transition: clamp(this.transitionAge / this.transitionDuration, 0, 1), locomotion: this.locomotion, courtPhase: this.courtPhase, development: this.development, racketVibration: this.racketVibration, strokePlant: support, motionBlend: { idle: 1 - this.locomotion, walk, jog, lateral, forward, backward } }; }
     changeState(next, resetTime) {
         if (next === this.state) {
             if (resetTime) {
@@ -597,13 +611,13 @@ export class Character {
         if (next === 'shuffle' && this.state !== 'shuffle') {
             const pose = this.pose(), direction = this.courtTarget ? this.localFromWorld(this.courtTarget) : new Vec3();
             this.shuffleCycle.reset([pose.footL, pose.footR]);
-            this.shuffleCycle.update(this.position, this.yaw, 0, 1.4, this.shuffleShape);
+            this.shuffleCycle.update(this.position, this.yaw, 0, 1.4, this.shuffleShape, undefined, this.handednessSign);
             this.shuffleCycle.phase = (Math.abs(direction.x) > Math.abs(direction.z) ? direction.x > 0 : direction.z < 0) ? .5 : 0;
             this.shuffleCycle.planted = [true, true];
         }
         if ((next === 'walk' || next === 'jog') && this.state !== 'walk' && this.state !== 'jog') {
             this.walkCycle.reset();
-            this.walkCycle.update(this.position, this.yaw, 0, this.walkingStride(), this.walkingShape());
+            this.walkCycle.update(this.position, this.yaw, 0, this.walkingStride(), this.walkingShape(), undefined, this.handednessSign);
         }
         if (MOVING.has(this.state) && !MOVING.has(next) || this.state === 'ready' && next === 'shuffle' || this.state === 'sit') {
             this.pose();
@@ -684,9 +698,9 @@ export class Character {
             return emotional.pleased;
         return emotional.neutral;
     }
-    // The chair offset is one root translation, independent of head or torso turning.
-    worldLocal(x, y, z, yaw = this.yaw) { const s = Math.sin(yaw), c = Math.cos(yaw); const shift = this.state === 'sit' ? -this.seatDepth * smoothstep(0, .6, this.animTime) : 0; return new Vec3(this.position.x + c * x + s * z + Math.sin(this.yaw) * shift, y, this.position.z - s * x + c * z + Math.cos(this.yaw) * shift); }
-    localFromWorld(v, yaw = this.yaw) { const dx = v.x - this.position.x, dz = v.z - this.position.z, s = Math.sin(yaw), c = Math.cos(yaw); return new Vec3(c * dx - s * dz, v.y, s * dx + c * dz); }
+    // Pose X is anatomical right: facing +Z puts it on world -X. The seat shift remains forward.
+    worldLocal(x, y, z, yaw = this.yaw) { const s = Math.sin(yaw), c = Math.cos(yaw); const shift = this.state === 'sit' ? -this.seatDepth * smoothstep(0, .6, this.animTime) : 0; return new Vec3(this.position.x - c * x * this.handednessSign + s * z + Math.sin(this.yaw) * shift, y, this.position.z + s * x * this.handednessSign + c * z + Math.cos(this.yaw) * shift); }
+    localFromWorld(v, yaw = this.yaw) { const dx = v.x - this.position.x, dz = v.z - this.position.z, s = Math.sin(yaw), c = Math.cos(yaw); return new Vec3((-c * dx + s * dz) * this.handednessSign, v.y, s * dx + c * dz); }
     limb(a, b, r, color) { const d = Vec3.sub(b, a), len = d.len() || .001; const h = Math.hypot(d.x, d.z); const pitch = Math.atan2(h, d.y); const yaw = Math.atan2(d.x, d.z); return { kind: 'cylinder', position: Vec3.lerp(a, b, .5), rotation: new Vec3(pitch, yaw, 0), scale: new Vec3(r, len, r), color }; }
     seed() { let n = 0; for (const c of this.spec.id)
         n += c.charCodeAt(0); return n; }
@@ -781,12 +795,12 @@ export class Character {
         }
         const tracking = state === 'watch' || this.spectating || state === 'ready' || shuffle;
         const watchDelta = tracking ? clamp(angleDelta(this.yaw, this.gazeYaw), -.78, .78) : 0;
-        const torsoYaw = this.yaw + coil + watchDelta * .30, hipYaw = this.yaw + hipCoil + watchDelta * .07;
+        const torsoYaw = this.yaw - coil * this.handednessSign + watchDelta * .30, hipYaw = this.yaw - hipCoil * this.handednessSign + watchDelta * .07;
         // shortcut: horizontal gaze only; add pitch and convergence for close conversation staging.
         const targetHeadYaw = this.gazeYaw;
         const headLimit = tracking ? .70 : .42;
         const headYaw = this.yaw + clamp(angleDelta(this.yaw, targetHeadYaw), -headLimit, headLimit) + clip.headTurn;
-        const sy = Math.sin(headYaw), cy = Math.cos(headYaw), right = new Vec3(cy, 0, -sy), forward = new Vec3(sy, 0, cy);
+        const sy = Math.sin(headYaw), cy = Math.cos(headYaw), right = new Vec3(-cy * this.handednessSign, 0, sy * this.handednessSign), forward = new Vec3(sy, 0, cy);
         const contactLocal = this.contactTarget ? this.localFromWorld(this.contactTarget) : new Vec3(state === 'swingBackhand' ? -.52 : state === 'serve' ? .14 : .56, state === 'serve' ? 2.36 : 1.02, .5);
         const outside = clamp(contactLocal.x, -.85, .85);
         const readyPhase = time * 2.1 + this.seed() * .071, readyWeight = state === 'ready' ? Math.sin(readyPhase) : 0;
@@ -976,9 +990,9 @@ export class Character {
         if (racketForward.len() < .001)
             racketForward.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
         racketForward.normalize();
-        const racketRight = new Vec3(racketForward.z, 0, -racketForward.x);
+        const racketRight = new Vec3(-racketForward.z * this.handednessSign, 0, racketForward.x * this.handednessSign);
         let headOffset = Vec3.add(new Vec3(0, .425, 0), racketForward.clone().scale(.225));
-        const readyRotation = humanReady ? new Vec3((authoredReady ? .6 : .12) + (state === 'ready' ? .06 * Math.cos(readyPhase) : 0), torsoYaw, (authoredReady ? -.70 : .35) + .10 * readyWeight) : null;
+        const readyRotation = humanReady ? new Vec3((authoredReady ? .6 : .12) + (state === 'ready' ? .06 * Math.cos(readyPhase) : 0), torsoYaw, ((authoredReady ? .70 : -.35) - .10 * readyWeight) * this.handednessSign) : null;
         if (readyRotation)
             headOffset = rotateEulerVector(new Vec3(0, RACKET.gripDistance, 0), readyRotation);
         if (state === 'serve')
@@ -1074,7 +1088,7 @@ export class Character {
         if (readyRotation)
             racketRot = readyRotation;
         if (!readyRotation && (shot || this.holdsRacket()))
-            racketRot = new Vec3(Math.atan2(Vec3.dot(headOffset, racketForward), headOffset.y), Math.atan2(racketForward.x, racketForward.z), Math.atan2(-Vec3.dot(headOffset, racketRight), Math.hypot(headOffset.y, Vec3.dot(headOffset, racketForward))));
+            racketRot = new Vec3(Math.atan2(Vec3.dot(headOffset, racketForward), headOffset.y), Math.atan2(racketForward.x, racketForward.z), Math.atan2(Vec3.dot(headOffset, racketRight) * this.handednessSign, Math.hypot(headOffset.y, Vec3.dot(headOffset, racketForward))));
         const vib = this.racketVibration * Math.sin(this.animTime * 62) * .045;
         if (vib) {
             const frame = serveFrame ?? compose(new Vec3(), racketRot), normal = new Vec3(frame[8] * Math.cos(vib) + frame[0] * Math.sin(vib), frame[9] * Math.cos(vib) + frame[1] * Math.sin(vib), frame[10] * Math.cos(vib) + frame[2] * Math.sin(vib));
@@ -1137,9 +1151,9 @@ export class Character {
             footL.add(this.localVector(-clip.stance + clip.footL.x, clip.footL.y, clip.footL.z));
         if (!moving && !shuffle && !this.rightFootLock)
             footR.add(this.localVector(clip.stance + clip.footR.x, clip.footR.y, clip.footR.z));
-        let footPitchL = 0, footPitchR = 0, footYawL = this.yaw - (squareRest ? .10 : 0), footYawR = this.yaw + (squareRest ? .10 : 0), footRecoveryL = 0, footRecoveryR = 0, footPivotL, footPivotR;
+        let footPitchL = 0, footPitchR = 0, footYawL = this.yaw + (squareRest ? .10 : 0) * this.handednessSign, footYawR = this.yaw - (squareRest ? .10 : 0) * this.handednessSign, footRecoveryL = 0, footRecoveryR = 0, footPivotL, footPivotR;
         if (humanGroundstroke) {
-            const forehand = state === 'swingForehand', drive = smoothstep(contact * 1.30, Math.min(contact + .28, .82), sp), recover = smoothstep(.78, 1, sp), pitch = .32 * drive * (1 - recover), yaw = this.yaw + (forehand ? -.50 : .50) * drive * (1 - recover * .5);
+            const forehand = state === 'swingForehand', drive = smoothstep(contact * 1.30, Math.min(contact + .28, .82), sp), recover = smoothstep(.78, 1, sp), pitch = .32 * drive * (1 - recover), yaw = this.yaw + (forehand ? .50 : -.50) * this.handednessSign * drive * (1 - recover * .5);
             if (forehand) {
                 footPitchR = pitch;
                 footYawR = yaw;
@@ -1156,7 +1170,7 @@ export class Character {
         if (humanServe) {
             const drive = smoothstep(.62, 1, sp / contact), land = smoothstep(0, .65, (sp - contact) / (1 - contact));
             footPitchR = .28 * drive * (1 - land);
-            footYawR = this.yaw - .22 * drive * (1 - land);
+            footYawR = this.yaw + .22 * this.handednessSign * drive * (1 - land);
             footRecoveryR = land;
             footPivotR = footR.clone();
         }
@@ -1179,7 +1193,7 @@ export class Character {
         const headPitch = state === 'serve' && this.spec.appearance === 'human' ? .60 * smoothstep(.18, .65, sp / contact) * (1 - smoothstep(0, .65, (sp - contact) / (1 - contact))) : undefined;
         return { ...(headPitch === undefined ? {} : { headPitch }), baseY, breathe, walking: moving, gait, torsoYaw, hipYaw, headYaw, eyeYaw: clamp(angleDelta(headYaw, this.eyeAim), -.30, .30), right, forward, shoulderL, shoulderR, elbowL, elbowR, handL, handR, hipL, hipR, kneeL, kneeR, footL, footR, footPitchL, footPitchR, footYawL, footYawR, footRecoveryL, footRecoveryR, footPivotL, footPivotR, torsoCenter, pelvisCenter, head, racketGrip, racketHandleTop, racketCenter, racketRot, lean, knee, shot, sp, face: { ...this.facePose }, weightShift, ...this.handPose, ...this.authoredHands };
     }
-    localVector(x, y, z) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return new Vec3(c * x + s * z, y, -s * x + c * z); }
+    localVector(x, y, z) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return new Vec3(-c * x * this.handednessSign + s * z, y, s * x * this.handednessSign + c * z); }
     blendPose(a, b, t) {
         const av = (k) => a[k], bv = (k) => b[k];
         const v = (k) => blendVec(av(k), bv(k), t);
@@ -1290,7 +1304,7 @@ export class Character {
             const serveNow = this.state === 'serve' ? this.serveTorso(this.animTime) : undefined, serveBefore = this.previousState === 'serve' ? this.serveTorso(this.previousAnimTime + this.transitionAge * .25) : undefined;
             const serve = serveWeight ? { roll: (serveNow?.roll ?? 0) * t + (serveBefore?.roll ?? 0) * (1 - t), load: (serveNow?.load ?? 0) * t + (serveBefore?.load ?? 0) * (1 - t), lean: (serveNow?.lean ?? 0) * t + (serveBefore?.lean ?? 0) * (1 - t) } : undefined;
             // Arjan's mesh needs rigid torso reach; the fitted Taylor rig retains its calibrated solve.
-            result = adultTaylorPose(result, this.position, this.yaw, { armLengths: this.spec.presentation === 'feminine' && this.spec.appearance === 'human' ? authoredArmLengths() : undefined, sitting: this.state === 'sit', seatWeight: this.state === 'sit' ? t : this.previousState === 'sit' ? 1 - t : 0, folded: this.canFoldReferenceIdle(), rightWorld: right, leftWorld: left, human: this.spec.appearance === 'human', serve, shoulderScale: design.shoulderScale, restWeight: this.clubIdleRelax, squareRest: this.spec.avatar === 'arjan', rigidReach: this.spec.avatar === 'arjan', courtFeet: this.strokeStepping ? { feet: this.shuffleCycle.feet, weight: 1 } : this.exitCourtFeet && t < 1 ? { feet: this.exitCourtFeet, weight: 1 - t } : undefined, strokeWeight: (isShot(this.state) ? t : 0) + (isShot(this.previousState) ? 1 - t : 0), groundstrokeWeight: (this.state === 'swingForehand' || this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingForehand' || this.previousState === 'swingBackhand' ? 1 - t : 0), backhandWeight: (this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingBackhand' ? 1 - t : 0), readyWeight: (this.state === 'ready' || this.state === 'shuffle' ? t : 0) + (this.previousState === 'ready' || this.previousState === 'shuffle' ? 1 - t : 0), affection: this.affection ?? undefined, walk: result.walking && this.spec.appearance === 'human' && !this.propKind && this.interactionWeight < .001 && this.socialGesture === 'none' ? { phase: this.gaitPhase, weight: clamp(this.horizontalSpeed / 1.2, 0, 1), stance: this.walkingShape().stance, planted: [!!this.leftFootLock, !!this.rightFootLock], swing: locomotionStyleFor(this.spec.avatar ?? this.spec.id).armSwing * .75 } : undefined, posture });
+            result = adultTaylorPose(result, this.position, this.yaw, { handedness: this.spec.handedness, armLengths: this.spec.presentation === 'feminine' && this.spec.appearance === 'human' ? authoredArmLengths() : undefined, sitting: this.state === 'sit', seatWeight: this.state === 'sit' ? t : this.previousState === 'sit' ? 1 - t : 0, folded: this.canFoldReferenceIdle(), rightWorld: right, leftWorld: left, human: this.spec.appearance === 'human', serve, shoulderScale: design.shoulderScale, restWeight: this.clubIdleRelax, squareRest: this.spec.avatar === 'arjan', rigidReach: this.spec.avatar === 'arjan', courtFeet: this.strokeStepping ? { feet: this.shuffleCycle.feet, weight: 1 } : this.exitCourtFeet && t < 1 ? { feet: this.exitCourtFeet, weight: 1 - t } : undefined, strokeWeight: (isShot(this.state) ? t : 0) + (isShot(this.previousState) ? 1 - t : 0), groundstrokeWeight: (this.state === 'swingForehand' || this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingForehand' || this.previousState === 'swingBackhand' ? 1 - t : 0), backhandWeight: (this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingBackhand' ? 1 - t : 0), readyWeight: (this.state === 'ready' || this.state === 'shuffle' ? t : 0) + (this.previousState === 'ready' || this.previousState === 'shuffle' ? 1 - t : 0), affection: this.affection ?? undefined, walk: result.walking && this.spec.appearance === 'human' && !this.propKind && this.interactionWeight < .001 && this.socialGesture === 'none' ? { phase: this.gaitPhase, weight: clamp(this.horizontalSpeed / 1.2, 0, 1), stance: this.walkingShape().stance, planted: [!!this.leftFootLock, !!this.rightFootLock], swing: locomotionStyleFor(this.spec.avatar ?? this.spec.id).armSwing * .75 } : undefined, posture });
         }
         // Lift the solved body and both shoes together; lifting only the source torso distorts the hip joints.
         if (this.courtPhase === 'split' && !isShot(this.state)) {
@@ -1303,9 +1317,23 @@ export class Character {
         }
         return result;
     }
+    // Internal stroke channels are racket/free side; skin and analysis receive anatomical sides.
+    anatomicalPose() {
+        const p = this.pose();
+        p.handedness = this.spec.handedness ?? 'right';
+        if (this.handednessSign < 0) {
+            for (const key of ['shoulder', 'elbow', 'hand', 'wrist', 'hip', 'knee', 'foot', 'footPitch', 'footYaw', 'footRecovery', 'footPivot', 'handGrip']) {
+                const l = p[`${key}L`], r = p[`${key}R`];
+                p[`${key}L`] = r;
+                p[`${key}R`] = l;
+            }
+            p.right.scale(-1);
+        }
+        return p;
+    }
     /** Read-only, detached world-space landmarks from the same solver that owns contact. */
     analysisPose() {
-        const p = this.pose();
+        const p = this.anatomicalPose();
         return Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v instanceof Vec3 ? v.clone() : typeof v === 'object' ? { ...v } : v]));
     }
     /** Selection follows the visible adult pose, including seated heads/reaches. */
@@ -1322,7 +1350,7 @@ export class Character {
     meshes(selected = false) {
         const m = [];
         const p = this.position;
-        const pose = this.pose();
+        const pose = this.anatomicalPose();
         const { baseY, torsoYaw, hipYaw, headYaw, right, forward, shoulderL, shoulderR, elbowL, elbowR, handL, handR, racketGrip, racketHandleTop, racketCenter, racketRot, footL, footR, torsoCenter, pelvisCenter, head } = pose;
         const taylor = this.spec.avatar === 'taylor', human = this.spec.appearance === 'human', feline = taylor && !human, athlete = taylor || human, feminine = this.spec.presentation !== 'masculine', design = CAST_DESIGN[this.spec.avatar ?? this.spec.id] ?? CAST_DESIGN.taylor;
         const ready = this.state === 'ready' || this.state === 'shuffle';
@@ -1330,8 +1358,8 @@ export class Character {
         m.push({ kind: 'sphere', position: new Vec3(p.x, .028, p.z), scale: new Vec3(.78, .045, .50), color: '#4f5d53', alpha: .16, unlit: true });
         if (selected)
             m.push({ kind: 'torus', position: new Vec3(p.x, .055, p.z), rotation: new Vec3(Math.PI / 2, 0, 0), scale: new Vec3(1.35, 1.35, .55), color: '#e4c967', alpha: .52, unlit: true });
-        const leftShoePitch = pose.walking && !this.leftFootLock ? clamp(-pose.gait * .18, -.18, .18) : pose.footPitchL ?? 0, rightShoePitch = pose.walking && !this.rightFootLock ? clamp(pose.gait * .18, -.18, .18) : pose.footPitchR ?? 0;
-        const leftShoeYaw = pose.walking ? this.walkCycle.yaws[0] : pose.footYawL ?? this.yaw, rightShoeYaw = pose.walking ? this.walkCycle.yaws[1] : pose.footYawR ?? this.yaw;
+        const leftShoePitch = pose.walking && !(this.handednessSign < 0 ? this.rightFootLock : this.leftFootLock) ? clamp(-pose.gait * .18 * this.handednessSign, -.18, .18) : pose.footPitchL ?? 0, rightShoePitch = pose.walking && !(this.handednessSign < 0 ? this.leftFootLock : this.rightFootLock) ? clamp(pose.gait * .18 * this.handednessSign, -.18, .18) : pose.footPitchR ?? 0;
+        const leftShoeYaw = pose.walking ? this.walkCycle.yaws[this.handednessSign < 0 ? 1 : 0] : pose.footYawL ?? this.yaw, rightShoeYaw = pose.walking ? this.walkCycle.yaws[this.handednessSign < 0 ? 0 : 1] : pose.footYawR ?? this.yaw;
         const holdsRacket = this.holdsRacket();
         const authored = feminine && human ? authoredAthleteMeshes(pose, p, this.yaw, [{ pitch: leftShoePitch, yaw: leftShoeYaw }, { pitch: rightShoePitch, yaw: rightShoeYaw }], this.animTime, this.spec.avatar ?? this.spec.id) : undefined;
         if (authored)
@@ -1343,13 +1371,13 @@ export class Character {
             const skinRoot = { position: new Vec3(p.x, 0, p.z), rotation: new Vec3(0, this.yaw, 0), boneMatrices: bones, poseRig: true };
             const torsoSkin = athlete ? (feline ? CHARACTER_SKIN.taylorDress : taylor ? HUMAN_TENNIS_SKIN.dress : feminine ? ATHLETE_WARDROBE.bodice : ATHLETE_WARDROBE.top) : this.spec.presentation === 'feminine' ? CHARACTER_SKIN.feminineTop : CHARACTER_SKIN.top;
             const skinMaterial = human ? 'humanSkin' : 'skin', garmentMaterial = human ? 'performanceKnit' : 'fabric';
-            const fittedHands = this.spec.avatar === 'arjan' && hasArjanHands();
-            const upper = this.spec.avatar === 'arjan' ? arjanUpperBodyMeshes(pose, p, this.yaw, this.spec, this.state === 'serve') : undefined;
+            const fittedHands = human && !feminine && hasArjanHands();
+            const upper = human && !feminine ? arjanUpperBodyMeshes(pose, p, this.yaw, this.spec, this.state === 'serve') : undefined;
             if (upper)
                 m.push(...upper);
             else
                 m.push({ ...skinRoot, skin: this.spec.avatar === 'arjan' ? ATHLETE_WARDROBE.arjanTop : torsoSkin, color: this.spec.shirt, material: garmentMaterial }, { ...skinRoot, skin: athlete ? (human ? (feminine ? ATHLETE_WARDROBE.feminineArms : this.spec.avatar === 'arjan' ? ATHLETE_WARDROBE.arjanArms : ATHLETE_WARDROBE.arms) : CHARACTER_SKIN.taylorArms) : CHARACTER_SKIN.arms, color: this.spec.skin, material: skinMaterial });
-            m.push({ ...skinRoot, skin: athlete ? (human ? (this.spec.avatar === 'arjan' ? ATHLETE_WARDROBE.arjanLegs : ATHLETE_WARDROBE.legs) : CHARACTER_SKIN.taylorLegs) : CHARACTER_SKIN.pants, color: this.spec.skin, material: skinMaterial });
+            m.push({ ...skinRoot, skin: athlete ? (human ? (!feminine ? ATHLETE_WARDROBE.arjanLegs : ATHLETE_WARDROBE.legs) : CHARACTER_SKIN.taylorLegs) : CHARACTER_SKIN.pants, color: this.spec.skin, material: skinMaterial });
             if (feline)
                 m.push({ ...skinRoot, skin: CHARACTER_SKIN.taylorNeckline, color: TAYLOR_PALETTE.indigo, material: 'fabric' }, { ...skinRoot, skin: CHARACTER_SKIN.taylorDressEdging, color: '#f6dc7d', material: 'fabric' }, { ...skinRoot, skin: CHARACTER_SKIN.taylorTunicMark, color: '#b69a2a', material: 'toon', unlit: true }, { ...skinRoot, skin: CHARACTER_SKIN.taylorBoots, color: TAYLOR_PALETTE.indigo, material: 'fabric' }, { ...skinRoot, skin: CHARACTER_SKIN.taylorGloves, color: TAYLOR_PALETTE.indigo, material: 'fabric' });
             else if (human) {
@@ -1359,7 +1387,7 @@ export class Character {
                     m.push({ ...skinRoot, skin: HUMAN_TENNIS_SKIN.yoke, color: this.spec.skin, material: 'humanSkin' }, { ...skinRoot, skin: HUMAN_TENNIS_SKIN.trim, color: this.spec.accent ?? '#cedb68', material: 'fabric' }, { ...skinRoot, skin: HUMAN_TENNIS_SKIN.seams, color: mixHex(this.spec.shirt, '#b7cced', .15), material: 'fabric' });
                 }
                 else
-                    m.push({ ...skinRoot, skin: this.spec.avatar === 'arjan' ? ATHLETE_WARDROBE.arjanShorts : ATHLETE_WARDROBE.shorts, color: design.bottom, material: garmentMaterial });
+                    m.push({ ...skinRoot, skin: ATHLETE_WARDROBE.arjanShorts, color: design.bottom, material: garmentMaterial });
                 m.push({ ...skinRoot, skin: ATHLETE_WARDROBE.calves, color: this.spec.skin, material: 'humanSkin' }, { ...skinRoot, skin: this.spec.avatar === 'arjan' ? ATHLETE_WARDROBE.arjanSocks : ATHLETE_WARDROBE.socks, color: this.spec.avatar === 'arjan' ? '#292c30' : '#f3f1e8', material: 'fabric' });
                 if (!fittedHands)
                     m.push({ ...skinRoot, skin: feminine ? CHARACTER_SKIN.taylorWristband : this.spec.avatar === 'arjan' ? ATHLETE_WARDROBE.arjanBand : ATHLETE_WARDROBE.wristband, color: this.spec.accent ?? '#cedb68', material: 'fabric' });
@@ -1377,7 +1405,7 @@ export class Character {
             const shoeColor = feline ? this.spec.skin : this.spec.shoe ?? '#fff8ee', soleColor = mixHex(shoeColor, '#ffffff', .62);
             if (athlete) {
                 for (const [foot, pitch, yaw] of [[footL, leftShoePitch, leftShoeYaw], [footR, rightShoePitch, rightShoeYaw]])
-                    m.push(...(this.spec.avatar === 'arjan' ? arjanFootMeshes(foot, pitch, yaw, shoeColor) : taylorFootMeshes(foot, pitch, yaw, feline ? undefined : this.spec.shoe, feline ? undefined : '#b5bcb6', human)));
+                    m.push(...(human && !feminine ? arjanFootMeshes(foot, pitch, yaw, shoeColor) : taylorFootMeshes(foot, pitch, yaw, feline ? undefined : this.spec.shoe, feline ? undefined : '#b5bcb6', human)));
             }
             else {
                 m.push({ kind: 'roundBox', position: footL, rotation: new Vec3(leftShoePitch, leftShoeYaw, 0), scale: new Vec3(.29, .135, .43), color: shoeColor, material: 'fabric' }, { kind: 'roundBox', position: footR, rotation: new Vec3(rightShoePitch, rightShoeYaw, 0), scale: new Vec3(.29, .135, .43), color: shoeColor, material: 'fabric' });
@@ -1565,7 +1593,7 @@ export class Character {
         if (holdsRacket) {
             m.push(...racketMeshes(racketCenter, racketRot, Vec3.sub(racketCenter, racketGrip).len(), this.racketStringOffset()));
         }
-        const propHandR = this.propKind && this.propWanted && this.propAge < .4 && this.propAnchor ? this.propAnchor : handR, propHandL = this.propKind && this.propWanted && this.propAge < .4 && this.propAnchor ? this.propAnchor : handL;
+        const propHandR = this.propKind && this.propWanted && this.propAge < .4 && this.propAnchor ? this.propAnchor : (this.handednessSign < 0 ? handL : handR), propHandL = this.propKind && this.propWanted && this.propAge < .4 && this.propAnchor ? this.propAnchor : (this.handednessSign < 0 ? handR : handL);
         if (this.propKind === 'wateringCan') {
             const pour = smoothstep(.8, 1.5, this.propAge), can = Vec3.add(propHandR, this.localVector(0, .055, -.13));
             m.push({ kind: 'cylinder', position: can, rotation: new Vec3(.28 * pour, this.yaw, 0), scale: new Vec3(.24, .25, .24), color: '#769c92', material: 'metal' }, { kind: 'cone', position: Vec3.add(can, this.localVector(0, .02, .17)), rotation: new Vec3(.95 + .25 * pour, this.yaw, 0), scale: new Vec3(.08, .27, .08), color: '#769c92', material: 'metal' });

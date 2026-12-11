@@ -33,7 +33,7 @@ export async function loadArjanUpperBody(){
 }
 
 // Angle the longer fingers down the hip and turn the open toss palm up.
-const handStyle={restFingers:new Vec3(-.32,-.87,.38),tossFingers:new Vec3(-.42,.08,.90),tossNormal:new Vec3(0,1,0)};
+const handStyle={restFingers:new Vec3(-.32,-.87,.38),tossFingers:new Vec3(.42,.08,.90),tossNormal:new Vec3(0,1,0)};
 export function advanceArjanHands(p:CharacterPose,position:Vec3,yaw:number,previous:AuthoredHandPose|undefined,dt:number,serving:boolean,hugWeight:number){
  if(!body?.gripSign)return;
  let style=handStyle;
@@ -42,7 +42,7 @@ export function advanceArjanHands(p:CharacterPose,position:Vec3,yaw:number,previ
   const localArm=new Vec3(c*arm.x-s*arm.z,arm.y,s*arm.x+c*arm.z);
   // Unfold the cupped toss hand as it rises, instead of bending the raised wrist at a right angle.
   const reach=smoothstep(-.1,.35,p.handL.y-p.shoulderL.y);
-  style={...handStyle,tossFingers:Vec3.lerp(handStyle.tossFingers,localArm,reach),tossNormal:Vec3.lerp(handStyle.tossNormal,new Vec3(-1,0,0),reach)};
+  style={...handStyle,tossFingers:Vec3.lerp(handStyle.tossFingers,localArm,reach),tossNormal:Vec3.lerp(handStyle.tossNormal,new Vec3(1,0,0),reach)};
  }
  return advanceAuthoredHands(p,position,yaw,previous,dt,serving,hugWeight,body.gripSign,style);
 }
@@ -67,6 +67,6 @@ export function arjanUpperBodyMeshes(p:CharacterPose,position:Vec3,yaw:number,lo
  const bones=skinMatrices(rig,body.bind,p.sp);
   // The tossing palm stays open while the dominant fingers close around the racket.
  const relaxed=.20+.14*p.handRestWeight;
- const handGrip:[number,number]=[serving?.22:Math.max(relaxed,p.handGripL),Math.max(relaxed,p.handGripR)];
+ const handGrip:[number,number]=[Math.max(relaxed,p.handGripR),serving?.22:Math.max(relaxed,p.handGripL)];
  return body.parts.map(part=>({handGrip:part.geometry.morphs?handGrip:undefined,skin:part.geometry,boneMatrices:bones,rig:{bind:body!.bind,pose:rig,stroke:p.sp},poseRig:true,position:new Vec3(position.x,0,position.z),rotation:new Vec3(0,yaw,0),material:part.materialSlot==='kit'?'performanceKnit':'humanSkin',color:part.materialSlot==='kit'?look.shirt:look.skin,doubleSided:part.doubleSided}));
 }

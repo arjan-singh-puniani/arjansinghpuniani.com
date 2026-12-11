@@ -78,7 +78,8 @@ export class CharacterMind {
     }
     rank(scenes, c) { const scores = scenes.map(s => ({ s, u: this.score(s, c) })).filter(v => Number.isFinite(v.u.total)).sort((a, b) => b.u.total - a.u.total || a.s.id.localeCompare(b.s.id)); this.explanations = scores.slice(0, 12).map(v => v.u); this.chosen = scores[0]?.u ?? null; return scores; }
     challenge(id, rivalry) { const s = this.states[id]; return .15 + s.energy * .35 + s.practice * .4 + s.confidence * .6 + rivalry * .002 - (1 - s.confidence) * (id === 'mika' ? .65 : .25); }
-    mood(id) { const s = this.states[id]; return s.energy < .35 ? 'Taking things gently' : s.confidence < .42 ? 'Finding their confidence' : s.tone < .42 ? 'A little out of sorts' : s.practice > .8 ? 'Keen to try again' : s.social > .75 ? 'In the mood for company' : s.comfort > .8 ? 'At home here' : 'Settling into the day'; }
+    mood(id) { const s = this.states[id]; if (!s)
+        return 'Visiting the club'; return s.energy < .35 ? 'Taking things gently' : s.confidence < .42 ? 'Finding their confidence' : s.tone < .42 ? 'A little out of sorts' : s.practice > .8 ? 'Keen to try again' : s.social > .75 ? 'In the mood for company' : s.comfort > .8 ? 'At home here' : 'Settling into the day'; }
     reinforceCulture(key, weight) { this.culture[key] = clamp(this.culture[key] + (1 - this.culture[key]) * clamp(weight, 0, 1), 0, 1); }
     remember(m) {
         if (this.memories.some(e => e.id === m.id))

@@ -16,7 +16,7 @@ import {GameClock} from './core/GameClock.js';
 import {AudioManager} from './core/AudioManager.js';
 import {PerformanceMonitor} from './core/PerformanceMonitor.js';
 import {Character,type AnimState} from './entities/Character.js';
-import {memberData,destinations,courtSpectatorSpots,schedules,drills,conversationLines} from './content/content.js';
+import {memberData,tourPlayers,destinations,courtSpectatorSpots,schedules,drills,conversationLines} from './content/content.js';
 import {ScheduleSystem} from './simulation/ScheduleSystem.js';
 import {RelationshipSystem,type InteractionType} from './simulation/RelationshipSystem.js';
 import {DailyGoalsSystem,type GoalKind} from './simulation/DailyGoalsSystem.js';
@@ -107,7 +107,7 @@ export class Game {
     const mika=new Character(get('mika'),destinations.courtSouth,this.world.nav,destinations);mika.setDevelopment(this.mikaProgress);
     const leo=new Character(get('leo'),destinations.proshop,this.world.nav,destinations);
     const nia=new Character(get('nia'),destinations.cafe,this.world.nav,destinations);
-    this.characters=[coach,mika,leo,nia];
+    this.characters=[coach,mika,leo,nia,...tourPlayers.map((spec,i)=>new Character(spec,[destinations.gearWall,destinations.courtBench,destinations.training][i],this.world.nav,destinations))];
     this.player=new Character({id:'player',name:'You',role:'Club founder',shirt:'#d89a77',skin:'#d3a17d',hair:'#3e332b',accent:'#f1dfcf',hairStyle:'crop',playStyle:'curious all-court',goal:'Build a club people want to linger in',quirk:'Stops to watch good rallies'},new Vec3(-11.9,0,8.1),this.world.nav,destinations);
     this.rally=new RallySystem(coach,mika,{onShot:e=>this.evidence.observe(e),onHit:(q,speed)=>this.audio.hit(q,speed),onBounce:()=>this.audio.bounce(),onNet:()=>this.audio.net()});this.rally.stop();this.socialRally=new RallySystem(leo,mika,{onShot:e=>this.evidence.observe(e),onHit:(q,speed)=>this.audio.hit(q,speed),onBounce:()=>this.audio.bounce(),onNet:()=>this.audio.net()});this.socialRally.stop();
 
@@ -361,6 +361,7 @@ export class Game {
       present:()=>characterContext(c,{mind:this.mind,relations:this.relations,activities:this.activities,history:this.history,affordances:this.affordances,placements:this.world.placements,characters:this.characters,progress:this.mikaProgress}),
       act:id=>{
         if(id==='challenge')this.startChampionship(c);
+        else if(id==='reference'){const url=championshipOpponentFor(c.id)?.referenceUrl;if(url)window.open(url,'_blank','noopener,noreferrer');}
         else if(id==='talk')this.visitMember(c,false);
         else if(id==='tea')this.visitMember(c,true);
         else if(id==='watch')this.watchRallyAsPlayer();
@@ -444,7 +445,7 @@ export class Game {
     this.startChampionship(opponent);
   }
 
-  private availableChampionshipOpponent(){return ['leo','mika','coach','nia'].map(id=>this.byId(id)).find(c=>c&&championshipOpponentFor(c.id)&&!this.activities.busy(c.id,false));}
+  private availableChampionshipOpponent(){return ['alcaraz','sinner','eala','leo','mika','coach','nia'].map(id=>this.byId(id)).find(c=>c&&championshipOpponentFor(c.id)&&!this.activities.busy(c.id,false));}
 
   private createInteractiveMatch(
     opponent:Character,
@@ -460,7 +461,7 @@ export class Game {
         onBounce:()=>{this.audio.bounce();this.motionRecorder?.markBounce();},
         onNet:()=>this.audio.net(),
         onRallyContact:(_side,quality)=>{
-          if(_side==='player')this.motionRecorder?.markContact();
+          this.motionRecorder?.markContact(_side);
           // The first authoritative contact is the serve. Promote lifecycle
           // state before counting it so the controller records that contact.
           if(this.championship.phase==='serving')this.championship.markServeStarted();
@@ -640,7 +641,7 @@ export class Game {
     this.championshipCompletedRound = this.championshipRound;
     this.coins+=CHAMPIONSHIP_TUNING.completionFunds;
     const score = this.championship.snapshot().score;
-    if(score.player>score.opponent)this.relations.courtship(opponent.id).won=true;
+    if(!opponent.spec.tourPlayer&&score.player>score.opponent)this.relations.courtship(opponent.id).won=true;
     const detail = `${this.player.spec.name} ${score.player}–${score.opponent} ${opponent.spec.name} · completed Championship.`;
     this.relations.remember(opponent.id,{
       // Equal scores on separate rematches are still distinct completed events.
@@ -655,7 +656,7 @@ export class Game {
       place: 'court',
     });
     this.life.addMemory(this.clock.day,detail);
-    if(this.mind.recordChampionship(`${this.championshipActivityId}:round-${this.championshipRound}`,opponent.id as MemberId,score.opponent>score.player,this.clock.day,detail)){
+    if(!opponent.spec.tourPlayer&&this.mind.recordChampionship(`${this.championshipActivityId}:round-${this.championshipRound}`,opponent.id as MemberId,score.opponent>score.player,this.clock.day,detail)){
       const relation=this.relations.get(opponent.id);
       relation.rivalry=Math.min(100,relation.rivalry+(Math.abs(score.player-score.opponent)<=2?4:2));
     }
@@ -965,7 +966,7 @@ export class Game {
       }});
   }
   private inviteToFurniture(p:Placement){
-    const seated=p.type==='bench',label=DECOR_BY_ID[p.type].label,people=this.characters.filter(c=>!this.activities.busy(c.id));
+    const seated=p.type==='bench',label=DECOR_BY_ID[p.type].label,people=this.characters.filter(c=>!c.spec.tourPlayer&&!this.activities.busy(c.id));
     this.ui.showContext('Make a place together',label,seated?'Leave room for someone beside you.':'Two cups taste better with company.',people.length?[]:['Everyone is occupied just now. Try after their activity.'],people.map(c=>({
       title:`${seated?'Sit':'Share matcha'} with ${c.spec.name}`,subtitle:'Walk over together; this place keeps the memory.',run:()=>{
         const angle=p.rotation??0,spot=(x:number,z:number)=>new Vec3(p.x+x*Math.cos(angle)+z*Math.sin(angle),0,p.z-x*Math.sin(angle)+z*Math.cos(angle));
@@ -1212,7 +1213,7 @@ export class Game {
   }
   private quietLife(){
     for(const c of this.characters){
-      if(this.activities.busy(c.id)||this.routineNotices.has(c.id)||c.acting.settling)continue;
+      if(!this.mind.states[c.id as MemberId]||this.activities.busy(c.id)||this.routineNotices.has(c.id)||c.acting.settling)continue;
       if(c.pathIndex<c.path.length){
         const learner=this.actor('mika'),learning=this.activities.active.some(a=>a.participants.includes('mika')&&(a.kind==='lesson'||(this.lifeRuns.get(a.id)&&motiveFor(this.lifeRuns.get(a.id)!.scene)==='practice')));
         if(c.id==='coach'&&learning&&Vec3.sub(c.position,learner.position).len()<4&&this.world.nav.clearSegment(c.position,learner.position)&&this.mind.time-(this.lastNotice.get(c.id)??-200)>100){
@@ -1308,7 +1309,7 @@ export class Game {
       const aiStart=performance.now(),elapsed=this.mindTimer;this.mindTimer=0;
       const activity=Object.fromEntries(this.characters.map(c=>{const a=this.activities.active.find(a=>a.participants.includes(c.id)),run=a?this.lifeRuns.get(a.id):undefined;return [c.id,`${c.state==='walk'?'walk ':''}${run?motiveFor(run.scene):a?.kind??c.state}`];}));
       this.mind.tick(elapsed,activity);this.telemetry.sample(elapsed,this.characters.map(c=>({state:c.state,busy:this.activities.busy(c.id)})));
-      for(const c of this.characters){const partner=this.characters.filter(o=>o!==c).sort((a,b)=>Vec3.sub(a.position,c.position).len()-Vec3.sub(b.position,c.position).len())[0];c.acting.setState(this.mind.states[c.id as MemberId],partner?this.relations.getBetween(c.id,partner.id):undefined);}
+      for(const c of this.characters){const partner=this.characters.filter(o=>o!==c).sort((a,b)=>Vec3.sub(a.position,c.position).len()-Vec3.sub(b.position,c.position).len())[0];if(this.mind.states[c.id as MemberId])c.acting.setState(this.mind.states[c.id as MemberId],partner?this.relations.getBetween(c.id,partner.id):undefined);}
       this.quietLife();this.aiMs=(this.aiMs??0)*.9+(performance.now()-aiStart)*.1;
     }
     const crowd=[...this.characters,this.player];for(const c of crowd){c.crowd=crowd;c.majorActivity=this.activities.active.some(a=>a.resource==='court'&&a.phase!=='traveling'&&a.participants.includes(c.id));}
@@ -1448,7 +1449,7 @@ export class Game {
     this.spatial.update(this.renderDt,this.performanceLab.active||this.championship.active||this.phoneCapture?.active||!!this.buildType||!!document.querySelector('#context.open,#book.open,#buildPanel.open'),this.settings.reducedMotion,this.worldNotices);
     // Keep the club as context, but isolate recorded motion from live actors and balls.
     const labFrame=this.performanceLab.active?this.performanceLab.timeline?.frame:null;
-    const meshes:RenderItem[]=[...this.world.presentationMeshes(this.camera.position,this.camera.target,this.renderDt),...this.world.courtDetails,...this.spatial.meshes(),...this.world.placementMeshes(),...this.world.dynamicMeshes(this.settings.reducedMotion?0:now/1000,this.clock.minutes,this.camera.position,this.renderDt,0,now/1000)];
+    const meshes:RenderItem[]=[...this.world.presentationMeshes(this.camera.position,this.camera.target,this.renderDt,this.performanceLab.active||this.championship.active),...this.world.courtDetails,...this.spatial.meshes(),...this.world.placementMeshes(),...this.world.dynamicMeshes(this.settings.reducedMotion?0:now/1000,this.clock.minutes,this.camera.position,this.renderDt,0,now/1000)];
     if(!labFrame){
       for(const c of this.characters)meshes.push(...c.meshes(false));
       meshes.push(...this.rally.meshes(),...this.socialRally.meshes(),...(this.interactiveMatch?.meshes(this.settings.reducedMotion)??[]));

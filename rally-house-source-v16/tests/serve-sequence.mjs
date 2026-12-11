@@ -35,7 +35,7 @@ for(const spec of [playerSpec('taylor'),playerSpec('arjan'),...memberData])for(c
  assert(Vec3.sub(release.racketCenter,release.racketGrip).y<-.30,'Racket turns down through the follow-through');assert(Vec3.sub(finish.racketCenter,finish.racketGrip).y>.50,'Recovery returns the racket toward receiving orientation');
  const shoulderTilt=p=>{const d=Vec3.sub(p.shoulderR,p.shoulderL);return Math.atan2(d.y,Math.hypot(d.x,d.z));};
  assert(shoulderTilt(load)<-.12&&shoulderTilt(hit)>.08,`${spec.id}/${hz}/${yaw}: shoulder transfer ${shoulderTilt(load)} → ${shoulderTilt(hit)}`);
- const right=new Vec3(forward.z,0,-forward.x);assert(Vec3.dot(Vec3.sub(load.head,load.pelvisCenter),right)>Vec3.dot(Vec3.sub(hit.head,hit.pelvisCenter),right)+.10,'Upper trunk carries the shoulder transfer instead of only moving the collar');
+ const right=new Vec3(-forward.z,0,forward.x);assert(Vec3.dot(Vec3.sub(load.head,load.pelvisCenter),right)>Vec3.dot(Vec3.sub(hit.head,hit.pelvisCenter),right)+.10,'Upper trunk carries the shoulder transfer instead of only moving the collar');
  assert(hit.handL.y<hit.shoulderL.y-.15,'The tossing arm tucks before impact instead of remaining overhead');
  const elbowBend=p=>{const upper=Vec3.sub(p.shoulderR,p.elbowR).normalize(),forearm=Vec3.sub(p.wristR??p.handR,p.elbowR).normalize();return 180-Math.acos(Math.max(-1,Math.min(1,Vec3.dot(upper,forearm))))*180/Math.PI;};
  // Broad rendered-pose limits catch the raised/straight arm and the rejected tucked-elbow iteration.

@@ -7,9 +7,9 @@ import {BONE,rigFromPose,skinMatrices,type RigPoseLocal} from '../animation/Char
 
 export type Joint='knee'|'hip'|'ankle'|'shoulder'|'elbow';
 export type LabMode='combined'|'court'|'body'|'ball';
-export type SampleKind='gait'|'forehand'|'serve'|'championship'|'phone';
+export type SampleKind='gait'|'forehand'|'serve'|'championship'|'phone'|'opponent';
 export interface MotionFrame {
-  time:number;root:Vec3;pose:CharacterPose;body:RenderItem[];ball:Vec3|null;
+  actorId?:string;actorName?:string;time:number;root:Vec3;pose:CharacterPose;body:RenderItem[];ball:Vec3|null;
   planted:[boolean,boolean];state:string;contact:boolean;bounce:boolean;
   interpolated?:boolean;
   opponent?:MotionFrame;
@@ -19,6 +19,9 @@ export const LIMBS=[['shoulderL','elbowL'],['elbowL','handL'],['shoulderR','elbo
 export const JOINT_KEYS=['shoulderL','shoulderR','elbowL','elbowR','handL','handR','hipL','hipR','kneeL','kneeR','footL','footR','pelvisCenter'] as const;
 export const FOCUS_KEYS:Record<Joint,keyof CharacterPose>={knee:'kneeR',hip:'hipR',ankle:'footR',shoulder:'shoulderR',elbow:'elbowR'};
 
+export function focusKey(p:CharacterPose,j:Joint):keyof CharacterPose{return p.handedness==='left'?FOCUS_KEYS[j].slice(0,-1)+'L' as keyof CharacterPose:FOCUS_KEYS[j];}
+export function measurementInfo(p:CharacterPose,j:Joint){const info=MEASUREMENTS[j];return p.handedness==='left'?{...info,name:info.name.replace('Right','Left')}:info;}
+
 /** Matches AnatomyMotion's segment-angle convention; zero-length data abstain. */
 export function angle(a:Vec3,v:Vec3,b:Vec3):number|null{
   const x=Vec3.sub(a,v),y=Vec3.sub(b,v),d=x.len()*y.len();
@@ -26,10 +29,11 @@ export function angle(a:Vec3,v:Vec3,b:Vec3):number|null{
   return Math.acos(clamp((x.x*y.x+x.y*y.y+x.z*y.z)/d,-1,1))*180/Math.PI;
 }
 export function jointTriplet(p:CharacterPose,j:Joint):[Vec3,Vec3,Vec3]|null{
-  if(j==='knee')return [p.hipR,p.kneeR,p.footR];
-  if(j==='elbow')return [p.shoulderR,p.elbowR,p.wristR??p.handR];
-  if(j==='hip')return [p.shoulderR,p.hipR,p.kneeR];
-  if(j==='shoulder')return [p.shoulderR.clone().add(Vec3.sub(Vec3.lerp(p.hipL,p.hipR,.5),Vec3.lerp(p.shoulderL,p.shoulderR,.5))),p.shoulderR,p.elbowR];
+  const side=p.handedness==='left'?'L':'R',shoulder=p[`shoulder${side}`],elbow=p[`elbow${side}`],hip=p[`hip${side}`],knee=p[`knee${side}`];
+  if(j==='knee')return [hip,knee,p[`foot${side}`]];
+  if(j==='elbow')return [shoulder,elbow,p[`wrist${side}`]??p[`hand${side}`]];
+  if(j==='hip')return [shoulder,hip,knee];
+  if(j==='shoulder')return [shoulder.clone().add(Vec3.sub(Vec3.lerp(p.hipL,p.hipR,.5),Vec3.lerp(p.shoulderL,p.shoulderR,.5))),shoulder,elbow];
   // The stylized rig has no independent heel/toe landmark. Do not invent ankle angles.
   return null;
 }
@@ -37,8 +41,20 @@ export function metric(f:MotionFrame,j:Joint):number|null{
   const t=jointTriplet(f.pose,j);if(!t)return null;
   const value=angle(...t);return value===null?null:j==='knee'||j==='elbow'?180-value:value;
 }
-export const METRIC_NAMES:Record<Joint,string>={knee:'Right knee flexion',elbow:'Right elbow flexion',hip:'Right trunk–thigh angle',shoulder:'Right upper-arm elevation',ankle:'Right ankle height'};
-export function value(f:MotionFrame,j:Joint){return j==='ankle'?f.pose.footR.y:metric(f,j);}
+export const MEASUREMENTS:Record<Joint,{name:string;unit:string;definition:string;use:string}>={
+ knee:{name:'Right knee bend',unit:'°',definition:'Between thigh and shin. 0° = straight; 90° = a right-angle bend.',use:'Compare leg bend before contact with the finish to see when the leg extends.'},
+ elbow:{name:'Right elbow bend',unit:'°',definition:'Between upper arm and forearm. 0° = straight; 90° = a right-angle bend.',use:'Compare the same arm at setup, contact and finish to see when it extends.'},
+ hip:{name:'Right hip angle',unit:'°',definition:'The angle between torso and thigh. A straight standing line is about 180°.',use:'Follow how the torso and thigh fold together through the movement.'},
+ shoulder:{name:'Right arm lift',unit:'°',definition:'Upper arm relative to the torso: 0° points down along it; 90° is a right angle to it.',use:'Follow the arm’s lift through preparation, contact and follow-through.'},
+ ankle:{name:'Right ankle height',unit:'cu',definition:'Height of the ankle joint above the court in club units, not an ankle bend angle.',use:'Follow foot lift and return toward the court. This does not measure landing force.'},
+};
+/** Flexion uses the continuation of the upper segment, not the supplementary inside angle. */
+export function measurementRays(p:CharacterPose,j:Joint):[Vec3,Vec3,Vec3]|null{
+ const t=jointTriplet(p,j);if(!t)return null;
+ const [a,v,b]=t;
+ return j==='knee'||j==='elbow'?[v.clone().add(Vec3.sub(v,a)),v,b]:t;
+}
+export function value(f:MotionFrame,j:Joint){const n=j==='ankle'?(f.pose.handedness==='left'?f.pose.footL.y:f.pose.footR.y):metric(f,j);return n!==null&&Number.isFinite(n)?n:null;}
 export function detachedBody(items:RenderItem[]):RenderItem[]{
   // Body parts share a pose palette; detach it once per frame, never once per part.
   const palettes=new Map<Float32Array,Float32Array>();
@@ -49,26 +65,26 @@ export function detachedBody(items:RenderItem[]):RenderItem[]{
 }
 export function captureFrame(c:Character,time:number,ball:Vec3|null,contact=false,bounce=false):MotionFrame{
   const k=c.debugKinematics();
-  return {time,root:c.position.clone(),pose:c.analysisPose(),body:detachedBody(c.meshes()),ball:ball?.clone()??null,planted:[k.leftFootPlanted,k.rightFootPlanted],state:c.state,contact,bounce};
+  return {actorId:c.id,actorName:c.spec.name,time,root:c.position.clone(),pose:c.analysisPose(),body:detachedBody(c.meshes()),ball:ball?.clone()??null,planted:[k.leftFootPlanted,k.rightFootPlanted],state:c.state,contact,bounce};
 }
 /** Bounded transient capture, never saved or uploaded. Contact frames bypass sampling throttling. */
 export class MotionRecorder {
   readonly capacity=360;
   clip:MotionClip={name:'Your recent Championship',kind:'championship',source:'game-recording',frames:[]};
-  private time=0;private due=0;private contact=false;private bounce=false;
-  reset(){this.clip={name:'Your recent Championship',kind:'championship',source:'game-recording',frames:[]};this.time=this.due=0;this.contact=this.bounce=false;}
-  markContact(){this.contact=true;}
+  private time=0;private due=0;private contact=false;private opponentContact=false;private bounce=false;
+  reset(){this.clip={name:'Your recent Championship',kind:'championship',source:'game-recording',frames:[]};this.time=this.due=0;this.contact=this.opponentContact=this.bounce=false;}
+  markContact(side:'player'|'opponent'='player'){if(side==='opponent')this.opponentContact=true;else this.contact=true;}
   markBounce(){this.bounce=true;}
   record(dt:number,c:Character,ball:Vec3|null,opponent?:Character){
     if(!Number.isFinite(dt)||dt<=0)return;
     this.time+=dt;this.due+=dt;
-    if(this.due<1/30-1e-8&&!this.contact&&!this.bounce)return;
+    if(this.due<1/30-1e-8&&!this.contact&&!this.opponentContact&&!this.bounce)return;
     this.due=0;
     const frame=captureFrame(c,this.time,ball,this.contact,this.bounce);
     // Capture the other athlete at the same instant; never substitute a live actor into a past rally.
-    if(opponent)frame.opponent=captureFrame(opponent,this.time,null);
+    if(opponent)frame.opponent=captureFrame(opponent,this.time,null,this.opponentContact);
     this.clip.frames.push(frame);
-    this.contact=this.bounce=false;
+    this.contact=this.opponentContact=this.bounce=false;
     if(this.clip.frames.length>this.capacity)this.clip.frames.shift();
   }
 }
@@ -96,8 +112,9 @@ export function interpolateFrame(a:MotionFrame,b:MotionFrame,time:number):Motion
  }
  // Preserve an observed two-hand grip instead of shortening it along an interpolated chord.
  if(a.state==='swingBackhand'&&b.state==='swingBackhand'){
-  const stacked=(p:CharacterPose)=>Vec3.sub(p.handL,secondRacketHand(p.handR,Vec3.sub(p.racketHandleTop,p.racketGrip))).len()<.001;
-  if(stacked(a.pose)&&stacked(b.pose))pose.handL=secondRacketHand(pose.handR,Vec3.sub(pose.racketHandleTop,pose.racketGrip));
+  const dominant=a.pose.handedness==='left'?'L':'R',support=dominant==='L'?'R':'L';
+  const stacked=(p:CharacterPose)=>Vec3.sub(p[`hand${support}`],secondRacketHand(p[`hand${dominant}`],Vec3.sub(p.racketHandleTop,p.racketGrip))).len()<.001;
+  if(stacked(a.pose)&&stacked(b.pose))pose[`hand${support}`]=secondRacketHand(pose[`hand${dominant}`],Vec3.sub(pose.racketHandleTop,pose.racketGrip));
  }
  pose.right.normalize();pose.forward.normalize();
  pose.face={...a.pose.face};
@@ -120,7 +137,7 @@ export function interpolateFrame(a:MotionFrame,b:MotionFrame,time:number):Motion
      // Preserve the recorded twist policy; Arjan uses linear progress, unlike the other authored rig.
      const stroke=part.rig.stroke!==undefined&&other.rig.stroke!==undefined?part.rig.stroke+(other.rig.stroke-part.rig.stroke)*t:smoothstep(0,.15,pose.sp);
      source={bind:part.rig.bind,pose:local,matrices:skinMatrices(local,part.rig.bind,stroke),position,rotation};authored.set(part.rig.bind,source);
-     for(const side of ['L','R'] as const){const bind=source.bind[`wrist${side}`];if(bind){const wrist=transformPoint(source.matrices.subarray(BONE[`hand${side}`]*16,BONE[`hand${side}`]*16+16),bind),scale=part.scale&&other.scale?Vec3.lerp(part.scale,other.scale,t):part.scale,world=transformPoint(compose(position,rotation,scale),new Vec3(wrist.x,wrist.y,wrist.z));pose[`wrist${side}`]=new Vec3(world.x,world.y,world.z);}}
+     for(const side of ['L','R'] as const){const bind=source.bind[`wrist${side}`];if(bind){const wrist=transformPoint(source.matrices.subarray(BONE[`hand${side}`]*16,BONE[`hand${side}`]*16+16),bind),scale=part.scale&&other.scale?Vec3.lerp(part.scale,other.scale,t):part.scale,world=transformPoint(compose(position,rotation,scale),new Vec3(wrist.x,wrist.y,wrist.z));pose[`wrist${side==='L'?'R':'L'}`]=new Vec3(world.x,world.y,world.z);}}
     }
     rig={bind:source.bind,pose:source.pose};palette=source.matrices;
    }else if(part.poseRig){bones??=skinMatrices(rigFromPose(pose,root,rotation.y));palette=bones;}
@@ -133,7 +150,7 @@ export function interpolateFrame(a:MotionFrame,b:MotionFrame,time:number):Motion
  });
  // A facial topology change holds the nearer recorded opponent rather than making that athlete disappear.
  const opponent=a.opponent&&b.opponent&&compatibleBody(a.opponent,b.opponent)?interpolateFrame(a.opponent,b.opponent,time):(t<.5?a.opponent:b.opponent);
- return {time,root,pose,body,opponent,ball:a.ball&&b.ball?Vec3.lerp(a.ball,b.ball,t):null,planted:[...a.planted],state:a.state,contact:false,bounce:false,interpolated:true};
+ return {actorId:a.actorId,actorName:a.actorName,time,root,pose,body,opponent,ball:a.ball&&b.ball?Vec3.lerp(a.ball,b.ball,t):null,planted:[...a.planted],state:a.state,contact:false,bounce:false,interpolated:true};
 }
 
 /** One continuous pose owns avatar, overlay, hit targets, ball and measurements. Gaps remain missing. */

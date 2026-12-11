@@ -4,6 +4,7 @@ import {loadArjanUpperBody} from '../dist/animation/ArjanUpperBody.js';
 import {ATHLETE_WARDROBE} from '../dist/animation/CharacterSkin.js';
 import {Character} from '../dist/entities/Character.js';
 import {playerSpec} from '../dist/content/PlayerAvatars.js';
+import {memberData} from '../dist/content/content.js';
 import {Navigation} from '../dist/world/Navigation.js';
 import {Vec3,transformPoint,compose} from '../dist/rendering/Math3D.js';
 import {captureFrame,interpolateFrame} from '../dist/analysis/MotionCapture.js';
@@ -53,8 +54,9 @@ function triangles(mesh,maxY=Infinity){const out=[];for(let v=0;v<mesh.skin.posi
 function crosses([a,b,c],p,q){const d=Vec3.sub(q,p),e=Vec3.sub(b,a),f=Vec3.sub(c,a),h=Vec3.cross(d,f),det=Vec3.dot(e,h);if(Math.abs(det)<1e-10)return false;const o=Vec3.sub(p,a),u=Vec3.dot(o,h)/det;if(u<1e-5||u>1-1e-5)return false;const cross=Vec3.cross(o,e),v=Vec3.dot(d,cross)/det;if(v<1e-5||u+v>1-1e-5)return false;const t=Vec3.dot(f,cross)/det;return t>1e-5&&t<1-1e-5;}
 function intersects(a,b){return ![0,1,2].some(k=>a.min[k]>b.max[k]||b.min[k]>a.max[k])&&[a,b].some((t,i)=>[0,1,2].some(j=>crosses((i?a:b).points,t.points[j],t.points[(j+1)%3])));}
 let frames=0,maxGap=0,clearancePoses=0;
-for(const hz of [30,60,120])for(const state of ['idle','walk','serve','swingForehand','swingBackhand','sit','drink']){
- const c=new Character(playerSpec('arjan'),new Vec3(),new Navigation([]),{});c.racketStowed=['idle','walk','sit','drink'].includes(state);c.matchCompetitor=!c.racketStowed;c.setAnimation(c.racketStowed?'idle':'ready');c.update(.5);
+const maleSpecs=[playerSpec('arjan'),memberData.find(s=>s.id==='leo')];
+for(const spec of maleSpecs)for(const hz of [30,60,120])for(const state of ['idle','walk','serve','swingForehand','swingBackhand','sit','drink']){
+ const c=new Character(spec,new Vec3(),new Navigation([]),{});c.racketStowed=['idle','walk','sit','drink'].includes(state);c.matchCompetitor=!c.racketStowed;c.setAnimation(c.racketStowed?'idle':'ready');c.update(.5);
  if(state==='walk')c.goTo(new Vec3(2,0,3));else if(state==='sit'||state==='drink')c.trigger(state);else if(state!=='idle'){if(state!=='serve')c.setIncomingContact(new Vec3(state==='swingBackhand'?-.6:.6,1.1,.9));c.triggerShot(state,new Vec3(0,.09,5));}
  let previous;
  for(let i=0;i<hz*1.5;i++){
@@ -64,14 +66,14 @@ for(const hz of [30,60,120])for(const state of ['idle','walk','serve','swingFore
    for(const loop of hemLoops){
     const side=g.positions[loop[0]*3]<0?'L':'R',center=new Vec3();
     for(const v of loop)center.add(skin(mesh,v));center.scale(1/loop.length);
-    const world=transformPoint(compose(mesh.position,mesh.rotation??new Vec3()),center),hip=f.pose[`hip${side}`],axis=Vec3.sub(f.pose[`knee${side}`],hip);
+    const world=transformPoint(compose(mesh.position,mesh.rotation??new Vec3()),center),hip=f.pose[`hip${side==='L'?'R':'L'}`],axis=Vec3.sub(f.pose[`knee${side==='L'?'R':'L'}`],hip);
     const fraction=Vec3.dot(Vec3.sub(new Vec3(world.x,world.y,world.z),hip),axis)/axis.len()**2;
     assert(fraction>.72&&fraction<.88,`${state}/${hz}/${i}: hem must stay above the knee, got ${fraction}`);
    }
    frames++;}
   if([Math.round(hz*.6)-1,Math.round(hz*1.1)-1,Math.ceil(hz*1.5)-1].includes(i)){
    const cloth=triangles(frame.body.find(m=>m.skin===g)),legs=[...triangles(frame.body.find(m=>m.skin===ATHLETE_WARDROBE.arjanLegs)),...triangles(frame.body.find(m=>m.skin===ATHLETE_WARDROBE.calves))];assert(legs.length>40);
-   for(const a of cloth)for(const b of legs)assert(!intersects(a,b),`${state}/${hz}/${i}: exposed leg enters the shorts`);clearancePoses++;
+   for(const a of cloth)for(const b of legs)assert(!intersects(a,b),`${spec.id}/${state}/${hz}/${i}: exposed leg enters the shorts`);clearancePoses++;
   }
   previous=frame;
  }
@@ -87,8 +89,8 @@ const rimY=Math.max(...g.positions.filter((_,i)=>i%3===1));
 const rim=[...vertices.values()].map(group=>group[0]).filter(v=>Math.abs(g.positions[v*3+1]-rimY)<1e-5);
 assert.equal(rim.length,24);
 let waistbandPoses=0;
-for(const state of ['idle','walk','ready','serve','swingForehand','swingBackhand','sit']){
- const actor=new Character(playerSpec('arjan'),new Vec3(1,0,5),new Navigation([]),{});
+for(const spec of maleSpecs)for(const state of ['idle','walk','ready','serve','swingForehand','swingBackhand','sit']){
+ const actor=new Character(spec,new Vec3(1,0,5),new Navigation([]),{});
  actor.yaw=actor.targetYaw=Math.PI;
  actor.racketStowed=true;
  for(let i=0;i<180;i++)actor.update(1/120);

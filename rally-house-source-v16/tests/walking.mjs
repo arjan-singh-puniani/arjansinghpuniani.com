@@ -17,7 +17,7 @@ for(const id of ['coach','mika','leo','nia'])for(const hz of [30,60,120]){
   }
   if(i%hz===0){
    const mesh=c.meshes().find(m=>m.skin?.id==='char-pants-v1');
-   for(const [bone,point,foot] of [[12,new Vec3(-.17,.11,.08),k.leftFoot],[14,new Vec3(.17,.11,.08),k.rightFoot]]){
+   for(const [bone,point,foot] of [[12,new Vec3(-.17,.11,.08),k.rightFoot],[14,new Vec3(.17,.11,.08),k.leftFoot]]){
     const local=transformPoint(mesh.boneMatrices.slice(bone*16,bone*16+16),point),world=transformPoint(compose(mesh.position,mesh.rotation),local);
     assert(Math.hypot(world.x-foot.x,world.y-foot.y,world.z-foot.z)<.0001,'Trouser ankle detached from shoe');
    }

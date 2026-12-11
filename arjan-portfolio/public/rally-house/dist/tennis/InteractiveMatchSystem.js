@@ -406,7 +406,7 @@ export class InteractiveMatchSystem {
         const predictedContact = this.predictedIncomingContact(contactAt, hitter);
         // Directional holds shape drives only; contact timing, serves and lobs retain their rules.
         const shaped = side === 'player' && stroke !== 'serve' && shot === 'drive';
-        const topspin = shaped && quality !== 'frame' ? clamp(shape, 0, 1) * (quality === 'defensive' ? .5 : 1) : 0;
+        const topspin = shaped && quality !== 'frame' ? clamp(shape, 0, 1) * (quality === 'defensive' ? .5 : 1) : side === 'opponent' && !this.opponentDrop() ? this.opponentProfile.style === 'variety' ? .72 : this.opponentProfile.style === 'lefty' ? .48 : 0 : 0;
         const placedAim = shaped && aim !== undefined && Math.abs(aim) > .18
             ? Math.sign(aim) * (.18 + (Math.abs(aim) - .18) * (.70 + .30 * topspin)) : aim;
         const target = this.targetFor(side, quality, placedAim, shot);
@@ -577,7 +577,7 @@ export class InteractiveMatchSystem {
     strokeFor(character) {
         if (!this.ball.active)
             return 'serve';
-        const localX = (this.ball.position.x - character.position.x) * -Math.sign(character.position.z);
+        const localX = (this.ball.position.x - character.position.x) * Math.sign(character.position.z) * character.handednessSign;
         return localX < -0.12 ? 'swingBackhand' : 'swingForehand';
     }
     playerQuality(timingError, lateralGap) {
@@ -611,6 +611,9 @@ export class InteractiveMatchSystem {
             return 'defensive';
         return 'frame';
     }
+    opponentDrop() {
+        return this.opponentProfile.style === 'variety' && this.rallyLength >= CHAMPIONSHIP_TUNING.assistContacts && this.player.position.z > 5.6 && this.shotSequence % 3 === 2;
+    }
     targetFor(side, quality, aim = this.input.movement().x, shot = 'drive') {
         const direction = side === 'player' ? -1 : 1;
         const receiver = side === 'player' ? this.opponent : this.player;
@@ -633,6 +636,14 @@ export class InteractiveMatchSystem {
             x = clamp(COURT_CENTER_X + openSide * width + variation * .15, SINGLES_MIN_X + .35, SINGLES_MAX_X - .35);
             if (this.opponentProfile.style === 'retriever')
                 depth = 3.5;
+            if (this.opponentProfile.id === 'sinner')
+                depth = 3.9;
+            if (this.opponentProfile.style === 'variety')
+                depth = this.opponentDrop() ? 1.15 : 3.8;
+            if (this.opponentProfile.style === 'lefty') {
+                depth = 3.45;
+                x = clamp(x - .3, SINGLES_MIN_X + .35, SINGLES_MAX_X - .35);
+            }
         }
         if (side === 'player') {
             // Keep the opening serve forgiving; placed returns can use the open sideline.
@@ -654,6 +665,8 @@ export class InteractiveMatchSystem {
             return 1.48;
         if (side === 'opponent' && this.rallyLength < CHAMPIONSHIP_TUNING.assistContacts)
             return this.rallyLength === 0 ? CHAMPIONSHIP_TUNING.assistOpponentServeFlightSeconds : CHAMPIONSHIP_TUNING.assistOpponentFlightSeconds;
+        if (side === 'opponent' && this.opponentDrop())
+            return 1.08;
         const power = side === 'opponent' ? this.opponentProfile.power : .78;
         const patience = side === 'opponent' && this.opponentProfile.style === 'retriever' ? .12 : 0;
         return (quality === 'perfect' ? .96 : quality === 'clean' ? 1.02 : 1.14) - (power - .75) * .12 + patience;

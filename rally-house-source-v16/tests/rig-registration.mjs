@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import {Vec3,compose,transformPoint} from '../dist/rendering/Math3D.js';
 import {demonstration} from '../dist/analysis/LabDemonstrations.js';
-import {JOINT_KEYS,ReplayTimeline} from '../dist/analysis/MotionCapture.js';
+import {JOINT_KEYS,FOCUS_KEYS,jointTriplet,ReplayTimeline} from '../dist/analysis/MotionCapture.js';
 import {PerformanceLab} from '../dist/analysis/PerformanceLab.js';
 
 const point=(matrix,p)=>{const v=transformPoint(matrix,p);return new Vec3(v.x,v.y,v.z);};
 const pairs={
- 'char-arms-v1':[['shoulderL','elbowL'],['elbowL','handL'],['shoulderR','elbowR'],['elbowR','handR']],
- 'char-pants-v1':[['hipL','kneeL'],['kneeL','footL'],['hipR','kneeR'],['kneeR','footR']]
+ 'char-arms-v1':[['shoulderR','elbowR'],['elbowR','handR'],['shoulderL','elbowL'],['elbowL','handL']],
+ 'char-pants-v1':[['hipR','kneeR'],['kneeR','footR'],['hipL','kneeL'],['kneeL','footL']]
 };
 // Inspect the real triangulated GPU surface, not a parallel test skeleton.
 function ringCenter(part,segment,row){
@@ -33,8 +33,13 @@ for(const presentation of [undefined,'feminine'])for(const kind of ['gait','fore
   const lab={active:true,timeline:t,contactLens:true,separateRig:false,renderKey:'',cached:[],rigOffset:PerformanceLab.prototype.rigOffset};
   const meshes=PerformanceLab.prototype.meshes.call(lab,false);
   assert.deepEqual(meshes.slice(0,f.body.length),f.body,'Analysis preserves every captured surface and its opacity');
-  const nodes=meshes.filter(m=>m.overlay&&m.kind==='sphere');assert.equal(nodes.length,JOINT_KEYS.length);
-  for(let j=0;j<nodes.length;j++)assert.deepEqual(nodes[j].position,f.pose[JOINT_KEYS[j]],'Annotation sits at the actual captured joint centre');
+  const pose={...f.pose,handL:f.pose.wristL??f.pose.handL,handR:f.pose.wristR??f.pose.handR},chain=jointTriplet(pose,t.focus);
+  const visible=JOINT_KEYS.filter(j=>j===FOCUS_KEYS[t.focus]||chain?.includes(pose[j]));
+  const nodes=meshes.filter(m=>m.overlay&&m.kind==='sphere');assert.equal(nodes.length,visible.length);
+  for(let j=0;j<nodes.length;j++)assert.deepEqual(nodes[j].position,pose[visible[j]],'Only the selected measurement chain is shown, registered to its captured joint centres');
+  lab.separateRig=true;lab.renderKey='';const separated=PerformanceLab.prototype.meshes.call(lab,false).filter(m=>m.overlay&&m.kind==='sphere');
+  assert.equal(separated.length,JOINT_KEYS.length,'The full skeleton remains available in the explicit separated view');
+  for(let j=0;j<separated.length;j++)assert.deepEqual(separated[j].position,pose[JOINT_KEYS[j]].clone().add(new Vec3(.85,0,0)));
   overlaySamples++;
   if(!f.interpolated&&clip.frames.indexOf(f)%10!==0&&!f.contact)continue;
   samples++;

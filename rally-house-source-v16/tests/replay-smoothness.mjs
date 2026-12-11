@@ -4,7 +4,7 @@ import {demonstration} from '../dist/analysis/LabDemonstrations.js';
 import {ReplayTimeline,JOINT_KEYS,detachedBody,value} from '../dist/analysis/MotionCapture.js';
 import {PerformanceLab} from '../dist/analysis/PerformanceLab.js';
 const spec={id:'player',name:'Player',role:'member',shirt:'#888',skin:'#c99',hair:'#333',playStyle:'',goal:''};
-const anchors=[['shoulderL',5,[-.37,1.34,.015]],['elbowL',6,[-.49,1.12,.01]],['handL',7,[-.50,.94,.01]],['shoulderR',8,[.37,1.34,.015]],['elbowR',9,[.49,1.12,.01]],['handR',10,[.50,.94,.01]],['hipL',11,[-.16,.76,0]],['kneeL',12,[-.17,.43,.04]],['footL',12,[-.17,.11,.08]],['hipR',13,[.16,.76,0]],['kneeR',14,[.17,.43,.04]],['footR',14,[.17,.11,.08]]];
+const anchors=[['shoulderR',5,[-.37,1.34,.015]],['elbowR',6,[-.49,1.12,.01]],['handR',7,[-.50,.94,.01]],['shoulderL',8,[.37,1.34,.015]],['elbowL',9,[.49,1.12,.01]],['handL',10,[.50,.94,.01]],['hipR',11,[-.16,.76,0]],['kneeR',12,[-.17,.43,.04]],['footR',12,[-.17,.11,.08]],['hipL',13,[.16,.76,0]],['kneeL',14,[.17,.43,.04]],['footL',14,[.17,.11,.08]]];
 let samples=0,maxError=0;
 for(const avatar of ['arjan','taylor'])for(const kind of ['gait','forehand','serve']){
  const clip=demonstration(kind,{...spec,avatar}),timeline=new ReplayTimeline(clip);

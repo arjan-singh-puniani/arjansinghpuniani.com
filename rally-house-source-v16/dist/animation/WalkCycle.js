@@ -33,7 +33,7 @@ export class WalkCycle {
         }
         return landed;
     }
-    update(position, yaw, distance, stride, shape = { halfWidth: .17, lift: .075, stance: .55 }, direction) {
+    update(position, yaw, distance, stride, shape = { halfWidth: .17, lift: .075, stance: .55 }, direction, sideSign = 1) {
         // With no travel, keep the in-flight target; a zero direction would teleport the receiving shoe.
         if (this.active && distance === 0)
             return false;
@@ -55,7 +55,7 @@ export class WalkCycle {
             }
             this.settleHeights = null;
         }
-        const local = (side, forward) => new Vec3(position.x + Math.cos(yaw) * side + (direction?.x ?? Math.sin(yaw)) * forward, .11, position.z - Math.sin(yaw) * side + (direction?.z ?? Math.cos(yaw)) * forward);
+        const local = (side, forward) => new Vec3(position.x - Math.cos(yaw) * side * sideSign + (direction?.x ?? Math.sin(yaw)) * forward, .11, position.z + Math.sin(yaw) * side * sideSign + (direction?.z ?? Math.cos(yaw)) * forward);
         if (!this.active) {
             const seeded = !!this.initialFeet;
             this.yaws = [yaw, yaw];

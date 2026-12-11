@@ -19,7 +19,7 @@ export type AnimState='idle'|'walk'|'jog'|'ready'|'shuffle'|'sit'|'talk'|'drink'
 export type EmotionState='neutral'|'attentive'|'friendly'|'focused'|'amused'|'pleased'|'disappointed'|'tired'|'surprised'|'proud'|'frustrated';
 export type CourtPhase='neutral'|'split'|'adjust'|'load'|'stroke'|'recover';
 export interface CharacterSpec {
-  appearance?:'human'|'feline';
+  appearance?:'human'|'feline';handedness?:'left'|'right';tourPlayer?:boolean;
   id:string;name:string;role:string;shirt:string;skin:string;hair:string;playStyle:string;goal:string;
   accent?:string;eye?:string;avatar?:'taylor'|'arjan';hairStyle?:'cap'|'bun'|'crop'|'waves'|'ponytail'|'bob'|'long'|'swept';presentation?:'feminine'|'masculine'|'neutral';outfit?:'skirt'|'skort'|'shorts'|'host';shoe?:string;quirk?:string;likes?:string[];
 }
@@ -28,6 +28,9 @@ export interface CharacterSpec {
 export interface LocomotionStyle {cadence:number;bounce:number;armSwing:number;hipSwing:number;torsoCounter:number;stride:number;headStabilize:number;turnSharpness:number;}
 export function locomotionStyleFor(id:string):LocomotionStyle{
   // Arjan takes longer, lower steps with restrained hip rotation.
+  if(id==='alcaraz')return {cadence:4.72,bounce:.025,armSwing:.20,hipSwing:.048,torsoCounter:.065,stride:1.07,headStabilize:.76,turnSharpness:9.4};
+  if(id==='sinner')return {cadence:4.38,bounce:.014,armSwing:.15,hipSwing:.030,torsoCounter:.048,stride:1.10,headStabilize:.82,turnSharpness:9.0};
+  if(id==='eala')return {cadence:4.58,bounce:.020,armSwing:.18,hipSwing:.040,torsoCounter:.060,stride:.98,headStabilize:.74,turnSharpness:9.2};
   if(id==='arjan')return {cadence:4.16,bounce:.018,armSwing:.17,hipSwing:.022,torsoCounter:.044,stride:1.06,headStabilize:.72,turnSharpness:8.2};
   if(id==='coach')return {cadence:4.22,bounce:.018,armSwing:.155,hipSwing:.042,torsoCounter:.048,stride:.94,headStabilize:.72,turnSharpness:8.0};
   if(id==='mika')return {cadence:4.58,bounce:.030,armSwing:.235,hipSwing:.060,torsoCounter:.070,stride:.96,headStabilize:.60,turnSharpness:8.7};
@@ -43,7 +46,7 @@ const SERVE_DRIVE_LIFT=.055;
 
 interface FacePose {smile:number;mouthOpen:number;browRaise:number;squint:number;focus:number;}
 export interface CharacterPose extends Partial<AuthoredHandPose> {
-  baseY:number;breathe:number;headPitch?:number;hugWeight?:number;walking:boolean;gait:number;torsoYaw:number;hipYaw:number;headYaw:number;eyeYaw?:number;seatedWeight?:number;right:Vec3;forward:Vec3;
+  handedness?:'left'|'right';baseY:number;breathe:number;headPitch?:number;hugWeight?:number;walking:boolean;gait:number;torsoYaw:number;hipYaw:number;headYaw:number;eyeYaw?:number;seatedWeight?:number;right:Vec3;forward:Vec3;
   shoulderL:Vec3;shoulderR:Vec3;elbowL:Vec3;elbowR:Vec3;handL:Vec3;handR:Vec3;wristL?:Vec3;wristR?:Vec3;hipL:Vec3;hipR:Vec3;kneeL:Vec3;kneeR:Vec3;footL:Vec3;footR:Vec3;
   torsoCenter:Vec3;pelvisCenter:Vec3;chest?:Vec3;head:Vec3;racketGrip:Vec3;racketHandleTop:Vec3;racketCenter:Vec3;racketRot:Vec3;
   lean:number;knee:number;shot:boolean;sp:number;face:FacePose;weightShift:number;
@@ -81,6 +84,7 @@ function rotateEulerVector(v:Vec3,r:Vec3){
 
 export class Character {
   get id(){return this.spec.id;}
+  get handednessSign(){return this.spec.handedness==='left'?-1:1;}
   acting:ActingState;crowd:Character[]=[];majorActivity=false;yieldUntil=0;private crowdCooldown=0;private gazeYaw=0;private eyeAim=0;private gazeStarted=false;private gazeClock=0;private transientLookRemaining=0;
   seatHeight=.54;
   react(name:ReactionName,target?:Vec3,duration=18){this.acting.react(name,duration);if(target)this.setLook(target);}
@@ -263,6 +267,9 @@ export class Character {
   }
 
   private strokeStyle(){
+    if(this.spec.id==='alcaraz')return {timing:.96,tempo:1.05,coil:1.16,follow:1.15,reach:1.06};
+    if(this.spec.id==='sinner')return {timing:.88,tempo:.94,coil:.86,follow:.90,reach:1.02};
+    if(this.spec.id==='eala')return {timing:.93,tempo:.98,coil:1.02,follow:1.02,reach:.98};
     if(this.spec.id==='coach')return {timing:1.08,tempo:.92,coil:.88,follow:.92,reach:.96};
     if(this.spec.id==='leo')return {timing:.98,tempo:1.06,coil:1.18,follow:1.16,reach:1.06};
     if(this.spec.id==='nia')return {timing:1.02,tempo:1.12,coil:.78,follow:.78,reach:.90};
@@ -291,7 +298,7 @@ export class Character {
     this.contactHoldRemaining=Math.max(0,this.contactHoldRemaining-dt);
     const strokeDt=dt-held;
     this.racketImpactAge+=dt;this.animTime+=strokeDt;this.gestureAge+=dt;this.transitionAge+=dt;this.courtPhaseAge+=strokeDt;this.racketVibration=expDamp(this.racketVibration,0,18,dt);
-    if(this.spec.appearance==='human'&&(this.state==='swingForehand'||this.state==='swingBackhand')&&this.animTime-strokeDt<this.shotDuration()&&this.animTime>=this.shotDuration())this.stepEvent=true;
+    if(this.spec.appearance==='human'&&!this.strokeStepping&&(this.state==='swingForehand'||this.state==='swingBackhand')&&this.animTime-strokeDt<this.shotDuration()&&this.animTime>=this.shotDuration())this.stepEvent=true;
     if(this.emotionUntil>0){this.emotionUntil=Math.max(0,this.emotionUntil-dt);if(this.emotionUntil===0)this.emotion='neutral';}
     const before=this.position.clone();let moved=0;
     if(this.pathIndex<this.path.length&&this.departureDelay<=0){
@@ -320,16 +327,16 @@ export class Character {
       else{const plant=stroking&&!this.matchCompetitor&&Math.abs(this.animTime-this.shotContactTime())<.07;const strokeScale=plant?0:stroking?(this.matchCompetitor?.92:.6):1;const step=Math.min(dist,(this.courtSpeed+this.recoveryBonus+(this.practiceCue==='recovery'?.6:0))*this.courtSpeedScale*strokeScale*dt);this.position.x+=d.x/dist*step;this.position.z+=d.z/dist*step;moved=step;if(!stroking){this.courtPhase='adjust';this.changeState('shuffle',false);}}
     }else {this.travelSpeed=expDamp(this.travelSpeed,0,7.5,dt);if(this.courtPhase==='recover'&&this.courtPhaseAge>.28){this.courtPhase='neutral';this.courtPhaseAge=0;}}
     const locomotionStyle=locomotionStyleFor(this.spec.avatar??this.spec.id);this.yaw=dampAngle(this.yaw,this.targetYaw,isShot(this.state)?12:this.acting.role==='speak'||this.acting.role==='listen'?2.8:locomotionStyle.turnSharpness,dt);
-    const worldVel=Vec3.sub(this.position,before).scale(dt>0?1/dt:0);const s=Math.sin(this.yaw),c=Math.cos(this.yaw);this.localVelocity.set(c*worldVel.x-s*worldVel.z,0,s*worldVel.x+c*worldVel.z);
+    const worldVel=Vec3.sub(this.position,before).scale(dt>0?1/dt:0);const s=Math.sin(this.yaw),c=Math.cos(this.yaw);this.localVelocity.set((-c*worldVel.x+s*worldVel.z)*this.handednessSign,0,s*worldVel.x+c*worldVel.z);
     const instantaneous=dt>0?moved/dt:0;this.horizontalSpeed=expDamp(this.horizontalSpeed,instantaneous,14,dt);const targetLoc=MOVING.has(this.state)?.98:0;this.locomotion=expDamp(this.locomotion,targetLoc,10,dt);
     // A moving stroke keeps the existing court steps; only stationary shots use the planted pivot.
-    if(!this.strokeStepping&&moved>0&&this.spec.avatar==='arjan'&&(this.state==='swingForehand'||this.state==='swingBackhand')){
+    if(!this.strokeStepping&&moved>0&&(this.spec.avatar==='taylor'||this.spec.appearance==='human')&&(this.state==='swingForehand'||this.state==='swingBackhand')){
       if(this.previousState!=='shuffle'||this.transitionAge>this.transitionDuration){const p=this.lastPose??this.poseFor(this.state,this.animTime);this.shuffleCycle.reset([p.footL,p.footR]);}
       this.strokeStepping=true;
     }
     // A one-tick detour pause keeps its stride; land only once the walking motion has slowed.
-    if(this.state==='walk'||this.state==='jog'){const stride=this.walkingStride();this.stepEvent=(moved===0&&this.horizontalSpeed<.8?this.walkCycle.settle(dt):this.walkCycle.update(this.position,this.yaw,moved,stride,this.walkingShape()))||this.stepEvent;this.gaitPhase=this.walkCycle.phase*Math.PI*2;}
-    else if(this.state==='shuffle'||this.strokeStepping){this.stepEvent=(moved===0?this.shuffleCycle.settle(dt):this.shuffleCycle.update(this.position,this.yaw,moved,1.4,this.shuffleShape,worldVel.clone().normalize()))||this.stepEvent;this.gaitPhase=this.shuffleCycle.phase*Math.PI*2;}
+    if(this.state==='walk'||this.state==='jog'){const stride=this.walkingStride();this.stepEvent=(moved===0&&this.horizontalSpeed<.8?this.walkCycle.settle(dt):this.walkCycle.update(this.position,this.yaw,moved,stride,this.walkingShape(),undefined,this.handednessSign))||this.stepEvent;this.gaitPhase=this.walkCycle.phase*Math.PI*2;}
+    else if(this.state==='shuffle'||this.strokeStepping){this.stepEvent=(moved===0?this.shuffleCycle.settle(dt):this.shuffleCycle.update(this.position,this.yaw,moved,1.4,this.shuffleShape,worldVel.clone().normalize(),this.handednessSign))||this.stepEvent;this.gaitPhase=this.shuffleCycle.phase*Math.PI*2;}
     else if(this.locomotion>.02)this.gaitPhase=(this.gaitPhase+Math.max(.25,this.horizontalSpeed)*locomotionStyle.cadence*dt)%(Math.PI*2);
     this.updateFootPlanting();
 
@@ -340,8 +347,8 @@ export class Character {
     if(this.spec.avatar==='arjan'&&hands.handRestWeight){const phase=this.animTime%20;hands.handRestWeight=1-smoothstep(6,8,phase)+smoothstep(16,18,phase);}
     for(const key of Object.keys(hands) as (keyof typeof hands)[])this.handPose[key]=expDamp(this.handPose[key],hands[key],12,dt);
     this.clubIdleRelax=expDamp(this.clubIdleRelax,this.canRelaxClubIdle()?1:0,7,dt);
-    if(this.spec.avatar==='arjan'&&hasArjanHands())this.authoredHands=advanceArjanHands(this.pose(),this.position,this.yaw,this.authoredHands,dt,this.state==='serve',this.affection?.kind==='hug'?this.affection.weight:0);
-    else if(this.spec.presentation==='feminine'&&this.spec.appearance==='human')this.authoredHands=advanceAuthoredHands(this.pose(),this.position,this.yaw,this.authoredHands,dt,this.state==='serve',this.affection?.kind==='hug'?this.affection.weight:0);
+    if(this.spec.appearance==='human'&&this.spec.presentation==='masculine'&&hasArjanHands())this.authoredHands=advanceArjanHands(this.pose(),this.position,this.yaw,this.authoredHands,dt,this.state==='serve',this.affection?.kind==='hug'?this.affection.weight:0);
+    else if(this.spec.presentation==='feminine'&&this.spec.appearance==='human')this.authoredHands=advanceAuthoredHands(this.anatomicalPose(),this.position,this.yaw,this.authoredHands,dt,this.state==='serve',this.affection?.kind==='hug'?this.affection.weight:0);
     if(tossHand&&this.state==='serve'&&this.animTime>=this.shotContactTime('serve')*SERVE_RELEASE){
       const release=this.shotContactTime('serve')*SERVE_RELEASE;
       const origin=Vec3.lerp(tossHand,this.serveTossPoint(),clamp((release-tossTime)/Math.max(.001,this.animTime-tossTime),0,1));
@@ -352,17 +359,17 @@ export class Character {
 
   racketContactPoint(){const pose=this.pose();return pose.racketCenter.clone();}
   racketContactFrame(){const pose=this.pose();return {center:pose.racketCenter.clone(),rotation:pose.racketRot.clone(),horizontal:rotateEulerVector(new Vec3(1,0,0),pose.racketRot).normalize(),vertical:rotateEulerVector(new Vec3(0,1,0),pose.racketRot).normalize(),normal:rotateEulerVector(new Vec3(0,0,1),pose.racketRot).normalize()};}
-  debugKinematics():CharacterKinematics{const p=this.pose();const err=this.contactTarget?Vec3.sub(p.racketCenter,this.contactTarget).len():0;const lateral=Math.min(1,Math.abs(this.localVelocity.x)/Math.max(.01,this.courtSpeed)),forward=Math.min(1,Math.max(0,this.localVelocity.z)/Math.max(.01,this.courtSpeed)),backward=Math.min(1,Math.max(0,-this.localVelocity.z)/Math.max(.01,this.courtSpeed)),jog=Math.min(1,Math.max(0,(this.horizontalSpeed-1.45)/.8)),walk=Math.min(1,this.horizontalSpeed/1.55)*(1-jog);return {leftFoot:p.footL.clone(),rightFoot:p.footR.clone(),leftHand:p.handL.clone(),rightHand:p.handR.clone(),leftFootPlanted:this.strokeStepping?this.shuffleCycle.planted[0]:this.leftFootLock!==null,rightFootPlanted:this.strokeStepping?this.shuffleCycle.planted[1]:this.rightFootLock!==null,racketGrip:p.racketGrip.clone(),racketCenter:p.racketCenter.clone(),contactTarget:this.contactTarget?.clone()??null,contactError:err,state:this.state,transition:clamp(this.transitionAge/this.transitionDuration,0,1),locomotion:this.locomotion,courtPhase:this.courtPhase,development:this.development,racketVibration:this.racketVibration,strokePlant:this.strokeSupport(),motionBlend:{idle:1-this.locomotion,walk,jog,lateral,forward,backward}};}
+  debugKinematics():CharacterKinematics{const p=this.anatomicalPose(),support=this.strokeSupport();if(support&&this.handednessSign<0)support.foot=support.foot==='L'?'R':'L';const err=this.contactTarget?Vec3.sub(p.racketCenter,this.contactTarget).len():0;const lateral=Math.min(1,Math.abs(this.localVelocity.x)/Math.max(.01,this.courtSpeed)),forward=Math.min(1,Math.max(0,this.localVelocity.z)/Math.max(.01,this.courtSpeed)),backward=Math.min(1,Math.max(0,-this.localVelocity.z)/Math.max(.01,this.courtSpeed)),jog=Math.min(1,Math.max(0,(this.horizontalSpeed-1.45)/.8)),walk=Math.min(1,this.horizontalSpeed/1.55)*(1-jog);return {leftFoot:p.footL.clone(),rightFoot:p.footR.clone(),leftHand:p.handL.clone(),rightHand:p.handR.clone(),leftFootPlanted:this.strokeStepping?this.shuffleCycle.planted[this.handednessSign<0?1:0]:(this.handednessSign<0?this.rightFootLock:this.leftFootLock)!==null,rightFootPlanted:this.strokeStepping?this.shuffleCycle.planted[this.handednessSign<0?0:1]:(this.handednessSign<0?this.leftFootLock:this.rightFootLock)!==null,racketGrip:p.racketGrip.clone(),racketCenter:p.racketCenter.clone(),contactTarget:this.contactTarget?.clone()??null,contactError:err,state:this.state,transition:clamp(this.transitionAge/this.transitionDuration,0,1),locomotion:this.locomotion,courtPhase:this.courtPhase,development:this.development,racketVibration:this.racketVibration,strokePlant:support,motionBlend:{idle:1-this.locomotion,walk,jog,lateral,forward,backward}};}
 
   private changeState(next:AnimState,resetTime:boolean){
     if(next===this.state){if(resetTime){this.animTime=0;this.contactHoldRemaining=0;}return;}
     this.contactHoldRemaining=0;this.strokeAnchor=null;
     if(next==='shuffle'&&this.state!=='shuffle'){
       const pose=this.pose(),direction=this.courtTarget?this.localFromWorld(this.courtTarget):new Vec3();
-      this.shuffleCycle.reset([pose.footL,pose.footR]);this.shuffleCycle.update(this.position,this.yaw,0,1.4,this.shuffleShape);
+      this.shuffleCycle.reset([pose.footL,pose.footR]);this.shuffleCycle.update(this.position,this.yaw,0,1.4,this.shuffleShape,undefined,this.handednessSign);
       this.shuffleCycle.phase=(Math.abs(direction.x)>Math.abs(direction.z)?direction.x>0:direction.z<0)?.5:0;this.shuffleCycle.planted=[true,true];
     }
-    if((next==='walk'||next==='jog')&&this.state!=='walk'&&this.state!=='jog'){this.walkCycle.reset();this.walkCycle.update(this.position,this.yaw,0,this.walkingStride(),this.walkingShape());}
+    if((next==='walk'||next==='jog')&&this.state!=='walk'&&this.state!=='jog'){this.walkCycle.reset();this.walkCycle.update(this.position,this.yaw,0,this.walkingStride(),this.walkingShape(),undefined,this.handednessSign);}
     if(MOVING.has(this.state)&&!MOVING.has(next)||this.state==='ready'&&next==='shuffle'||this.state==='sit'){this.pose();this.exitWalkPose=this.lastPose;this.exitWalkOrigin=this.position.clone();}else this.exitWalkPose=null;
     if(!MOVING.has(next))this.walkCycle.reset();
     this.exitCourtFeet=this.strokeStepping?[this.shuffleCycle.feet[0].clone(),this.shuffleCycle.feet[1].clone()]:undefined;this.strokeStepping=false;this.previousState=this.state;this.previousAnimTime=this.animTime;this.state=next;this.animTime=resetTime?0:0;this.transitionAge=0;
@@ -407,9 +414,9 @@ export class Character {
     if(state==='ready'||state==='shuffle'||state==='watch')return emotional.attentive;if(state==='drink')return emotional.pleased;return emotional.neutral;
   }
 
-  // The chair offset is one root translation, independent of head or torso turning.
-  private worldLocal(x:number,y:number,z:number,yaw=this.yaw){const s=Math.sin(yaw),c=Math.cos(yaw);const shift=this.state==='sit'?-this.seatDepth*smoothstep(0,.6,this.animTime):0;return new Vec3(this.position.x+c*x+s*z+Math.sin(this.yaw)*shift,y,this.position.z-s*x+c*z+Math.cos(this.yaw)*shift);}
-  private localFromWorld(v:Vec3,yaw=this.yaw){const dx=v.x-this.position.x,dz=v.z-this.position.z,s=Math.sin(yaw),c=Math.cos(yaw);return new Vec3(c*dx-s*dz,v.y,s*dx+c*dz);}
+  // Pose X is anatomical right: facing +Z puts it on world -X. The seat shift remains forward.
+  private worldLocal(x:number,y:number,z:number,yaw=this.yaw){const s=Math.sin(yaw),c=Math.cos(yaw);const shift=this.state==='sit'?-this.seatDepth*smoothstep(0,.6,this.animTime):0;return new Vec3(this.position.x-c*x*this.handednessSign+s*z+Math.sin(this.yaw)*shift,y,this.position.z+s*x*this.handednessSign+c*z+Math.cos(this.yaw)*shift);}
+  private localFromWorld(v:Vec3,yaw=this.yaw){const dx=v.x-this.position.x,dz=v.z-this.position.z,s=Math.sin(yaw),c=Math.cos(yaw);return new Vec3((-c*dx+s*dz)*this.handednessSign,v.y,s*dx+c*dz);}
   private limb(a:Vec3,b:Vec3,r:number,color:string):Mesh{const d=Vec3.sub(b,a),len=d.len()||.001;const h=Math.hypot(d.x,d.z);const pitch=Math.atan2(h,d.y);const yaw=Math.atan2(d.x,d.z);return {kind:'cylinder',position:Vec3.lerp(a,b,.5),rotation:new Vec3(pitch,yaw,0),scale:new Vec3(r,len,r),color};}
   private seed(){let n=0;for(const c of this.spec.id)n+=c.charCodeAt(0);return n;}
   private shotProgress(state=this.state,time=this.animTime){return isShot(state)?clamp(time/Math.max(.001,this.shotDuration(state)),0,1):0;}
@@ -438,10 +445,10 @@ export class Character {
     if(state==='idle'){const phase=time*this.acting.values.idleFidgetRate*(this.spec.id==='mika'?.92:this.spec.id==='nia'?.68:.58)+this.seed()*.037;const amp=this.spec.id==='coach'?.010:this.spec.id==='mika'?.024:this.spec.id==='nia'?.018:.015;hipCoil+=Math.sin(phase)*amp;coil-=Math.sin(phase)*amp*.72;baseY+=Math.sin(phase*1.7)*amp*.13;}
     // Keep Arjan square at rest while preserving breathing and conversational gestures.
     if(state==='idle'&&this.spec.avatar==='arjan'){hipCoil*=.15;coil*=.15;}
-    if(moving){coil=-gait*gaitStyle.torsoCounter*.45;hipCoil=gait*gaitStyle.hipSwing*.45;baseY=this.spec.appearance==='human'?-.025+Math.cos(this.gaitPhase*2)*.003:.008+Math.sin(this.gaitPhase*2)*.012;lean=0;knee=0;}const tracking=state==='watch'||this.spectating||state==='ready'||shuffle;const watchDelta=tracking?clamp(angleDelta(this.yaw,this.gazeYaw),-.78,.78):0;const torsoYaw=this.yaw+coil+watchDelta*.30,hipYaw=this.yaw+hipCoil+watchDelta*.07;
+    if(moving){coil=-gait*gaitStyle.torsoCounter*.45;hipCoil=gait*gaitStyle.hipSwing*.45;baseY=this.spec.appearance==='human'?-.025+Math.cos(this.gaitPhase*2)*.003:.008+Math.sin(this.gaitPhase*2)*.012;lean=0;knee=0;}const tracking=state==='watch'||this.spectating||state==='ready'||shuffle;const watchDelta=tracking?clamp(angleDelta(this.yaw,this.gazeYaw),-.78,.78):0;const torsoYaw=this.yaw-coil*this.handednessSign+watchDelta*.30,hipYaw=this.yaw-hipCoil*this.handednessSign+watchDelta*.07;
     // shortcut: horizontal gaze only; add pitch and convergence for close conversation staging.
     const targetHeadYaw=this.gazeYaw;const headLimit=tracking?.70:.42;const headYaw=this.yaw+clamp(angleDelta(this.yaw,targetHeadYaw),-headLimit,headLimit)+clip.headTurn;
-    const sy=Math.sin(headYaw),cy=Math.cos(headYaw),right=new Vec3(cy,0,-sy),forward=new Vec3(sy,0,cy);
+    const sy=Math.sin(headYaw),cy=Math.cos(headYaw),right=new Vec3(-cy*this.handednessSign,0,sy*this.handednessSign),forward=new Vec3(sy,0,cy);
 
     const contactLocal=this.contactTarget?this.localFromWorld(this.contactTarget):new Vec3(state==='swingBackhand'?-.52:state==='serve'?.14:.56,state==='serve'?2.36:1.02,.5);
     const outside=clamp(contactLocal.x,-.85,.85);
@@ -537,8 +544,8 @@ export class Character {
     }
     // Racket constraint: the hand owns the grip. At contact, solve the hand backwards from the requested sweet spot.
     const racketForward=Vec3.sub(this.outgoingTarget??this.worldLocal(0,1,2),this.position);racketForward.y=0;if(racketForward.len()<.001)racketForward.set(Math.sin(this.yaw),0,Math.cos(this.yaw));racketForward.normalize();
-    const racketRight=new Vec3(racketForward.z,0,-racketForward.x);let headOffset=Vec3.add(new Vec3(0,.425,0),racketForward.clone().scale(.225));
-    const readyRotation=humanReady?new Vec3((authoredReady?.6:.12)+(state==='ready'?.06*Math.cos(readyPhase):0),torsoYaw,(authoredReady?-.70:.35)+.10*readyWeight):null;
+    const racketRight=new Vec3(-racketForward.z*this.handednessSign,0,racketForward.x*this.handednessSign);let headOffset=Vec3.add(new Vec3(0,.425,0),racketForward.clone().scale(.225));
+    const readyRotation=humanReady?new Vec3((authoredReady?.6:.12)+(state==='ready'?.06*Math.cos(readyPhase):0),torsoYaw,((authoredReady?.70:-.35)-.10*readyWeight)*this.handednessSign):null;
     if(readyRotation)headOffset=rotateEulerVector(new Vec3(0,RACKET.gripDistance,0),readyRotation);
     if(state==='serve')headOffset=Vec3.add(new Vec3(0,Math.sqrt(RACKET.gripDistance**2-.125**2),0),racketForward.clone().scale(.125));
     if(state==='volley')headOffset=Vec3.add(new Vec3(0,.3875,0),racketForward.clone().scale(.2625));
@@ -604,7 +611,7 @@ export class Character {
     const racketGrip=handR.clone();const racketCenter=Vec3.add(racketGrip,headOffset);
     let racketRot=new Vec3(.02,Math.atan2(racketForward.x,racketForward.z),0);if(state==='swingForehand')racketRot=new Vec3(.10,torsoYaw,-.32+sp*.68);else if(state==='swingBackhand')racketRot=new Vec3(-.09,torsoYaw,.34-sp*.58);else if(state==='serve')racketRot=new Vec3(.46-sp*.58,torsoYaw,.36-sp*.72);else if(state==='volley')racketRot=new Vec3(.04,torsoYaw,-.12);
     if(readyRotation)racketRot=readyRotation;
-    if(!readyRotation&&(shot||this.holdsRacket()))racketRot=new Vec3(Math.atan2(Vec3.dot(headOffset,racketForward),headOffset.y),Math.atan2(racketForward.x,racketForward.z),Math.atan2(-Vec3.dot(headOffset,racketRight),Math.hypot(headOffset.y,Vec3.dot(headOffset,racketForward))));
+    if(!readyRotation&&(shot||this.holdsRacket()))racketRot=new Vec3(Math.atan2(Vec3.dot(headOffset,racketForward),headOffset.y),Math.atan2(racketForward.x,racketForward.z),Math.atan2(Vec3.dot(headOffset,racketRight)*this.handednessSign,Math.hypot(headOffset.y,Vec3.dot(headOffset,racketForward))));
     const vib=this.racketVibration*Math.sin(this.animTime*62)*.045;
     if(vib){
       const frame=serveFrame??compose(new Vec3(),racketRot),normal=new Vec3(frame[8]*Math.cos(vib)+frame[0]*Math.sin(vib),frame[9]*Math.cos(vib)+frame[1]*Math.sin(vib),frame[10]*Math.cos(vib)+frame[2]*Math.sin(vib));
@@ -624,14 +631,14 @@ export class Character {
     if(shot){const stance=Math.min(.16,Math.abs(outside)*.13);if(state==='swingForehand'){footL=this.worldLocal(-.25,.11+baseY,.12+weightShift*.08);footR=this.worldLocal(.34+stance,.11+baseY,-.07+weightShift*.04);}else if(state==='swingBackhand'){footL=this.worldLocal(-.34-stance,.11+baseY,-.04+weightShift*.05);footR=this.worldLocal(.25,.11+baseY,.13+weightShift*.08);}else if(state==='serve'){const post=clamp((sp-contact)/(1-contact),0,1),land=smoothstep(0,.65,post);footL=this.worldLocal(-.20,.11,.14+weightShift*.08+land*.18);footR=this.worldLocal(.23,.11+.08*Math.sin(post*Math.PI)**2,-.14+weightShift*.12+land*.30);}else{footL=this.worldLocal(-.26,.11+baseY,.12);footR=this.worldLocal(.27,.11+baseY,-.04);}}
     if(sit){footL=this.worldLocal(-.22,.11,.48);footR=this.worldLocal(.22,.11,.48);}
     if(!moving&&!shuffle&&!this.leftFootLock)footL.add(this.localVector(-clip.stance+clip.footL.x,clip.footL.y,clip.footL.z));if(!moving&&!shuffle&&!this.rightFootLock)footR.add(this.localVector(clip.stance+clip.footR.x,clip.footR.y,clip.footR.z));
-    let footPitchL=0,footPitchR=0,footYawL=this.yaw-(squareRest?.10:0),footYawR=this.yaw+(squareRest?.10:0),footRecoveryL=0,footRecoveryR=0,footPivotL:Vec3|undefined,footPivotR:Vec3|undefined;
+    let footPitchL=0,footPitchR=0,footYawL=this.yaw+(squareRest?.10:0)*this.handednessSign,footYawR=this.yaw-(squareRest?.10:0)*this.handednessSign,footRecoveryL=0,footRecoveryR=0,footPivotL:Vec3|undefined,footPivotR:Vec3|undefined;
     if(humanGroundstroke){
-      const forehand=state==='swingForehand',drive=smoothstep(contact*1.30,Math.min(contact+.28,.82),sp),recover=smoothstep(.78,1,sp),pitch=.32*drive*(1-recover),yaw=this.yaw+(forehand?-.50:.50)*drive*(1-recover*.5);
+      const forehand=state==='swingForehand',drive=smoothstep(contact*1.30,Math.min(contact+.28,.82),sp),recover=smoothstep(.78,1,sp),pitch=.32*drive*(1-recover),yaw=this.yaw+(forehand?.50:-.50)*this.handednessSign*drive*(1-recover*.5);
       if(forehand){footPitchR=pitch;footYawR=yaw;footRecoveryR=recover;footPivotR=footR.clone().sub(this.localVector(0,baseY,weightShift*.04));}else{footPitchL=pitch;footYawL=yaw;footRecoveryL=recover;footPivotL=footL.clone().sub(this.localVector(0,baseY,weightShift*.05));}
     }
     if(humanServe){
       const drive=smoothstep(.62,1,sp/contact),land=smoothstep(0,.65,(sp-contact)/(1-contact));
-      footPitchR=.28*drive*(1-land);footYawR=this.yaw-.22*drive*(1-land);footRecoveryR=land;footPivotR=footR.clone();
+      footPitchR=.28*drive*(1-land);footYawR=this.yaw+.22*this.handednessSign*drive*(1-land);footRecoveryR=land;footPivotR=footR.clone();
     }
     const kneePulse=moving?Math.max(0,-Math.cos(this.gaitPhase*2))*.018:0;const kneeL=Vec3.lerp(hipL,footL,.54).add(this.localVector(-.015,.04-kneePulse,.10)),kneeR=Vec3.lerp(hipR,footR,.54).add(this.localVector(.015,.04-kneePulse,.10));
     if(sit){const l=this.worldLocal(-.22,this.seatHeight+.08,.35),r=this.worldLocal(.22,this.seatHeight+.08,.35);kneeL.set(l.x,l.y,l.z);kneeR.set(r.x,r.y,r.z);}
@@ -642,7 +649,7 @@ export class Character {
     return {...(headPitch===undefined?{}:{headPitch}),baseY,breathe,walking:moving,gait,torsoYaw,hipYaw,headYaw,eyeYaw:clamp(angleDelta(headYaw,this.eyeAim),-.30,.30),right,forward,shoulderL,shoulderR,elbowL,elbowR,handL,handR,hipL,hipR,kneeL,kneeR,footL,footR,footPitchL,footPitchR,footYawL,footYawR,footRecoveryL,footRecoveryR,footPivotL,footPivotR,torsoCenter,pelvisCenter,head,racketGrip,racketHandleTop,racketCenter,racketRot,lean,knee,shot,sp,face:{...this.facePose},weightShift,...this.handPose,...this.authoredHands};
   }
 
-  private localVector(x:number,y:number,z:number){const s=Math.sin(this.yaw),c=Math.cos(this.yaw);return new Vec3(c*x+s*z,y,-s*x+c*z);}
+  private localVector(x:number,y:number,z:number){const s=Math.sin(this.yaw),c=Math.cos(this.yaw);return new Vec3(-c*x*this.handednessSign+s*z,y,s*x*this.handednessSign+c*z);}
 
   private blendPose(a:Pose,b:Pose,t:number):Pose{
     const av=(k:keyof Pose)=>a[k] as Vec3,bv=(k:keyof Pose)=>b[k] as Vec3;const v=(k:keyof Pose)=>blendVec(av(k),bv(k),t);
@@ -709,7 +716,7 @@ export class Character {
       const serveNow=this.state==='serve'?this.serveTorso(this.animTime):undefined,serveBefore=this.previousState==='serve'?this.serveTorso(this.previousAnimTime+this.transitionAge*.25):undefined;
       const serve=serveWeight?{roll:(serveNow?.roll??0)*t+(serveBefore?.roll??0)*(1-t),load:(serveNow?.load??0)*t+(serveBefore?.load??0)*(1-t),lean:(serveNow?.lean??0)*t+(serveBefore?.lean??0)*(1-t)}:undefined;
       // Arjan's mesh needs rigid torso reach; the fitted Taylor rig retains its calibrated solve.
-      result=adultTaylorPose(result,this.position,this.yaw,{armLengths:this.spec.presentation==='feminine'&&this.spec.appearance==='human'?authoredArmLengths():undefined,sitting:this.state==='sit',seatWeight:this.state==='sit'?t:this.previousState==='sit'?1-t:0,folded:this.canFoldReferenceIdle(),rightWorld:right,leftWorld:left,human:this.spec.appearance==='human',serve,shoulderScale:design.shoulderScale,restWeight:this.clubIdleRelax,squareRest:this.spec.avatar==='arjan',rigidReach:this.spec.avatar==='arjan',courtFeet:this.strokeStepping?{feet:this.shuffleCycle.feet,weight:1}:this.exitCourtFeet&&t<1?{feet:this.exitCourtFeet,weight:1-t}:undefined,strokeWeight:(isShot(this.state)?t:0)+(isShot(this.previousState)?1-t:0),groundstrokeWeight:(this.state==='swingForehand'||this.state==='swingBackhand'?t:0)+(this.previousState==='swingForehand'||this.previousState==='swingBackhand'?1-t:0),backhandWeight:(this.state==='swingBackhand'?t:0)+(this.previousState==='swingBackhand'?1-t:0),readyWeight:(this.state==='ready'||this.state==='shuffle'?t:0)+(this.previousState==='ready'||this.previousState==='shuffle'?1-t:0),affection:this.affection??undefined,walk:result.walking&&this.spec.appearance==='human'&&!this.propKind&&this.interactionWeight<.001&&this.socialGesture==='none'?{phase:this.gaitPhase,weight:clamp(this.horizontalSpeed/1.2,0,1),stance:this.walkingShape()!.stance,planted:[!!this.leftFootLock,!!this.rightFootLock],swing:locomotionStyleFor(this.spec.avatar??this.spec.id).armSwing*.75}:undefined,posture});
+      result=adultTaylorPose(result,this.position,this.yaw,{handedness:this.spec.handedness,armLengths:this.spec.presentation==='feminine'&&this.spec.appearance==='human'?authoredArmLengths():undefined,sitting:this.state==='sit',seatWeight:this.state==='sit'?t:this.previousState==='sit'?1-t:0,folded:this.canFoldReferenceIdle(),rightWorld:right,leftWorld:left,human:this.spec.appearance==='human',serve,shoulderScale:design.shoulderScale,restWeight:this.clubIdleRelax,squareRest:this.spec.avatar==='arjan',rigidReach:this.spec.avatar==='arjan',courtFeet:this.strokeStepping?{feet:this.shuffleCycle.feet,weight:1}:this.exitCourtFeet&&t<1?{feet:this.exitCourtFeet,weight:1-t}:undefined,strokeWeight:(isShot(this.state)?t:0)+(isShot(this.previousState)?1-t:0),groundstrokeWeight:(this.state==='swingForehand'||this.state==='swingBackhand'?t:0)+(this.previousState==='swingForehand'||this.previousState==='swingBackhand'?1-t:0),backhandWeight:(this.state==='swingBackhand'?t:0)+(this.previousState==='swingBackhand'?1-t:0),readyWeight:(this.state==='ready'||this.state==='shuffle'?t:0)+(this.previousState==='ready'||this.previousState==='shuffle'?1-t:0),affection:this.affection??undefined,walk:result.walking&&this.spec.appearance==='human'&&!this.propKind&&this.interactionWeight<.001&&this.socialGesture==='none'?{phase:this.gaitPhase,weight:clamp(this.horizontalSpeed/1.2,0,1),stance:this.walkingShape()!.stance,planted:[!!this.leftFootLock,!!this.rightFootLock],swing:locomotionStyleFor(this.spec.avatar??this.spec.id).armSwing*.75}:undefined,posture});
     }
     // Lift the solved body and both shoes together; lifting only the source torso distorts the hip joints.
     if(this.courtPhase==='split'&&!isShot(this.state)){
@@ -719,9 +726,19 @@ export class Character {
     return result;
   }
 
+  // Internal stroke channels are racket/free side; skin and analysis receive anatomical sides.
+  private anatomicalPose(){
+    const p=this.pose();p.handedness=this.spec.handedness??'right';
+    if(this.handednessSign<0){
+      for(const key of ['shoulder','elbow','hand','wrist','hip','knee','foot','footPitch','footYaw','footRecovery','footPivot','handGrip'] as const){const l=p[`${key}L`],r=p[`${key}R`];(p as unknown as Record<string,unknown>)[`${key}L`]=r;(p as unknown as Record<string,unknown>)[`${key}R`]=l;}
+      p.right.scale(-1);
+    }
+    return p;
+  }
+
   /** Read-only, detached world-space landmarks from the same solver that owns contact. */
   analysisPose():CharacterPose{
-    const p=this.pose();
+    const p=this.anatomicalPose();
     return Object.fromEntries(Object.entries(p).map(([k,v])=>[k,v instanceof Vec3?v.clone():typeof v==='object'?{...v}:v])) as unknown as CharacterPose;
   }
 
@@ -739,13 +756,13 @@ export class Character {
   }
 
   meshes(selected=false):RenderItem[]{
-    const m:RenderItem[]=[];const p=this.position;const pose=this.pose();const {baseY,torsoYaw,hipYaw,headYaw,right,forward,shoulderL,shoulderR,elbowL,elbowR,handL,handR,racketGrip,racketHandleTop,racketCenter,racketRot,footL,footR,torsoCenter,pelvisCenter,head}=pose;
+    const m:RenderItem[]=[];const p=this.position;const pose=this.anatomicalPose();const {baseY,torsoYaw,hipYaw,headYaw,right,forward,shoulderL,shoulderR,elbowL,elbowR,handL,handR,racketGrip,racketHandleTop,racketCenter,racketRot,footL,footR,torsoCenter,pelvisCenter,head}=pose;
     const taylor=this.spec.avatar==='taylor',human=this.spec.appearance==='human',feline=taylor&&!human,athlete=taylor||human,feminine=this.spec.presentation!=='masculine',design=CAST_DESIGN[this.spec.avatar??this.spec.id]??CAST_DESIGN.taylor;
     const ready=this.state==='ready'||this.state==='shuffle';const seed=this.seed();
     m.push({kind:'sphere',position:new Vec3(p.x,.028,p.z),scale:new Vec3(.78,.045,.50),color:'#4f5d53',alpha:.16,unlit:true});
     if(selected)m.push({kind:'torus',position:new Vec3(p.x,.055,p.z),rotation:new Vec3(Math.PI/2,0,0),scale:new Vec3(1.35,1.35,.55),color:'#e4c967',alpha:.52,unlit:true});
-    const leftShoePitch=pose.walking&&!this.leftFootLock?clamp(-pose.gait*.18,-.18,.18):pose.footPitchL??0,rightShoePitch=pose.walking&&!this.rightFootLock?clamp(pose.gait*.18,-.18,.18):pose.footPitchR??0;
-    const leftShoeYaw=pose.walking?this.walkCycle.yaws[0]:pose.footYawL??this.yaw,rightShoeYaw=pose.walking?this.walkCycle.yaws[1]:pose.footYawR??this.yaw;
+    const leftShoePitch=pose.walking&&!(this.handednessSign<0?this.rightFootLock:this.leftFootLock)?clamp(-pose.gait*.18*this.handednessSign,-.18,.18):pose.footPitchL??0,rightShoePitch=pose.walking&&!(this.handednessSign<0?this.leftFootLock:this.rightFootLock)?clamp(pose.gait*.18*this.handednessSign,-.18,.18):pose.footPitchR??0;
+    const leftShoeYaw=pose.walking?this.walkCycle.yaws[this.handednessSign<0?1:0]:pose.footYawL??this.yaw,rightShoeYaw=pose.walking?this.walkCycle.yaws[this.handednessSign<0?0:1]:pose.footYawR??this.yaw;
     const holdsRacket=this.holdsRacket();
     const authored=feminine&&human?authoredAthleteMeshes(pose,p,this.yaw,[{pitch:leftShoePitch,yaw:leftShoeYaw},{pitch:rightShoePitch,yaw:rightShoeYaw}],this.animTime,this.spec.avatar??this.spec.id):undefined;
     if(authored)m.push(...authored);
@@ -755,17 +772,17 @@ export class Character {
     const bones=skinMatrices(rigFromPose(pose,p,this.yaw,relax));const skinRoot={position:new Vec3(p.x,0,p.z),rotation:new Vec3(0,this.yaw,0),boneMatrices:bones,poseRig:true};
     const torsoSkin=athlete?(feline?CHARACTER_SKIN.taylorDress:taylor?HUMAN_TENNIS_SKIN.dress:feminine?ATHLETE_WARDROBE.bodice:ATHLETE_WARDROBE.top):this.spec.presentation==='feminine'?CHARACTER_SKIN.feminineTop:CHARACTER_SKIN.top;
     const skinMaterial=human?'humanSkin':'skin',garmentMaterial=human?'performanceKnit':'fabric';
-    const fittedHands=this.spec.avatar==='arjan'&&hasArjanHands();
-    const upper=this.spec.avatar==='arjan'?arjanUpperBodyMeshes(pose,p,this.yaw,this.spec,this.state==='serve'):undefined;
+    const fittedHands=human&&!feminine&&hasArjanHands();
+    const upper=human&&!feminine?arjanUpperBodyMeshes(pose,p,this.yaw,this.spec,this.state==='serve'):undefined;
     if(upper)m.push(...upper);
     else m.push({...skinRoot,skin:this.spec.avatar==='arjan'?ATHLETE_WARDROBE.arjanTop:torsoSkin,color:this.spec.shirt,material:garmentMaterial} as SkinnedMesh,{...skinRoot,skin:athlete?(human?(feminine?ATHLETE_WARDROBE.feminineArms:this.spec.avatar==='arjan'?ATHLETE_WARDROBE.arjanArms:ATHLETE_WARDROBE.arms):CHARACTER_SKIN.taylorArms):CHARACTER_SKIN.arms,color:this.spec.skin,material:skinMaterial} as SkinnedMesh);
-    m.push({...skinRoot,skin:athlete?(human?(this.spec.avatar==='arjan'?ATHLETE_WARDROBE.arjanLegs:ATHLETE_WARDROBE.legs):CHARACTER_SKIN.taylorLegs):CHARACTER_SKIN.pants,color:this.spec.skin,material:skinMaterial} as SkinnedMesh);
+    m.push({...skinRoot,skin:athlete?(human?(!feminine?ATHLETE_WARDROBE.arjanLegs:ATHLETE_WARDROBE.legs):CHARACTER_SKIN.taylorLegs):CHARACTER_SKIN.pants,color:this.spec.skin,material:skinMaterial} as SkinnedMesh);
     if(feline)m.push({...skinRoot,skin:CHARACTER_SKIN.taylorNeckline,color:TAYLOR_PALETTE.indigo,material:'fabric'} as SkinnedMesh,{...skinRoot,skin:CHARACTER_SKIN.taylorDressEdging,color:'#f6dc7d',material:'fabric'} as SkinnedMesh,{...skinRoot,skin:CHARACTER_SKIN.taylorTunicMark,color:'#b69a2a',material:'toon',unlit:true} as SkinnedMesh,{...skinRoot,skin:CHARACTER_SKIN.taylorBoots,color:TAYLOR_PALETTE.indigo,material:'fabric'} as SkinnedMesh,{...skinRoot,skin:CHARACTER_SKIN.taylorGloves,color:TAYLOR_PALETTE.indigo,material:'fabric'} as SkinnedMesh);
     else if(human){
       if(feminine){
         if(!taylor)m.push({...skinRoot,skin:ATHLETE_WARDROBE.skirt,color:design.bottom,material:garmentMaterial} as SkinnedMesh);
         m.push({...skinRoot,skin:HUMAN_TENNIS_SKIN.yoke,color:this.spec.skin,material:'humanSkin'} as SkinnedMesh,{...skinRoot,skin:HUMAN_TENNIS_SKIN.trim,color:this.spec.accent??'#cedb68',material:'fabric'} as SkinnedMesh,{...skinRoot,skin:HUMAN_TENNIS_SKIN.seams,color:mixHex(this.spec.shirt,'#b7cced',.15),material:'fabric'} as SkinnedMesh);
-      }else m.push({...skinRoot,skin:this.spec.avatar==='arjan'?ATHLETE_WARDROBE.arjanShorts:ATHLETE_WARDROBE.shorts,color:design.bottom,material:garmentMaterial} as SkinnedMesh);
+      }else m.push({...skinRoot,skin:ATHLETE_WARDROBE.arjanShorts,color:design.bottom,material:garmentMaterial} as SkinnedMesh);
       m.push({...skinRoot,skin:ATHLETE_WARDROBE.calves,color:this.spec.skin,material:'humanSkin'} as SkinnedMesh,{...skinRoot,skin:this.spec.avatar==='arjan'?ATHLETE_WARDROBE.arjanSocks:ATHLETE_WARDROBE.socks,color:this.spec.avatar==='arjan'?'#292c30':'#f3f1e8',material:'fabric'} as SkinnedMesh);
       if(!fittedHands)m.push({...skinRoot,skin:feminine?CHARACTER_SKIN.taylorWristband:this.spec.avatar==='arjan'?ATHLETE_WARDROBE.arjanBand:ATHLETE_WARDROBE.wristband,color:this.spec.accent??'#cedb68',material:'fabric'} as SkinnedMesh);
     }else {
@@ -776,7 +793,7 @@ export class Character {
     }
     if(!athlete)for(const elbow of [elbowL,elbowR])m.push({kind:'sphere',position:elbow,scale:new Vec3(.20,.20,.19),color:this.spec.skin,material:'skin'});
     const shoeColor=feline?this.spec.skin:this.spec.shoe??'#fff8ee',soleColor=mixHex(shoeColor,'#ffffff',.62);
-    if(athlete){for(const [foot,pitch,yaw] of [[footL,leftShoePitch,leftShoeYaw],[footR,rightShoePitch,rightShoeYaw]] as const)m.push(...(this.spec.avatar==='arjan'?arjanFootMeshes(foot,pitch,yaw,shoeColor):taylorFootMeshes(foot,pitch,yaw,feline?undefined:this.spec.shoe,feline?undefined:'#b5bcb6',human)));}
+    if(athlete){for(const [foot,pitch,yaw] of [[footL,leftShoePitch,leftShoeYaw],[footR,rightShoePitch,rightShoeYaw]] as const)m.push(...(human&&!feminine?arjanFootMeshes(foot,pitch,yaw,shoeColor):taylorFootMeshes(foot,pitch,yaw,feline?undefined:this.spec.shoe,feline?undefined:'#b5bcb6',human)));}
     else {
     m.push({kind:'roundBox',position:footL,rotation:new Vec3(leftShoePitch,leftShoeYaw,0),scale:new Vec3(.29,.135,.43),color:shoeColor,material:'fabric'},{kind:'roundBox',position:footR,rotation:new Vec3(rightShoePitch,rightShoeYaw,0),scale:new Vec3(.29,.135,.43),color:shoeColor,material:'fabric'});
     m.push({kind:'roundBox',position:new Vec3(footL.x,footL.y-.055,footL.z),rotation:new Vec3(leftShoePitch,leftShoeYaw,0),scale:new Vec3(.30,.055,.445),color:soleColor,material:'fabric'},{kind:'roundBox',position:new Vec3(footR.x,footR.y-.055,footR.z),rotation:new Vec3(rightShoePitch,rightShoeYaw,0),scale:new Vec3(.30,.055,.445),color:soleColor,material:'fabric'});
@@ -877,7 +894,7 @@ export class Character {
     if(holdsRacket){
       m.push(...racketMeshes(racketCenter,racketRot,Vec3.sub(racketCenter,racketGrip).len(),this.racketStringOffset()));
     }
-    const propHandR=this.propKind&&this.propWanted&&this.propAge<.4&&this.propAnchor?this.propAnchor:handR,propHandL=this.propKind&&this.propWanted&&this.propAge<.4&&this.propAnchor?this.propAnchor:handL;
+    const propHandR=this.propKind&&this.propWanted&&this.propAge<.4&&this.propAnchor?this.propAnchor:(this.handednessSign<0?handL:handR),propHandL=this.propKind&&this.propWanted&&this.propAge<.4&&this.propAnchor?this.propAnchor:(this.handednessSign<0?handR:handL);
     if(this.propKind==='wateringCan'){const pour=smoothstep(.8,1.5,this.propAge),can=Vec3.add(propHandR,this.localVector(0,.055,-.13));m.push({kind:'cylinder',position:can,rotation:new Vec3(.28*pour,this.yaw,0),scale:new Vec3(.24,.25,.24),color:'#769c92',material:'metal'},{kind:'cone',position:Vec3.add(can,this.localVector(0,.02,.17)),rotation:new Vec3(.95+.25*pour,this.yaw,0),scale:new Vec3(.08,.27,.08),color:'#769c92',material:'metal'});}
     if(this.propKind==='notebook')m.push({kind:'roundBox',position:Vec3.add(propHandL,new Vec3(0,.035,.08)),rotation:new Vec3(.25,this.yaw,0),scale:new Vec3(.29,.045,.36),color:'#f2e4be',material:'fabric'});
     if(this.propKind==='ball')m.push({kind:'sphere',position:Vec3.add(propHandR,new Vec3(0,.08,0)),scale:new Vec3(.13,.13,.13),color:'#d7dc79'});

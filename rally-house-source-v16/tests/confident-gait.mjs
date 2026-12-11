@@ -8,7 +8,7 @@ for(const spec of [...memberData,playerSpec('taylor'),playerSpec('arjan')])for(c
  for(let i=0;i<hz*5;i++){
   c.update(1/hz);const p=c.analysisPose(),k=c.debugKinematics(),landed=c.consumeStepEvent();if(i<hz){prev=k;continue;}
   assert.equal(c.state,'walk');if(landed)steps++;samples++;
-  const right=new Vec3(Math.cos(p.torsoYaw),0,-Math.sin(p.torsoYaw));
+  const right=new Vec3(-Math.cos(p.torsoYaw),0,Math.sin(p.torsoYaw));
   assert(Vec3.dot(Vec3.sub(p.footR,p.footL),right)>.20,'Walking foot tracks do not cross');
   for(const side of ['L','R']){
    const outward=Math.abs(Vec3.dot(Vec3.sub(p[`elbow${side}`],p[`shoulder${side}`]),right));elbow+=outward;maxElbowOut=Math.max(maxElbowOut,outward);

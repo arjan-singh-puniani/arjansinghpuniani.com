@@ -35,10 +35,10 @@ try{for(const width of [1440,390]){
   assert.deepEqual(JSON.parse(JSON.stringify(report.contact.pose)),before.contact.pose);assert.deepEqual(report.contact.canvas,before.contact.canvas);
   report.matchedPoseAndCamera=JSON.stringify(report.contact.camera)===JSON.stringify(before.contact.camera);
   report.snapshots=[];
-  for(const [phase,joint] of [['load','knee'],['contact','elbow'],['finish','shoulder']]){
-   const button=page.locator(`[data-serve-phase=${phase}]`);await button.click();await page.waitForTimeout(60);
+  for(const phase of ['load','contact','finish']){
+   const button=page.locator(`[data-stroke-phase=${phase}]`);await button.click();await page.waitForTimeout(60);
    const state=await page.evaluate(()=>{const g=window.__rh.game,t=g.performanceLab.timeline,f=t.frame,top=document.querySelector('.performance-lab header').getBoundingClientRect().bottom,bottom=document.querySelector('.lab-panel').getBoundingClientRect().top;const points=[f.pose.head,f.pose.footL,f.pose.footR,f.pose.racketCenter.clone().add({x:0,y:.65,z:0}),f.pose.handL];return {playing:t.playing,focus:t.focus,time:t.time,frameTime:f.time,state:f.state,player:{...g.player.position},framing:points.map(p=>g.camera.project(p)),top,bottom};});
-   assert(!state.playing);assert.equal(state.focus,joint);assert.equal(state.time,state.frameTime);assert.deepEqual(state.player,report.contact.player);assert.equal(await button.getAttribute('aria-pressed'),'true');
+   assert(!state.playing);assert.equal(state.focus,'elbow','Comparing phases must retain the selected joint');assert.equal(state.time,state.frameTime);assert.deepEqual(state.player,report.contact.player);assert.equal(await button.getAttribute('aria-pressed'),'true');
    if(width===390)assert(state.framing.every(p=>p.visible&&p.y>state.top+4&&p.y<state.bottom-4),'The whole pose and overhead racket clear the phone header and controls');
 
    await page.screenshot({path:`${out}/${width}-${phase}.png`});report.snapshots.push({phase,...state});

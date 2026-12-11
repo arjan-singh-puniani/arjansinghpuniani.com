@@ -36,7 +36,7 @@ for(const hz of [30,60,120])for(const state of ['idle','walk','ready','swingFore
   for(const {name,joint,vertices} of rings){
    const m=meshes.find(m=>m.skin===liveLimbs[name]),g=m.skin,world=compose(m.position,m.rotation),center=new Vec3();
    for(const i of vertices){let local=new Vec3();const rest=new Vec3(...g.positions.slice(i*3,i*3+3));for(let n=0;n<4;n++){const w=g.boneWeights[i*4+n];if(!w)continue;const v=transformPoint(m.boneMatrices.slice(g.boneIndices[i*4+n]*16,g.boneIndices[i*4+n]*16+16),rest);local.add(new Vec3(v.x,v.y,v.z).scale(w));}const v=transformPoint(world,local);center.add(new Vec3(v.x,v.y,v.z));}
-   center.scale(1/vertices.length);const error=Vec3.sub(center,pose[joint]).len();maxError=Math.max(maxError,error);assert(error<2e-6,'Actual shaped surface stays registered to the authoritative moving joint');samples++;
+   center.scale(1/vertices.length);const error=Vec3.sub(center,pose[joint.slice(0,-1)+(joint.endsWith('L')?'R':'L')]).len();maxError=Math.max(maxError,error);assert(error<2e-6,'Actual shaped surface stays registered to the authoritative moving joint');samples++;
   }
  }
 }

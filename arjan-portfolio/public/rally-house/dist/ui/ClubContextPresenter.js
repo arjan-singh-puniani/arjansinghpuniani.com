@@ -6,6 +6,9 @@ export function canChallenge(a, id) {
     return !!championshipOpponentFor(id) && !a.active.some(a => a.kind !== 'observe' && !a.interruptible && (a.resource === 'court' || a.participants.includes(id) || a.participants.includes('player')));
 }
 export function characterContext(c, s) {
+    if (c.spec.tourPlayer) {
+        return { eyebrow: 'Tour guest · stylized simulation', title: c.spec.name, subtitle: c.spec.playStyle, status: c.activity || 'Available for a challenge', facts: [{ label: 'Plays', text: `${c.spec.handedness === 'left' ? 'Left' : 'Right'}-handed · two-handed backhand` }, { label: 'Try this matchup', text: c.spec.goal }], actions: [...(canChallenge(s.activities, c.id) ? [{ id: 'challenge', title: 'Challenge to Match', detail: 'Same club court · first to 7', primary: true }] : []), { id: 'reference', title: 'View playing-style reference', detail: 'Open the ATP / WTA source' }] };
+    }
     const state = s.mind.states[c.id], active = s.activities.active.find(a => a.participants.includes(c.id));
     const free = !s.activities.busy(c.id, false) && !s.activities.busy('player'), facts = [];
     const match = s.history.matches.find(m => Object.hasOwn(m.score, c.id)), memory = s.mind.recall(c.id)[0];

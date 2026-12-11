@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {Character} from '../dist/entities/Character.js';
 import {playerSpec} from '../dist/content/PlayerAvatars.js';
+import {memberData} from '../dist/content/content.js';
 import {Navigation} from '../dist/world/Navigation.js';
 import {Vec3,transformPoint} from '../dist/rendering/Math3D.js';
 import {ATHLETE_WARDROBE,BONE,CHARACTER_SKIN} from '../dist/animation/CharacterSkin.js';
@@ -56,6 +57,21 @@ try{
  await loadArjanUpperBody();
  const first=cases[0].c.meshes(),parts=first.filter(m=>m.skin?.id.startsWith('asset-'));assert.equal(parts.length,2);
  const shirt=parts.find(m=>m.material==='performanceKnit').skin,skin=parts.find(m=>m.material==='humanSkin').skin;
+ // The opponent must use the same continuous body and working grips, with his own look and contact pose.
+ for(const state of ['idle','ready','serve','swingForehand','swingBackhand']){
+  const leo=new Character(memberData.find(s=>s.id==='leo'),new Vec3(),new Navigation([]),{});leo.racketStowed=state==='idle';leo.matchCompetitor=state!=='idle';leo.setAnimation('ready');leo.update(.3);
+  if(state==='serve'||state.startsWith('swing'))leo.triggerShot(state,new Vec3(0,.1,5));else leo.setAnimation(state);
+  for(let i=0;i<60;i++)leo.update(1/120);
+  const pose=leo.analysisPose(),items=leo.meshes(),body=items.filter(m=>m.skin===shirt||m.skin===skin);
+  assert.equal(body.length,2,`Leo/${state}: continuous authored upper body replaces the segmented fallback`);
+  assert.equal(body.find(m=>m.skin===shirt).color,leo.spec.shirt);assert.equal(body.find(m=>m.skin===skin).color,leo.spec.skin);
+  assert(!items.some(m=>[ATHLETE_WARDROBE.top,ATHLETE_WARDROBE.arms,ATHLETE_WARDROBE.freeHands,CHARACTER_SKIN.taylorHands,ATHLETE_WARDROBE.wristband].includes(m.skin)),'No duplicate torso, sleeves, mittens or cuffs');
+  assert(items.some(m=>m.skin===ATHLETE_WARDROBE.arjanShorts)&&items.some(m=>m.skin===ATHLETE_WARDROBE.arjanLegs),'The opponent uses the connected shorts and their matching exposed legs');
+  assert.deepEqual(leo.analysisPose(),pose,'Rendering the opponent preserves his authoritative pose');
+  assert(body.every(m=>m.boneMatrices.every(Number.isFinite)));
+  assert(Vec3.sub(pose.racketGrip,pose.handR).len()<1e-9,'The real right hand still owns racket contact');
+  const frame=captureFrame(leo,0,null);assert.equal(frame.body.filter(m=>m.skin===shirt||m.skin===skin).length,2,'Opponent replay captures the same upper-body surfaces');
+ }
  assert(!first.some(m=>m.skin===ATHLETE_WARDROBE.arjanTop||m.skin===ATHLETE_WARDROBE.arjanArms),'The loaded body replaces both old upper-body pieces');
  for(let v=0;v<shirt.positions.length/3;v++)for(let j=0;j<4;j++)if(shirt.boneWeights[v*4+j]>1e-6)assert(![BONE.thighL,BONE.shinL,BONE.thighR,BONE.shinR,BONE.footL,BONE.footR].includes(shirt.boneIndices[v*4+j]),'The shirt hem does not inherit leg motion');
  // Disconnected sleeve caps were the visible defect: verify one connected garment, independent of vertex/UV splits.
@@ -88,16 +104,16 @@ try{
    if(pose.handL.y-pose.shoulderL.y>.45){
     const arm=Vec3.sub(pose.handL,pose.elbowL).normalize(),c=Math.cos(yaw),s=Math.sin(yaw);
     const localArm=new Vec3(c*arm.x-s*arm.z,arm.y,s*arm.x+c*arm.z);
-    assert(Vec3.dot(localArm,mesh.rig.pose.handDirectionL)>Math.cos(Math.PI/6),'The raised toss fingers follow the forearm without a right-angle wrist bend');
+    assert(Vec3.dot(localArm,mesh.rig.pose.handDirectionR)>Math.cos(Math.PI/6),'The raised toss fingers follow the forearm without a right-angle wrist bend');
     raisedHandChecks++;
    }
-   assert(mesh.handGrip[0]<.3&&mesh.handGrip[1]>.95,'The toss opens while the racket hand grips');
+   assert(mesh.handGrip[1]<.3&&mesh.handGrip[0]>.95,'The toss opens while the racket hand grips');
    assert(mesh.boneMatrices.every(Number.isFinite));
    const axis=Vec3.sub(pose.racketHandleTop,pose.racketGrip).normalize();
    const right=new Vec3(Math.cos(server.yaw),0,-Math.sin(server.yaw));
    const forward=new Vec3(Math.sin(server.yaw),0,Math.cos(server.yaw));
    const localAxis=new Vec3(Vec3.dot(axis,right),axis.y,Vec3.dot(axis,forward));
-   assert(Math.abs(Vec3.dot(localAxis,mesh.rig.pose.handDirectionR))<.015,'The palm stays wrapped across the shaft through the serve');
+   assert(Math.abs(Vec3.dot(localAxis,mesh.rig.pose.handDirectionL))<.015,'The palm stays wrapped across the shaft through the serve');
   }
  }
  assert(raisedHandChecks>100,'Exercise the raised hand throughout the toss at all three frame rates and both court ends');

@@ -6,6 +6,10 @@ import { COURT } from './CourtGeometry.js';
  * and shot patience, so opponents differ in decisions as well as execution.
  */
 export const CHAMPIONSHIP_OPPONENTS = {
+    // Game tuning informed by these references; these are not measured athlete ratings.
+    alcaraz: { id: 'alcaraz', name: 'Carlos Alcaraz', style: 'variety', courtDepth: COURT.baselineDepth, angleBias: .90, serveCadence: .34, reaction: .13, movementSpeed: 1.12, anticipation: .92, contactWindow: .90, aimAccuracy: .90, power: .88, riskTolerance: .48, recovery: .96, referenceUrl: 'https://www.atptour.com/en/news/forehand-drop-shot-success-alcaraz-2023/' },
+    sinner: { id: 'sinner', name: 'Jannik Sinner', style: 'pressure', courtDepth: COURT.baselineDepth, angleBias: .65, serveCadence: .48, reaction: .12, movementSpeed: 1.08, anticipation: .95, contactWindow: .93, aimAccuracy: .95, power: .94, riskTolerance: .35, recovery: .98, referenceUrl: 'https://www.atptour.com/en/news/sinner-miami-2024-qfs-insights' },
+    eala: { id: 'eala', name: 'Alex Eala', style: 'lefty', courtDepth: COURT.baselineDepth, angleBias: .96, serveCadence: .40, reaction: .15, movementSpeed: 1.08, anticipation: .90, contactWindow: .90, aimAccuracy: .89, power: .82, riskTolerance: .38, recovery: .94, referenceUrl: 'https://www.wtatennis.com/players/330332/alexandra' },
     coach: {
         id: 'coach',
         courtDepth: COURT.baselineDepth, angleBias: 0.8, serveCadence: 0.3,

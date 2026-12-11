@@ -34,7 +34,7 @@ try{
  assert.equal(await page.locator('.lab-video video').evaluate(v=>v.controls),false);
  if(process.env.QA_VIDEO)await page.waitForTimeout(2500);
  await page.locator('#labSource').selectOption('serve');
- for(const phase of ['load','contact','finish']){await page.locator('[data-serve-phase='+phase+']').click();assert((await page.locator('.lab-readout').textContent()).length>0);}
+ for(const phase of ['load','contact','finish']){await page.locator('[data-stroke-phase='+phase+']').click();assert((await page.locator('.lab-readout').textContent()).length>0);}
  await page.screenshot({path:out+'/analysis-desktop.png'});
  await page.setViewportSize({width:402,height:681});await page.waitForTimeout(350);await page.screenshot({path:out+'/analysis-portrait.png'});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

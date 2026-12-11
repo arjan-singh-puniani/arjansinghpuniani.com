@@ -30,7 +30,7 @@ try{
      assert(Vec3.sub(p['foot'+side],planted[index][side==='L'?0:1]).len()<.001,`${avatar}/${spec.id}/${hz}/${side}/${a.phaseTime}: foot moved ${Vec3.sub(p['foot'+side],planted[index][side==='L'?0:1]).len()}`);
      if(previous){assert(Vec3.sub(p.head,previous[index].head).len()<.065,'Head settles without a positional snap');const step=Vec3.sub(hand,previous[index]['hand'+side]).len();maxStep=Math.max(maxStep,step);assert(step<.16,'Reach and release do not snap');}
      if(c.affection.weight>.999&&c.spec.presentation==='feminine'){
-      const lengths=authoredArmLengths(),frame=rigidFrame(new Vec3(),p['handDirection'+side],p['handForward'+side]),offset=transformPoint(frame,lengths.palmOffsets[side]),yaw=c.yaw,palm=hand.clone().add(new Vec3(Math.cos(yaw)*offset.x+Math.sin(yaw)*offset.z,offset.y,-Math.sin(yaw)*offset.x+Math.cos(yaw)*offset.z)),back=hugBackContacts((index?g.player:b).meshes()),target=back[side==='L'?'R':'L'],gap=Vec3.sub(palm,target).len();
+      const lengths=authoredArmLengths(),frame=rigidFrame(new Vec3(),p['handDirection'+(side==='L'?'R':'L')],p['handForward'+(side==='L'?'R':'L')]),offset=transformPoint(frame,lengths.palmOffsets[side]),yaw=c.yaw,palm=hand.clone().add(new Vec3(Math.cos(yaw)*offset.x+Math.sin(yaw)*offset.z,offset.y,-Math.sin(yaw)*offset.x+Math.cos(yaw)*offset.z)),back=hugBackContacts((index?g.player:b).meshes()),target=back[side==='L'?'R':'L'],gap=Vec3.sub(palm,target).len();
       maxPalmGap=Math.max(maxPalmGap,gap);assert(gap<.025,`${avatar}/${spec.id}/${hz}/${side}: palm misses shirt by ${gap}`);
       assert(Math.abs(Vec3.sub(p['wrist'+side],p['elbow'+side]).len()-lengths.wristForearm)<.003,'Native hug uses the wrist length');
      }
