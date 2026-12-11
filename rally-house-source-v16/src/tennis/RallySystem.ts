@@ -3,6 +3,7 @@ import {Vec3,clamp,smoothstep} from '../rendering/Math3D.js';
 import type {Mesh} from '../rendering/Renderer.js';
 import type {Character} from '../entities/Character.js';
 import {BallPhysics,solveLaunch} from './BallPhysics.js';
+import {CHAMPIONSHIP_CONTACT_FEEL} from './ChampionshipTuning.js';
 
 type Stroke='swingForehand'|'swingBackhand'|'serve'|'volley';
 export type ShotQuality='clean'|'frame'|'net';
@@ -45,7 +46,7 @@ export class RallySystem {
           // The independent serve toss must meet the live string bed before launch.
           const contactWindow=p.hitter.animTime>=p.contactAt-.025;
           if(contactWindow&&gap<=(p.state==='serve'?.055:.12)){
-            p.impactStarted=true;p.latchRemaining=.055;this.flightHitter=p.hitter;this.sessionHits++;this.callbacks.onShot?.(p.evidence);
+            p.impactStarted=true;p.latchRemaining=CHAMPIONSHIP_CONTACT_FEEL[p.outcome==='frame'?'frame':'clean'].dwell;this.flightHitter=p.hitter;this.sessionHits++;this.callbacks.onShot?.(p.evidence);
             this.lastContact=frame.center.clone();this.lastContactFrame={rotation:frame.rotation.clone(),horizontal:frame.horizontal.clone(),vertical:frame.vertical.clone()};
             p.hitter.notifyRacketImpact(p.outcome==='frame'?'frame':p.outcome==='net'?'net':'clean');
             this.impactBurst=1;this.lastOutcome=p.outcome;this.waitingForReceiver=false;
