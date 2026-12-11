@@ -24,19 +24,19 @@ for(const hz of [30,60,120])for(const quality of Object.keys(CHAMPIONSHIP_CONTAC
  match.startPoint('player');input.setEnabled(true);match.prepareShot('player','swingForehand',quality);
  for(let i=0;i<hz&&!hits;i++){player.update(1/hz);opponent.update(1/hz);match.update(1/hz);}
  assert.equal(hits,1);const feel=CHAMPIONSHIP_CONTACT_FEEL[quality],contactTime=player.animTime;
- // Groundstroke feet continue to respond even during the actual pose hold. The racket and
- // compressed ball stay attached to the same live frame while the body moves.
+ // The stroke and steering keep moving while the sub-frame string response releases.
  player.steerOnCourt(new Vec3(3,0,5),opponent.position);
- const x=player.position.x,part=feel.hold/2;
+ assert.equal(feel.hold,0,'Contact must not freeze the swing');assert(feel.dwell<=1/120,'The ball cannot ride the strings for several frames');
+ const x=player.position.x,part=feel.dwell/2;
  player.update(part);opponent.update(part);match.update(part);
- assert.equal(player.animTime,contactTime,'Stroke holds at the real contact pose');
+ assert.equal(player.animTime,contactTime+part,'Stroke advances through the real contact pose');
  assert(player.position.x>x,'Contact resistance never freezes steering');
  assert(Vec3.sub(match.stagedBall(match.pending),player.racketContactFrame().center).len()<.12);
  assert.deepEqual(match.visibleBallPosition(),match.stagedBall(match.pending),'Replay captures the held ball that rendering displays');
  const captured=match.visibleBallPosition();captured.x+=100;assert(Vec3.sub(match.visibleBallPosition(),player.racketContactFrame().center).len()<.12,'Replay snapshots cannot mutate the live staged ball');
  let elapsed=part,release=null;
  while(elapsed<.16){player.update(1/hz);opponent.update(1/hz);match.update(1/hz);elapsed+=1/hz;if(match.pending.released&&release===null)release=elapsed;}
- assert(Math.abs(player.animTime-contactTime-(elapsed-feel.hold))<1e-7,'Only the authored hold is removed from the animation clock');
+ assert(Math.abs(player.animTime-contactTime-elapsed)<1e-7,'Impact never removes time from the swing');
  assert(release>=feel.dwell-1e-8&&release<=feel.dwell+1/hz+1e-8,'Ball releases once immediately after compression');
  assert.equal(hits,1,'Hold cannot emit duplicate impacts');assert(match.ball.active);
  match.stop();assert.equal(match.impactBurst,0);player.setAnimation('idle');player.update(.1);assert.equal(player.animTime,.1,'Stop clears all transient resistance');
@@ -80,7 +80,7 @@ for(const rate of [22050,44100,48000])for(const quality of Object.keys(CHAMPIONS
  signatures.add(data.slice(0,30).join(','));
 }
 assert.equal(signatures.size,36,'Quality and variation create distinct bounded material strikes');
-console.log('Impact feel PASS: 12 physical contacts, live steering during pose hold, exact release and cleanup, 9 peak camera framings/restores, 36 audio envelopes');
+console.log('Impact feel PASS: 12 physical contacts, continuous stroke and steering at impact, exact release and cleanup, 9 peak camera framings/restores, 36 audio envelopes');
 
 // Browser audio may reject outstanding work as a page leaves. Teardown and
 // autoplay-denied resumes must not become unhandled promise rejections.

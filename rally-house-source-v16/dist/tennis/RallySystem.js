@@ -1,6 +1,7 @@
 import { COURT_MIN_X, COURT_MAX_X } from './CourtGeometry.js';
 import { Vec3, clamp, smoothstep } from '../rendering/Math3D.js';
 import { BallPhysics, solveLaunch } from './BallPhysics.js';
+import { CHAMPIONSHIP_CONTACT_FEEL } from './ChampionshipTuning.js';
 const fract = (v) => v - Math.floor(v);
 const hash = (n) => fract(Math.sin(n * 12.9898 + 78.233) * 43758.5453);
 export class RallySystem {
@@ -69,7 +70,7 @@ export class RallySystem {
                     const contactWindow = p.hitter.animTime >= p.contactAt - .025;
                     if (contactWindow && gap <= (p.state === 'serve' ? .055 : .12)) {
                         p.impactStarted = true;
-                        p.latchRemaining = .055;
+                        p.latchRemaining = CHAMPIONSHIP_CONTACT_FEEL[p.outcome === 'frame' ? 'frame' : 'clean'].dwell;
                         this.flightHitter = p.hitter;
                         this.sessionHits++;
                         this.callbacks.onShot?.(p.evidence);

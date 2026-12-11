@@ -755,9 +755,10 @@ export class Character {
         }
         // The hitting shoulder loads back for a forehand and forward for a backhand.
         if (this.spec.appearance === 'human' && (state === 'swingForehand' || state === 'swingBackhand')) {
-            const pre = clamp(sp / contact, 0, 1), post = clamp((sp - contact) / (1 - contact), 0, 1), turn = (state === 'swingForehand' ? 1 : -1) * (.90 * Math.sin(pre * Math.PI) - .78 * style.follow * smoothstep(0, 1, post)) * style.coil;
-            coil = -clip.torsoTwist + turn;
-            hipCoil = -clip.hipTwist + turn * .52;
+            const pre = clamp(sp / contact, 0, 1), post = clamp((sp - contact) / (1 - contact), 0, 1), side = state === 'swingForehand' ? 1 : -1;
+            // Keep the unit turn loaded; the hips release before the shoulders and racket.
+            coil = side * (.95 * smoothstep(0, .38, pre) * (1 - .82 * smoothstep(.50, 1, pre)) - .78 * style.follow * smoothstep(0, 1, post)) * style.coil;
+            hipCoil = side * (.50 * smoothstep(0, .30, pre) * (1 - .95 * smoothstep(.37, .88, pre)) - .34 * style.follow * smoothstep(0, .70, post)) * style.coil;
         }
         const moving = state === 'walk' || state === 'jog';
         const shuffle = state === 'shuffle';
@@ -885,7 +886,7 @@ export class Character {
             handR = Vec3.lerp(this.worldLocal(.54 * Math.cos(a), 1.05 + baseY - knee, .58 * Math.sin(a) + .29, torsoYaw), this.worldLocal(-.32, 1.42 + baseY - knee, .34, torsoYaw), follow);
             handL = this.worldLocal(-.32 - .18 * Math.sin(pre * Math.PI), 1.18 + baseY - knee + .10 * (1 - pre), .42 - .28 * pre + .10 * follow, torsoYaw);
             if (this.spec.appearance === 'human')
-                handL = Vec3.lerp(this.worldLocal(-.34 - .14 * Math.sin(pre * Math.PI), 1.27 + baseY - knee, .48 - .10 * pre, torsoYaw), this.worldLocal(-.24, 1.40 + baseY - knee, .50, torsoYaw), smoothstep(contact, .82, sp));
+                handL = Vec3.lerp(this.worldLocal(-.34 - .14 * Math.sin(pre * Math.PI), 1.27 + baseY - knee, .48 - .10 * pre, torsoYaw), this.worldLocal(-.20, 1.14 + baseY - knee, .30, torsoYaw), smoothstep(contact, .82, sp));
         }
         if (state === 'swingBackhand') {
             const a = 1.30 - smoothstep(0, .70, sp / contact) * 1.72 - smoothstep(contact, 1, sp) * .98;
@@ -1002,7 +1003,7 @@ export class Character {
         if (this.holdsRacket() || shot || humanReady)
             headOffset.normalize().scale(RACKET.gripDistance);
         const humanServe = this.spec.appearance === 'human' && state === 'serve';
-        let serveFrame;
+        let racketFrame;
         const humanGroundstroke = this.spec.appearance === 'human' && (state === 'swingForehand' || state === 'swingBackhand');
         if (humanGroundstroke) {
             // At a low ball the racket head drops beside the wrist. Keeping it
@@ -1026,9 +1027,13 @@ export class Character {
             // The adult wrist travels through contact; a brief contact override used to yank the compact arc onto the ball.
             const pre = clamp(sp / contact, 0, 1), post = clamp((sp - contact) / (1 - contact), 0, 1), side = state === 'swingBackhand' ? -1 : 1, rise = clamp((contactLocal.y - 1.02) * .5, -.20, .20);
             const impactOffset = racketRight.clone().scale(Math.sqrt(RACKET.gripDistance ** 2 - .14 ** 2 - rise ** 2) * side).add(racketForward.clone().scale(.14)).add(new Vec3(0, rise, 0));
-            const impact = Vec3.sub(this.contactTarget ?? this.worldLocal(side * .65, 1.02, .75), impactOffset), start = this.worldLocal(.48 * side, 1.72, -.10), finish = this.worldLocal(state === 'swingBackhand' ? .18 : -.36, 2.02, .40, torsoYaw);
+            const impact = Vec3.sub(this.contactTarget ?? this.worldLocal(side * .65, 1.02, .75), impactOffset), start = this.worldLocal(.10, 1.18, .36), finish = this.worldLocal(state === 'swingBackhand' ? .18 : -.36, 2.02, .40, torsoYaw);
             const approach = racketForward.clone().scale(.32).add(new Vec3(0, .16, 0)), exit = approach.clone().scale((1 - contact) / contact);
-            handR = sp < contact ? strokeCurve(start, this.worldLocal(.64 * side, 1.55, -.10), impact.clone().sub(approach), impact, pre) : strokeCurve(impact, impact.clone().add(exit), finish.clone().add(racketForward.clone().scale(.24)), finish, post);
+            const backhand = state === 'swingBackhand', loadTime = .58, slot = this.worldLocal((backhand ? .08 : .54) * side, clamp(impact.y + (backhand ? .24 : -.13), backhand ? 1.24 : .66, backhand ? 1.52 : 1.18), backhand ? .16 : -.20), tangent = racketForward.clone().scale(.025);
+            // A slow unit turn enters the low slot, then accelerates through the ball; segment tangents share one clock.
+            handR = sp < contact ? (pre < loadTime ? strokeCurve(start, this.worldLocal(.50 * side, 1.42, .02), slot.clone().sub(tangent), slot, pre / loadTime) : strokeCurve(slot, slot.clone().add(tangent.clone().scale((1 - loadTime) / loadTime)), impact.clone().sub(approach.clone().scale(1 - loadTime)), impact, (pre - loadTime) / (1 - loadTime))) : strokeCurve(impact, impact.clone().add(exit), finish.clone().add(racketForward.clone().scale(.24)), finish, post);
+            const faceTurn = side * this.handednessSign * (-.85 * smoothstep(0, .35, pre) * (1 - smoothstep(.55, 1, pre)) + .90 * smoothstep(0, .75, post)), faceYaw = Math.atan2(racketForward.x, racketForward.z) + faceTurn;
+            racketFrame = rigidFrame(new Vec3(), headOffset, new Vec3(Math.sin(faceYaw), 0, Math.cos(faceYaw)));
         }
         if (humanServe) {
             // Each half of the shot gets its own 0→1 clock; contact stays authoritative.
@@ -1060,8 +1065,8 @@ export class Character {
             const drop = rigidFrame(origin, racketRight.clone().scale(.10).add(new Vec3(0, -.42, 0)).add(racketForward.clone().scale(-.31)), racketRight);
             const hit = rigidFrame(origin, impactOffset, racketForward);
             const finish = rigidFrame(origin, racketRight.clone().scale(-.15).add(new Vec3(0, -.35, 0)).add(racketForward.clone().scale(.36)), racketRight.clone().scale(-1));
-            serveFrame = sp < contact ? (pre < .70 ? interpolateRigidFrame(trophy, drop, smoothstep(.38, .70, pre)) : interpolateRigidFrame(drop, hit, smoothstep(.70, 1, pre))) : interpolateRigidFrame(interpolateRigidFrame(hit, finish, smoothstep(0, .45, post)), hit, smoothstep(.55, 1, post));
-            headOffset = new Vec3(serveFrame[4], serveFrame[5], serveFrame[6]).scale(impactOffset.len());
+            racketFrame = sp < contact ? (pre < .70 ? interpolateRigidFrame(trophy, drop, smoothstep(.38, .70, pre)) : interpolateRigidFrame(drop, hit, smoothstep(.70, 1, pre))) : interpolateRigidFrame(interpolateRigidFrame(hit, finish, smoothstep(0, .45, post)), hit, smoothstep(.55, 1, post));
+            headOffset = new Vec3(racketFrame[4], racketFrame[5], racketFrame[6]).scale(impactOffset.len());
         }
         if (shot && this.contactTarget && !humanGroundstroke && !humanServe) {
             const w = bell(sp - contact, .11);
@@ -1091,12 +1096,12 @@ export class Character {
             racketRot = new Vec3(Math.atan2(Vec3.dot(headOffset, racketForward), headOffset.y), Math.atan2(racketForward.x, racketForward.z), Math.atan2(Vec3.dot(headOffset, racketRight) * this.handednessSign, Math.hypot(headOffset.y, Vec3.dot(headOffset, racketForward))));
         const vib = this.racketVibration * Math.sin(this.animTime * 62) * .045;
         if (vib) {
-            const frame = serveFrame ?? compose(new Vec3(), racketRot), normal = new Vec3(frame[8] * Math.cos(vib) + frame[0] * Math.sin(vib), frame[9] * Math.cos(vib) + frame[1] * Math.sin(vib), frame[10] * Math.cos(vib) + frame[2] * Math.sin(vib));
-            serveFrame = rigidFrame(new Vec3(), headOffset, normal);
+            const frame = racketFrame ?? compose(new Vec3(), racketRot), normal = new Vec3(frame[8] * Math.cos(vib) + frame[0] * Math.sin(vib), frame[9] * Math.cos(vib) + frame[1] * Math.sin(vib), frame[10] * Math.cos(vib) + frame[2] * Math.sin(vib));
+            racketFrame = rigidFrame(new Vec3(), headOffset, normal);
         }
-        if (serveFrame) {
-            const pole = Math.abs(serveFrame[9]) > .999999;
-            racketRot = new Vec3(Math.asin(-clamp(serveFrame[9], -1, 1)), pole ? Math.atan2(-serveFrame[2], serveFrame[0]) : Math.atan2(serveFrame[8], serveFrame[10]), pole ? 0 : Math.atan2(serveFrame[1], serveFrame[5]));
+        if (racketFrame) {
+            const pole = Math.abs(racketFrame[9]) > .999999;
+            racketRot = new Vec3(Math.asin(-clamp(racketFrame[9], -1, 1)), pole ? Math.atan2(-racketFrame[2], racketFrame[0]) : Math.atan2(racketFrame[8], racketFrame[10]), pole ? 0 : Math.atan2(racketFrame[1], racketFrame[5]));
         }
         const racketHandleTop = Vec3.add(racketCenter, rotateEulerVector(new Vec3(0, RACKET.handleTopY, 0), racketRot));
         const hipHalf = this.spec.presentation === 'feminine' ? .175 : .165;
@@ -1287,13 +1292,13 @@ export class Character {
             }
             let posture;
             if (isShot(this.state) && this.spec.appearance === 'human' && (this.contactTarget || t > 0 && result.sp < 1 && (this.state === 'swingForehand' || this.state === 'swingBackhand'))) {
-                // Load toward the actual preparation hand, then restore the calibrated contact/release solve before the ball can meet the strings.
+                // Follow the preparation hand; ease back into the calibrated recovery solve after contact.
                 const offset = Vec3.sub(result.racketCenter, result.racketGrip);
                 let grip = this.contactTarget ? Vec3.sub(this.contactTarget, offset) : result.racketGrip.clone();
                 const load = this.contactTarget ? 1 : t * (1 - smoothstep(.8, 1, result.sp));
-                if (this.spec.avatar === 'arjan' && (this.state === 'swingForehand' || this.state === 'swingBackhand')) {
-                    const contactPhase = this.shotContactTime() / this.shotDuration();
-                    grip = Vec3.lerp(result.racketGrip, grip, smoothstep(contactPhase - .20, contactPhase - .06, result.sp));
+                if (this.state === 'swingForehand' || this.state === 'swingBackhand') {
+                    const strike = this.shotContactTime(this.state) / this.shotDuration(this.state);
+                    grip = Vec3.lerp(result.racketGrip, grip, smoothstep(strike, strike + .12, result.sp));
                 }
                 posture = { weight: load * bell(result.sp - this.shotContactTime(this.state) / this.shotDuration(this.state), .34), right: grip, left: this.state === 'swingBackhand' ? secondRacketHand(grip, offset) : undefined };
             }
