@@ -89,6 +89,7 @@ try {
           assert.equal(await button.getAttribute('aria-pressed'),'true');
           const timeline=await page.evaluate(()=>{const t=window.__rh.game.performanceLab.timeline;return {playing:t.playing,focus:t.focus,source:t.clip.source};});
           assert.deepEqual(timeline,{playing:false,focus:'elbow',source:'game-recording'});
+          await page.waitForFunction(()=>{const c=window.__rh.game.camera;return Math.abs(c.distance-c.desiredDistance)<.03&&Math.hypot(c.target.x-c.desiredTarget.x,c.target.y-c.desiredTarget.y,c.target.z-c.desiredTarget.z)<.03;});
           result.phases.push(view+':'+phase);
         }
         if(view==='portrait'){
