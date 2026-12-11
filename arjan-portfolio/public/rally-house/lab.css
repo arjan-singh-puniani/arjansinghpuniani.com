@@ -114,3 +114,9 @@
 .lab-comparison details{font-size:12px;line-height:1.5;color:#e2e8d8;margin:12px 0}
 .lab-comparison summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lab-comparison button{width:100%;margin-top:12px;white-space:normal}
+
+@media(max-width:850px){
+ .lab-comparison{margin-top:8px}.lab-comparison table{margin-top:8px}
+ .lab-comparison>p:first-of-type{display:none}
+ .lab-comparison caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
