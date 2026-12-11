@@ -7,7 +7,8 @@ export function rigFromPose(p, root, yaw, relax = 0) {
     const arm = (v, x, y) => Vec3.lerp(local(v), new Vec3(x, y + p.baseY - p.knee, -.015), relax);
     const chest = p.chest ?? Vec3.lerp(p.shoulderL, p.shoulderR, .5);
     const pitch = p.headPitch ?? 0, heading = p.headYaw - yaw, gaze = p.headPitch === undefined ? {} : { headUp: new Vec3(-Math.sin(heading) * Math.sin(pitch), Math.cos(pitch), -Math.cos(heading) * Math.sin(pitch)), headForward: new Vec3(Math.sin(heading) * Math.cos(pitch), Math.sin(pitch), Math.cos(heading) * Math.cos(pitch)) };
-    return { ...gaze, pelvis: local(p.pelvisCenter), spine: local(Vec3.lerp(p.pelvisCenter, p.torsoCenter, .62)), chest: local(chest), neck: local(Vec3.lerp(chest, p.head, .58)), head: local(p.head), upperArmL: local(p.shoulderL), foreArmL: arm(p.elbowL, -.397, 1.095), handL: arm(p.handL, -.36, .89), upperArmR: local(p.shoulderR), foreArmR: arm(p.elbowR, .397, 1.095), handR: arm(p.handR, .36, .89), thighL: local(p.hipL), shinL: local(p.kneeL), footL: local(p.footL), thighR: local(p.hipR), shinR: local(p.kneeR), footR: local(p.footR), forward: new Vec3(Math.sin(p.torsoYaw - yaw), 0, Math.cos(p.torsoYaw - yaw)) };
+    // Authored bone slots use viewer sides; landmarks use anatomical sides.
+    return { ...gaze, pelvis: local(p.pelvisCenter), spine: local(Vec3.lerp(p.pelvisCenter, p.torsoCenter, .62)), chest: local(chest), neck: local(Vec3.lerp(chest, p.head, .58)), head: local(p.head), upperArmL: local(p.shoulderR), foreArmL: arm(p.elbowR, -.397, 1.095), handL: arm(p.handR, -.36, .89), upperArmR: local(p.shoulderL), foreArmR: arm(p.elbowL, .397, 1.095), handR: arm(p.handL, .36, .89), thighL: local(p.hipR), shinL: local(p.kneeR), footL: local(p.footR), thighR: local(p.hipL), shinR: local(p.kneeL), footR: local(p.footL), forward: new Vec3(Math.sin(p.torsoYaw - yaw), 0, Math.cos(p.torsoYaw - yaw)) };
 }
 const bind = {
     pelvis: new Vec3(0, .79, 0), spine: new Vec3(0, 1.05, .01), chest: new Vec3(0, 1.34, .015), neck: new Vec3(0, 1.56, .01), head: new Vec3(0, 1.78, .01),
@@ -410,10 +411,10 @@ for (const side of ['L', 'R']) {
 }
 sculptSegment(athleteShorts, new Vec3(0, .74, 0), new Vec3(0, .825, 0), [[0, .323, .170], [.7, .287, .175], [1, .269, .177]], BONE.pelvis, BONE.pelvis, 8, 32);
 const arjanTop = build(), arjanArms = build(), arjanBand = build(), arjanShorts = build(), arjanLegs = build();
-// Omit only skin concealed by the shorts; the retained ring overlaps the thigh-following hem.
+// Keep skin from the ring just above the raised rear hem; concealed upper thighs can pierce the crotch during a turn.
 for (let v = 0; v < athleteLegs.p.length / 3; v += 3) {
     const side = athleteLegs.p[v * 3] < 0 ? 'L' : 'R', a = bind[`thigh${side}`], axis = Vec3.sub(bind[`shin${side}`], a);
-    if (![0, 1, 2].some(i => Vec3.dot(Vec3.sub(new Vec3(...athleteLegs.p.slice((v + i) * 3, (v + i + 1) * 3)), a), axis) / axis.len() ** 2 >= .46))
+    if (![0, 1, 2].some(i => Vec3.dot(Vec3.sub(new Vec3(...athleteLegs.p.slice((v + i) * 3, (v + i + 1) * 3)), a), axis) / axis.len() ** 2 >= .64))
         continue;
     for (let i = 0; i < 3; i++) {
         arjanLegs.p.push(...athleteLegs.p.slice((v + i) * 3, (v + i + 1) * 3));

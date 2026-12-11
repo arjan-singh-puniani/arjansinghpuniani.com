@@ -60,7 +60,7 @@ for(const spec of specs){
 for(const spec of specs)for(const hz of [30,60,120])for(const yaw of [0,.7,Math.PI]){
  const c=new Character({...spec},new Vec3(),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.matchCompetitor=true;c.trigger('ready');
  for(let i=0;i<hz;i++)c.update(1/hz);
- const first=c.analysisPose(),right=new Vec3(Math.cos(yaw),0,-Math.sin(yaw));let low=Infinity,high=-Infinity,maxGripTurn=0;const initialOffset=Vec3.sub(first.racketCenter,first.racketGrip);
+ const first=c.analysisPose(),right=new Vec3(-Math.cos(yaw),0,Math.sin(yaw));let low=Infinity,high=-Infinity,maxGripTurn=0;const initialOffset=Vec3.sub(first.racketCenter,first.racketGrip);
  for(let i=0;i<hz*2;i++){
   c.update(1/hz);const p=c.analysisPose(),weight=Vec3.dot(p.pelvisCenter,right);low=Math.min(low,weight);high=Math.max(high,weight);
   maxGripTurn=Math.max(maxGripTurn,Vec3.sub(Vec3.sub(p.racketCenter,p.racketGrip),initialOffset).len());
@@ -96,7 +96,7 @@ console.log('Athletic cast PASS: adult proportions, distinct identities, bounded
 for(const spec of specs)for(const hz of [30,60,120])for(const yaw of [0,.7,Math.PI]){
  const c=new Character({...spec},new Vec3(),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.acting.setRole('exit');
  for(let i=0;i<hz*2;i++)c.update(1/hz);
- const right=new Vec3(Math.cos(yaw),0,-Math.sin(yaw)),first=c.analysisPose(),feet=Vec3.lerp(first.footL,first.footR,.5);
+ const right=new Vec3(-Math.cos(yaw),0,Math.sin(yaw)),first=c.analysisPose(),feet=Vec3.lerp(first.footL,first.footR,.5);
  const lateral=Vec3.dot(Vec3.sub(first.pelvisCenter,feet),right);
  if(spec.avatar==='arjan')assert(Math.abs(lateral)<.005,'Arjan keeps his resting weight centered after an interaction');
  else assert(lateral>.04,'The other characters retain their one-leg resting stance');

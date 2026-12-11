@@ -90,7 +90,7 @@ try{
  const verifiedFetch=globalThis.fetch;
  for(const invalid of [{neck:[0,meta.bind.head[1]+.1,0]},{neck:[0,meta.bind.neck[1],1]},{spine:[0,meta.bind.chest[1]+.1,0]},{foreArmL:meta.bind.upperArmL},{wristL:meta.bind.foreArmL},{wristR:meta.bind.handR.map((n,i)=>n+(i===0?.4:0))}]){globalThis.fetch=async url=>new URL(url).pathname.endsWith('/provenance.json')?new Response(JSON.stringify({...meta,bind:{...meta.bind,...invalid}})):verifiedFetch(url);await assert.rejects(()=>loadAuthoredAthlete(),/registration|arm lengths/);}
  globalThis.fetch=verifiedFetch;
- const restNeckPose={...new Character(playerSpec('taylor'),new Vec3(),new Navigation([]),{}).analysisPose(),pelvisCenter:rest.pelvis.clone(),chest:rest.chest.clone(),head:rest.head.clone(),shoulderL:rest.upperArmL.clone(),shoulderR:rest.upperArmR.clone(),headYaw:0,torsoYaw:0,hipYaw:0};
+ const restNeckPose={...new Character(playerSpec('taylor'),new Vec3(),new Navigation([]),{}).analysisPose(),pelvisCenter:rest.pelvis.clone(),chest:rest.chest.clone(),head:rest.head.clone(),shoulderL:rest.upperArmR.clone(),shoulderR:rest.upperArmL.clone(),headYaw:0,torsoYaw:0,hipYaw:0};
  const restTorso=authoredAthleteMeshes(restNeckPose,new Vec3(),0,[{pitch:0,yaw:0},{pitch:0,yaw:0}],0)[0];let maxRestTorsoError=0;
  for(const bone of [BONE.pelvis,BONE.spine,BONE.chest,BONE.neck])for(let i=0;i<16;i++)maxRestTorsoError=Math.max(maxRestTorsoError,Math.abs(restTorso.boneMatrices[bone*16+i]-(i%5===0?1:0)));
  assert(maxRestTorsoError<1e-5,'matching authored chest/head landmarks must preserve the source torso');console.log(JSON.stringify({maxRestTorsoError,registeredNeck:restTorso.rig.pose.neck}));
@@ -100,7 +100,7 @@ assert(shoulderRatio>.97&&shoulderRatio<.99,'the standing hero must retain the d
 // Open hands on hips flex the wrist; the previous straight forearm-to-grip contract no longer applies.
 for(const side of ['L','R']){
  assert(Math.abs(Vec3.sub(standing['wrist'+side],standing['elbow'+side]).len()-Vec3.sub(rest['wrist'+side],rest['foreArm'+side]).len())<.003,'Rest retains the actual elbow-to-wrist length');
- assert(Vec3.dot(Vec3.sub(standing['wrist'+side],standing['elbow'+side]).normalize(),standing['handDirection'+side])>Math.cos(50*Math.PI/180),'Resting wrist bend stays below fifty degrees');
+ assert(Vec3.dot(Vec3.sub(standing['wrist'+side],standing['elbow'+side]).normalize(),standing['handDirection'+(side==='L'?'R':'L')])>Math.cos(50*Math.PI/180),'Resting wrist bend stays below fifty degrees');
 }
 let samples=0,maxGripGap=0,minSole=Infinity,minForearmVolume=Infinity;
 for(const state of ['idle','sit','drink','ready','swingForehand','swingBackhand','serve']){
@@ -134,7 +134,7 @@ for(const state of ['idle','sit','drink','ready','swingForehand','swingBackhand'
    const mesh=actor.meshes().find(m=>m.rig),rig=mesh.rig;
    for(const side of ['L','R']){
     const wrist=transformPoint(mesh.boneMatrices.subarray(BONE[`hand${side}`]*16,BONE[`hand${side}`]*16+16),rig.bind[`wrist${side}`]),length=Vec3.sub(new Vec3(wrist.x,wrist.y,wrist.z),rig.pose[`foreArm${side}`]).len(),expected=Vec3.sub(rig.bind[`wrist${side}`],rig.bind[`foreArm${side}`]).len(),scale=length/expected;
-    const world=transformPoint(compose(mesh.position,mesh.rotation,mesh.scale),new Vec3(wrist.x,wrist.y,wrist.z));assert(Vec3.sub(new Vec3(world.x,world.y,world.z),actor.analysisPose()[`wrist${side}`]).len()<2e-6,'live wrist analysis must match the rendered hand');
+    const world=transformPoint(compose(mesh.position,mesh.rotation,mesh.scale),new Vec3(wrist.x,wrist.y,wrist.z));assert(Vec3.sub(new Vec3(world.x,world.y,world.z),actor.analysisPose()[`wrist${side==='L'?'R':'L'}`]).len()<2e-6,'live wrist analysis must match the rendered hand');
     maxWristScale=Math.max(maxWristScale,scale);assert(scale>.99&&scale<1.04,`${spec.id}/${state}/${hz}/${height}/${side}: anatomical forearm stretches (${scale})`);checks++;
    }
   }
@@ -170,18 +170,18 @@ console.log(JSON.stringify({assetTriangles:asset.primitives.reduce((n,p)=>n+p.ge
  const {captureFrame,interpolateFrame,jointTriplet}=await import('../dist/analysis/MotionCapture.js');
  const c=new Character(playerSpec('taylor'),new Vec3(2,0,-1),new Navigation([]),{});c.trigger('swingForehand');c.update(.12);const a=captureFrame(c,0,null);c.update(1/30);const b=captureFrame(c,1/30,null),middle=interpolateFrame(a,b,1/60),parts=middle.body.filter(p=>'skin' in p&&p.poseRig);
  assert.equal(parts.find(p=>p.material==='groomedHair').color,'#65584f','replay must retain the strand tint that matches the brunette scalp');assert.equal(parts.find(p=>p.material==='humanSkin').color,'#ffffff','hair tint must not affect face or body');assert.equal(parts.length,6);assert(parts.every(p=>p.rig&&p.boneMatrices===parts[0].boneMatrices));assert.equal(parts.filter(p=>p.skirt).length,1,'replay must retain the garment clearance flag');
- for(const part of parts)for(const side of ['L','R']){const local=transformPoint(part.boneMatrices.subarray(BONE[`hand${side}`]*16,BONE[`hand${side}`]*16+16),part.rig.bind[`wrist${side}`]),world=transformPoint(compose(part.position,part.rotation,part.scale),new Vec3(local.x,local.y,local.z));assert(Vec3.sub(new Vec3(world.x,world.y,world.z),middle.pose[`wrist${side}`]).len()<2e-6,'replayed wrist analysis must match the rendered hand');}
+ for(const part of parts)for(const side of ['L','R']){const local=transformPoint(part.boneMatrices.subarray(BONE[`hand${side}`]*16,BONE[`hand${side}`]*16+16),part.rig.bind[`wrist${side}`]),world=transformPoint(compose(part.position,part.rotation,part.scale),new Vec3(local.x,local.y,local.z));assert(Vec3.sub(new Vec3(world.x,world.y,world.z),middle.pose[`wrist${side==='L'?'R':'L'}`]).len()<2e-6,'replayed wrist analysis must match the rendered hand');}
  assert.strictEqual(jointTriplet(middle.pose,'elbow')[2],middle.pose.wristR,'elbow flexion must end at the anatomical wrist');
  for(const part of parts){const rig=part.rig.pose;const neckA=a.body.find(p=>p.skin?.id===part.skin.id).rig.pose.neck,neckB=b.body.find(p=>p.skin?.id===part.skin.id).rig.pose.neck;assert(Vec3.sub(rig.neck,Vec3.lerp(neckA,neckB,.5)).len()<1e-8,'replay lost the observed neck registration');const spineA=a.body.find(p=>p.skin?.id===part.skin.id).rig.pose.spine,spineB=b.body.find(p=>p.skin?.id===part.skin.id).rig.pose.spine;assert(Vec3.sub(rig.spine,Vec3.lerp(spineA,spineB,.5)).len()<1e-8,'replay lost the observed spine registration');for(const side of ['L','R']){const actual=transformPoint(part.boneMatrices.slice(BONE['hand'+side]*16,BONE['hand'+side]*16+16),part.rig.bind['hand'+side]),expected=rig['hand'+side];assert(Math.hypot(actual.x-expected.x,actual.y-expected.y,actual.z-expected.z)<1e-5,'replay used the wrong body bind');}assert.deepEqual(part.expression,a.body.find(p=>p.skin?.id===part.skin.id).expression.map((v,i)=>(v+b.body.find(p=>p.skin?.id===part.skin.id).expression[i])/2));}
  c.racketStowed=false;c.matchCompetitor=true;c.trigger('ready');for(let i=0;i<90;i++)c.update(1/120);
  const skin=c.meshes().find(p=>'skin' in p&&p.rig),palette=skin.boneMatrices;
  for(const side of ['L','R']){const wrist=rest['wrist'+side],forearm=transformPoint(palette.slice(BONE['foreArm'+side]*16,BONE['foreArm'+side]*16+16),wrist),hand=transformPoint(palette.slice(BONE['hand'+side]*16,BONE['hand'+side]*16+16),wrist);assert(Math.hypot(forearm.x-hand.x,forearm.y-hand.y,forearm.z-hand.z)<1e-5,'the forearm must end at the anatomical wrist');const twist=transformPoint(palette.slice(BONE['foreArmTwist'+side]*16,BONE['foreArmTwist'+side]*16+16),wrist);assert(Math.hypot(twist.x-hand.x,twist.y-hand.y,twist.z-hand.z)<1e-5,'distal twist and palm must share the wrist endpoint');}
  const gripPose=skin.rig.pose,axis=Vec3.sub(c.analysisPose().racketHandleTop,c.analysisPose().racketGrip).normalize(),g=skin.skin;let count=0,openRadius=0,closedRadius=0;
- for(let v=0;v<g.positions.length/3;v+=3){if(![0,1,2,3].some(j=>g.boneIndices[v*4+j]===BONE.handR&&g.boneWeights[v*4+j]>.95))continue;const position=new Vec3(...g.positions.slice(v*3,v*3+3));if(Vec3.sub(position,rest.handR).len()<.085)continue;
-  const radius=closed=>{const point=position.clone();if(closed)point.add(new Vec3(...g.morphs[4].slice(v*3,v*3+3)));const transformed=new Vec3();for(let j=0;j<4;j++){const weight=g.boneWeights[v*4+j];if(!weight)continue;const p=transformPoint(palette.slice(g.boneIndices[v*4+j]*16,g.boneIndices[v*4+j]*16+16),point);transformed.add(new Vec3(p.x*weight,p.y*weight,p.z*weight));}const delta=Vec3.sub(transformed,gripPose.handR);return delta.sub(axis.clone().scale(Vec3.dot(delta,axis))).len();};
+ for(let v=0;v<g.positions.length/3;v+=3){if(![0,1,2,3].some(j=>g.boneIndices[v*4+j]===BONE.handL&&g.boneWeights[v*4+j]>.95))continue;const position=new Vec3(...g.positions.slice(v*3,v*3+3));if(Vec3.sub(position,rest.handL).len()<.085)continue;
+  const radius=closed=>{const point=position.clone();if(closed)point.add(new Vec3(...g.morphs[4].slice(v*3,v*3+3)));const transformed=new Vec3();for(let j=0;j<4;j++){const weight=g.boneWeights[v*4+j];if(!weight)continue;const p=transformPoint(palette.slice(g.boneIndices[v*4+j]*16,g.boneIndices[v*4+j]*16+16),point);transformed.add(new Vec3(p.x*weight,p.y*weight,p.z*weight));}const delta=Vec3.sub(transformed,gripPose.handL);return delta.sub(axis.clone().scale(Vec3.dot(delta,axis))).len();};
   openRadius+=radius(false);closedRadius+=radius(true);count++;
  }
- assert(count>20);openRadius/=count;closedRadius/=count;assert(closedRadius<openRadius*.75&&closedRadius<.065,'fingers must close around the handle');const wristDeflection=Math.acos(Math.max(-1,Math.min(1,Vec3.dot(Vec3.sub(gripPose.handR,gripPose.foreArmR).normalize(),gripPose.handDirectionR))));assert(wristDeflection<.8,'ready grip must not buckle the wrist');console.log(JSON.stringify({fingerSamples:count,openRadius,closedRadius,wristDeflection}));
+ assert(count>20);openRadius/=count;closedRadius/=count;assert(closedRadius<openRadius*.75&&closedRadius<.065,'fingers must close around the handle');const wristDeflection=Math.acos(Math.max(-1,Math.min(1,Vec3.dot(Vec3.sub(gripPose.handL,gripPose.foreArmL).normalize(),gripPose.handDirectionL))));assert(wristDeflection<.8,'ready grip must not buckle the wrist');console.log(JSON.stringify({fingerSamples:count,openRadius,closedRadius,wristDeflection}));
  // Check torso surfaces by body weights; arm caps share the continuous jersey mapping.
  const garmentArmBones=[BONE.upperArmL,BONE.foreArmL,BONE.foreArmTwistL,BONE.handL,BONE.upperArmR,BONE.foreArmR,BONE.foreArmTwistR,BONE.handR];
  let readyArmChecks=0,strokeArmChecks=0;
@@ -310,7 +310,7 @@ console.log(JSON.stringify({assetTriangles:asset.primitives.reduce((n,p)=>n+p.ge
  const {RACKET}=await import('../dist/animation/RacketGeometry.js'),{captureFrame,interpolateFrame}=await import('../dist/analysis/MotionCapture.js');
  const handGap=(p,m)=>{
    const g=m.skin,axis=Vec3.sub(p.racketHandleTop,p.racketGrip).normalize(),edges=[Infinity,-Infinity];
-   for(let v=0;v<g.positions.length/3;v++)for(const [side,bone] of [[0,BONE.handL],[1,BONE.handR]]){
+   for(let v=0;v<g.positions.length/3;v++)for(const [side,bone] of [[1,BONE.handL],[0,BONE.handR]]){
     if(![0,1,2,3].some(j=>g.boneIndices[v*4+j]===bone&&g.boneWeights[v*4+j]>.99))continue;
     const point=new Vec3(...g.positions.slice(v*3,v*3+3)).add(new Vec3(...g.morphs[4].slice(v*3,v*3+3)).scale(m.handGrip[side])),posed=new Vec3();
     for(let j=0;j<4;j++){const weight=g.boneWeights[v*4+j];if(weight){const q=transformPoint(m.boneMatrices.slice(g.boneIndices[v*4+j]*16,g.boneIndices[v*4+j]*16+16),point);posed.add(new Vec3(q.x,q.y,q.z).scale(weight));}}

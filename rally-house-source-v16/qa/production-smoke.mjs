@@ -32,10 +32,10 @@ try{
  await frame.locator('#game').press('Space');await frame.waitForFunction(()=>window.__rh.game.motionRecorder.clip.frames.some(f=>f.contact),null,{timeout:15000});
  await frame.waitForFunction(()=>window.__rh.game.championship.phase==='pointResult',null,{timeout:30000});await frame.locator('.championshipQuickReview').click();await frame.waitForFunction(()=>window.__rh.game.performanceLab.active);
  report.snapshots=[];
- for(const [phase,joint]of [['load','knee'],['contact','elbow'],['finish','shoulder']]){
-  const button=frame.locator('[data-serve-phase='+phase+']');await button.click();
+ for(const phase of ['load','contact','finish']){
+  const button=frame.locator('[data-stroke-phase='+phase+']');await button.click();
   const state=await frame.evaluate(()=>{const t=window.__rh.game.performanceLab.timeline;return {playing:t.playing,focus:t.focus,source:t.clip.source,kind:t.clip.kind,frames:t.clip.frames.length};});
-  assert.equal(state.playing,false);assert.equal(state.focus,joint);assert.equal(state.source,'game-recording');assert.equal(await button.getAttribute('aria-pressed'),'true');report.snapshots.push({phase,...state});
+  assert.equal(state.playing,false);assert.equal(state.focus,'elbow','Phase comparison retains the selected joint');assert.equal(state.source,'game-recording');assert.equal(await button.getAttribute('aria-pressed'),'true');report.snapshots.push({phase,...state});
  }
  await page.screenshot({path:path.join(out,'recorded-serve-analysis.png')});await frame.locator('[data-lab-action=close]').click();
  await frame.evaluate(()=>window.__rh.game.requestChampionshipExit());await frame.waitForFunction(()=>!window.__rh.game.championship.active);

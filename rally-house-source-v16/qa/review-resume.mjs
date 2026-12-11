@@ -53,7 +53,7 @@ try{
   await page.mouse.move(180,180);await page.mouse.down();await page.mouse.move(230,180,{steps:5});await page.mouse.up();
   assert.notEqual(await page.evaluate(()=>window.__rh.game.camera.desiredAzimuth),azimuth,'Review camera still orbits while the match is reserved');
   for(const phase of ['load','contact','finish']){
-   const b=page.locator('[data-serve-phase='+phase+']');if(await b.isVisible())await b.tap();
+   const b=page.locator('[data-stroke-phase='+phase+']');if(await b.isVisible())await b.tap();
   }
   await page.getByRole('button',{name:'Back to match',exact:true}).tap();
   await page.getByRole('button',{name:'Resume match',exact:true}).waitFor();

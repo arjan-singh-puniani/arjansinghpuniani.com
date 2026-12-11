@@ -23,7 +23,7 @@ export class WalkCycle {
     }
     return landed;
   }
-  update(position:Vec3,yaw:number,distance:number,stride:number,shape:{halfWidth:number;lift:number;stance:number}={halfWidth:.17,lift:.075,stance:.55},direction?:Vec3){
+  update(position:Vec3,yaw:number,distance:number,stride:number,shape:{halfWidth:number;lift:number;stance:number}={halfWidth:.17,lift:.075,stance:.55},direction?:Vec3,sideSign=1){
     // With no travel, keep the in-flight target; a zero direction would teleport the receiving shoe.
     if(this.active&&distance===0)return false;
     if(this.settleHeights){
@@ -37,7 +37,7 @@ export class WalkCycle {
       for(let i=0;i<2;i++){const phase=(this.phase+i*.5)%1;this.starts[i]=this.feet[i].clone();this.targets[i]=this.feet[i].clone();this.swingPhase[i]=phase;this.planted[i]=phase<shape.stance;}
       this.settleHeights=null;
     }
-    const local=(side:number,forward:number)=>new Vec3(position.x+Math.cos(yaw)*side+(direction?.x??Math.sin(yaw))*forward,.11,position.z-Math.sin(yaw)*side+(direction?.z??Math.cos(yaw))*forward);
+    const local=(side:number,forward:number)=>new Vec3(position.x-Math.cos(yaw)*side*sideSign+(direction?.x??Math.sin(yaw))*forward,.11,position.z+Math.sin(yaw)*side*sideSign+(direction?.z??Math.cos(yaw))*forward);
     if(!this.active){const seeded=!!this.initialFeet;this.yaws=[yaw,yaw];this.phase=this.initialFeet?0:.25;this.feet=this.initialFeet??[local(-shape.halfWidth,.04),local(shape.halfWidth,.04)];this.initialFeet=undefined;this.planted=[true,true];this.active=true;if(seeded&&distance===0)return false;}
     this.phase=(this.phase+distance/stride)%1;
     let landed=false;

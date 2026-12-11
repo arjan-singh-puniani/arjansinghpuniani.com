@@ -39,12 +39,15 @@ try{
   const elapsed=Date.now()-start;
   if(!profileDone&&elapsed>=30000){const {profile}=await cdp.send('Profiler.stop');fs.writeFileSync(out+'/cpu-profile.json',JSON.stringify(profile));profileDone=true;}
   if(elapsed-lastSample>=30000){await sample();lastSample=elapsed;}
-  const state=await page.evaluate(()=>{const g=window.__rh.game;return {phase:g.championship.phase,cue:g.interactiveMatch?.playerCue(),server:g.championship.snapshot().server};});
+  const state=await page.evaluate(()=>{const g=window.__rh.game;return {phase:g.championship.phase,cue:g.interactiveMatch?.playerCue(),server:g.championship.snapshot().server,paused:g.clock.paused};});
+  if(state.paused&&['serving','rally','pointResult'].includes(state.phase)){
+   await page.bringToFront();await page.getByRole('button',{name:'Resume match',exact:true}).tap();continue;
+  }
   if(elapsed-lastReview>90000&&['serving','rally','pointResult'].includes(state.phase)){
    await page.locator('.championshipPause').tap();
    await page.locator('.championshipPausePanel .championshipReview').tap();
    await page.waitForFunction(()=>window.__rh.game.performanceLab.active);
-   for(const phase of ['load','contact','finish']){const button=page.locator('[data-serve-phase='+phase+']');if(await button.isVisible())await button.tap();await page.waitForTimeout(500);}
+   for(const phase of ['load','contact','finish']){const button=page.locator('[data-stroke-phase='+phase+']');if(await button.isVisible())await button.tap();await page.waitForTimeout(500);}
    await page.locator('[data-lab-action=close]').tap();report.reviews++;lastReview=elapsed;
    await page.getByRole('button',{name:'Resume match',exact:true}).tap();
   }else if(state.phase==='matchResult'){
@@ -52,7 +55,8 @@ try{
    await page.getByRole('button',{name:'Rematch',exact:true}).tap();report.rematches++;
   }else if(elapsed-lastSwing>800&&((state.phase==='serving'&&state.server==='player'&&state.cue!=='serving')||state.cue==='swing')){
    const lob=state.phase==='rally'&&report.swings%2===1;
-   await page.getByRole('button',{name:lob?'Lob — high shot for recovery':'Swing racket',exact:true}).tap();if(lob)report.lobInputs++;report.swings++;lastSwing=elapsed;
+   const tapped=await page.getByRole('button',{name:lob?'Lob — high shot for recovery':'Swing racket',exact:true}).tap({timeout:500}).then(()=>true,error=>{if(error.name==='TimeoutError')return false;throw error;});
+   if(tapped){if(lob)report.lobInputs++;report.swings++;lastSwing=elapsed;}
   }
   await page.waitForTimeout(150);
  }

@@ -24,11 +24,10 @@ export class World {
   identity:ObjectIdentity;authored:AuthoredObjects;looseProps:LooseProps;private currentMinute=0;private reducedObjectMotion=false;
   decorState:(id:string)=>Readonly<ObjectHistory>|undefined=()=>undefined;
   private fixtureVisibility=new WeakMap<Mesh,number>();
-  /** The same fixtures remain in the scene. Any low camera gets this reversible
-   * dollhouse cutaway; visibility is independent of Championship or Lab state. */
-  presentationMeshes(camera:Vec3,target:Vec3,dt:number):Mesh[]{
+  /** Reversible cutaway of the same fixtures, including overhead court inspection. */
+  presentationMeshes(camera:Vec3,target:Vec3,dt:number,clearCourt=false):Mesh[]{
     const delta=Vec3.sub(camera,target),elevation=Math.atan2(delta.y,Math.hypot(delta.x,delta.z));
-    const opacity=smoothstep(.42,.65,elevation),k=1-Math.exp(-Math.max(0,dt)*7);
+    const opacity=clearCourt?0:smoothstep(.42,.65,elevation),k=1-Math.exp(-Math.max(0,dt)*7);
     return this.meshes.map(m=>{
       if(m.id!=='court-pendant')return m;
       const prior=this.fixtureVisibility.get(m)??1,next=prior+(opacity-prior)*k;

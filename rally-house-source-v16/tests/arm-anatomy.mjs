@@ -4,7 +4,7 @@ import {Character} from '../dist/entities/Character.js';import {memberData} from
 const actor=()=>new Character(playerSpec('taylor'),new Vec3(),new Navigation([]),{});
 let restChecks=0,frames=0,maxElbowTravel=0,maxFlex=0;
 for(const hz of [30,60,120])for(const yaw of [0,.7,Math.PI,4.9]){
- const c=actor();c.racketStowed=true;for(let i=0;i<hz*3;i++)c.update(1/hz);c.yaw=yaw;const p=c.analysisPose(),right=new Vec3(Math.cos(yaw),0,-Math.sin(yaw));
+ const c=actor();c.racketStowed=true;for(let i=0;i<hz*3;i++)c.update(1/hz);c.yaw=yaw;const p=c.analysisPose(),right=new Vec3(-Math.cos(yaw),0,Math.sin(yaw));
  for(const side of ['L','R']){const sign=side==='L'?-1:1,hand=p[`hand${side}`],elbow=p[`elbow${side}`],shoulder=p[`shoulder${side}`];assert(Vec3.dot(Vec3.sub(hand,p.pelvisCenter),right)*sign>.20,'Resting human hands remain on their own side, outside the torso');assert(hand.y<elbow.y&&elbow.y<shoulder.y,'Waist-height hands remain below elbows and shoulders');assert(Vec3.dot(Vec3.sub(elbow,hand),right)*sign>.12,'Resting elbows open outside the waist');restChecks++;}
 }
 for(const hz of [30,60,120])for(const state of ['walk','jog','ready','shuffle','serve','swingForehand','swingBackhand','volley','sit','drink']){
@@ -23,6 +23,6 @@ for(const spec of [...memberData,playerSpec('arjan'),playerSpec('taylor')])for(c
  }
  const p=c.analysisPose();
  if(stroke==='serve'){assert(tossHeight>.25,'Serve shows an extended tossing arm');assert(p.handL.y<p.shoulderL.y-.15&&p.handR.y<p.shoulderR.y-.15,'Serve lowers both arms into the finish');}
- else{const right=new Vec3(Math.cos(p.torsoYaw),0,-Math.sin(p.torsoYaw)),across=Vec3.dot(Vec3.sub(p.handR,p.torsoCenter),right);assert(p.handR.y>p.shoulderR.y-.05,'Groundstroke releases at shoulder height');assert(stroke==='swingForehand'?across<-.1:across>.1,'Forehand and backhand finish across opposite shoulders');assert(Vec3.dot(Vec3.sub(p.racketCenter,p.racketGrip).normalize(),c.racketContactFrame().vertical)>.995,'Follow-through racket head and handle share their actual axis');if(stroke==='swingBackhand')assert(Vec3.sub(p.handL,p.handR.clone().add(Vec3.sub(p.racketHandleTop,p.racketGrip).normalize().scale(RACKET.handSpacing))).len()<1e-6,'Backhand keeps the second palm on the physical handle');}
+ else{const right=new Vec3(-Math.cos(p.torsoYaw),0,Math.sin(p.torsoYaw)),across=Vec3.dot(Vec3.sub(p.handR,p.torsoCenter),right);assert(p.handR.y>p.shoulderR.y-.05,'Groundstroke releases at shoulder height');assert(stroke==='swingForehand'?across<-.1:across>.1,'Forehand and backhand finish across opposite shoulders');assert(Vec3.dot(Vec3.sub(p.racketCenter,p.racketGrip).normalize(),c.racketContactFrame().vertical)>.995,'Follow-through racket head and handle share their actual axis');if(stroke==='swingBackhand')assert(Vec3.sub(p.handL,p.handR.clone().add(Vec3.sub(p.racketHandleTop,p.racketGrip).normalize().scale(RACKET.handSpacing))).len()<1e-6,'Backhand keeps the second palm on the physical handle');}
 }
 console.log('Stroke release PASS: toss to lowered-arm recovery, opposite shoulder finishes, two-hand backhand and registered racket axes across the cast.');

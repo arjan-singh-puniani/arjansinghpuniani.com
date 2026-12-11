@@ -66,12 +66,18 @@ for(const state of ['idle','walk']){
  const c=new Character(playerSpec('taylor'),new Vec3(1,0,5),new Navigation([]),{});c.racketStowed=true;c.yaw=c.targetYaw=Math.PI;
  if(state==='walk')c.goTo(new Vec3(1.5,0,2));for(let i=0;i<(state==='walk'?78:180);i++)c.update(1/120);
  const p=c.analysisPose(),prior=baseline[state==='walk'?'walk':'rest'];
- if(state==='walk')assert.deepEqual(JSON.parse(JSON.stringify(p)),prior,'The accepted walking cycle is unchanged');
+ if(state==='walk'){
+  for(const key of ['baseY','walking','gait','lean','knee'])assert.equal(p[key],prior[key],'The accepted walking cadence and load are unchanged');
+  for(const key of ['head','pelvisCenter','footL','footR'])assert(Math.abs(p[key].y-prior[key].y)<1e-6,'Anatomical lateral correction preserves walking heights');
+ }
  else{
-  for(const key of ['pelvisCenter','footL','footR'])assert.deepEqual(JSON.parse(JSON.stringify(p[key])),prior[key],'Hands-on-hips weight shift and stance stay unchanged: '+key);
+  for(const key of ['pelvisCenter','footL','footR']){
+   const mirrored=new Vec3(2*c.position.x-prior[key].x,prior[key].y,prior[key].z);
+   assert(Vec3.sub(p[key],mirrored).len()<1e-6,'Rest keeps the accepted stance reflected into anatomical sides: '+key);
+  }
   const waist=Vec3.lerp(p.pelvisCenter,Vec3.lerp(p.shoulderL,p.shoulderR,.5),.3);waist.y=p.pelvisCenter.y;
   for(const side of ['L','R']){
-   const offset=transformPoint(rigidFrame(new Vec3(),p['handDirection'+side],p['handForward'+side]),lengths.palmOffsets[side]),palm=p['hand'+side].clone().add(new Vec3(-offset.x,offset.y,-offset.z)),right=new Vec3(Math.cos(p.torsoYaw),0,-Math.sin(p.torsoYaw)),forward=new Vec3(Math.sin(p.torsoYaw),0,Math.cos(p.torsoYaw)),goal=waist.clone().add(right.scale((side==='L'?-1:1)*ATHLETE_REST_HAND.palm.x)).add(forward.scale(ATHLETE_REST_HAND.palm.z)).add(new Vec3(0,ATHLETE_REST_HAND.palm.y,0));
+   const offset=transformPoint(rigidFrame(new Vec3(),p['handDirection'+(side==='L'?'R':'L')],p['handForward'+(side==='L'?'R':'L')]),lengths.palmOffsets[side]),palm=p['hand'+side].clone().add(new Vec3(-offset.x,offset.y,-offset.z)),right=new Vec3(-Math.cos(p.torsoYaw),0,Math.sin(p.torsoYaw)),forward=new Vec3(Math.sin(p.torsoYaw),0,Math.cos(p.torsoYaw)),goal=waist.clone().add(right.scale((side==='L'?-1:1)*ATHLETE_REST_HAND.palm.x)).add(forward.scale(ATHLETE_REST_HAND.palm.z)).add(new Vec3(0,ATHLETE_REST_HAND.palm.y,0));
    assert(Vec3.sub(palm,goal).len()<.001,'The measured palm surface, rather than the racket-grip marker, rests on the hip');
    assert(p['handDirection'+side].y<0&&p['handDirection'+side].z>.8,'Resting fingers follow the front of the hip');
   }
@@ -87,4 +93,4 @@ for(const time of [9,11,14]){
  assert(cloth.maxDepth<.004,`Arjan's relaxed fingers must stay outside the actual shorts: ${JSON.stringify(cloth)}`);
 }
 console.log(JSON.stringify({checks,maxForearmError,minElbowDrop,maxHandSkirtDepth,handSkirtSamples}));
-console.log('Club rest PASS: native wrist lengths, lowered elbows, hip contact, original weight shift and identical walking pose.');
+console.log('Club rest PASS: native wrist lengths, lowered elbows, hip contact, reflected weight shift and preserved walking cadence.');

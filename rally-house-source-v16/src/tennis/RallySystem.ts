@@ -112,7 +112,7 @@ export class RallySystem {
     const hitter=this.hitter===0?this.north:this.south,receiver=this.hitter===0?this.south:this.north;const side=this.hitter===0?-1:1;
     const pattern=[-.92,.62,-.34,1.00,.18,-.72,.48,.86,-.12];let targetX=clamp(1+pattern[this.shotCount%pattern.length],COURT_MIN_X+.3,COURT_MAX_X-.3);const receiverZ=receiver.position.z;
     let targetDepth=receiverZ+side*(1.85+((this.shotCount%3)-1)*.18);let flight=.79+(this.shotCount%4)*.04;
-    const incomingSide=this.capturedIncoming?(this.capturedIncoming.x-hitter.position.x)*-Math.sign(hitter.position.z):1;
+    const incomingSide=this.capturedIncoming?(this.capturedIncoming.x-hitter.position.x)*Math.sign(hitter.position.z)*hitter.handednessSign:1;
     let state:Stroke=this.shotCount===0?'serve':this.shotCount%7===5?'volley':incomingSide<0?'swingBackhand':'swingForehand';if(state!=='serve'&&hitter.practiceCue==='preparation')state='swingForehand';if(receiver.practiceCue==='rhythm')flight+=.12;const outcome=this.outcomeFor(hitter,state);
     if(outcome==='frame'){targetX=clamp(targetX+(hash(this.shotCount+4)>.5?.85:-.85),COURT_MIN_X-.2,COURT_MAX_X+.2);flight*=1.03;}
     if(outcome==='net'){targetDepth=side<0?1.6:-1.6;flight=.39;}

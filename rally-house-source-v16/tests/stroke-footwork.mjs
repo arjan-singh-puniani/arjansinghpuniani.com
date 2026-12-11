@@ -26,7 +26,7 @@ for(const [index,spec] of [...memberData,playerSpec('taylor'),playerSpec('arjan'
   if(time===duration){assert(Math.abs(foot.y-.11)<1e-6);assert.equal(pitch,0,'Recovery lands flat');}
   if(pitch>.18&&spec.presentation==='feminine'){
    const mesh=c.meshes().find(m=>m.skin?.id.includes('-3-0'));assert(mesh?.rig,'Inspect the emitted shoe rig');
-   assert(Math.abs(mesh.rig.pose['footForward'+outside].y+Math.sin(pitch))<1e-6,'The visible shoe must use the anatomical heel lift');
+   assert(Math.abs(mesh.rig.pose['footForward'+inside].y+Math.sin(pitch))<1e-6,'The visible shoe must use the anatomical heel lift');
    const g=mesh.skin;
    for(let v=0;v<g.positions.length/3;v+=3){let y=0;const pos=new Vec3(...g.positions.subarray(v*3,v*3+3));for(let j=0;j<4;j++){const w=g.boneWeights[v*4+j],bone=g.boneIndices[v*4+j];if(w)y+=transformPoint(mesh.boneMatrices.subarray(bone*16,(bone+1)*16),pos).y*w;}minShoeY=Math.min(minShoeY,y);assert(y>-.004,'Pivoted shoe geometry must clear the court');}
   }
@@ -61,3 +61,28 @@ for(const spec of [...memberData,playerSpec('taylor'),playerSpec('arjan')])for(c
  movingStops++;
 }
 console.log(JSON.stringify({movingStops,maxStopJump,maxRestartJump}));
+
+// Moving groundstrokes use the same planted/swinging shoe ownership as court steering.
+let movingStrokes=0,plantedFrames=0,maxMovingShoeDrift=0;
+for(const spec of [...memberData,playerSpec('taylor'),playerSpec('arjan')])for(const hz of [30,60,120])for(const stroke of ['swingForehand','swingBackhand'])for(const direction of [-1,1]){
+ const c=new Character(spec,new Vec3(),new Navigation([]),{});c.matchCompetitor=true;c.setAnimation('ready');for(let i=0;i<hz/2;i++)c.update(1/hz);
+ c.triggerShot(stroke,new Vec3(0,0,5));c.setCourtSpeedScale(2.45);c.steerOnCourt(new Vec3(direction*4,0,0),new Vec3(0,0,5));
+ let last=null,anchors=0,steps=0;
+ for(let i=0;i<Math.ceil(c.shotDuration(stroke)*hz);i++){
+  c.update(1/hz);const p=c.analysisPose(),k=c.debugKinematics();
+  for(const side of ['L','R']){
+   const planted=side==='L'?k.leftFootPlanted:k.rightFootPlanted;
+   if(planted&&last?.[side]){const drift=Vec3.sub(p['foot'+side],last.pose['foot'+side]).len();maxMovingShoeDrift=Math.max(maxMovingShoeDrift,drift);assert(drift<1e-6,`${spec.id}/${hz}/${stroke}: a support shoe slides during a moving stroke`);anchors++;}
+   assert(Number.isFinite(p['knee'+side].x));
+  }
+  if(c.consumeStepEvent()){steps++;assert(last&&(!last.L&&k.leftFootPlanted||!last.R&&k.rightFootPlanted),'Moving-stroke footsteps come from a shoe landing, not the animation clock');}
+  last={pose:p,L:k.leftFootPlanted,R:k.rightFootPlanted};
+ }
+ assert(Math.abs(c.position.x)>1,'Exercise real court travel during the stroke');
+ assert(anchors>0,`${spec.id}/${hz}/${stroke}: moving shots must retain real support steps`);
+ assert(steps>0,`${spec.id}/${hz}/${stroke}: court steps land during the moving shot`);
+ c.clearCourtMove();for(let i=0;i<hz/4;i++)c.update(1/hz);const stopped=c.debugKinematics();assert(stopped.leftFootPlanted&&stopped.rightFootPlanted,'Stopping a moving stroke lands both shoes');
+ c.setAnimation('ready');for(let i=0;i<hz/2;i++)c.update(1/hz);const ready=c.analysisPose();assert.equal(ready.footPitchL,0);assert.equal(ready.footPitchR,0);
+ plantedFrames+=anchors;movingStrokes++;
+}
+console.log(JSON.stringify({movingStrokes,plantedFrames,maxMovingShoeDrift}));
