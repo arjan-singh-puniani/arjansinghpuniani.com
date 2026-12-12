@@ -12,6 +12,10 @@ for(const select of [m=>m.rig&&m.material==='humanSkin',m=>m.rig&&m.material==='
  assert(own.skin.id.endsWith(':eala'),'Eala must use her own authored geometry instead of a member alias');
  assert(own.diffuse&&other.diffuse&&own.diffuse!==other.diffuse,'Eala retains distinct face and garment textures in live meshes');
 }
+const face=eala.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;
+for(let v=0;v<face.normals.length;v+=87)for(const delta of face.morphNormals){
+ assert(Math.abs(Math.hypot(...[0,1,2].map(k=>face.normals[v+k]+delta[v+k]))-1)<1e-5,'Eala’s rounder head fit retains unit normals through every expression');
+}
 let poses=0,anchors=0;
 for(const spec of tourPlayers)for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
  const c=new Character(spec,new Vec3(1,0,6),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.matchCompetitor=true;c.setAnimation('ready');for(let i=0;i<60;i++)c.update(1/60);
