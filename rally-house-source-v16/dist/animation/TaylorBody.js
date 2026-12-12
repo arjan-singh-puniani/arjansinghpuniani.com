@@ -409,7 +409,7 @@ export function adultTaylorPose(source, root, yaw, constraints) {
         const endpoint = armEnd(side, p[`hand${side}`]), reach = arms.upperArm + forearm - .001, delta = Vec3.sub(endpoint, shoulder), excess = delta.len() - reach;
         if (stroke && constraints.human && excess > 0) {
             // A small shoulder reach preserves the wrist endpoint without stretching the sleeve.
-            const shift = delta.normalize().scale(Math.min(excess, .06 * stroke));
+            const shift = delta.normalize().scale(Math.min(excess, .07 * stroke));
             shoulder.add(shift);
             pole.add(shift);
         }

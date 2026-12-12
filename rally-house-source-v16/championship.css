@@ -170,6 +170,12 @@
 }
 
 @media (max-width: 520px) {
+  .championshipControlsHint {
+    left: 16px;
+    max-width: calc(100vw - 156px);
+    transform: none;
+    white-space: normal;
+  }
   .championshipMessage {
     top: max(108px, calc(env(safe-area-inset-top) + 92px));
     font-size: 13px;
@@ -256,6 +262,7 @@ body.championship-transitioning .championshipSwing {
 /* Compact edge scorecard; the live ball always owns the middle. */
 .championshipMessage{top:auto;bottom:max(52px,calc(env(safe-area-inset-bottom) + 40px));font-size:12px;max-width:calc(100vw - 32px)}
 .championshipMessage:empty{display:none}
+@media(max-width:520px) and (pointer:fine){.championshipMessage{bottom:max(80px,calc(env(safe-area-inset-bottom) + 72px))}}
 .championshipExit{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(64px,calc(env(safe-area-inset-top) + 50px));pointer-events:auto;min-height:44px;padding:8px 13px;border:1px solid #d9decd;border-radius:14px;background:#f2ebdc;color:#294f43;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .championshipPause{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));pointer-events:auto;min-height:44px;padding:8px 13px;border:1px solid #d9decd;border-radius:14px;background:#f2ebdc;color:#294f43;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .championshipPausePanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:20px;display:grid;gap:10px;border-radius:18px;pointer-events:auto;color:#294f43}

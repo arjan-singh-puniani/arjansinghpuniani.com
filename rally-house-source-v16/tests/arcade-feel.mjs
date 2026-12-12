@@ -58,7 +58,7 @@ for(const hz of [30,60,120])for(const aim of [-1,1]){
  snapshot.lastPoint={winner:'opponent',reason:'wide'};assert.equal(ChampionshipHUD.prototype.messageFor(snapshot,'none','Leo'),'Their point · You hit wide');
 }
 {
- const club=actor('player',5),{p,match}=setup();assert(p.shotDuration('swingForehand')<club.shotDuration('swingForehand')*.75);match.stop();assert.equal(p.shotDuration('swingForehand'),club.shotDuration('swingForehand'),'Club animation remains unchanged');
+ const club=actor('player',5),{p,match}=setup();for(const state of ['swingForehand','swingBackhand','volley','serve']){assert.equal(p.shotContactTime(state),club.shotContactTime(state),'Competition preserves preparation time');assert.equal(p.shotDuration(state),club.shotDuration(state),'Competition preserves the full stroke and recovery');}match.stop();assert.equal(p.shotDuration('swingForehand'),club.shotDuration('swingForehand'),'Club animation remains unchanged');
 }
 console.log('Arcade movement, reversal, release, early/late contact at 3 rates, shot aiming and club restoration PASS',distances);
 

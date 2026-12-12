@@ -1,3 +1,4 @@
+import { CHAMPIONSHIP_TUNING } from '../tennis/ChampionshipTuning.js';
 import { COURT } from '../tennis/CourtGeometry.js';
 import { Vec3, clamp } from '../rendering/Math3D.js';
 import { demonstration } from './LabDemonstrations.js';
@@ -878,7 +879,7 @@ export class PerformanceLab {
         }
         const trailFrames = f.interpolated ? [...frames, f] : frames;
         if (f.ball)
-            m.push({ kind: 'sphere', position: f.ball, scale: new Vec3(.19, .19, .19), color: '#fff078', unlit: true, noShadow: true });
+            m.push({ kind: 'sphere', position: f.ball, scale: new Vec3(CHAMPIONSHIP_TUNING.ballVisualDiameter, CHAMPIONSHIP_TUNING.ballVisualDiameter, CHAMPIONSHIP_TUNING.ballVisualDiameter), color: '#fff078', unlit: true, noShadow: true });
         if (t.mode !== 'body') {
             const index = t.historyIndex();
             if (this.courtClip !== t.clip || this.courtIndex !== index) {

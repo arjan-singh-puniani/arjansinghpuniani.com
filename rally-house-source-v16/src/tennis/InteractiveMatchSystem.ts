@@ -402,7 +402,7 @@ export class InteractiveMatchSystem {
   }
 
   private tryPlayerReturn() {
-    if (!this.firstBounceSeen || !this.input.hasBufferedSwing()) return;
+    if (this.pending || !this.firstBounceSeen || !this.input.hasBufferedSwing()) return;
 
     const velocityZ = this.ball.velocity.z;
     if (velocityZ <= 0.05) return;
@@ -435,7 +435,7 @@ export class InteractiveMatchSystem {
   }
 
   private tryOpponentReturn(dt: number) {
-    if (!this.firstBounceSeen) return;
+    if (this.pending || !this.firstBounceSeen) return;
 
     const velocityZ = this.ball.velocity.z;
     if (velocityZ >= -0.05) return;
@@ -844,18 +844,18 @@ export class InteractiveMatchSystem {
         color:'#fff4bd',alpha:CHAMPIONSHIP_TUNING.landingCueOpacity,unlit:true,noShadow:true});
     }
     const visible=this.visibleBallPosition();
-    if(visible&&!this.pending&&!this.ball.active)meshes.push({kind:'sphere',id:'match-ball',position:visible.clone(),scale:new Vec3(CHAMPIONSHIP_TUNING.ballVisualRadius,CHAMPIONSHIP_TUNING.ballVisualRadius,CHAMPIONSHIP_TUNING.ballVisualRadius),color:'#f5ff7a',unlit:true,noShadow:true});
+    if(visible&&!this.pending&&!this.ball.active)meshes.push({kind:'sphere',id:'match-ball',position:visible.clone(),scale:new Vec3(CHAMPIONSHIP_TUNING.ballVisualDiameter,CHAMPIONSHIP_TUNING.ballVisualDiameter,CHAMPIONSHIP_TUNING.ballVisualDiameter),color:'#f5ff7a',unlit:true,noShadow:true});
     if(visible){
-      meshes.push({kind:'sphere',position:new Vec3(visible.x,.108,visible.z),scale:new Vec3(.25,.015,.25),color:'#152c23',alpha:.48,unlit:true,noShadow:true});
-      meshes.push({kind:'sphere',position:visible.clone(),scale:new Vec3(CHAMPIONSHIP_TUNING.ballHaloRadius,CHAMPIONSHIP_TUNING.ballHaloRadius,CHAMPIONSHIP_TUNING.ballHaloRadius),color:'#fffbc3',alpha:.13,unlit:true,noShadow:true});
+      meshes.push({kind:'sphere',position:new Vec3(visible.x,.108,visible.z),scale:new Vec3(.18,.015,.18),color:'#152c23',alpha:.48,unlit:true,noShadow:true});
+      meshes.push({kind:'sphere',position:visible.clone(),scale:new Vec3(CHAMPIONSHIP_TUNING.ballHaloDiameter,CHAMPIONSHIP_TUNING.ballHaloDiameter,CHAMPIONSHIP_TUNING.ballHaloDiameter),color:'#fffbc3',alpha:.09,unlit:true,noShadow:true});
     }
     if(this.bouncePulse>0&&!reducedMotion)meshes.push({kind:'torus',position:new Vec3(this.bouncePosition.x,.12,this.bouncePosition.z),rotation:new Vec3(Math.PI/2,0,0),scale:new Vec3(.3+(1-this.bouncePulse)*.5,.3+(1-this.bouncePulse)*.5,.045),color:'#fff4bd',alpha:this.bouncePulse*.6,unlit:true,noShadow:true});
 
     if (this.pending && this.pending.captured && !this.pending.released) {
       const ball = this.stagedBall(this.pending);
       const scale = this.pending.impactStarted
-        ? new Vec3(0.30, 0.30, 0.085)
-        : new Vec3(CHAMPIONSHIP_TUNING.ballVisualRadius,CHAMPIONSHIP_TUNING.ballVisualRadius,CHAMPIONSHIP_TUNING.ballVisualRadius);
+        ? new Vec3(CHAMPIONSHIP_TUNING.ballVisualDiameter*1.15, CHAMPIONSHIP_TUNING.ballVisualDiameter*1.15, CHAMPIONSHIP_TUNING.ballVisualDiameter*.38)
+        : new Vec3(CHAMPIONSHIP_TUNING.ballVisualDiameter,CHAMPIONSHIP_TUNING.ballVisualDiameter,CHAMPIONSHIP_TUNING.ballVisualDiameter);
 
       meshes.push({
         kind: 'sphere',
@@ -872,7 +872,7 @@ export class InteractiveMatchSystem {
     if (this.ball.active) {
       meshes.push(...this.trail.meshes(this.ball.position,reducedMotion));
       const age=(1-this.bouncePulse)/3;
-      const diameter=CHAMPIONSHIP_TUNING.ballVisualRadius;
+      const diameter=CHAMPIONSHIP_TUNING.ballVisualDiameter;
       const squash=!reducedMotion&&this.bouncePulse>0&&age<.055;
       const stretch=reducedMotion?1:1+Math.min(.32,this.trailSpeed*.015);
       const velocity=this.ball.velocity;

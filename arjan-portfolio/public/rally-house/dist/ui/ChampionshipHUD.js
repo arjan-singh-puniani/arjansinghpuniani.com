@@ -171,7 +171,7 @@ export class ChampionshipHUD {
         this.shotControl.append(this.shotLabel, this.shotMeter, this.shotDetail);
         this.controlsHint = document.createElement('div');
         this.controlsHint.className = 'championshipControlsHint';
-        this.controlsHint.textContent = 'WASD / ARROWS move & aim · Hold sideways for angle + spin · SPACE drive · Q lob · ESC pause';
+        this.controlsHint.textContent = 'WASD / arrows move · Space hit · Q lob';
         this.swingButton.addEventListener('click', event => { if (event.detail === 0)
             this.input.queueSwing(); });
         this.bindTouchPad();

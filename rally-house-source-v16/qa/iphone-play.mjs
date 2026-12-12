@@ -100,6 +100,17 @@ try {
         await page.screenshot({path:out+'/'+name+'-analysis-'+view+'.png'});
       }
       await page.locator('[data-lab-action=close]').tap();
+      const compact=await browser.newPage({viewport:{width:390,height:844},hasTouch:false});
+      try {
+        await compact.goto(base+'/rally-house/index.html?debug');await compact.waitForFunction(()=>window.__rh?.ready);
+        await compact.getByText('Arjan',{exact:true}).click();await compact.locator('.arrival-play').click();
+        await compact.locator('.championshipHud[data-phase=serving]').waitFor({timeout:15000});
+        const hint=await compact.locator('.championshipControlsHint').boundingBox(),swing=await compact.locator('.championshipSwing').boundingBox();
+        if(hint){assert(hint.x>=0&&hint.y>=0&&hint.x+hint.width<=390&&hint.y+hint.height<=844,'Compact keyboard help stays inside the viewport');assert(hint.x+hint.width<=swing.x||hint.y+hint.height<=swing.y,'Keyboard help clears the hit button');}
+        const message=await compact.locator('.championshipMessage').boundingBox();
+        if(hint&&message)assert(message.y+message.height<=hint.y,'The serve cue clears keyboard help');
+        await compact.screenshot({path:out+'/'+name+'-compact-pointer.png'});result.compactPointer=true;
+      } finally {await compact.close();}
       assert.deepEqual(result.errors,[]);result.passed=true;console.log(name+': touch serve and replay passed');
     } finally { await browser.close(); }
   }

@@ -21,7 +21,8 @@ for(const z of [-5,5])for(const yaw of [-Math.PI/2,0,Math.PI/2,Math.PI])for(cons
 for(const hz of [30,60,120])for(const mode of ['club','match']){
   const north=actor('leo',-5),south=actor('player',5),input=new MatchInput();
   const rally=mode==='club'?new RallySystem(north,south):new InteractiveMatchSystem(south,north,CHAMPIONSHIP_OPPONENTS.leo,input);
-  if(mode==='club')rally.start();else{input.setEnabled(true);rally.startPoint('player');input.queueSwing();}
+  // Exercise interception continuously; tactical errors are covered by the match tests.
+  if(mode==='club')rally.start();else{rally.aiQuality=()=> 'clean';input.setEnabled(true);rally.startPoint('player');input.queueSwing();}
   let frames=0,minFront=Infinity,preparedInFlight=0;
   for(let i=0;i<hz*45;i++){
     north.update(1/hz);south.update(1/hz);
@@ -44,6 +45,23 @@ for(const hz of [30,60,120])for(const mode of ['club','match']){
   if(mode==='club')assert(preparedInFlight>50,'The receiver must prepare while the ball remains in free flight');
   assert(contacts>=10&&frames>100,`${mode}/${hz} Hz: exercise sustained real returns`);
   console.log(`${mode}/${hz} Hz: ${contacts} contacts; nearest approach ${minFront.toFixed(3)} in front`);
+}
+
+// An existing swing owns the decision until its recovery ends. Frame rate must
+// not advance AI choices or consume the next player press behind that guard.
+{
+ const player=actor('player',5),opponent=actor('leo',-5),input=new MatchInput();
+ const match=new InteractiveMatchSystem(player,opponent,CHAMPIONSHIP_OPPONENTS.leo,input);
+ match.startPoint('player');input.setEnabled(true);match.prepareShot('player','swingForehand','clean');
+ const pending=match.pending,sequence=match.shotSequence;
+ match.firstBounceSeen=true;match.ball.active=true;
+ match.ball.position.set(opponent.position.x,1,-2.5);match.ball.velocity.set(0,1,-6);
+ for(let i=0;i<240;i++)match.tryOpponentReturn(1/120);
+ assert.equal(match.shotSequence,sequence,'A pending swing cannot reroll opponent decisions');
+ match.ball.position.set(player.position.x,1,2.5);match.ball.velocity.set(0,1,6);input.queueSwing();
+ for(let i=0;i<240;i++)match.tryPlayerReturn();
+ assert(input.hasBufferedSwing(),'A pending swing cannot swallow the next press');
+ assert.equal(match.pending,pending,'The current stroke keeps contact ownership');
 }
 
 // Forward movement through preparation must not carry the body past contact.

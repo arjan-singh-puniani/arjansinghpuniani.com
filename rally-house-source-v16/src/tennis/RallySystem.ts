@@ -3,7 +3,7 @@ import {Vec3,clamp,smoothstep} from '../rendering/Math3D.js';
 import type {Mesh} from '../rendering/Renderer.js';
 import type {Character} from '../entities/Character.js';
 import {BallPhysics,solveLaunch} from './BallPhysics.js';
-import {CHAMPIONSHIP_CONTACT_FEEL} from './ChampionshipTuning.js';
+import {CHAMPIONSHIP_CONTACT_FEEL,CHAMPIONSHIP_TUNING} from './ChampionshipTuning.js';
 
 type Stroke='swingForehand'|'swingBackhand'|'serve'|'volley';
 export type ShotQuality='clean'|'frame'|'net';
@@ -142,25 +142,25 @@ export class RallySystem {
   }
 
   meshes():Mesh[]{
-    const m:Mesh[]=[];
+    const m:Mesh[]=[],diameter=CHAMPIONSHIP_TUNING.ballVisualDiameter;
     if(this.pending&&this.pending.captured&&!this.pending.released){
       const p=this.pending;
       if(p.impactStarted){
         const frame=p.hitter.racketContactFrame();
-        // Flatten along the racket-normal axis for a tiny toy-like string compression.
-        m.push({kind:'sphere',position:frame.center.clone(),rotation:frame.rotation.clone(),scale:new Vec3(.220,.230,.070),color:'#d5df58',unlit:true,noShadow:true});
+        // The same ball flattens briefly along the live string-bed normal.
+        m.push({kind:'sphere',position:frame.center.clone(),rotation:frame.rotation.clone(),scale:new Vec3(diameter*1.15,diameter*1.15,diameter*.38),color:'#d5df58',unlit:true,noShadow:true});
       }else{
         const q=this.stagedBall(p);
-        m.push({kind:'sphere',position:q,scale:new Vec3(.16,.16,.16),color:'#cbdc55',unlit:true});
+        m.push({kind:'sphere',position:q,scale:new Vec3(diameter,diameter,diameter),color:'#cbdc55',unlit:true});
       }
     }
     if(this.ball.active){
       const glow=clamp((this.trailSpeed-3.8)/7.5,0,1);
       for(let i=this.trail.length-1;i>=0;i--){
-        const q=this.trail[i],life=1-i/Math.max(1,this.trail.length),size=.050+.115*life,alpha=(.045+.30*life)*(.45+.55*glow);
+        const q=this.trail[i],life=1-i/Math.max(1,this.trail.length),size=.025+.045*life,alpha=(.045+.30*life)*(.45+.55*glow);
         m.push({kind:'sphere',position:q.clone(),scale:new Vec3(size,size,size),color:'#b7e34a',alpha,unlit:true,noShadow:true});
       }
-      const squash=this.ball.position.y<.14?.82:1;m.push({kind:'sphere',position:this.ball.position.clone(),scale:new Vec3(.16/squash,.16*squash,.16/squash),color:'#cbdc55',unlit:true},{kind:'sphere',position:new Vec3(this.ball.position.x,.025,this.ball.position.z),scale:new Vec3(.23,.024,.14),color:'#435448',alpha:.14,unlit:true,noShadow:true});
+      const squash=this.ball.position.y<.14?.82:1;m.push({kind:'sphere',position:this.ball.position.clone(),scale:new Vec3(diameter/squash,diameter*squash,diameter/squash),color:'#cbdc55',unlit:true},{kind:'sphere',position:new Vec3(this.ball.position.x,.025,this.ball.position.z),scale:new Vec3(.23,.024,.14),color:'#435448',alpha:.14,unlit:true,noShadow:true});
     }
     if(this.impactBurst>0&&this.lastContact&&this.lastContactFrame){
       const q=this.lastContact,t=1-this.impactBurst,ring=.30+t*.31,frame=this.lastContactFrame;

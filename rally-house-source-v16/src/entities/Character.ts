@@ -1,6 +1,5 @@
 import {SERVE_RELEASE,SERVE_TIMING,releaseServeToss,serveToss,type ServeFlight} from '../tennis/ServeToss.js';
 import {RACKET,racketMeshes,secondRacketHand} from '../animation/RacketGeometry.js';
-import {CHAMPIONSHIP_TUNING} from '../tennis/ChampionshipTuning.js';
 import {ActingState,type ReactionName} from '../animation/ActingState.js';
 import {WalkCycle} from '../animation/WalkCycle.js';
 import {Vec3, clamp, smoothstep, rigidFrame, interpolateRigidFrame, compose} from '../rendering/Math3D.js';
@@ -251,8 +250,8 @@ export class Character {
   setIncomingContact(point:Vec3){this.incomingContact=point.clone();}
   triggerShot(state:ShotState,outgoingTarget:Vec3){this.serveFlight=null;this.outgoingTarget=outgoingTarget.clone();this.contactTarget=this.solveContactTarget(state,this.incomingContact);this.incomingContact=null;this.courtPhase='stroke';this.courtPhaseAge=0;this.setEmotion('focused',this.shotDuration(state));this.trigger(state);const foot=state==='swingForehand'?'R':'L',stance=this.poseFor(state,this.shotContactTime(state)*.72),point=stance[`foot${foot}`].clone();point.y=.11;this.strokeAnchor={foot,point,root:this.position.clone()};}
   clearShotIntent(){this.strokeAnchor=null;this.contactHoldRemaining=0;this.contactTarget=null;this.outgoingTarget=null;this.incomingContact=null;this.courtPhase='recover';this.courtPhaseAge=0;}
-  shotContactTime(state:ShotState=this.state as ShotState){const style=this.strokeStyle();const base=state==='serve'?SERVE_TIMING.contact:state==='volley'?.21:state==='swingBackhand'?.35:.33;const dev=this.spec.id==='mika'?(this.development-50)*.0007:0;const tempo=this.matchCompetitor&&state!=='serve'?CHAMPIONSHIP_TUNING.arcadeContactTempo:1;return Math.max(.11,(base*style.timing+dev+this.preparationBonus+(this.practiceCue==='preparation'?.065:0))*tempo);}
-  shotDuration(state:ShotState=this.state as ShotState){const style=this.strokeStyle();const base=state==='serve'?SERVE_TIMING.duration:state==='volley'?.50:state==='swingBackhand'?.78:.76;return base*style.tempo*(this.matchCompetitor&&state!=='serve'?CHAMPIONSHIP_TUNING.arcadeStrokeTempo:1);}
+  shotContactTime(state:ShotState=this.state as ShotState){const style=this.strokeStyle();const base=state==='serve'?SERVE_TIMING.contact:state==='volley'?.21:state==='swingBackhand'?.35:.33;const dev=this.spec.id==='mika'?(this.development-50)*.0007:0;return Math.max(.11,base*style.timing+dev+this.preparationBonus+(this.practiceCue==='preparation'?.065:0));}
+  shotDuration(state:ShotState=this.state as ShotState){const style=this.strokeStyle();const base=state==='serve'?SERVE_TIMING.duration:state==='volley'?.50:state==='swingBackhand'?.78:.76;return base*style.tempo;}
   serveTossPoint(){const p=this.pose();return p.handL.clone();}
   serveBallPoint(){
     if(!this.serveFlight)return this.serveTossPoint();

@@ -260,7 +260,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
   const endpoint=armEnd(side,p[`hand${side}`]),reach=arms.upperArm+forearm-.001,delta=Vec3.sub(endpoint,shoulder),excess=delta.len()-reach;
   if(stroke&&constraints.human&&excess>0){
    // A small shoulder reach preserves the wrist endpoint without stretching the sleeve.
-   const shift=delta.normalize().scale(Math.min(excess,.06*stroke));shoulder.add(shift);pole.add(shift);
+   const shift=delta.normalize().scale(Math.min(excess,.07*stroke));shoulder.add(shift);pole.add(shift);
   }
   p[`elbow${side}`]=joint(shoulder,endpoint,arms.upperArm,forearm,pole,forward);
 
