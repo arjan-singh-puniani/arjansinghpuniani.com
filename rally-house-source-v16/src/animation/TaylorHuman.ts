@@ -110,7 +110,7 @@ const visorBrim=surface('tennis-visor-brim-v1',tri=>{
   tri(p(i,8),p(i+1,8),p(i+1,8,1));tri(p(i,8),p(i+1,8,1),p(i,8,1));
  }
 });
-export interface HumanHeadOptions {neckBody?:SkinnedMesh;eyeYaw?:number;likeness?:'arjan';pitch?:number;width?:number;height?:number;jaw?:number;noseProjection?:number;visor?:boolean;hair?:string;eye?:string;lip?:string;hairStyle?:'bun'|'ponytail'|'tied'|'bob'|'waves'|'crop'|'swept';masculine?:boolean;}
+export interface HumanHeadOptions {neckBody?:SkinnedMesh;eyeYaw?:number;likeness?:'arjan';pitch?:number;width?:number;height?:number;jaw?:number;noseProjection?:number;eyeScale?:number;visor?:boolean;hair?:string;eye?:string;lip?:string;hairStyle?:'bun'|'ponytail'|'tied'|'bob'|'waves'|'crop'|'swept';masculine?:boolean;}
 
 export const HUMAN_TAYLOR_GEOMETRY={face,eyeWhite,iris,pupil,upperLip,lowerLip,smileUpper,smileLower,seam,smileSeam,nostrils,mouthGap,cap,ponytail,sweep,fineSweep,...Object.fromEntries(looseLocks.map((g,i)=>[`looseLock${i}`,g])),...Object.fromEntries(lids.map((g,i)=>[`lid${i}`,g])),...Object.fromEntries(lowerLids.map((g,i)=>[`lowerLid${i}`,g])),...Object.fromEntries(brows.map((g,i)=>[`brow${i}`,g])),...Object.fromEntries(lidFolds.map((g,i)=>[`lidFold${i}`,g]))};
 

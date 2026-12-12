@@ -22,6 +22,11 @@ export async function loadAuthoredAthlete(){
  const meta=JSON.parse(new TextDecoder().decode(metadata)) as AssetProvenance&{bind:Record<string,number[]>;textures:Record<string,string>;gripSign:{L:number;R:number}};
  if(await digest(bytes)!==meta.sha256)throw Error('Character geometry checksum failed');
  const result=inspectCharacterAsset(bytes,[],meta),bind:Record<string,Vec3>={};
+ const [kitMetadata,kitBytes]=await Promise.all([get('eala-kit.json'),get('eala-kit.glb')]);
+ const kitMeta=JSON.parse(new TextDecoder().decode(kitMetadata)) as AssetProvenance&{rigSha256:string};
+ if(kitMeta.rigSha256!==meta.sha256||await digest(kitBytes)!==kitMeta.sha256)throw Error('Tour kit/body registration mismatch');
+ const tourKit=inspectCharacterAsset(kitBytes,[],kitMeta);
+ if(tourKit.primitives.length!==2||['skin','kit'].some(s=>tourKit.primitives.filter(p=>p.materialSlot===s&&p.albedo===s+'.webp').length!==1)||tourKit.inverseBindMatrices.length!==result.inverseBindMatrices.length||tourKit.inverseBindMatrices.some((n,i)=>Math.abs(n-result.inverseBindMatrices[i])>1e-6))throw Error('Unsupported tour kit registration');
  for(const key of [...Object.keys(BONE),'forward','handDirectionL','handDirectionR','handForwardL','handForwardR','foreArmForwardL','foreArmForwardR','wristL','wristR']){const value=meta.bind[key];if(!Array.isArray(value)||value.length!==3||!value.every(n=>Number.isFinite(n)&&Math.abs(n)<4))throw Error('Invalid character bind pose');bind[key]=new Vec3(...value);}
  const spineRatio=(bind.spine.y-bind.pelvis.y)/(bind.chest.y-bind.pelvis.y),spineDepth=bind.spine.z-(bind.pelvis.z+(bind.chest.z-bind.pelvis.z)*spineRatio);
  if(!Number.isFinite(spineRatio)||spineRatio<=0||spineRatio>=1||!Number.isFinite(spineDepth)||Math.abs(spineDepth)>.15)throw Error('Invalid character spine registration');
@@ -54,11 +59,13 @@ export async function loadAuthoredAthlete(){
  for(const side of [0,1]){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<eyes.length;i+=3){if((eyes[i]<0?0:1)!==side)continue;for(let axis=0;axis<3;axis++){lo[axis]=Math.min(lo[axis],eyes[i+axis]);hi[axis]=Math.max(hi[axis],eyes[i+axis]);}}for(let axis=0;axis<3;axis++)eyeCenters[side*3+axis]=(lo[axis]+hi[axis])/2;}
  if(!eyeCenters.every(Number.isFinite))throw Error('Invalid character eye geometry');
  const looks=new Map<string,CastLook>();
- for(const id of castIds){const {width=1,height=1,jaw=1,noseProjection=1}=CAST_DESIGN[id].head,center=bind.head;
-  const parts=result.primitives.filter(p=>p.materialSlot!=='hair').map(part=>{
+ for(const id of castIds){const {width=1,height=1,jaw=1,noseProjection=1,eyeScale=1}=CAST_DESIGN[id].head,center=bind.head;
+  const source=id==='eala'?[result.primitives[0],tourKit.primitives.find(p=>p.materialSlot==='kit')!,...result.primitives.slice(1).filter(p=>p.materialSlot!=='kit'),tourKit.primitives.find(p=>p.materialSlot==='skin')!]:result.primitives;
+  const parts=source.filter(p=>p.materialSlot!=='hair').map(part=>{
    if(part.materialSlot==='shoes')return part;
    let g=part.geometry;
-   if(part.materialSlot==='skin'){
+   const hairMask=result.primitives.includes(part)&&part.materialSlot==='skin';
+   if(hairMask){
     // shortcut: source tail UV islands; re-author this mask if the verified head mesh changes.
     const keep:number[]=[];for(let v=0;v<g.positions.length/3;v+=3){if([v,v+1,v+2].every(i=>g.uvs![i*2]>.5&&g.uvs![i*2+1]>.8&&g.positions[i*3+2]<-.075))continue;keep.push(v,v+1,v+2);}
     if(g.positions.length/3-keep.length!==960)throw Error('Cast hair mask no longer matches the authored head');
@@ -70,19 +77,28 @@ export async function loadAuthoredAthlete(){
     const head=[0,1,2,3].some(j=>g.boneIndices[v*4+j]===BONE.head&&g.boneWeights[v*4+j]>.99);
     let core=0;for(let j=0;j<4;j++)if([0,1,2,11,13].includes(g.boneIndices[v*4+j]))core+=g.boneWeights[v*4+j];
     if(!head&&core<.001)continue;
-    const hemDrop=part.materialSlot==='kit'&&g.uvs![v*2+1]>.5?(CAST_DESIGN[id].hemDrop??0)*core:0;
     // shortcut: fitted to this verified body; refit the shaping when replacing the source mesh.
     const fit=(p:Vec3,n:Vec3)=>{
+     if(head&&eyeScale!==1){
+      // Fit lids, eyeballs, brows and their expressions through the same field.
+      const eye=p.x<0?0:3,x=p.x-eyeCenters[eye],y=p.y-eyeCenters[eye+1],s=eyeScale-1;
+      const fade=(d:number,inner:number,outer:number)=>{const t=Math.max(0,Math.min(1,(Math.abs(d)-inner)/(outer-inner)));return [1-t*t*(3-2*t),-Math.sign(d)*6*t*(1-t)/(outer-inner)];};
+      const [wx,dx]=fade(x,.025,.047),[wy,dy]=fade(y,.014,.050),[back,dz]=fade(Math.max(0,p.z),.12,.17),[mid,dm]=fade(p.x,.002,.024);
+      const w=wx*wy*(1-back)*(1-mid),gx=wy*(1-back)*(dx*(1-mid)-wx*dm),gy=wx*dy*(1-back)*(1-mid),gz=-wx*wy*dz*(1-mid);
+      const a=1+s*(w+x*gx),b=s*x*gy,c=s*x*gz,d=s*y*gx,e=1+s*(w+y*gy),f=s*y*gz,det=a*e-b*d;
+      if(det<.5)throw Error('Eye fit folds the authored surface');
+      const nx=(e*n.x-d*n.y)/det,ny=(a*n.y-b*n.x)/det;
+      p=new Vec3(p.x+s*x*w,p.y+s*y*w,p.z);n=new Vec3(nx,ny,n.z-c*nx-f*ny).normalize();
+     }
      const gauss=(at:number,spread:number)=>{const d=(p.y-at)/spread,value=Math.exp(-d*d);return [value,-2*d/spread*value];};
      const [cheek,cheekSlope]=gauss(center.y-.10,.09),[waist,waistSlope]=gauss(1.52,.16),[hip,hipSlope]=gauss(1.20,.17);
-     const hem=Math.max(0,Math.min(1,(1.80-p.y)/.18)),drop=hemDrop*hem*hem*(3-2*hem);
-     const sx=head?width*(1-(1-jaw)*cheek):1-core*(.045*waist+.025*hip),dx=head?-width*(1-jaw)*cheekSlope:-core*(.045*waistSlope+.025*hipSlope),sy=head?height:1+hemDrop*6*hem*(1-hem)/.18;
+     const sx=head?width*(1-(1-jaw)*cheek):1-core*(.045*waist+.025*hip),dx=head?-width*(1-jaw)*cheekSlope:-core*(.045*waistSlope+.025*hipSlope),sy=head?height:1;
      const sz=!head&&p.z<0?1-core*.05*hip:1,dz=!head&&p.z<0?-core*.05*hipSlope:0;
      // One smooth field fits the profile and every facial expression without separating oral surfaces.
      const ny=p.y-center.y+.055,t=Math.max(0,Math.min(1,(p.z-center.z-.04)/.06)),front=t*t*(3-2*t),field=head&&noseProjection!==1?(noseProjection-1)*.08*Math.exp(-((p.x/.035)**2)-((ny/.036)**2)):0;
      const nose=field*front,noseX=-2*p.x/(.035*.035)*nose,noseY=-2*ny/(.036*.036)*nose,noseZ=field*6*t*(1-t)/.06;
      const nz=n.z/(sz+noseZ),nx=(n.x-noseX*nz)/sx;
-     return {p:new Vec3(p.x*sx,head?center.y+(p.y-center.y)*height:p.y-drop,p.z*sz+nose),n:new Vec3(nx,(n.y-p.x*dx*nx-(p.z*dz+noseY)*nz)/sy,nz).normalize()};
+     return {p:new Vec3(p.x*sx,head?center.y+(p.y-center.y)*height:p.y,p.z*sz+nose),n:new Vec3(nx,(n.y-p.x*dx*nx-(p.z*dz+noseY)*nz)/sy,nz).normalize()};
     };
     const i=v*3,p=new Vec3(...g.positions.subarray(i,i+3)),normal=new Vec3(...g.normals.subarray(i,i+3)),base=fit(p,normal);positions.set([base.p.x,base.p.y,base.p.z],i);normals.set([base.n.x,base.n.y,base.n.z],i);
     for(let channel=0;channel<(morphs?.length??0);channel++){

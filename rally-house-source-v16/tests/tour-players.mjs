@@ -7,11 +7,14 @@ import {captureFrame} from '../dist/analysis/MotionCapture.js';
 import {CAST_DESIGN} from '../dist/content/CastDesign.js';
 import {InteractiveMatchSystem} from '../dist/tennis/InteractiveMatchSystem.js';import {CHAMPIONSHIP_OPPONENTS} from '../dist/tennis/ChampionshipOpponents.js';import {loadAuthoredAthlete} from '../dist/animation/AuthoredAthlete.js';
 globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};
-const design=CAST_DESIGN.eala,{noseProjection}=design.head,{hemDrop}=design;
-design.head.noseProjection=1;design.hemDrop=0;await loadAuthoredAthlete();
+const design=CAST_DESIGN.eala,{noseProjection,eyeScale}=design.head;
+design.head.noseProjection=1;design.head.eyeScale=1;await loadAuthoredAthlete();
+const sourceActor=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{});sourceActor.update(1/60);
+const sourceEyes=sourceActor.meshes().find(m=>m.eyeCenters).skin;
+design.head.eyeScale=eyeScale;await loadAuthoredAthlete();
 const beforeActor=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{});beforeActor.update(1/60);
 const beforeFace=beforeActor.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;
-design.head.noseProjection=noseProjection;design.hemDrop=hemDrop;await loadAuthoredAthlete();
+design.head.noseProjection=noseProjection;await loadAuthoredAthlete();
 const eala=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{}),mika=new Character(memberData.find(s=>s.id==='mika'),new Vec3(),new Navigation([]),{});
 for(const actor of [eala,mika])actor.update(1/60);
 for(const select of [m=>m.rig&&m.material==='humanSkin',m=>m.rig&&m.material==='performanceKnit'&&!m.skirt,m=>m.skirt]){
@@ -25,12 +28,22 @@ for(const mesh of eala.meshes().filter(m=>m.rig)){
   assert(Math.abs(Math.hypot(...[0,1,2].map(k=>g.normals[v+k]+(delta?.[v+k]??0)))-1)<1e-5,'Eala’s face and hem fit retain unit normals through every expression');
  }
 }
-const kit=actor=>actor.meshes().find(m=>m.rig&&m.material==='performanceKnit'&&!m.skirt).skin,ownKit=kit(eala),memberKit=kit(mika);let extended=0;
-for(let v=0;v<ownKit.positions.length;v+=3){
- if(ownKit.uvs[v/3*2+1]<.5)assert.deepEqual(ownKit.positions.slice(v,v+3),memberKit.positions.slice(v,v+3),'Extending the top cannot stretch the shorts');
- if(memberKit.positions[v+1]>1.55&&memberKit.positions[v+1]<1.7&&ownKit.positions[v+1]<1.45)extended++;
+const top=eala.meshes().find(m=>m.rig&&m.material==='performanceKnit'&&!m.skirt).skin;
+assert(Math.min(...Array.from(top.positions).filter((_,i)=>i%3===1&&top.uvs[(i-1)/3*2+1]>.5))<1.45,'The authored top covers the torso to the waistband');
+const armBones=new Set(['upperArmL','foreArmL','foreArmTwistL','handL','upperArmR','foreArmR','foreArmTwistR','handR'].map(k=>BONE[k]));
+for(let v=0;v<top.positions.length/3;v++)assert([0,1,2,3].reduce((sum,j)=>sum+(armBones.has(top.boneIndices[v*4+j])?top.boneWeights[v*4+j]:0),0)<.381,'The authored armholes cannot retain sleeve surfaces');
+const body=eala.meshes().filter(m=>m.rig);assert(body.every(m=>m.boneMatrices===body[0].boneMatrices&&m.rig.bind===body[0].rig.bind),'Source arms and torso use the existing live rig');
+const fetchAsset=globalThis.fetch,retainedSkin=body[0].skin;
+try{
+ globalThis.fetch=async u=>{const r=await fetchAsset(u);return new URL(u).pathname.endsWith('/eala-kit.json')?new Response(JSON.stringify({...await r.json(),rigSha256:'0'.repeat(64)})):r;};
+ await assert.rejects(loadAuthoredAthlete(),/Tour kit\/body registration mismatch/);
+ assert.equal(eala.meshes().find(m=>m.rig).skin,retainedSkin,'A failed kit reload retains the previously verified character');
+}finally{globalThis.fetch=fetchAsset;}
+const eyes=eala.meshes().find(m=>m.eyeCenters).skin;
+for(const sign of [-1,1]){
+ const span=g=>{const x=Array.from(g.positions).filter((v,i)=>i%3===0&&v*sign>0);return Math.max(...x)-Math.min(...x);};
+ const ratio=span(eyes)/span(sourceEyes);assert(ratio>.78&&ratio<.94,'The eye fit must reduce the oversized source eyes without collapsing them');
 }
-assert(extended>20,'The top must cover the former midriff gap');
 const fittedFace=eala.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;let noseChange=0;
 for(let v=0;v<fittedFace.positions.length;v+=3){
  const old=beforeFace.positions,now=fittedFace.positions;

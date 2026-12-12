@@ -304,7 +304,7 @@
     "https://static.makehumancommunity.org/assets/assetpacks/shirts03.html"
   ],
   "authoringScripts": {
-    "bake-authored-athlete.py": "f4372abfc81d4873d5c3f6bc5dac4ec9c55f708dfa77611a022fff3c706e5984",
+    "bake-authored-athlete.py": "be23096fd48adde9ad56b7da42d7777ea560476133ecad6e0765cc915bc87c4c",
     "fit-athlete-kit.py": "45f342144d1c7c32c8db2065adeb40da11ba304884ad6ed1160c2734a0e0c62c",
     "fit-athlete-head.py": "4cc1fcdec5710d4b11e052b39f08bb8443cc715825518a2c785f009864b85c2f",
     "pack-cast-textures.py": "72a0e9526589ac9bb211989bd18ff13a1c35f8f081865a06ccaebc43b4ad18de"
