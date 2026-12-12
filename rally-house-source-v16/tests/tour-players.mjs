@@ -5,7 +5,19 @@ import {Character} from '../dist/entities/Character.js';import {memberData,tourP
 import {BONE} from '../dist/animation/CharacterSkin.js';
 import {captureFrame} from '../dist/analysis/MotionCapture.js';
 import {CAST_DESIGN} from '../dist/content/CastDesign.js';
+import {fitEalaFace} from '../dist/animation/EalaFaceFit.js';
 import {InteractiveMatchSystem} from '../dist/tennis/InteractiveMatchSystem.js';import {CHAMPIONSHIP_OPPONENTS} from '../dist/tennis/ChampionshipOpponents.js';import {loadAuthoredAthlete} from '../dist/animation/AuthoredAthlete.js';
+const normal=new Vec3(.3,.7,.4).normalize(),tangent=Vec3.cross(normal,new Vec3(1,0,0)).normalize(),bitangent=Vec3.cross(normal,tangent);let sculptChecks=0;
+for(const x of [-.09,-.04,0,.04,.09])for(const y of [2.10,2.15,2.21,2.25,2.30])for(const z of [.07,.10,.16,.23]){
+ const p=new Vec3(x,y,z),f=fitEalaFace(p,normal),mirror=fitEalaFace(new Vec3(-x,y,z),normal),h=1e-5;
+ const derivative=t=>Vec3.sub(fitEalaFace(p.clone().add(t.clone().scale(h)),normal).p,fitEalaFace(p.clone().sub(t.clone().scale(h)),normal).p).scale(1/(2*h));
+ const expected=Vec3.cross(derivative(tangent),derivative(bitangent)).normalize();
+ assert(Vec3.dot(expected,f.n)>.999999,'Sculpted normals must follow the actual deformed surface');
+ assert(Math.abs(f.p.x+mirror.p.x)<2e-6&&Math.abs(f.p.y-mirror.p.y)<2e-6,'Reference fit remains symmetric');
+ assert.equal(f.p.z,z,'Frontal fitting cannot invent profile depth');
+ if(z<.08)assert.deepEqual(f.p,p,'The closed back of the skull remains unchanged');sculptChecks++;
+}
+assert.equal(sculptChecks,100);
 globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};
 const design=CAST_DESIGN.eala,{noseProjection,eyeScale}=design.head;
 design.head.noseProjection=1;design.head.eyeScale=1;await loadAuthoredAthlete();
@@ -28,6 +40,10 @@ for(const mesh of eala.meshes().filter(m=>m.rig)){
   assert(Math.abs(Math.hypot(...[0,1,2].map(k=>g.normals[v+k]+(delta?.[v+k]??0)))-1)<1e-5,'Eala’s face and hem fit retain unit normals through every expression');
  }
 }
+const hair=eala.meshes().find(m=>m.rig&&m.material==='groomedHair');
+assert(hair&&hair.diffuse&&hair.color===design.head.hair,'Eala retains the fitted, authored dark hair strands');
+assert(!eala.meshes().some(m=>m.skin?.id.startsWith('taylor-human-groomed-hair')),'The authored hairstyle cannot overlap a second scalp or ponytail');
+assert.equal(captureFrame(eala,0,null).body.find(m=>m.skin===hair.skin)?.diffuse,hair.diffuse,'Replay retains the exact fitted hair and strand texture');
 const top=eala.meshes().find(m=>m.rig&&m.material==='performanceKnit'&&!m.skirt).skin;
 assert(Math.min(...Array.from(top.positions).filter((_,i)=>i%3===1&&top.uvs[(i-1)/3*2+1]>.5))<1.45,'The authored top covers the torso to the waistband');
 const armBones=new Set(['upperArmL','foreArmL','foreArmTwistL','handL','upperArmR','foreArmR','foreArmTwistR','handR'].map(k=>BONE[k]));
