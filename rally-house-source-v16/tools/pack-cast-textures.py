@@ -15,7 +15,7 @@ base=neck(reference)
 y,x=np.mgrid[1024:2048,0:1024]
 height=2.5+((1-y/2048)-.02)/.46*(5.15-2.5)
 width=np.abs((x/1024-.5)*4)
-palettes={'coach':('#315d4f','#315d4f','#f4e5cb','#f0ecdb'),'mika':('#a7445b','#a7445b','#f4d7bc','#fbefe2'),'nia':('#273b56','#273b56','#e9c4b5','#ce9c9e'),'eala':('#6e89d6','#273640','#c7df78','#31425b')}
+palettes={'coach':('#315d4f','#315d4f','#f4e5cb','#f0ecdb'),'mika':('#a7445b','#a7445b','#f4d7bc','#fbefe2'),'nia':('#273b56','#273b56','#e9c4b5','#ce9c9e'),'eala':('#a95a70','#85465d','#ead7d0','#d4a0b0')}
 for identity,(main,side,trim,bottom) in palettes.items():
  face=Image.open(source/(identity+'-face-v2.png')).convert('RGB')
  assert face.width==face.height and face.width>=1024,'Preserve the square face UV layout'
@@ -33,5 +33,6 @@ for path in source.glob('*-face-v2.*'):meta['sourceHashes']['tools/athlete-textu
 for path in [Path(__file__),Path(__file__).with_name('bake-authored-athlete.py')]:meta['authoringScripts'][path.name]=sha(path)
 meta['headSource']['castTextureAdaptation']='Three original adult face variants and a neutral stylized Eala likeness authored with built-in imagegen; exact prompts in tools/athlete-textures; packed at 1024 square with neck-calibrated body albedo.'
 meta['headSource']['ealaReference']='https://www.wtatennis.com/players/330332/alex-eala — official portrait used as an identity reference; original photograph is not bundled; artistic approximation, not a scan.'
+meta['headSource']['ealaCourtReference']='User-supplied profile and court photographs plus https://img.olympics.com/images/image/private/t_s_16_9_g_auto/t_s_w1340/f_auto/primary/w91my6ii9ul5dt2syjg8 — artistically fitted profile, white visor and match-inspired pink palette; not a scan or exact uniform replica.'
 meta_path.write_text(json.dumps(meta,indent=2)+'\n')
 print('Packed four distinct face atlases and tennis palettes; original rig retained.')

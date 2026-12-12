@@ -3,8 +3,15 @@ import {Game} from '../dist/Game.js';
 import {characterContext} from '../dist/ui/ClubContextPresenter.js';
 import {Character} from '../dist/entities/Character.js';import {memberData,tourPlayers} from '../dist/content/content.js';import {Navigation} from '../dist/world/Navigation.js';import {Vec3,transformPoint,compose} from '../dist/rendering/Math3D.js';
 import {BONE} from '../dist/animation/CharacterSkin.js';
+import {captureFrame} from '../dist/analysis/MotionCapture.js';
+import {CAST_DESIGN} from '../dist/content/CastDesign.js';
 import {InteractiveMatchSystem} from '../dist/tennis/InteractiveMatchSystem.js';import {CHAMPIONSHIP_OPPONENTS} from '../dist/tennis/ChampionshipOpponents.js';import {loadAuthoredAthlete} from '../dist/animation/AuthoredAthlete.js';
-globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};await loadAuthoredAthlete();
+globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};
+const design=CAST_DESIGN.eala,{noseProjection}=design.head,{hemDrop}=design;
+design.head.noseProjection=1;design.hemDrop=0;await loadAuthoredAthlete();
+const beforeActor=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{});beforeActor.update(1/60);
+const beforeFace=beforeActor.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;
+design.head.noseProjection=noseProjection;design.hemDrop=hemDrop;await loadAuthoredAthlete();
 const eala=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{}),mika=new Character(memberData.find(s=>s.id==='mika'),new Vec3(),new Navigation([]),{});
 for(const actor of [eala,mika])actor.update(1/60);
 for(const select of [m=>m.rig&&m.material==='humanSkin',m=>m.rig&&m.material==='performanceKnit'&&!m.skirt,m=>m.skirt]){
@@ -12,17 +19,45 @@ for(const select of [m=>m.rig&&m.material==='humanSkin',m=>m.rig&&m.material==='
  assert(own.skin.id.endsWith(':eala'),'Eala must use her own authored geometry instead of a member alias');
  assert(own.diffuse&&other.diffuse&&own.diffuse!==other.diffuse,'Eala retains distinct face and garment textures in live meshes');
 }
-const face=eala.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;
-for(let v=0;v<face.normals.length;v+=87)for(const delta of face.morphNormals){
- assert(Math.abs(Math.hypot(...[0,1,2].map(k=>face.normals[v+k]+delta[v+k]))-1)<1e-5,'Eala’s rounder head fit retains unit normals through every expression');
+for(const mesh of eala.meshes().filter(m=>m.rig)){
+ const g=mesh.skin;
+ for(let v=0;v<g.normals.length;v+=87)for(const delta of [undefined,...g.morphNormals??[]]){
+  assert(Math.abs(Math.hypot(...[0,1,2].map(k=>g.normals[v+k]+(delta?.[v+k]??0)))-1)<1e-5,'Eala’s face and hem fit retain unit normals through every expression');
+ }
 }
+const kit=actor=>actor.meshes().find(m=>m.rig&&m.material==='performanceKnit'&&!m.skirt).skin,ownKit=kit(eala),memberKit=kit(mika);let extended=0;
+for(let v=0;v<ownKit.positions.length;v+=3){
+ if(ownKit.uvs[v/3*2+1]<.5)assert.deepEqual(ownKit.positions.slice(v,v+3),memberKit.positions.slice(v,v+3),'Extending the top cannot stretch the shorts');
+ if(memberKit.positions[v+1]>1.55&&memberKit.positions[v+1]<1.7&&ownKit.positions[v+1]<1.45)extended++;
+}
+assert(extended>20,'The top must cover the former midriff gap');
+const fittedFace=eala.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;let noseChange=0;
+for(let v=0;v<fittedFace.positions.length;v+=3){
+ const old=beforeFace.positions,now=fittedFace.positions;
+ assert.equal(now[v],old[v]);assert.equal(now[v+1],old[v+1]);
+ assert(now[v+2]<=old[v+2]+1e-7,'Profile fit cannot push facial surfaces outward');
+ if(old[v+2]<.11)assert.equal(now[v+2],old[v+2],'Profile fit cannot distort the back of the skull');
+ noseChange=Math.max(noseChange,old[v+2]-now[v+2]);
+}
+assert(noseChange>.008&&noseChange<.013,'The profile correction is visible but bounded');
 let poses=0,anchors=0;
 for(const spec of tourPlayers)for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
  const c=new Character(spec,new Vec3(1,0,6),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.matchCompetitor=true;c.setAnimation('ready');for(let i=0;i<60;i++)c.update(1/60);
  const forward=new Vec3(Math.sin(yaw),0,Math.cos(yaw)),right=Vec3.cross(forward,new Vec3(0,1,0));
  for(const stroke of ['swingForehand','swingBackhand','serve']){
   c.triggerShot(stroke,c.position.clone().add(forward.clone().scale(9)));const hand=spec.handedness==='left'?'L':'R';
-  for(let i=0;i<50;i++){c.update(1/60);const p=c.analysisPose(),plant=c.debugKinematics().strokePlant;if(plant?.weight>.999999)assert(Vec3.sub(p['foot'+plant.foot],plant.anchor).len()<1e-6,'Public plant label follows the anatomical shoe');assert(Vec3.dot(Vec3.sub(p.shoulderR,p.shoulderL),new Vec3(-Math.cos(p.torsoYaw),0,Math.sin(p.torsoYaw)))>.1,`${spec.id}/${stroke}/${yaw}/${i}: public shoulders retain anatomical sides`);assert(Vec3.sub(p.racketGrip,p['hand'+hand]).len()<1e-6,'Correct anatomical hand owns racket');const meshes=c.meshes();assert(meshes.filter(m=>m.skin).every(m=>m.boneMatrices.every(Number.isFinite)));if(spec.handedness==='left'){const mesh=meshes.find(m=>m.rig),rig=mesh.rig;for(const side of ['L','R']){const q=transformPoint(mesh.boneMatrices.subarray(BONE['hand'+side]*16,BONE['hand'+side]*16+16),rig.bind['wrist'+side]),world=transformPoint(compose(mesh.position,mesh.rotation),new Vec3(q.x,q.y,q.z));assert(Vec3.sub(new Vec3(world.x,world.y,world.z),p['wrist'+(side==='L'?'R':'L')]).len()<2e-6,'Eala’s visible wrist and analytical wrist agree');}}if(stroke==='serve')assert(Vec3.sub(c.serveTossPoint(),p['hand'+(hand==='L'?'R':'L')]).len()<1e-6,'Opposite hand tosses');poses++;}
+  for(let i=0;i<50;i++){c.update(1/60);const p=c.analysisPose(),plant=c.debugKinematics().strokePlant;if(plant?.weight>.999999)assert(Vec3.sub(p['foot'+plant.foot],plant.anchor).len()<1e-6,'Public plant label follows the anatomical shoe');assert(Vec3.dot(Vec3.sub(p.shoulderR,p.shoulderL),new Vec3(-Math.cos(p.torsoYaw),0,Math.sin(p.torsoYaw)))>.1,`${spec.id}/${stroke}/${yaw}/${i}: public shoulders retain anatomical sides`);assert(Vec3.sub(p.racketGrip,p['hand'+hand]).len()<1e-6,'Correct anatomical hand owns racket');const meshes=c.meshes();assert(meshes.filter(m=>m.skin).every(m=>m.boneMatrices.every(Number.isFinite)));if(spec.handedness==='left'){const mesh=meshes.find(m=>m.rig),rig=mesh.rig;for(const side of ['L','R']){const q=transformPoint(mesh.boneMatrices.subarray(BONE['hand'+side]*16,BONE['hand'+side]*16+16),rig.bind['wrist'+side]),world=transformPoint(compose(mesh.position,mesh.rotation),new Vec3(q.x,q.y,q.z));assert(Vec3.sub(new Vec3(world.x,world.y,world.z),p['wrist'+(side==='L'?'R':'L')]).len()<2e-6,'Eala’s visible wrist and analytical wrist agree');}if(i===25){
+    const frame=captureFrame(c,0,null),visor=frame.body.filter(m=>m.skin?.id.startsWith('tennis-visor-'));
+    assert.equal(visor.length,2,'Recorded strokes retain the visor');
+    for(const m of visor){
+     const model=compose(m.position,m.rotation,m.scale);
+     for(let v=0;v<m.skin.positions.length;v+=87){
+      const q=transformPoint(model,new Vec3(...m.skin.positions.slice(v,v+3)));
+      assert(Vec3.sub(new Vec3(q.x,q.y,q.z),p.head).len()<.32,'Visor remains attached through head turns and serve pitch');
+     }
+    }
+   }
+  }if(stroke==='serve')assert(Vec3.sub(c.serveTossPoint(),p['hand'+(hand==='L'?'R':'L')]).len()<1e-6,'Opposite hand tosses');poses++;}
  }
  c.clearShotIntent();c.setAnimation('ready');for(let i=0;i<60;i++)c.update(1/60);c.steerOnCourt(c.position.clone().add(right.clone().scale(5)),c.position.clone().add(forward.clone().scale(8)));let last;
  for(let i=0;i<70;i++){c.update(1/60);const k=c.debugKinematics();if(last)for(const side of ['left','right'])if(k[side+'FootPlanted']&&last[side+'FootPlanted']){assert(Math.hypot(k[side+'Foot'].x-last[side+'Foot'].x,k[side+'Foot'].z-last[side+'Foot'].z)<1e-6,`${spec.id}/${yaw}/${i}/${c.state}: support shoe cannot skate`);anchors++;}last=k;}

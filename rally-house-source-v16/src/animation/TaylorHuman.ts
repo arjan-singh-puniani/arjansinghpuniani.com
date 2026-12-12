@@ -99,7 +99,18 @@ const bob=surface('athlete-sculpted-bob-v2',tri=>{
  for(const i of [0,32])for(let r=0;r<12;r++){const a=at(r,i),b=at(r+1,i),c=at(r+1,i,true),d=at(r,i,true);if(i===0){tri(a,c,b);tri(a,d,c);}else{tri(a,b,c);tri(a,c,d);}}
 });
 export const CAST_HAIR_GEOMETRY={bob,waves,...Object.fromEntries(waveLocks.map((g,i)=>[`waveLock${i}`,g]))};
-export interface HumanHeadOptions {neckBody?:SkinnedMesh;eyeYaw?:number;likeness?:'arjan';pitch?:number;width?:number;height?:number;jaw?:number;hair?:string;eye?:string;lip?:string;hairStyle?:'bun'|'ponytail'|'tied'|'bob'|'waves'|'crop'|'swept';masculine?:boolean;}
+const visorBand=surface('tennis-visor-band-v1',tri=>{
+ const p=(i:number,top:number):Point=>{const a=i/64*Math.PI*2;return [Math.sin(a)*.14,.047+.051*(1+Math.cos(a))*.5+top*.043,Math.cos(a)*.135];};
+ for(let i=0;i<64;i++){tri(p(i,0),p(i+1,0),p(i+1,1));tri(p(i,0),p(i+1,1),p(i,1));}
+});
+const visorBrim=surface('tennis-visor-brim-v1',tri=>{
+ const p=(i:number,r:number,under=0):Point=>{const a=-1.28+i/48*2.56,t=r/8,reach=Math.cos(a/1.28*Math.PI/2);return [Math.sin(a)*(.14+t*.035),.101-.018*t*t+.006*Math.cos(a)-under*.0035,Math.cos(a)*(.135+t*.11*reach)];};
+ for(let i=0;i<48;i++){
+  for(let r=0;r<8;r++){tri(p(i,r),p(i+1,r+1),p(i+1,r));tri(p(i,r),p(i,r+1),p(i+1,r+1));tri(p(i,r,1),p(i+1,r,1),p(i+1,r+1,1));tri(p(i,r,1),p(i+1,r+1,1),p(i,r+1,1));}
+  tri(p(i,8),p(i+1,8),p(i+1,8,1));tri(p(i,8),p(i+1,8,1),p(i,8,1));
+ }
+});
+export interface HumanHeadOptions {neckBody?:SkinnedMesh;eyeYaw?:number;likeness?:'arjan';pitch?:number;width?:number;height?:number;jaw?:number;noseProjection?:number;visor?:boolean;hair?:string;eye?:string;lip?:string;hairStyle?:'bun'|'ponytail'|'tied'|'bob'|'waves'|'crop'|'swept';masculine?:boolean;}
 
 export const HUMAN_TAYLOR_GEOMETRY={face,eyeWhite,iris,pupil,upperLip,lowerLip,smileUpper,smileLower,seam,smileSeam,nostrils,mouthGap,cap,ponytail,sweep,fineSweep,...Object.fromEntries(looseLocks.map((g,i)=>[`looseLock${i}`,g])),...Object.fromEntries(lids.map((g,i)=>[`lid${i}`,g])),...Object.fromEntries(lowerLids.map((g,i)=>[`lowerLid${i}`,g])),...Object.fromEntries(brows.map((g,i)=>[`brow${i}`,g])),...Object.fromEntries(lidFolds.map((g,i)=>[`lidFold${i}`,g]))};
 
@@ -112,6 +123,7 @@ export function humanHairMeshes(head:Vec3,yaw:number,tilt:number,options:HumanHe
  if(style==='tied'){out[0].scale=new Vec3(width*.9,height*.86,.94);out[0].position=point(0,.018,0);}
  if(style==='ponytail'||style==='tied')part(ponytail,hair,'groomedHair');
  if(style==='tied')out[1].position=point(0,-.025,0);
+ if(options.visor){if(style==='tied')out[1].scale=new Vec3(width,height*.65,.94);for(const g of [visorBand,visorBrim]){part(g,'#f1f0e9','fabric');(out[out.length-1] as SkinnedMesh).doubleSided=true;}}
  if(style==='bob')part(bob,hair,'groomedHair');
  if(style==='waves')for(const g of [waves,...waveLocks])part(g,hair,'groomedHair');
  if(style!=='crop'&&style!=='tied')for(const g of [sweep,fineSweep,...(style==='ponytail'||style==='bob'||style==='waves'||style==='bun'?looseLocks:[])])part(g,options.hair??'#382820','groomedHair');

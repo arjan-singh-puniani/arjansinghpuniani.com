@@ -102,7 +102,7 @@ export async function loadAuthoredAthlete() {
         throw Error('Invalid character eye geometry');
     const looks = new Map();
     for (const id of castIds) {
-        const { width = 1, height = 1, jaw = 1 } = CAST_DESIGN[id].head, center = bind.head;
+        const { width = 1, height = 1, jaw = 1, noseProjection = 1 } = CAST_DESIGN[id].head, center = bind.head;
         const parts = result.primitives.filter(p => p.materialSlot !== 'hair').map(part => {
             if (part.materialSlot === 'shoes')
                 return part;
@@ -130,13 +130,19 @@ export async function loadAuthoredAthlete() {
                         core += g.boneWeights[v * 4 + j];
                 if (!head && core < .001)
                     continue;
+                const hemDrop = part.materialSlot === 'kit' && g.uvs[v * 2 + 1] > .5 ? (CAST_DESIGN[id].hemDrop ?? 0) * core : 0;
                 // shortcut: fitted to this verified body; refit the shaping when replacing the source mesh.
                 const fit = (p, n) => {
                     const gauss = (at, spread) => { const d = (p.y - at) / spread, value = Math.exp(-d * d); return [value, -2 * d / spread * value]; };
                     const [cheek, cheekSlope] = gauss(center.y - .10, .09), [waist, waistSlope] = gauss(1.52, .16), [hip, hipSlope] = gauss(1.20, .17);
-                    const sx = head ? width * (1 - (1 - jaw) * cheek) : 1 - core * (.045 * waist + .025 * hip), dx = head ? -width * (1 - jaw) * cheekSlope : -core * (.045 * waistSlope + .025 * hipSlope), sy = head ? height : 1;
+                    const hem = Math.max(0, Math.min(1, (1.80 - p.y) / .18)), drop = hemDrop * hem * hem * (3 - 2 * hem);
+                    const sx = head ? width * (1 - (1 - jaw) * cheek) : 1 - core * (.045 * waist + .025 * hip), dx = head ? -width * (1 - jaw) * cheekSlope : -core * (.045 * waistSlope + .025 * hipSlope), sy = head ? height : 1 + hemDrop * 6 * hem * (1 - hem) / .18;
                     const sz = !head && p.z < 0 ? 1 - core * .05 * hip : 1, dz = !head && p.z < 0 ? -core * .05 * hipSlope : 0;
-                    return { p: new Vec3(p.x * sx, head ? center.y + (p.y - center.y) * height : p.y, p.z * sz), n: new Vec3(n.x / sx, (n.y - p.x * dx * n.x / sx - p.z * dz * n.z / sz) / sy, n.z / sz).normalize() };
+                    // One smooth field fits the profile and every facial expression without separating oral surfaces.
+                    const ny = p.y - center.y + .055, t = Math.max(0, Math.min(1, (p.z - center.z - .04) / .06)), front = t * t * (3 - 2 * t), field = head && noseProjection !== 1 ? (noseProjection - 1) * .08 * Math.exp(-((p.x / .035) ** 2) - ((ny / .036) ** 2)) : 0;
+                    const nose = field * front, noseX = -2 * p.x / (.035 * .035) * nose, noseY = -2 * ny / (.036 * .036) * nose, noseZ = field * 6 * t * (1 - t) / .06;
+                    const nz = n.z / (sz + noseZ), nx = (n.x - noseX * nz) / sx;
+                    return { p: new Vec3(p.x * sx, head ? center.y + (p.y - center.y) * height : p.y - drop, p.z * sz + nose), n: new Vec3(nx, (n.y - p.x * dx * nx - (p.z * dz + noseY) * nz) / sy, nz).normalize() };
                 };
                 const i = v * 3, p = new Vec3(...g.positions.subarray(i, i + 3)), normal = new Vec3(...g.normals.subarray(i, i + 3)), base = fit(p, normal);
                 positions.set([base.p.x, base.p.y, base.p.z], i);
