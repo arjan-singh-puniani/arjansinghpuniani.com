@@ -7,7 +7,7 @@ import {CAST_DESIGN} from '../content/CastDesign.js';
 import {humanHairMeshes} from './TaylorHuman.js';
 
 type CastLook={parts:IntakeResult['primitives'];eyeCenters:Float32Array;skin:string};
-const castIds=['coach','mika','nia'] as const;
+const castIds=['coach','mika','nia','eala'] as const;
 const castTextures=castIds.flatMap(id=>[`${id}-skin.webp`,`${id}-kit.webp`,`${id}-skirt.webp`]);
 export const ATHLETE_REST_HAND={palm:new Vec3(.22,.30,.02),fingers:new Vec3(0,-.3,1),normal:new Vec3(-1,0,0)};
 
@@ -151,7 +151,7 @@ export function authoredAthleteMeshes(p:CharacterPose,position:Vec3,yaw:number,f
  const seated=p.seatedWeight??0,crouch=(1-seated)*smoothstep(.08,.34,athlete.bind.pelvis.y-rig.pelvis.y);
  const drape:[number,number,number,number]=[seated*smoothstep(.5,.99,(thighPitch('L')+thighPitch('R'))/2),crouch,0,0];
  const sourceRig={bind:athlete.bind,pose:rig};
- const textureId=identity==='eala'?'mika':identity,look=athlete.looks.get(textureId),parts=look?.parts??athlete.parts;
- const meshes:SkinnedMesh[]=parts.map(part=>({poseRig:true,eyeCenters:part.materialSlot==='eyes'?(look?.eyeCenters??athlete!.eyeCenters):undefined,eyeYaw:part.materialSlot==='eyes'?p.eyeYaw??0:0,skirt:part.materialSlot==='skirt',rig:sourceRig,expression:part.materialSlot==='skirt'?drape:expression,handGrip,skin:part.geometry,boneMatrices:bones,position:new Vec3(position.x,0,position.z),rotation:new Vec3(0,yaw,0),color:identity==='eala'&&part.materialSlot==='kit'?'#257f8c':identity==='eala'&&part.materialSlot==='skirt'?CAST_DESIGN.eala.bottom:part.materialSlot==='skin'&&look?look.skin:part.materialSlot==='hair'?'#65584f':'#ffffff',material:part.materialSlot==='skin'?'humanSkin':part.materialSlot==='eyes'?'iris':part.materialSlot==='teeth'?'ceramic':['hair','brows','lashes'].includes(part.materialSlot)?'groomedHair':'performanceKnit',diffuse:identity==='eala'&&['kit','skirt'].includes(part.materialSlot)?undefined:part.albedo?athlete!.images.get(look?(part.materialSlot==='skin'||part.materialSlot==='eyes'?`${textureId}-skin.webp`:part.materialSlot==='kit'?`${textureId}-kit.webp`:part.materialSlot==='skirt'?`${textureId}-skirt.webp`:part.albedo):part.albedo):undefined,alphaCutoff:part.alphaCutoff,doubleSided:part.doubleSided}));
+ const textureId=identity,look=athlete.looks.get(identity),parts=look?.parts??athlete.parts;
+ const meshes:SkinnedMesh[]=parts.map(part=>({poseRig:true,eyeCenters:part.materialSlot==='eyes'?(look?.eyeCenters??athlete!.eyeCenters):undefined,eyeYaw:part.materialSlot==='eyes'?p.eyeYaw??0:0,skirt:part.materialSlot==='skirt',rig:sourceRig,expression:part.materialSlot==='skirt'?drape:expression,handGrip,skin:part.geometry,boneMatrices:bones,position:new Vec3(position.x,0,position.z),rotation:new Vec3(0,yaw,0),color:part.materialSlot==='skin'&&look?look.skin:part.materialSlot==='hair'?'#65584f':'#ffffff',material:part.materialSlot==='skin'?'humanSkin':part.materialSlot==='eyes'?'iris':part.materialSlot==='teeth'?'ceramic':['hair','brows','lashes'].includes(part.materialSlot)?'groomedHair':'performanceKnit',diffuse:part.albedo?athlete!.images.get(look?(part.materialSlot==='skin'||part.materialSlot==='eyes'?`${textureId}-skin.webp`:part.materialSlot==='kit'?`${textureId}-kit.webp`:part.materialSlot==='skirt'?`${textureId}-skirt.webp`:part.albedo):part.albedo):undefined,alphaCutoff:part.alphaCutoff,doubleSided:part.doubleSided}));
  return look?[...meshes,...humanHairMeshes(p.head,p.headYaw,0,{...CAST_DESIGN[identity].head,pitch:p.headPitch})]:meshes;
 }

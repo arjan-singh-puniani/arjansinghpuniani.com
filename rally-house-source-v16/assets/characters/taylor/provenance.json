@@ -219,7 +219,10 @@
     "skirt.webp": "3ac69eb7fd0f27c3c78318e71cab59928b76632a4d236f80a6a8af47199fe822",
     "coach-skin.webp": "bb0f63406bb5b552504e80dd54dc5dcc0677448bc298ed8f07b45e039fd5f81d",
     "nia-skin.webp": "75d9ccf9e303a333c62e186c334a01fcdcd1bb9f06ff1da5c3bab34c5544f115",
-    "mika-skin.webp": "92cd7b6fbee69fc27af14e2f6bd26af6fc4b9c89b975355eccb9b94348761730"
+    "mika-skin.webp": "92cd7b6fbee69fc27af14e2f6bd26af6fc4b9c89b975355eccb9b94348761730",
+    "eala-kit.webp": "4cb9a1c2c1a098104fed5b0f243132fa43d34e03be101d6c675a3c94df4432da",
+    "eala-skirt.webp": "3a785499053dc25feec0785a19d690aed733e80d48d31962b88aa45d8f25baa8",
+    "eala-skin.webp": "34732adcd63e781ea01d15decc8f8f20a242f3af263b9d2287097379d177bfa4"
   },
   "sourceHashes": {
     "base.obj": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
@@ -258,7 +261,9 @@
     "tools/athlete-textures/nia-face-v2.png": "52a756bccd364cf6a19dc3a5b4ea093d24b6ad4b030aec69dab2e0a0ad0db73a",
     "tools/athlete-textures/nia-face-v2.prompt.txt": "48eba06a2db722d0beb2a471be70cf790281c435acef8eca60be4f1b69f19a27",
     "tools/athlete-textures/mika-face-v2.prompt.txt": "06575c64052e2d5f424f65436f27b7f3d438e3be359d43c62683e58fe9fe89e1",
-    "tools/athlete-textures/coach-face-v2.png": "589e62a07b0804c72a0dabfbbc648694ae0be428463a2b8d1cbbe6d5b2ad6650"
+    "tools/athlete-textures/coach-face-v2.png": "589e62a07b0804c72a0dabfbbc648694ae0be428463a2b8d1cbbe6d5b2ad6650",
+    "tools/athlete-textures/eala-face-v2.prompt.txt": "625bbcac49ecffc8e7b9853b40b639d98b73d5b4c268baaa5ab768f897c8c3cc",
+    "tools/athlete-textures/eala-face-v2.png": "b9394690355e5e0044a6d60dd7d58e0038dbb1df0548bde6d14ab582af92bc34"
   },
   "gripSign": {
     "L": -1,
@@ -288,7 +293,8 @@
     "revision": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
     "source": "https://github.com/microsoft/Microsoft-Rocketbox",
     "textureAdaptation": "Brunette recolor and face albedo refinement using built-in imagegen; source image and exact prompt in tools/athlete-textures/",
-    "castTextureAdaptation": "Three original adult face UV variants authored with built-in imagegen; exact prompts in tools/athlete-textures; packed at 1024 square with neck-calibrated body albedo."
+    "castTextureAdaptation": "Three original adult face variants and a neutral stylized Eala likeness authored with built-in imagegen; exact prompts in tools/athlete-textures; packed at 1024 square with neck-calibrated body albedo.",
+    "ealaReference": "https://www.wtatennis.com/players/330332/alex-eala \u2014 official portrait used as an identity reference; original photograph is not bundled; artistic approximation, not a scan."
   },
   "assetPacks": [
     "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
@@ -300,6 +306,6 @@
     "bake-authored-athlete.py": "f4372abfc81d4873d5c3f6bc5dac4ec9c55f708dfa77611a022fff3c706e5984",
     "fit-athlete-kit.py": "45f342144d1c7c32c8db2065adeb40da11ba304884ad6ed1160c2734a0e0c62c",
     "fit-athlete-head.py": "4cc1fcdec5710d4b11e052b39f08bb8443cc715825518a2c785f009864b85c2f",
-    "pack-cast-textures.py": "5a7e2f4e6c290a816851841a352ccbbd1d51871e70c092dbe757efba34c6b6d4"
+    "pack-cast-textures.py": "2940225ee5ee68acf84c09be8cc1c3db21864b1af0a474601ebc960ccb2b13ce"
   }
 }
