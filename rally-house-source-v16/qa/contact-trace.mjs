@@ -17,7 +17,7 @@ for(const mode of ['club','match']){
   game.update(1/60);
   const p=game.pending;
   if(p&&!(p.released)&& (p.stroke??p.state)!=='serve'){
-   const q=mode==='club'||p.captured?game.stagedBall(p):game.ball.position;
+   const q=p.captured?game.stagedBall(p):game.ball.position;
    const front=(q.z-p.hitter.position.z)*-Math.sign(p.hitter.position.z);
    if(front<min){min=front;worst={frame:i,front,ball:q,player:p.hitter.position,anim:p.hitter.animTime,captured:p.captured,impact:p.impactStarted};}
    if(front<0)behind++;

@@ -22,7 +22,7 @@ for(const hz of [30,60,120])for(const mode of ['club','match']){
   const north=actor('leo',-5),south=actor('player',5),input=new MatchInput();
   const rally=mode==='club'?new RallySystem(north,south):new InteractiveMatchSystem(south,north,CHAMPIONSHIP_OPPONENTS.leo,input);
   if(mode==='club')rally.start();else{input.setEnabled(true);rally.startPoint('player');input.queueSwing();}
-  let frames=0,minFront=Infinity;
+  let frames=0,minFront=Infinity,preparedInFlight=0;
   for(let i=0;i<hz*45;i++){
     north.update(1/hz);south.update(1/hz);
     if(mode==='match'){
@@ -34,12 +34,14 @@ for(const hz of [30,60,120])for(const mode of ['club','match']){
     rally.update(1/hz);
     const p=rally.pending;
     if(!p||p.released||(p.stroke??p.state)==='serve')continue;
-    const ball=mode==='club'||p.captured?rally.stagedBall(p):rally.ball.position;
+    if(mode==='club'){if(!p.captured&&rally.ball.active)preparedInFlight++;assert(p.contactAt-p.captureAt<=.100001,'Club assistance is confined to the last tenth of a second');}
+    const ball=p.captured?rally.stagedBall(p):rally.ball.position;
     const front=(ball.z-p.hitter.position.z)*-Math.sign(p.hitter.position.z);
     minFront=Math.min(minFront,front);frames++;
     assert(front>.1,`${mode}/${hz} Hz: ball crossed behind the striker (${front})`);
   }
   const contacts=mode==='club'?rally.sessionHits:rally.rallyLength;
+  if(mode==='club')assert(preparedInFlight>50,'The receiver must prepare while the ball remains in free flight');
   assert(contacts>=10&&frames>100,`${mode}/${hz} Hz: exercise sustained real returns`);
   console.log(`${mode}/${hz} Hz: ${contacts} contacts; nearest approach ${minFront.toFixed(3)} in front`);
 }
@@ -59,3 +61,29 @@ for(const direction of [-1,0,1]){
   assert.equal(match.rallyLength,1,'Moving strike must release exactly once');
 }
 console.log('Moving return stays in front and releases once.');
+
+// Contact assistance may align the endpoint, but it must not ease the ball to a halt.
+for(const mode of ['club','match'])for(const hz of [30,60,120])for(const direction of [-1,1]){
+ const n=actor('leo',-5),s=actor('player',5),input=new MatchInput();
+ const system=mode==='club'?new RallySystem(n,s):new InteractiveMatchSystem(s,n,CHAMPIONSHIP_OPPONENTS.leo,input);
+ const start=new Vec3(.2,1,direction*3),target=new Vec3(.4,1.1,direction*5),duration=.24,captureAt=mode==='match'?.08:0;
+ const striker={animTime:0,racketContactPoint:()=>target.clone(),racketContactFrame:()=>({center:target.clone()})};
+ const pending={hitter:striker,state:'swingForehand',stroke:'swingForehand',incomingStart:start,contactTarget:target,contactAt:captureAt+duration,captureAt,impactStarted:false};
+ const sample=time=>{striker.animTime=captureAt+time;return system.stagedBall(pending);};
+ assert(Vec3.sub(sample(0),start).len()<1e-8,'Capture retains the incoming position');
+ assert(Vec3.sub(sample(duration),target).len()<1e-8,'Approach still reaches the actual string bed');
+ let previous=sample(0);
+ for(let t=1/hz;t<duration;t+=1/hz){const point=sample(t),speed=(point.z-previous.z)*direction*hz;assert(speed>7.5,'The ball must travel through the final approach instead of hovering');previous=point;}
+ const h=1/hz,mid=duration/2,acceleration=(sample(mid+h).y-2*sample(mid).y+sample(mid-h).y)/(h*h);
+ assert(Math.abs(acceleration-system.ball.gravity)<1e-7,'The assisted approach retains gravity rather than a decorative easing arc');
+}
+console.log('Contact travel PASS: continuous forward approach, exact endpoints and gravity in both tennis modes at 30/60/120 Hz.');
+
+// A resolved club point starts with a new toss, never a motionless ball on a groundstroke.
+{
+ const n=actor('leo',-5),s=actor('player',5),r=new RallySystem(n,s);r.start();r.shotCount=9;r.shotTimer=0;r.update(0);
+ assert.equal(r.pending.state,'serve','An initial/restarted club point must use the serve');
+ r.pending.released=true;r.finishError('net');r.update(.73);
+ assert.equal(r.pending.state,'serve','A net error must restart with a real toss even after several strokes');
+ r.stop();assert.equal(r.pending,null);assert.equal(r.ball.active,false);
+}

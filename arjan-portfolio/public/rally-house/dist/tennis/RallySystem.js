@@ -27,7 +27,6 @@ export class RallySystem {
     lastContactFrame = null;
     waitingForReceiver = false;
     callbacks;
-    capturedIncoming = null;
     netRipple = 0;
     lastOutcome = 'clean';
     constructor(north, south, callbacks = {}) {
@@ -37,17 +36,17 @@ export class RallySystem {
         this.north.face(this.south.position);
         this.south.face(this.north.position);
     }
-    start() { this.sessionHits = 0; this.score = { [this.north.id]: 0, [this.south.id]: 0 }; this.errors = { [this.north.id]: 0, [this.south.id]: 0 }; this.bestRally = 0; this.enabled = true; this.rallyCount = 0; this.ball.active = false; this.shotTimer = .16; this.waitingForReceiver = false; this.pending = null; this.trail = []; this.trailSpeed = 0; this.impactBurst = 0; this.lastContact = null; this.lastContactFrame = null; this.hitter = 0; this.capturedIncoming = null; this.north.setAnimation('ready'); this.south.setAnimation('ready'); }
-    stop() { this.enabled = false; this.ball.active = false; this.trail = []; this.trailSpeed = 0; this.impactBurst = 0; this.lastContact = null; this.lastContactFrame = null; this.pending = null; this.waitingForReceiver = false; this.capturedIncoming = null; this.north.clearCourtMove(); this.south.clearCourtMove(); this.north.setLook(undefined); this.south.setLook(undefined); }
+    start() { this.sessionHits = 0; this.score = { [this.north.id]: 0, [this.south.id]: 0 }; this.errors = { [this.north.id]: 0, [this.south.id]: 0 }; this.bestRally = 0; this.enabled = true; this.rallyCount = 0; this.ball.active = false; this.shotTimer = .16; this.waitingForReceiver = false; this.pending = null; this.trail = []; this.trailSpeed = 0; this.impactBurst = 0; this.lastContact = null; this.lastContactFrame = null; this.hitter = 0; this.north.setAnimation('ready'); this.south.setAnimation('ready'); }
+    stop() { this.enabled = false; this.ball.active = false; this.trail = []; this.trailSpeed = 0; this.impactBurst = 0; this.lastContact = null; this.lastContactFrame = null; this.pending = null; this.waitingForReceiver = false; this.north.clearCourtMove(); this.south.clearCourtMove(); this.north.setLook(undefined); this.south.setLook(undefined); }
     stagedBall(p) {
-        const t = clamp(p.hitter.animTime / Math.max(.001, p.contactAt), 0, 1), live = p.hitter.racketContactPoint(), planned = p.contactTarget ?? live;
+        const remaining = Math.max(.001, p.contactAt - p.captureAt), t = clamp((p.hitter.animTime - p.captureAt) / remaining, 0, 1), live = p.hitter.racketContactPoint(), planned = p.contactTarget ?? live;
         const contact = Vec3.lerp(planned, live, smoothstep(.70, 1, t));
         if (p.state === 'serve') {
             return p.hitter.serveBallPoint();
         }
         if (p.incomingStart) {
-            const q = Vec3.lerp(p.incomingStart, contact, smoothstep(0, 1, t));
-            q.y += Math.sin(Math.PI * t) * .06;
+            const q = Vec3.lerp(p.incomingStart, contact, t);
+            q.y -= .5 * this.ball.gravity * remaining * remaining * t * (1 - t);
             return q;
         }
         return contact.clone();
@@ -63,7 +62,12 @@ export class RallySystem {
                 this.finishError('miss');
                 return;
             }
-            if (!p.released) {
+            if (!p.captured && p.hitter.animTime >= p.captureAt) {
+                p.incomingStart = this.ball.position.clone();
+                this.ball.active = false;
+                p.captured = true;
+            }
+            if (!p.released && p.captured) {
                 if (!p.impactStarted) {
                     const staged = this.stagedBall(p), frame = p.hitter.racketContactFrame(), gap = Vec3.sub(staged, frame.center).len();
                     // The independent serve toss must meet the live string bed before launch.
@@ -98,12 +102,7 @@ export class RallySystem {
                     this.finishError('miss');
                     return;
                 }
-                if (p.hitter.state === p.state) {
-                    p.hitter.setAnimation('ready');
-                    p.hitter.clearShotIntent();
-                    const recovery = new Vec3(1, 0, p.hitter.position.z < 0 ? -5 : 5);
-                    p.hitter.moveOnCourt(recovery, p.receiver.position, false);
-                }
+                this.recover(p);
                 if (p.released)
                     this.pending = null;
             }
@@ -131,19 +130,26 @@ export class RallySystem {
                 this.finishError('net');
                 return;
             }
-            if (this.waitingForReceiver) {
-                const receiver = this.hitter === 0 ? this.south : this.north;
-                const d = Math.hypot(this.ball.position.x - receiver.position.x, this.ball.position.z - receiver.position.z);
-                const front = (this.ball.position.z - receiver.position.z) * -Math.sign(receiver.position.z);
-                const approaching = this.ball.bounces >= 1 && this.ball.position.y < 1.65 && this.ball.velocity.y < 3.8 && front > .40;
-                if (approaching && d < 1.50) {
-                    this.capturedIncoming = this.ball.position.clone();
-                    receiver.setIncomingContact(this.ball.position);
-                    this.ball.active = false;
+            if (!this.pending || this.pending.released) {
+                const receiver = this.hitter === 0 ? this.south : this.north, front = (this.ball.position.z - receiver.position.z) * -Math.sign(receiver.position.z);
+                const inward = this.ball.velocity.z * Math.sign(receiver.position.z) > .1, arrival = front / Math.max(.1, Math.abs(this.ball.velocity.z));
+                const stroke = this.strokeFor(receiver, this.ball.position), lead = receiver.shotContactTime(stroke);
+                // Begin the unit turn while the ball is still in free flight; only assist the final approach.
+                if (inward && front > .40 && arrival <= lead + .025 && Math.abs(this.ball.position.x - receiver.position.x) < 1.50) {
+                    if (this.pending) {
+                        this.recover(this.pending);
+                        this.pending = null;
+                    }
+                    let height = this.ball.position.y + this.ball.velocity.y * lead + .5 * this.ball.gravity * lead * lead;
+                    const landing = this.ball.firstLanding(), bounceAt = landing ? (landing.z - this.ball.position.z) / this.ball.velocity.z : Infinity;
+                    if (bounceAt < lead) {
+                        const after = lead - bounceAt, up = -(this.ball.velocity.y + this.ball.gravity * bounceAt) * this.ball.restitution;
+                        height = this.ball.radius + up * after + .5 * this.ball.gravity * after * after;
+                    }
+                    receiver.setIncomingContact(new Vec3(this.ball.position.x + this.ball.velocity.x * lead, height, receiver.position.z - Math.sign(receiver.position.z) * .75));
                     this.waitingForReceiver = false;
                     this.hitter = 1 - this.hitter;
-                    this.shotTimer = .03;
-                    receiver.face(this.hitter === 0 ? this.south.position : this.north.position);
+                    this.prepareHit(this.ball.position);
                 }
             }
             if (!this.ball.active && this.waitingForReceiver) {
@@ -158,7 +164,7 @@ export class RallySystem {
             return;
         this.shotTimer -= dt;
         if (this.shotTimer <= 0)
-            this.prepareHit();
+            this.prepareHit(null);
     }
     finishError(kind) {
         const striker = this.flightHitter ?? (this.hitter === 0 ? this.north : this.south);
@@ -178,7 +184,6 @@ export class RallySystem {
         this.ball.active = false;
         this.trail = [];
         this.trailSpeed = 0;
-        this.capturedIncoming = null;
         this.shotTimer = .72;
     }
     releaseBall(p, point) {
@@ -202,7 +207,23 @@ export class RallySystem {
         const kind = hash(this.shotCount * 8.11 + hitter.id.charCodeAt(0));
         return kind < .42 ? 'frame' : kind < .72 ? 'net' : 'long';
     }
-    prepareHit() {
+    recover(p) {
+        if (p.hitter.state === p.state) {
+            p.hitter.setAnimation('ready');
+            p.hitter.clearShotIntent();
+            p.hitter.moveOnCourt(new Vec3(1, 0, p.hitter.position.z < 0 ? -5 : 5), p.receiver.position, false);
+        }
+    }
+    strokeFor(hitter, incoming) {
+        if (!incoming)
+            return 'serve';
+        if (hitter.practiceCue === 'preparation')
+            return 'swingForehand';
+        if (this.shotCount % 7 === 5)
+            return 'volley';
+        return (incoming.x - hitter.position.x) * Math.sign(hitter.position.z) * hitter.handednessSign < 0 ? 'swingBackhand' : 'swingForehand';
+    }
+    prepareHit(incoming) {
         const hitter = this.hitter === 0 ? this.north : this.south, receiver = this.hitter === 0 ? this.south : this.north;
         const side = this.hitter === 0 ? -1 : 1;
         const pattern = [-.92, .62, -.34, 1.00, .18, -.72, .48, .86, -.12];
@@ -210,10 +231,7 @@ export class RallySystem {
         const receiverZ = receiver.position.z;
         let targetDepth = receiverZ + side * (1.85 + ((this.shotCount % 3) - 1) * .18);
         let flight = .79 + (this.shotCount % 4) * .04;
-        const incomingSide = this.capturedIncoming ? (this.capturedIncoming.x - hitter.position.x) * Math.sign(hitter.position.z) * hitter.handednessSign : 1;
-        let state = this.shotCount === 0 ? 'serve' : this.shotCount % 7 === 5 ? 'volley' : incomingSide < 0 ? 'swingBackhand' : 'swingForehand';
-        if (state !== 'serve' && hitter.practiceCue === 'preparation')
-            state = 'swingForehand';
+        const state = this.strokeFor(hitter, incoming);
         if (receiver.practiceCue === 'rhythm')
             flight += .12;
         const outcome = this.outcomeFor(hitter, state);
@@ -238,14 +256,13 @@ export class RallySystem {
         hitter.setLook(receiver.position);
         hitter.triggerShot(state, target);
         const kin = hitter.debugKinematics(), contactAt = hitter.shotContactTime(state), duration = hitter.shotDuration(state);
-        const evidence = { who: hitter.id, stroke: state, preparation: clamp((contactAt - .24) / .15, 0, 1), spacing: this.capturedIncoming && kin.contactTarget ? clamp(1 - Vec3.sub(this.capturedIncoming, kin.contactTarget).len() / 1.5, 0, 1) : .75, recovery: clamp(1 - Math.abs(hitter.position.x - 1) / 2.8, 0, 1), clean: outcome === 'clean' };
-        this.pending = { evidence, hitter, receiver, state, target, flight, contactAt, duration, released: false, impactStarted: false, latchRemaining: 0, outcome, incomingStart: this.capturedIncoming?.clone() ?? null, contactTarget: kin.contactTarget?.clone() ?? null };
-        this.capturedIncoming = null;
+        const evidence = { who: hitter.id, stroke: state, preparation: clamp((contactAt - .24) / .15, 0, 1), spacing: incoming && kin.contactTarget ? clamp(1 - Vec3.sub(incoming, kin.contactTarget).len() / 1.5, 0, 1) : .75, recovery: clamp(1 - Math.abs(hitter.position.x - 1) / 2.8, 0, 1), clean: outcome === 'clean' };
+        this.pending = { evidence, hitter, receiver, state, target, flight, contactAt, duration, released: false, impactStarted: false, latchRemaining: 0, outcome, incomingStart: incoming?.clone() ?? null, contactTarget: kin.contactTarget?.clone() ?? null, captureAt: state === 'serve' ? 0 : Math.max(0, contactAt - .10), captured: state === 'serve' || !this.ball.active };
         this.shotCount++;
     }
     meshes() {
         const m = [];
-        if (this.pending && !this.pending.released) {
+        if (this.pending && this.pending.captured && !this.pending.released) {
             const p = this.pending;
             if (p.impactStarted) {
                 const frame = p.hitter.racketContactFrame();
@@ -256,9 +273,6 @@ export class RallySystem {
                 const q = this.stagedBall(p);
                 m.push({ kind: 'sphere', position: q, scale: new Vec3(.16, .16, .16), color: '#cbdc55', unlit: true });
             }
-        }
-        if (this.capturedIncoming && !this.pending) {
-            m.push({ kind: 'sphere', position: this.capturedIncoming.clone(), scale: new Vec3(.16, .16, .16), color: '#cbdc55', unlit: true });
         }
         if (this.ball.active) {
             const glow = clamp((this.trailSpeed - 3.8) / 7.5, 0, 1);

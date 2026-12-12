@@ -18,7 +18,7 @@ for(const a of [...g.activities.active])g.cancelActivity(a);const before=g.mikaP
 // An unfinished post-court intention survives cancellation.
 for(const a of [...g.activities.active])g.cancelActivity(a);g.history.addIntention({id:'after-court',person:'nia',kind:'cafe',notBefore:0,text:'A cup after court'});const tea=g.startBreak();assert(tea);g.cancelActivity(tea);assert(g.history.intentions.some(i=>i.id==='after-court'));
 // Build a real destination and complete actual visits, without manufacturing history.
-g.clock.minutes=700;g.place('bench',-5,2);const object=g.world.placements[0];assert(object);
+g.clock.minutes=700;const benchZ=[2,0,-2].find(z=>g.placementClear('bench',-5,z)&&!g.placementNearPerson('bench',-5,z));assert.notEqual(benchZ,undefined,'A legal bench destination is available');g.place('bench',-5,benchZ);const object=g.world.placements[0];assert(object);
 for(let visit=0;visit<3;visit++){
  for(const a of [...g.activities.active])g.cancelActivity(a);g.history.nextSocial=1e12;g.history.nextObject=1e12;g.everyday.next=1e12;
  const a=g.startBreak(object,'mika','nia');assert(a);g.history.nextObject=1e12;advance(g,70);assert(g.activities.history.some(h=>h.id===a.id&&h.phase==='completed'));
