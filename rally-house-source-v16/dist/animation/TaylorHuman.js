@@ -207,19 +207,25 @@ export function humanHairMeshes(head, yaw, tilt, options = {}) {
     if (options.likeness === 'arjan')
         return arjanReferenceHair(head, yaw, tilt, options);
     part(cap, hair, 'groomedHair');
-    if (style === 'ponytail')
+    if (style === 'tied') {
+        out[0].scale = new Vec3(width * .9, height * .86, .94);
+        out[0].position = point(0, .018, 0);
+    }
+    if (style === 'ponytail' || style === 'tied')
         part(ponytail, hair, 'groomedHair');
+    if (style === 'tied')
+        out[1].position = point(0, -.025, 0);
     if (style === 'bob')
         part(bob, hair, 'groomedHair');
     if (style === 'waves')
         for (const g of [waves, ...waveLocks])
             part(g, hair, 'groomedHair');
-    if (style !== 'crop')
+    if (style !== 'crop' && style !== 'tied')
         for (const g of [sweep, fineSweep, ...(style === 'ponytail' || style === 'bob' || style === 'waves' || style === 'bun' ? looseLocks : [])])
             part(g, options.hair ?? '#382820', 'groomedHair');
     if (style === 'bun')
         out.push({ kind: 'sphere', position: point(.010, .163, -.119), rotation: new Vec3(-(options.pitch ?? 0), yaw, tilt), scale: new Vec3(.104 * width, .096 * height, .102), color: hair, material: 'groomedHair' });
-    if (style === 'ponytail' || style === 'bun')
+    if (style === 'ponytail' || style === 'tied' || style === 'bun')
         out.push({ kind: 'torus', position: point(.003, style === 'bun' ? .163 : .123, style === 'bun' ? -.119 : -.105), rotation: new Vec3(Math.PI / 2, yaw, tilt), scale: new Vec3(.066, .057, .012), color: '#cedb68', material: 'fabric' });
     return out;
 }

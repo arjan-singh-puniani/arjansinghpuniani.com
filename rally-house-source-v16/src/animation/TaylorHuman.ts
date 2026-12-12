@@ -99,7 +99,7 @@ const bob=surface('athlete-sculpted-bob-v2',tri=>{
  for(const i of [0,32])for(let r=0;r<12;r++){const a=at(r,i),b=at(r+1,i),c=at(r+1,i,true),d=at(r,i,true);if(i===0){tri(a,c,b);tri(a,d,c);}else{tri(a,b,c);tri(a,c,d);}}
 });
 export const CAST_HAIR_GEOMETRY={bob,waves,...Object.fromEntries(waveLocks.map((g,i)=>[`waveLock${i}`,g]))};
-export interface HumanHeadOptions {neckBody?:SkinnedMesh;eyeYaw?:number;likeness?:'arjan';pitch?:number;width?:number;height?:number;jaw?:number;hair?:string;eye?:string;lip?:string;hairStyle?:'bun'|'ponytail'|'bob'|'waves'|'crop'|'swept';masculine?:boolean;}
+export interface HumanHeadOptions {neckBody?:SkinnedMesh;eyeYaw?:number;likeness?:'arjan';pitch?:number;width?:number;height?:number;jaw?:number;hair?:string;eye?:string;lip?:string;hairStyle?:'bun'|'ponytail'|'tied'|'bob'|'waves'|'crop'|'swept';masculine?:boolean;}
 
 export const HUMAN_TAYLOR_GEOMETRY={face,eyeWhite,iris,pupil,upperLip,lowerLip,smileUpper,smileLower,seam,smileSeam,nostrils,mouthGap,cap,ponytail,sweep,fineSweep,...Object.fromEntries(looseLocks.map((g,i)=>[`looseLock${i}`,g])),...Object.fromEntries(lids.map((g,i)=>[`lid${i}`,g])),...Object.fromEntries(lowerLids.map((g,i)=>[`lowerLid${i}`,g])),...Object.fromEntries(brows.map((g,i)=>[`brow${i}`,g])),...Object.fromEntries(lidFolds.map((g,i)=>[`lidFold${i}`,g]))};
 
@@ -109,12 +109,14 @@ export function humanHairMeshes(head:Vec3,yaw:number,tilt:number,options:HumanHe
  const part=(geometry:SkinGeometry,color:string,material:SkinnedMesh['material']='groomedHair')=>out.push({skin:geometry,boneMatrices:bones,position:head.clone(),rotation:new Vec3(-(options.pitch??0),yaw,tilt),scale:new Vec3(width,height,1),color,material});
  if(options.likeness==='arjan')return arjanReferenceHair(head,yaw,tilt,options);
  part(cap,hair,'groomedHair');
- if(style==='ponytail')part(ponytail,hair,'groomedHair');
+ if(style==='tied'){out[0].scale=new Vec3(width*.9,height*.86,.94);out[0].position=point(0,.018,0);}
+ if(style==='ponytail'||style==='tied')part(ponytail,hair,'groomedHair');
+ if(style==='tied')out[1].position=point(0,-.025,0);
  if(style==='bob')part(bob,hair,'groomedHair');
  if(style==='waves')for(const g of [waves,...waveLocks])part(g,hair,'groomedHair');
- if(style!=='crop')for(const g of [sweep,fineSweep,...(style==='ponytail'||style==='bob'||style==='waves'||style==='bun'?looseLocks:[])])part(g,options.hair??'#382820','groomedHair');
+ if(style!=='crop'&&style!=='tied')for(const g of [sweep,fineSweep,...(style==='ponytail'||style==='bob'||style==='waves'||style==='bun'?looseLocks:[])])part(g,options.hair??'#382820','groomedHair');
  if(style==='bun')out.push({kind:'sphere',position:point(.010,.163,-.119),rotation:new Vec3(-(options.pitch??0),yaw,tilt),scale:new Vec3(.104*width,.096*height,.102),color:hair,material:'groomedHair'});
- if(style==='ponytail'||style==='bun')out.push({kind:'torus',position:point(.003,style==='bun'?.163:.123,style==='bun'?-.119:-.105),rotation:new Vec3(Math.PI/2,yaw,tilt),scale:new Vec3(.066,.057,.012),color:'#cedb68',material:'fabric'});
+ if(style==='ponytail'||style==='tied'||style==='bun')out.push({kind:'torus',position:point(.003,style==='bun'?.163:.123,style==='bun'?-.119:-.105),rotation:new Vec3(Math.PI/2,yaw,tilt),scale:new Vec3(.066,.057,.012),color:'#cedb68',material:'fabric'});
  return out;
 }
 

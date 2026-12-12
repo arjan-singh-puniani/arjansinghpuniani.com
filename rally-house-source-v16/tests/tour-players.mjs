@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
 import {Game} from '../dist/Game.js';
 import {characterContext} from '../dist/ui/ClubContextPresenter.js';
-import {Character} from '../dist/entities/Character.js';import {tourPlayers} from '../dist/content/content.js';import {Navigation} from '../dist/world/Navigation.js';import {Vec3,transformPoint,compose} from '../dist/rendering/Math3D.js';
+import {Character} from '../dist/entities/Character.js';import {memberData,tourPlayers} from '../dist/content/content.js';import {Navigation} from '../dist/world/Navigation.js';import {Vec3,transformPoint,compose} from '../dist/rendering/Math3D.js';
 import {BONE} from '../dist/animation/CharacterSkin.js';
 import {InteractiveMatchSystem} from '../dist/tennis/InteractiveMatchSystem.js';import {CHAMPIONSHIP_OPPONENTS} from '../dist/tennis/ChampionshipOpponents.js';import {loadAuthoredAthlete} from '../dist/animation/AuthoredAthlete.js';
 globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};await loadAuthoredAthlete();
+const eala=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{}),mika=new Character(memberData.find(s=>s.id==='mika'),new Vec3(),new Navigation([]),{});
+for(const actor of [eala,mika])actor.update(1/60);
+for(const select of [m=>m.rig&&m.material==='humanSkin',m=>m.rig&&m.material==='performanceKnit'&&!m.skirt,m=>m.skirt]){
+ const own=eala.meshes().find(select),other=mika.meshes().find(select);
+ assert(own.skin.id.endsWith(':eala'),'Eala must use her own authored geometry instead of a member alias');
+ assert(own.diffuse&&other.diffuse&&own.diffuse!==other.diffuse,'Eala retains distinct face and garment textures in live meshes');
+}
 let poses=0,anchors=0;
 for(const spec of tourPlayers)for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
  const c=new Character(spec,new Vec3(1,0,6),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.matchCompetitor=true;c.setAnimation('ready');for(let i=0;i<60;i++)c.update(1/60);
