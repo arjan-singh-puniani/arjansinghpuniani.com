@@ -24,7 +24,7 @@ try{
       const r=g.socialRally,p=r.pending;
       window.qaContact.contacts=r.sessionHits;
       if(p&&!p.released&&p.state!=='serve'){
-        const q=r.stagedBall(p),front=(q.z-p.hitter.position.z)*-Math.sign(p.hitter.position.z);
+        const q=p.captured?r.stagedBall(p):r.ball.position,front=(q.z-p.hitter.position.z)*-Math.sign(p.hitter.position.z);
         window.qaContact.min=Math.min(window.qaContact.min,front);window.qaContact.frames++;
         if(r.sessionHits>=6&&p.impactStarted)window.qaContact.frozen=true;
       }

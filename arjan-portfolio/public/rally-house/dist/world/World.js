@@ -26,7 +26,8 @@ export class World {
     /** Reversible cutaway of the same fixtures, including overhead court inspection. */
     presentationMeshes(camera, target, dt, clearCourt = false) {
         const delta = Vec3.sub(camera, target), elevation = Math.atan2(delta.y, Math.hypot(delta.x, delta.z));
-        const opacity = clearCourt ? 0 : smoothstep(.42, .65, elevation), k = 1 - Math.exp(-Math.max(0, dt) * 7);
+        const closeCourt = delta.len() < 25 && Math.abs(target.x - COURT.centerX) < COURT.doublesHalfWidth && Math.abs(target.z) < COURT.halfLength;
+        const opacity = clearCourt || closeCourt ? 0 : smoothstep(.42, .65, elevation), k = 1 - Math.exp(-Math.max(0, dt) * 7);
         return this.meshes.map(m => {
             if (m.id !== 'court-pendant')
                 return m;

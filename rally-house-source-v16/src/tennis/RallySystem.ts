@@ -10,7 +10,7 @@ export type ShotQuality='clean'|'frame'|'net';
 type ShotOutcome='clean'|'frame'|'net'|'long';
 interface PendingShot {
   hitter:Character;receiver:Character;state:Stroke;target:Vec3;flight:number;contactAt:number;duration:number;released:boolean;impactStarted:boolean;latchRemaining:number;outcome:ShotOutcome;
-  evidence:import('../simulation/CoachingEvidence.js').ShotEvidence;incomingStart:Vec3|null;contactTarget:Vec3|null;
+  evidence:import('../simulation/CoachingEvidence.js').ShotEvidence;incomingStart:Vec3|null;contactTarget:Vec3|null;captureAt:number;captured:boolean;
 }
 export interface RallyCallbacks {onShot?:(e:import('../simulation/CoachingEvidence.js').ShotEvidence)=>void;onPoint?:(winner:string,loser:string,kind:string)=>void;onHit?:((quality:ShotQuality,speed:number)=>void);onBounce?:()=>void;onNet?:()=>void;onRally?:((count:number)=>void);onMiss?:((who:string,kind:ShotOutcome|'miss')=>void);}
 
@@ -20,18 +20,18 @@ const hash=(n:number)=>fract(Math.sin(n*12.9898+78.233)*43758.5453);
 export class RallySystem {
   ball=new BallPhysics();enabled=true;rallyCount=0;bestRally=0;sessionHits=0;score:Record<string,number>={};errors:Record<string,number>={};cue='';private flightHitter:Character|null=null;
   private hitter=0;private shotTimer=.4;private shotCount=0;private trail:Vec3[]=[];private trailSpeed=0;private impactBurst=0;private pending:PendingShot|null=null;private lastContact:Vec3|null=null;private lastContactFrame:{rotation:Vec3;horizontal:Vec3;vertical:Vec3}|null=null;private waitingForReceiver=false;private callbacks:RallyCallbacks;
-  private capturedIncoming:Vec3|null=null;private netRipple=0;private lastOutcome:ShotOutcome='clean';
+  private netRipple=0;private lastOutcome:ShotOutcome='clean';
   constructor(private north:Character,private south:Character,callbacks:RallyCallbacks={}){this.callbacks=callbacks;this.north.face(this.south.position);this.south.face(this.north.position);}
-  start(){this.sessionHits=0;this.score={[this.north.id]:0,[this.south.id]:0};this.errors={[this.north.id]:0,[this.south.id]:0};this.bestRally=0;this.enabled=true;this.rallyCount=0;this.ball.active=false;this.shotTimer=.16;this.waitingForReceiver=false;this.pending=null;this.trail=[];this.trailSpeed=0;this.impactBurst=0;this.lastContact=null;this.lastContactFrame=null;this.hitter=0;this.capturedIncoming=null;this.north.setAnimation('ready');this.south.setAnimation('ready');}
-  stop(){this.enabled=false;this.ball.active=false;this.trail=[];this.trailSpeed=0;this.impactBurst=0;this.lastContact=null;this.lastContactFrame=null;this.pending=null;this.waitingForReceiver=false;this.capturedIncoming=null;this.north.clearCourtMove();this.south.clearCourtMove();this.north.setLook(undefined);this.south.setLook(undefined);}
+  start(){this.sessionHits=0;this.score={[this.north.id]:0,[this.south.id]:0};this.errors={[this.north.id]:0,[this.south.id]:0};this.bestRally=0;this.enabled=true;this.rallyCount=0;this.ball.active=false;this.shotTimer=.16;this.waitingForReceiver=false;this.pending=null;this.trail=[];this.trailSpeed=0;this.impactBurst=0;this.lastContact=null;this.lastContactFrame=null;this.hitter=0;this.north.setAnimation('ready');this.south.setAnimation('ready');}
+  stop(){this.enabled=false;this.ball.active=false;this.trail=[];this.trailSpeed=0;this.impactBurst=0;this.lastContact=null;this.lastContactFrame=null;this.pending=null;this.waitingForReceiver=false;this.north.clearCourtMove();this.south.clearCourtMove();this.north.setLook(undefined);this.south.setLook(undefined);}
 
   private stagedBall(p:PendingShot){
-    const t=clamp(p.hitter.animTime/Math.max(.001,p.contactAt),0,1),live=p.hitter.racketContactPoint(),planned=p.contactTarget??live;
+    const remaining=Math.max(.001,p.contactAt-p.captureAt),t=clamp((p.hitter.animTime-p.captureAt)/remaining,0,1),live=p.hitter.racketContactPoint(),planned=p.contactTarget??live;
     const contact=Vec3.lerp(planned,live,smoothstep(.70,1,t));
     if(p.state==='serve'){
       return p.hitter.serveBallPoint();
     }
-    if(p.incomingStart){const q=Vec3.lerp(p.incomingStart,contact,smoothstep(0,1,t));q.y+=Math.sin(Math.PI*t)*.06;return q;}
+    if(p.incomingStart){const q=Vec3.lerp(p.incomingStart,contact,t);q.y-=.5*this.ball.gravity*remaining*remaining*t*(1-t);return q;}
     return contact.clone();
   }
 
@@ -40,7 +40,8 @@ export class RallySystem {
     if(this.pending){
       const p=this.pending;
       if(p.state==='serve'&&!p.impactStarted&&p.hitter.state!=='serve'){this.finishError('miss');return;}
-      if(!p.released){
+      if(!p.captured&&p.hitter.animTime>=p.captureAt){p.incomingStart=this.ball.position.clone();this.ball.active=false;p.captured=true;}
+      if(!p.released&&p.captured){
         if(!p.impactStarted){
           const staged=this.stagedBall(p),frame=p.hitter.racketContactFrame(),gap=Vec3.sub(staged,frame.center).len();
           // The independent serve toss must meet the live string bed before launch.
@@ -63,7 +64,7 @@ export class RallySystem {
       }
       if(p.hitter.animTime>=p.duration){
         if(!p.impactStarted){this.finishError('miss');return;}
-        if(p.hitter.state===p.state){p.hitter.setAnimation('ready');p.hitter.clearShotIntent();const recovery=new Vec3(1,0,p.hitter.position.z<0?-5:5);p.hitter.moveOnCourt(recovery,p.receiver.position,false);}
+        this.recover(p);
         if(p.released)this.pending=null;
       }
     }
@@ -75,12 +76,18 @@ export class RallySystem {
       else if(this.trail.length)this.trail.pop();
       if(ev.bounced){this.callbacks.onBounce?.();if(this.ball.bounces===1)this.waitingForReceiver=true;}
       if(ev.net){this.callbacks.onNet?.();this.netRipple=1;this.finishError('net');return;}
-      if(this.waitingForReceiver){
-        const receiver=this.hitter===0?this.south:this.north;const d=Math.hypot(this.ball.position.x-receiver.position.x,this.ball.position.z-receiver.position.z);
-        const front=(this.ball.position.z-receiver.position.z)*-Math.sign(receiver.position.z);
-        const approaching=this.ball.bounces>=1&&this.ball.position.y<1.65&&this.ball.velocity.y<3.8&&front>.40;
-        if(approaching&&d<1.50){
-          this.capturedIncoming=this.ball.position.clone();receiver.setIncomingContact(this.ball.position);this.ball.active=false;this.waitingForReceiver=false;this.hitter=1-this.hitter;this.shotTimer=.03;receiver.face(this.hitter===0?this.south.position:this.north.position);
+      if(!this.pending||this.pending.released){
+        const receiver=this.hitter===0?this.south:this.north,front=(this.ball.position.z-receiver.position.z)*-Math.sign(receiver.position.z);
+        const inward=this.ball.velocity.z*Math.sign(receiver.position.z)>.1,arrival=front/Math.max(.1,Math.abs(this.ball.velocity.z));
+        const stroke=this.strokeFor(receiver,this.ball.position),lead=receiver.shotContactTime(stroke);
+        // Begin the unit turn while the ball is still in free flight; only assist the final approach.
+        if(inward&&front>.40&&arrival<=lead+.025&&Math.abs(this.ball.position.x-receiver.position.x)<1.50){
+          if(this.pending){this.recover(this.pending);this.pending=null;}
+          let height=this.ball.position.y+this.ball.velocity.y*lead+.5*this.ball.gravity*lead*lead;
+          const landing=this.ball.firstLanding(),bounceAt=landing?(landing.z-this.ball.position.z)/this.ball.velocity.z:Infinity;
+          if(bounceAt<lead){const after=lead-bounceAt,up=-(this.ball.velocity.y+this.ball.gravity*bounceAt)*this.ball.restitution;height=this.ball.radius+up*after+.5*this.ball.gravity*after*after;}
+          receiver.setIncomingContact(new Vec3(this.ball.position.x+this.ball.velocity.x*lead,height,receiver.position.z-Math.sign(receiver.position.z)*.75));
+          this.waitingForReceiver=false;this.hitter=1-this.hitter;this.prepareHit(this.ball.position);
         }
       }
       if(!this.ball.active&&this.waitingForReceiver){this.waitingForReceiver=false;this.finishError(this.lastOutcome==='long'?'long':'frame');}
@@ -89,12 +96,12 @@ export class RallySystem {
     }
 
     if(this.pending)return;
-    this.shotTimer-=dt;if(this.shotTimer<=0)this.prepareHit();
+    this.shotTimer-=dt;if(this.shotTimer<=0)this.prepareHit(null);
   }
 
   private finishError(kind:ShotOutcome|'miss'){
     const striker=this.flightHitter??(this.hitter===0?this.north:this.south);const receiver=striker===this.north?this.south:this.north;const lastHitter=kind==='net'||kind==='long'||kind==='miss'?striker:receiver;lastHitter.setEmotion(kind==='net'?'frustrated':'disappointed',.8);lastHitter.trigger('reactMiss');
-    const other=lastHitter===this.north?this.south:this.north;this.score[other.id]=(this.score[other.id]??0)+1;this.errors[lastHitter.id]=(this.errors[lastHitter.id]??0)+1;this.callbacks.onPoint?.(other.id,lastHitter.id,kind);other.setEmotion('attentive',.55);this.callbacks.onMiss?.(lastHitter.id,kind);this.rallyCount=0;this.waitingForReceiver=false;this.pending=null;this.ball.active=false;this.trail=[];this.trailSpeed=0;this.capturedIncoming=null;this.shotTimer=.72;
+    const other=lastHitter===this.north?this.south:this.north;this.score[other.id]=(this.score[other.id]??0)+1;this.errors[lastHitter.id]=(this.errors[lastHitter.id]??0)+1;this.callbacks.onPoint?.(other.id,lastHitter.id,kind);other.setEmotion('attentive',.55);this.callbacks.onMiss?.(lastHitter.id,kind);this.rallyCount=0;this.waitingForReceiver=false;this.pending=null;this.ball.active=false;this.trail=[];this.trailSpeed=0;this.shotTimer=.72;
   }
 
   private releaseBall(p:PendingShot,point:Vec3){
@@ -109,24 +116,34 @@ export class RallySystem {
     const kind=hash(this.shotCount*8.11+hitter.id.charCodeAt(0));return kind<.42?'frame':kind<.72?'net':'long';
   }
 
-  private prepareHit(){
+  private recover(p:PendingShot){
+    if(p.hitter.state===p.state){p.hitter.setAnimation('ready');p.hitter.clearShotIntent();p.hitter.moveOnCourt(new Vec3(1,0,p.hitter.position.z<0?-5:5),p.receiver.position,false);}
+  }
+
+  private strokeFor(hitter:Character,incoming:Vec3|null):Stroke{
+    if(!incoming)return 'serve';
+    if(hitter.practiceCue==='preparation')return 'swingForehand';
+    if(this.shotCount%7===5)return 'volley';
+    return (incoming.x-hitter.position.x)*Math.sign(hitter.position.z)*hitter.handednessSign<0?'swingBackhand':'swingForehand';
+  }
+
+  private prepareHit(incoming:Vec3|null){
     const hitter=this.hitter===0?this.north:this.south,receiver=this.hitter===0?this.south:this.north;const side=this.hitter===0?-1:1;
     const pattern=[-.92,.62,-.34,1.00,.18,-.72,.48,.86,-.12];let targetX=clamp(1+pattern[this.shotCount%pattern.length],COURT_MIN_X+.3,COURT_MAX_X-.3);const receiverZ=receiver.position.z;
     let targetDepth=receiverZ+side*(1.85+((this.shotCount%3)-1)*.18);let flight=.79+(this.shotCount%4)*.04;
-    const incomingSide=this.capturedIncoming?(this.capturedIncoming.x-hitter.position.x)*Math.sign(hitter.position.z)*hitter.handednessSign:1;
-    let state:Stroke=this.shotCount===0?'serve':this.shotCount%7===5?'volley':incomingSide<0?'swingBackhand':'swingForehand';if(state!=='serve'&&hitter.practiceCue==='preparation')state='swingForehand';if(receiver.practiceCue==='rhythm')flight+=.12;const outcome=this.outcomeFor(hitter,state);
+    const state=this.strokeFor(hitter,incoming);if(receiver.practiceCue==='rhythm')flight+=.12;const outcome=this.outcomeFor(hitter,state);
     if(outcome==='frame'){targetX=clamp(targetX+(hash(this.shotCount+4)>.5?.85:-.85),COURT_MIN_X-.2,COURT_MAX_X+.2);flight*=1.03;}
     if(outcome==='net'){targetDepth=side<0?1.6:-1.6;flight=.39;}
     if(outcome==='long'){targetDepth=receiverZ-side*2.75;flight=.84;}
     const target=new Vec3(targetX,.11,targetDepth);
     const receiveX=clamp(targetX+(receiver.practiceCue==='spacing'?.40:(this.shotCount%2?.22:-.18)),COURT_MIN_X+.3,COURT_MAX_X-.3),receiveZ=receiver.position.z<0?-5:5;
     receiver.moveOnCourt(new Vec3(receiveX,0,receiveZ),hitter.position);receiver.setLook(hitter.position);receiver.setEmotion('focused',.8);hitter.face(target);hitter.setLook(receiver.position);hitter.triggerShot(state,target);
-    const kin=hitter.debugKinematics(),contactAt=hitter.shotContactTime(state),duration=hitter.shotDuration(state);const evidence={who:hitter.id,stroke:state,preparation:clamp((contactAt-.24)/.15,0,1),spacing:this.capturedIncoming&&kin.contactTarget?clamp(1-Vec3.sub(this.capturedIncoming,kin.contactTarget).len()/1.5,0,1):.75,recovery:clamp(1-Math.abs(hitter.position.x-1)/2.8,0,1),clean:outcome==='clean'};this.pending={evidence,hitter,receiver,state,target,flight,contactAt,duration,released:false,impactStarted:false,latchRemaining:0,outcome,incomingStart:this.capturedIncoming?.clone()??null,contactTarget:kin.contactTarget?.clone()??null};this.capturedIncoming=null;this.shotCount++;
+    const kin=hitter.debugKinematics(),contactAt=hitter.shotContactTime(state),duration=hitter.shotDuration(state);const evidence={who:hitter.id,stroke:state,preparation:clamp((contactAt-.24)/.15,0,1),spacing:incoming&&kin.contactTarget?clamp(1-Vec3.sub(incoming,kin.contactTarget).len()/1.5,0,1):.75,recovery:clamp(1-Math.abs(hitter.position.x-1)/2.8,0,1),clean:outcome==='clean'};this.pending={evidence,hitter,receiver,state,target,flight,contactAt,duration,released:false,impactStarted:false,latchRemaining:0,outcome,incomingStart:incoming?.clone()??null,contactTarget:kin.contactTarget?.clone()??null,captureAt:state==='serve'?0:Math.max(0,contactAt-.10),captured:state==='serve'||!this.ball.active};this.shotCount++;
   }
 
   meshes():Mesh[]{
     const m:Mesh[]=[];
-    if(this.pending&&!this.pending.released){
+    if(this.pending&&this.pending.captured&&!this.pending.released){
       const p=this.pending;
       if(p.impactStarted){
         const frame=p.hitter.racketContactFrame();
@@ -136,9 +153,6 @@ export class RallySystem {
         const q=this.stagedBall(p);
         m.push({kind:'sphere',position:q,scale:new Vec3(.16,.16,.16),color:'#cbdc55',unlit:true});
       }
-    }
-    if(this.capturedIncoming&&!this.pending){
-      m.push({kind:'sphere',position:this.capturedIncoming.clone(),scale:new Vec3(.16,.16,.16),color:'#cbdc55',unlit:true});
     }
     if(this.ball.active){
       const glow=clamp((this.trailSpeed-3.8)/7.5,0,1);

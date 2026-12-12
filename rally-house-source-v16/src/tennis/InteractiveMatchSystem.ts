@@ -660,12 +660,11 @@ export class InteractiveMatchSystem {
     }
 
     const incoming = pending.incomingStart ?? plannedContact;
-    const ball = Vec3.lerp(incoming, plannedContact, smoothstep(0, 0.78, progress));
-
-    // The last part of travel converges on the live string bed. This is the
-    // same key principle used by the autonomous RallySystem: presentation can
-    // assist the meeting, but release still waits for actual racket proximity.
-    return Vec3.lerp(ball, liveContact, smoothstep(0.72, 1, progress));
+    const contact = Vec3.lerp(plannedContact, liveContact, smoothstep(0.72, 1, progress));
+    // A ball keeps travelling into contact; easing its position made it hover before the strings.
+    const ball = Vec3.lerp(incoming, contact, progress);
+    ball.y -= .5 * this.ball.gravity * remaining * remaining * progress * (1-progress);
+    return ball;
   }
 
   private predictedIncomingContact(contactAt: number, hitter: Character) {
