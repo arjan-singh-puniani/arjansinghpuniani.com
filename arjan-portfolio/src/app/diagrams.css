@@ -212,7 +212,7 @@
   fill: var(--diagram-ink);
 }
 
-.qai-atlas .qai-atlas-heading h2 { font-family: var(--diagram-serif); max-width: none; }
+.qai-atlas .qai-atlas-heading h3 { font-family: var(--diagram-serif); font-size: clamp(28px, 4vw, 52px); max-width: none; }
 .qai-atlas .qai-atlas-tabs button {
   grid-template-columns: 1fr;
   gap: 4px;

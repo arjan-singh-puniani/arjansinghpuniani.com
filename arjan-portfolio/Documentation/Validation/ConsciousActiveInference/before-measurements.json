@@ -1,0 +1,75 @@
+{
+  "mode": "before",
+  "browser": "156.0.8078.4",
+  "metrics": [
+    {
+      "width": 390,
+      "lcpMs": 176,
+      "cls": 0,
+      "overflowPx": 0,
+      "scripts": 8
+    },
+    {
+      "width": 768,
+      "lcpMs": 36,
+      "cls": 0,
+      "overflowPx": 0,
+      "scripts": 8
+    },
+    {
+      "width": 1440,
+      "lcpMs": 52,
+      "cls": 0,
+      "overflowPx": 0,
+      "scripts": 8
+    },
+    {
+      "width": 1920,
+      "lcpMs": 44,
+      "cls": 0,
+      "overflowPx": 0,
+      "scripts": 8
+    }
+  ],
+  "accessibility": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "elements": [
+        ".qai-result-card:nth-child(1) > dl > div:nth-child(1) > dt",
+        ".qai-result-card:nth-child(1) > dl > div:nth-child(2) > dt",
+        ".qai-result-card:nth-child(1) > dl > div:nth-child(3) > dt",
+        ".qai-result-card:nth-child(2) > dl > div:nth-child(1) > dt",
+        ".qai-result-card:nth-child(2) > dl > div:nth-child(2) > dt",
+        ".qai-result-card:nth-child(2) > dl > div:nth-child(3) > dt",
+        ".qai-paper-claims > article:nth-child(1) > span",
+        ".qai-paper-claims > article:nth-child(2) > span",
+        "article[data-evidence=\"established\"] > small",
+        "article[data-evidence=\"empirically-relevant\"] > small",
+        "article[data-evidence=\"contested\"] > small",
+        "article[data-evidence=\"theoretical\"] > small",
+        ".qai-references > .qai-two-column.shell > .qai-index",
+        "li:nth-child(10) > span",
+        "li:nth-child(11) > span",
+        "li:nth-child(12) > span",
+        "li:nth-child(13) > span",
+        "li:nth-child(14) > span",
+        "li:nth-child(15) > span",
+        "li:nth-child(16) > span",
+        "li:nth-child(17) > span",
+        "li:nth-child(18) > span",
+        "li:nth-child(19) > span"
+      ]
+    },
+    {
+      "id": "heading-order",
+      "impact": "moderate",
+      "elements": [
+        "article[data-level=\"0\"] > div > h4"
+      ]
+    }
+  ],
+  "darkAccessibility": [],
+  "errors": [],
+  "missingAssets": []
+}

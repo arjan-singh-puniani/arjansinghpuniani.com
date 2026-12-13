@@ -1,0 +1,38 @@
+{
+  "mode": "after",
+  "browser": "156.0.8078.4",
+  "metrics": [
+    {
+      "width": 390,
+      "lcpMs": 204,
+      "cls": 0,
+      "overflowPx": 0,
+      "scripts": 8
+    },
+    {
+      "width": 768,
+      "lcpMs": 40,
+      "cls": 0,
+      "overflowPx": 0,
+      "scripts": 8
+    },
+    {
+      "width": 1440,
+      "lcpMs": 40,
+      "cls": 0,
+      "overflowPx": 0,
+      "scripts": 8
+    },
+    {
+      "width": 1920,
+      "lcpMs": 40,
+      "cls": 0,
+      "overflowPx": 0,
+      "scripts": 8
+    }
+  ],
+  "accessibility": [],
+  "darkAccessibility": [],
+  "errors": [],
+  "missingAssets": []
+}
