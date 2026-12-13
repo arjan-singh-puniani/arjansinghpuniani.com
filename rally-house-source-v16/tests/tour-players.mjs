@@ -10,6 +10,8 @@ import {inspectCharacterAsset} from '../dist/animation/CharacterAssetIntake.js';
 import {InteractiveMatchSystem} from '../dist/tennis/InteractiveMatchSystem.js';import {CHAMPIONSHIP_OPPONENTS} from '../dist/tennis/ChampionshipOpponents.js';import {loadAuthoredAthlete} from '../dist/animation/AuthoredAthlete.js';
 const registration=JSON.parse(fs.readFileSync(new URL('../tools/athlete-textures/eala-face-v3.registration.json',import.meta.url)));
 assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/athlete-textures/eala-face-v3.png',import.meta.url))).digest('hex'),registration.atlasSha256);
+const paintedReference=JSON.parse(fs.readFileSync(new URL('../tools/athlete-textures/eala-reference-features.json',import.meta.url)));
+assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/athlete-textures/eala-reference-features.png',import.meta.url))).digest('hex'),paintedReference.atlasSha256,'The packed reference features must retain their authoring provenance');
 globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};
 const design=CAST_DESIGN.eala;await loadAuthoredAthlete();
 const expressionActor=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{});
@@ -34,6 +36,9 @@ for(const mesh of eala.meshes().filter(m=>m.rig)){
 }
 const hair=eala.meshes().find(m=>m.rig&&m.material==='groomedHair');
 assert(hair&&hair.diffuse&&hair.color===design.head.hair,'Eala retains the fitted, authored dark hair strands');
+const lashVertices=[];for(let v=0;v<hair.skin.positions.length/3;v++)if(hair.skin.positions[v*3+2]>.17&&hair.skin.positions[v*3+1]<2.30)lashVertices.push(v);
+assert(lashVertices.length>=60,'The authored upper-lid rim remains present');
+assert(lashVertices.every(v=>hair.skin.boneIndices[v*4]===BONE.head&&Math.hypot(...hair.skin.morphs[2].slice(v*3,v*3+3))>.001),'The rim follows the head and the closing eyelid rather than floating over a blink');
 assert(!eala.meshes().some(m=>m.skin?.id.startsWith('taylor-human-groomed-hair')),'The authored hairstyle cannot overlap a second scalp or ponytail');
 assert.equal(captureFrame(eala,0,null).body.find(m=>m.skin===hair.skin)?.diffuse,hair.diffuse,'Replay retains the exact fitted hair and strand texture');
 const sourceMetadata=JSON.parse(fs.readFileSync(new URL('../assets/characters/taylor/provenance.json',import.meta.url))),sourceBytes=fs.readFileSync(new URL('../assets/characters/taylor/taylor.glb',import.meta.url));
@@ -42,6 +47,8 @@ const fitted=eala.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;
 const headMetadata=JSON.parse(fs.readFileSync(new URL('../assets/characters/taylor/eala-head.json',import.meta.url))),headBytes=fs.readFileSync(new URL('../assets/characters/taylor/eala-head.glb',import.meta.url));
 assert.equal(createHash('sha256').update(headBytes).digest('hex'),headMetadata.sha256);
 assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/eala-head-sculpt.json',import.meta.url))).digest('hex'),headMetadata.sculptSha256);
+assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/sculpt-eala-head.py',import.meta.url))).digest('hex'),headMetadata.scriptSha256,'The bake recipe must match the dedicated head');
+assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/sculpt-eala-blender.py',import.meta.url))).digest('hex'),headMetadata.blenderScriptSha256,'The Blender recipe must match the baked head');
 assert.equal(headMetadata.skinTextureSha256,sourceMetadata.textures['eala-skin.webp'],'Facial artwork must match the head that registered its painted features');
 assert(fitted.id.startsWith('asset-'+headMetadata.sha256),'Live play consumes the dedicated sculpted asset');
 const headAsset=inspectCharacterAsset(headBytes.buffer.slice(headBytes.byteOffset,headBytes.byteOffset+headBytes.byteLength),[],headMetadata),authored=headAsset.primitives.find(p=>p.materialSlot==='skin').geometry;
@@ -103,8 +110,17 @@ for(const spec of tourPlayers)for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2])
  for(let i=0;i<70;i++){c.update(1/60);const k=c.debugKinematics();if(last)for(const side of ['left','right'])if(k[side+'FootPlanted']&&last[side+'FootPlanted']){assert(Math.hypot(k[side+'Foot'].x-last[side+'Foot'].x,k[side+'Foot'].z-last[side+'Foot'].z)<1e-6,`${spec.id}/${yaw}/${i}/${c.state}: support shoe cannot skate`);anchors++;}last=k;}
 }
 for(const spec of tourPlayers)for(const z of [-6,6])for(const x of [-1,1]){const c=new Character(spec,new Vec3(0,0,z),new Navigation([]),{}),ball={active:true,position:new Vec3(x*Math.sign(z)*c.handednessSign,1,z)};assert.equal(InteractiveMatchSystem.prototype.strokeFor.call({ball},c),x>0?'swingForehand':'swingBackhand');}
-const targets={};for(const spec of tourPlayers){const profile=CHAMPIONSHIP_OPPONENTS[spec.id],player={position:new Vec3(2,0,6.2)},state={player,opponentProfile:profile,shotSequence:2,rallyLength:8,input:{movement:()=>({x:0})},ball:{radius:.08},opponentDrop:InteractiveMatchSystem.prototype.opponentDrop};targets[spec.id]=InteractiveMatchSystem.prototype.targetFor.call(state,'opponent','clean');}
+const targets={};for(const spec of tourPlayers){const profile=CHAMPIONSHIP_OPPONENTS[spec.id],player={position:new Vec3(2,0,6.2),handednessSign:1},state={player,opponentProfile:profile,shotSequence:2,rallyLength:8,input:{movement:()=>({x:0})},ball:{radius:.08},opponentDrop:InteractiveMatchSystem.prototype.opponentDrop};targets[spec.id]=InteractiveMatchSystem.prototype.targetFor.call(state,'opponent','clean');}
 assert(targets.alcaraz.z<2&&targets.sinner.z>3.8&&targets.eala.x!==targets.sinner.x,'Profiles produce different tactical shots, not just different names');
+for(const hand of [-1,1]){
+ const player={position:new Vec3(1,0,6.2),handednessSign:hand},state={player,opponentProfile:CHAMPIONSHIP_OPPONENTS.eala,shotSequence:2,rallyLength:8,input:{movement:()=>({x:0})},ball:{radius:.08}};
+ const target=InteractiveMatchSystem.prototype.targetFor.call(state,'opponent','clean');
+ assert((target.x-1)*hand<0,'Eala builds pressure into the receiver’s anatomical backhand corner');
+ player.position.x=1-hand*1.8;
+ const open=InteractiveMatchSystem.prototype.targetFor.call(state,'opponent','clean');
+ assert((open.x-1)*hand>0,'Once the receiver is pinned, Eala uses the open court');
+}
+assert(CHAMPIONSHIP_OPPONENTS.eala.courtDepth<6.4,'Eala receives inside the baseline while the existing landing predictor still allows retreat');
 assert.equal(new Set(tourPlayers.map(s=>s.shirt)).size,3);console.log(JSON.stringify({poses,anchors,targets}));
 
 for(const spec of tourPlayers){const guest=new Character(spec,new Vec3(),new Navigation([]),{});assert.doesNotThrow(()=>Game.prototype.quietLife.call({characters:[guest],mind:{states:{}}}),'Tour guests do not enter member-only social routines');const context=characterContext(guest,{activities:{active:[]}});assert(context.actions.some(a=>a.id==='challenge'));assert(!context.actions.some(a=>a.id==='connect'||a.id==='tea'));}

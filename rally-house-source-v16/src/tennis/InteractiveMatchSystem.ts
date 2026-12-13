@@ -748,7 +748,13 @@ export class InteractiveMatchSystem {
       if(this.opponentProfile.style==='retriever')depth=3.5;
       if(this.opponentProfile.id==='sinner')depth=3.9;
       if(this.opponentProfile.style==='variety')depth=this.opponentDrop()?1.15:3.8;
-      if(this.opponentProfile.style==='lefty'){depth=3.45;x=clamp(x-.3,SINGLES_MIN_X+.35,SINGLES_MAX_X-.35);}
+      if(this.opponentProfile.style==='lefty'){
+        // Build pressure into the backhand corner, then use the court that opens.
+        const pinned=Math.abs(receiver.position.x-COURT_CENTER_X)>COURT.singlesHalfWidth*.65;
+        const backhandSide=-receiver.handednessSign*Math.sign(receiver.position.z);
+        x=clamp(COURT_CENTER_X+(pinned?openSide:backhandSide)*width+variation*.15,SINGLES_MIN_X+.35,SINGLES_MAX_X-.35);
+        depth=3.65;
+      }
     }
     if(side==='player'){
       // Keep the opening serve forgiving; placed returns can use the open sideline.

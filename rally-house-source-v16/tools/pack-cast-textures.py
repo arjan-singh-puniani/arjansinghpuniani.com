@@ -21,6 +21,7 @@ if not selected<=palettes.keys():raise ValueError('Unknown cast identity: '+', '
 for identity,(main,side,trim,bottom) in palettes.items():
  if identity not in selected:continue
  face=Image.open(source/(identity+('-face-v3.png' if identity=='eala' else '-face-v2.png'))).convert('RGB')
+ if identity=='eala':face=Image.open(source/'eala-reference-features.png').convert('RGB').crop((0,512,1024,1024)).resize((1024,1024),Image.Resampling.LANCZOS)
  assert face.width==face.height and face.width>=1024,'Preserve the square face UV layout'
  atlas=Image.new('RGB',(1024,1024))
  calibration=neck(face)/base
@@ -39,9 +40,11 @@ sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
 for path in output.glob('*.webp'):meta['textures'][path.name]=sha(path)
 for path in source.glob('*-face-v*.*'):
  if path.name.split('-')[0] in selected:meta['sourceHashes']['tools/athlete-textures/'+path.name]=sha(path)
+if 'eala' in selected:
+ for path in source.glob('eala-reference-features.*'):meta['sourceHashes']['tools/athlete-textures/'+path.name]=sha(path)
 for path in [Path(__file__),Path(__file__).with_name('bake-authored-athlete.py')]:meta['authoringScripts'][path.name]=sha(path)
 meta['headSource']['castTextureAdaptation']='Three original adult face variants and a neutral stylized Eala likeness authored with built-in imagegen; exact prompts in tools/athlete-textures; packed at 1024 square with neck-calibrated body albedo.'
-meta['headSource']['ealaTextureAdaptation']='Neutral Eala facial artwork authored with built-in imagegen from the official WTA portrait and user-supplied court/neutral-mouth references, using the existing Taylor UV atlas. Source and exact prompt: tools/athlete-textures/eala-face-v3.*; still an artistic likeness, not a scan.'
+meta['headSource']['ealaTextureAdaptation']='Authored neutral facial artwork with color-balanced brow, eye and nasal features from the official WTA portrait projected onto the existing UVs in Blender. Packed source and provenance: tools/athlete-textures/eala-reference-features.*. Private candidate; photographic redistribution permission is not established. Not a scan or exact likeness.'
 meta['headSource']['ealaReference']='https://www.wtatennis.com/players/330332/alex-eala — official portrait used as an identity reference; original photograph is not bundled; artistic approximation, not a scan.'
 meta['headSource']['ealaCourtReference']='User-supplied profile and court photographs plus https://img.olympics.com/images/image/private/t_s_16_9_g_auto/t_s_w1340/f_auto/primary/w91my6ii9ul5dt2syjg8 — artistically fitted profile, white visor and match-inspired pink palette; not a scan or exact uniform replica.'
 meta_path.write_text(json.dumps(meta,indent=2)+'\n')

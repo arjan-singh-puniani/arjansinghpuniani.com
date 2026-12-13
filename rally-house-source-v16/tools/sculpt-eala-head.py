@@ -1,5 +1,5 @@
 """Bake Eala's sculpt and expression surfaces on the existing verified athlete rig."""
-import argparse,copy,hashlib,json,struct,subprocess,sys
+import argparse,copy,hashlib,json,struct,subprocess,sys,shutil
 from pathlib import Path
 import numpy as np
 p=argparse.ArgumentParser();p.add_argument('assets',type=Path);p.add_argument('controls',type=Path);args=p.parse_args()
@@ -117,7 +117,14 @@ for kind,g in zip(['visorBand','visorBrim'],visors):
  material=len(doc['materials']);doc['materials'].append({'name':kind,'pbrMetallicRoughness':{'baseColorFactor':[1,1,1,1]},'doubleSided':True})
  attrs={name:write(value,kind,component) for name,value,kind,component in [('POSITION',positions,'VEC3',5126),('NORMAL',normals,'VEC3',5126),('JOINTS_0',joints,'VEC4',5123),('WEIGHTS_0',weights,'VEC4',5126)]};doc['meshes'].append({'name':kind,'primitives':[{'attributes':attrs,'material':material}]});parts.append({'name':kind,'vertices':len(positions),'triangles':len(positions)//3})
 doc['nodes']=doc['nodes'][:len(doc['skins'][0]['joints'])]+[{'mesh':i,'skin':0} for i in range(len(doc['meshes']))];doc['scenes']=[{'nodes':list(range(len(doc['nodes'])))}];doc['scene']=0;doc['buffers']=[{'byteLength':len(payload)}];payload.extend(bytes((-len(payload))%4));header=json.dumps(doc,separators=(',',':')).encode();header+=b' '*((-len(header))%4);glb=struct.pack('<III',0x46546c67,2,28+len(header)+len(payload))+struct.pack('<II',len(header),0x4e4f534a)+header+struct.pack('<II',len(payload),0x004e4942)+payload
-(root/'eala-head.glb').write_bytes(glb);record={k:meta[k] for k in ['author','license','source','boneMap']};record.update(sha256=hashlib.sha256(glb).hexdigest(),rigSha256=meta['sha256'],kitSha256=hashlib.sha256(kit).hexdigest(),registrationSha256=hashlib.sha256(registration_file.read_bytes()).hexdigest(),skinTextureSha256=meta['textures']['eala-skin.webp'],neckSamples=neck_samples,parts=parts,sculptSha256=hashlib.sha256(args.controls.read_bytes()).hexdigest(),scriptSha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),limit='Reference-guided authored Eala head; not a scan. Likeness requires visual review.')
+(root/'eala-head.glb').write_bytes(glb)
+blender=shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
+blender_script=Path(__file__).with_name('sculpt-eala-blender.py')
+subprocess.run([blender,'--background','--factory-startup','--python-exit-code','1','--python',str(blender_script),'--',str(root)],check=True)
+glb=(root/'eala-head.glb').read_bytes()
+final_doc=json.loads(glb[20:20+struct.unpack_from('<I',glb,12)[0]])
+parts=[{'name':m['name'],'vertices':final_doc['accessors'][m['primitives'][0]['attributes']['POSITION']]['count'],'triangles':final_doc['accessors'][m['primitives'][0].get('indices',m['primitives'][0]['attributes']['POSITION'])]['count']//3} for m in final_doc['meshes']]
+record={k:meta[k] for k in ['author','license','source','boneMap']};record.update(sha256=hashlib.sha256(glb).hexdigest(),rigSha256=meta['sha256'],kitSha256=hashlib.sha256(kit).hexdigest(),registrationSha256=hashlib.sha256(registration_file.read_bytes()).hexdigest(),skinTextureSha256=meta['textures']['eala-skin.webp'],neckSamples=neck_samples,parts=parts,sculptSha256=hashlib.sha256(args.controls.read_bytes()).hexdigest(),scriptSha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),blenderScriptSha256=hashlib.sha256(blender_script.read_bytes()).hexdigest(),limit='Reference-guided authored Eala head; not a scan. Likeness requires visual review.')
 (root/'eala-head.json').write_text(json.dumps(record,indent=2)+'\n')
 # Pack against this neck's samples, then bind the final paint checksum to the sculpt.
 subprocess.run([sys.executable,str(Path(__file__).with_name('pack-cast-textures.py')),str(root),'eala'],check=True)

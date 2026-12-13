@@ -23,11 +23,11 @@
     "foreArmTwistL": "foreArmTwistL",
     "foreArmTwistR": "foreArmTwistR"
   },
-  "sha256": "ce90f44d2a694a02c65955845d4f5e609da3cad65d8c4e573ade2b2d88f01bd4",
+  "sha256": "8b24d8351ce36f99aaeab05bc8288e290568f23ace90df7f055984cbfff1b659",
   "rigSha256": "2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604",
   "kitSha256": "54747d1f7ae93bef3fe64cf151874d384d7edd4d7cd824a28e4476b0d5ee22b5",
   "registrationSha256": "30aa320bf41cb0880219c050125fa6666630cc05ebd77ba3fc4883b59d986885",
-  "skinTextureSha256": "2a587fe77921b3ebe332f8519123bab58e36d6f12283dad7f57feb508e6cb6e1",
+  "skinTextureSha256": "964d0927971f971155ff75540333cfb65b0c5aaf83b72ea63137c7e10883832f",
   "neckSamples": [
     {
       "headUV": [
@@ -283,8 +283,8 @@
     },
     {
       "name": "hair",
-      "vertices": 1380,
-      "triangles": 460
+      "vertices": 1446,
+      "triangles": 482
     },
     {
       "name": "visorBand",
@@ -298,6 +298,7 @@
     }
   ],
   "sculptSha256": "d94f5ede8b9acc666d226f473569ad3626c9e5089459263e250cca4b46c1cf64",
-  "scriptSha256": "545749af5123dc63b0757777f1bf58c1eb80ed1c0bdfe3090237be8a0b65078c",
+  "scriptSha256": "572887a7d6764b89071520b75c1193505b8029954fc8d6f9fdac41da9708b8c9",
+  "blenderScriptSha256": "8f43baec2eafcbc723fdca931fda69c4a51a2b9a65f15d2cd7b77e9b6ddf707a",
   "limit": "Reference-guided authored Eala head; not a scan. Likeness requires visual review."
 }
