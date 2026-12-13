@@ -222,7 +222,7 @@
     "mika-skin.webp": "92cd7b6fbee69fc27af14e2f6bd26af6fc4b9c89b975355eccb9b94348761730",
     "eala-kit.webp": "9c1147ad268920a81189ec411bd82c81a40a61bde568710a61f0054b10ec4dbe",
     "eala-skirt.webp": "520209432ca9ec904922f42fcdbd5f479febc81728a9cd073c41e2b42ba031c2",
-    "eala-skin.webp": "34732adcd63e781ea01d15decc8f8f20a242f3af263b9d2287097379d177bfa4"
+    "eala-skin.webp": "2a587fe77921b3ebe332f8519123bab58e36d6f12283dad7f57feb508e6cb6e1"
   },
   "sourceHashes": {
     "base.obj": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
@@ -263,7 +263,10 @@
     "tools/athlete-textures/mika-face-v2.prompt.txt": "06575c64052e2d5f424f65436f27b7f3d438e3be359d43c62683e58fe9fe89e1",
     "tools/athlete-textures/coach-face-v2.png": "589e62a07b0804c72a0dabfbbc648694ae0be428463a2b8d1cbbe6d5b2ad6650",
     "tools/athlete-textures/eala-face-v2.prompt.txt": "625bbcac49ecffc8e7b9853b40b639d98b73d5b4c268baaa5ab768f897c8c3cc",
-    "tools/athlete-textures/eala-face-v2.png": "b9394690355e5e0044a6d60dd7d58e0038dbb1df0548bde6d14ab582af92bc34"
+    "tools/athlete-textures/eala-face-v2.png": "b9394690355e5e0044a6d60dd7d58e0038dbb1df0548bde6d14ab582af92bc34",
+    "tools/athlete-textures/eala-face-v3.prompt.txt": "99939ead40b17e895c75a4e4f5751c301801d203d34e98eefa25fd3d0dc7f466",
+    "tools/athlete-textures/eala-face-v3.png": "537815fc33adac5a473f93ad092dd454289de69a23dd4463aa4e28dbcc17c54b",
+    "tools/athlete-textures/eala-face-v3.registration.json": "30aa320bf41cb0880219c050125fa6666630cc05ebd77ba3fc4883b59d986885"
   },
   "gripSign": {
     "L": -1,
@@ -295,7 +298,8 @@
     "textureAdaptation": "Brunette recolor and face albedo refinement using built-in imagegen; source image and exact prompt in tools/athlete-textures/",
     "castTextureAdaptation": "Three original adult face variants and a neutral stylized Eala likeness authored with built-in imagegen; exact prompts in tools/athlete-textures; packed at 1024 square with neck-calibrated body albedo.",
     "ealaReference": "https://www.wtatennis.com/players/330332/alex-eala \u2014 official portrait used as an identity reference; original photograph is not bundled; artistic approximation, not a scan.",
-    "ealaCourtReference": "User-supplied profile and court photographs plus https://img.olympics.com/images/image/private/t_s_16_9_g_auto/t_s_w1340/f_auto/primary/w91my6ii9ul5dt2syjg8 \u2014 artistically fitted profile, white visor and match-inspired pink palette; not a scan or exact uniform replica."
+    "ealaCourtReference": "User-supplied profile and court photographs plus https://img.olympics.com/images/image/private/t_s_16_9_g_auto/t_s_w1340/f_auto/primary/w91my6ii9ul5dt2syjg8 \u2014 artistically fitted profile, white visor and match-inspired pink palette; not a scan or exact uniform replica.",
+    "ealaTextureAdaptation": "Neutral Eala facial artwork authored with built-in imagegen from the official WTA portrait and user-supplied court/neutral-mouth references, using the existing Taylor UV atlas. Source and exact prompt: tools/athlete-textures/eala-face-v3.*; still an artistic likeness, not a scan."
   },
   "assetPacks": [
     "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
@@ -304,9 +308,9 @@
     "https://static.makehumancommunity.org/assets/assetpacks/shirts03.html"
   ],
   "authoringScripts": {
-    "bake-authored-athlete.py": "be23096fd48adde9ad56b7da42d7777ea560476133ecad6e0765cc915bc87c4c",
+    "bake-authored-athlete.py": "2f902bda9bfcd83d6c27bb2dc2a9bb8ca73a0ea45b5ebe3c4f982069beb3baf5",
     "fit-athlete-kit.py": "45f342144d1c7c32c8db2065adeb40da11ba304884ad6ed1160c2734a0e0c62c",
     "fit-athlete-head.py": "4cc1fcdec5710d4b11e052b39f08bb8443cc715825518a2c785f009864b85c2f",
-    "pack-cast-textures.py": "86cdbeae9f72ac1049ac3d63febaaa9a0e34e103dd9efdf5e6a78b5d56395baa"
+    "pack-cast-textures.py": "e1868ba354a8ebdbbc7fdad8f386011ad613a2d89c9bf01b61bf1ed453c9b5cb"
   }
 }

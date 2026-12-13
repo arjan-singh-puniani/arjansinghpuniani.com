@@ -189,7 +189,8 @@ if args.sleeveless:
  arm_ids=[names.index(n+side) for side in ['L','R'] for n in ['upperArm','foreArm','foreArmTwist','hand']]
  arm=W[:,arm_ids].sum(1);mp=metric(shape)
  # The exposed source arms overlap beneath the armholes and existing wrist skin.
- p,u,f,w=clip_faces(shape,uv,body_faces,np.column_stack([W,normal]),arm-.12)
+ neck_band=np.minimum(mp[:,1]-1.88,2.04-mp[:,1])
+ p,u,f,w=clip_faces(shape,uv,body_faces,np.column_stack([W,normal]),np.maximum(arm-.12,neck_band))
  for side in ['L','R']:
   axis=bind['wrist'+side]-bind['foreArm'+side];axis/=np.linalg.norm(axis)
   p,u,f,w=clip_faces(p,u,f,w,-(metric(p)-bind['wrist'+side])@axis-.002)
@@ -217,7 +218,11 @@ if args.sleeveless:
  p=p/[-scale,scale,scale]+[0,floor,0]
  f=[('',[(i,i),(i+2,i+2),(i+1,i+1)]) for i in range(0,len(p),3)]
  p,u,f,w=clip_faces(p,u,f,np.column_stack([w,nn]),.38-w[:,arm_ids].sum(1))
- assert len(p)==len(u) and all(v==ui for _,face in f for v,ui in face)
+ # Cut a continuous athletic neckline rather than folding the old high collar downward.
+ neckline=1.93+.16*np.minimum(1,(metric(p)[:,0]/.20)**2)
+ p,u,f,w=clip_faces(p,u,f,w,neckline-metric(p)[:,1])
+ corners=[corner for _,face in f for corner in face];vi,ui=np.array(corners).T;p,u,w=p[vi],u[ui],w[vi]
+ f=[('',[(i,i),(i+1,i+1),(i+2,i+2)]) for i in range(0,len(p),3)]
  values,_,indices=np.unique(np.asarray(np.column_stack([p,u,w]),dtype=np.float32),axis=0,return_index=True,return_inverse=True)
  p,u,w=values[:,:3],values[:,3:5],values[:,5:];f=[(g,[(int(indices[v]),int(indices[v])) for v,_ in face]) for g,face in f]
  nn=w[:,len(names):];nn/=np.maximum(np.linalg.norm(nn,axis=1)[:,None],1e-12);normal_data['kit']=(slice(None),nn)

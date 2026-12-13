@@ -5,28 +5,20 @@ import {Character} from '../dist/entities/Character.js';import {memberData,tourP
 import {BONE} from '../dist/animation/CharacterSkin.js';
 import {captureFrame} from '../dist/analysis/MotionCapture.js';
 import {CAST_DESIGN} from '../dist/content/CastDesign.js';
-import {fitEalaFace} from '../dist/animation/EalaFaceFit.js';
+import {createHash} from 'node:crypto';
+import {inspectCharacterAsset} from '../dist/animation/CharacterAssetIntake.js';
 import {InteractiveMatchSystem} from '../dist/tennis/InteractiveMatchSystem.js';import {CHAMPIONSHIP_OPPONENTS} from '../dist/tennis/ChampionshipOpponents.js';import {loadAuthoredAthlete} from '../dist/animation/AuthoredAthlete.js';
-const normal=new Vec3(.3,.7,.4).normalize(),tangent=Vec3.cross(normal,new Vec3(1,0,0)).normalize(),bitangent=Vec3.cross(normal,tangent);let sculptChecks=0;
-for(const x of [-.09,-.04,0,.04,.09])for(const y of [2.10,2.15,2.21,2.25,2.30])for(const z of [.07,.10,.16,.23]){
- const p=new Vec3(x,y,z),f=fitEalaFace(p,normal),mirror=fitEalaFace(new Vec3(-x,y,z),normal),h=1e-5;
- const derivative=t=>Vec3.sub(fitEalaFace(p.clone().add(t.clone().scale(h)),normal).p,fitEalaFace(p.clone().sub(t.clone().scale(h)),normal).p).scale(1/(2*h));
- const expected=Vec3.cross(derivative(tangent),derivative(bitangent)).normalize();
- assert(Vec3.dot(expected,f.n)>.999999,'Sculpted normals must follow the actual deformed surface');
- assert(Math.abs(f.p.x+mirror.p.x)<2e-6&&Math.abs(f.p.y-mirror.p.y)<2e-6,'Reference fit remains symmetric');
- assert.equal(f.p.z,z,'Frontal fitting cannot invent profile depth');
- if(z<.08)assert.deepEqual(f.p,p,'The closed back of the skull remains unchanged');sculptChecks++;
-}
-assert.equal(sculptChecks,100);
+const registration=JSON.parse(fs.readFileSync(new URL('../tools/athlete-textures/eala-face-v3.registration.json',import.meta.url)));
+assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/athlete-textures/eala-face-v3.png',import.meta.url))).digest('hex'),registration.atlasSha256);
 globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};
-const design=CAST_DESIGN.eala,{noseProjection,eyeScale}=design.head;
-design.head.noseProjection=1;design.head.eyeScale=1;await loadAuthoredAthlete();
-const sourceActor=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{});sourceActor.update(1/60);
-const sourceEyes=sourceActor.meshes().find(m=>m.eyeCenters).skin;
-design.head.eyeScale=eyeScale;await loadAuthoredAthlete();
-const beforeActor=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{});beforeActor.update(1/60);
-const beforeFace=beforeActor.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;
-design.head.noseProjection=noseProjection;await loadAuthoredAthlete();
+const design=CAST_DESIGN.eala;await loadAuthoredAthlete();
+const expressionActor=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{});
+expressionActor.matchCompetitor=true;expressionActor.emotion='proud';for(let i=0;i<180;i++)expressionActor.update(1/60);
+let expression=expressionActor.meshes().find(m=>m.rig&&m.material==='humanSkin').expression;
+assert(expression[0]>.6&&expression[1]>.15&&expression[1]<.45,'A warm smile can reveal teeth without forcing a wide-open mouth');
+expressionActor.emotion='frustrated';for(let i=0;i<180;i++)expressionActor.update(1/60);
+expression=expressionActor.meshes().find(m=>m.rig&&m.material==='humanSkin').expression;
+assert(expression[0]<0&&expression[1]<.1,'Negative expressions cannot invert the smile into a forced jaw opening');
 const eala=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{}),mika=new Character(memberData.find(s=>s.id==='mika'),new Vec3(),new Navigation([]),{});
 for(const actor of [eala,mika])actor.update(1/60);
 for(const select of [m=>m.rig&&m.material==='humanSkin',m=>m.rig&&m.material==='performanceKnit'&&!m.skirt,m=>m.skirt]){
@@ -44,6 +36,28 @@ const hair=eala.meshes().find(m=>m.rig&&m.material==='groomedHair');
 assert(hair&&hair.diffuse&&hair.color===design.head.hair,'Eala retains the fitted, authored dark hair strands');
 assert(!eala.meshes().some(m=>m.skin?.id.startsWith('taylor-human-groomed-hair')),'The authored hairstyle cannot overlap a second scalp or ponytail');
 assert.equal(captureFrame(eala,0,null).body.find(m=>m.skin===hair.skin)?.diffuse,hair.diffuse,'Replay retains the exact fitted hair and strand texture');
+const sourceMetadata=JSON.parse(fs.readFileSync(new URL('../assets/characters/taylor/provenance.json',import.meta.url))),sourceBytes=fs.readFileSync(new URL('../assets/characters/taylor/taylor.glb',import.meta.url));
+const original=inspectCharacterAsset(sourceBytes.buffer.slice(sourceBytes.byteOffset,sourceBytes.byteOffset+sourceBytes.byteLength),[],sourceMetadata).primitives.find(p=>p.materialSlot==='skin').geometry;
+const fitted=eala.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;
+const headMetadata=JSON.parse(fs.readFileSync(new URL('../assets/characters/taylor/eala-head.json',import.meta.url))),headBytes=fs.readFileSync(new URL('../assets/characters/taylor/eala-head.glb',import.meta.url));
+assert.equal(createHash('sha256').update(headBytes).digest('hex'),headMetadata.sha256);
+assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/eala-head-sculpt.json',import.meta.url))).digest('hex'),headMetadata.sculptSha256);
+assert.equal(headMetadata.skinTextureSha256,sourceMetadata.textures['eala-skin.webp'],'Facial artwork must match the head that registered its painted features');
+assert(fitted.id.startsWith('asset-'+headMetadata.sha256),'Live play consumes the dedicated sculpted asset');
+const headAsset=inspectCharacterAsset(headBytes.buffer.slice(headBytes.byteOffset,headBytes.byteOffset+headBytes.byteLength),[],headMetadata),authored=headAsset.primitives.find(p=>p.materialSlot==='skin').geometry;
+assert.equal(fitted.positions.length,authored.positions.length);
+for(let v=0;v<authored.positions.length/3;v++)if([0,1,2,3].some(j=>authored.boneIndices[v*4+j]===BONE.head&&authored.boneWeights[v*4+j]>.99)){
+ for(let axis=0;axis<3;axis++)assert.equal(fitted.positions[v*3+axis],authored.positions[v*3+axis],'No generic head warp may modify the baked sculpt at load');
+}
+const authoredNeck=eala.meshes().filter(m=>m.rig&&m.material==='humanSkin').at(-1).skin;let joins=0;
+for(let v=0;v<authored.positions.length/3;v++)if(Math.abs(authored.positions[v*3+1]-2.04)<2e-5){
+ let distance=Infinity,nearest=-1;for(let j=0;j<authoredNeck.positions.length;j+=3){const d=Math.hypot(...[0,1,2].map(k=>authored.positions[v*3+k]-authoredNeck.positions[j+k]));if(d<distance){distance=d;nearest=j/3;}}
+ assert(distance<1e-6,'Every head boundary vertex matches the actual body contour without an overlap');
+ for(let bone=0;bone<19;bone++){const influence=(g,i)=>[0,1,2,3].reduce((sum,k)=>sum+(g.boneIndices[i*4+k]===bone?g.boneWeights[i*4+k]:0),0);assert(Math.abs(influence(authored,v)-influence(authoredNeck,nearest))<1e-6,'The shared neck edge must keep identical influences when the head turns');}
+ joins++;
+}
+assert(joins>20,'The neck attachment must contain a complete contour');
+assert.equal(captureFrame(eala,0,null).body.find(m=>m.skin===fitted)?.skin,fitted,'Replay keeps the exact sculpt rather than reconstructing a generic head');
 const top=eala.meshes().find(m=>m.rig&&m.material==='performanceKnit'&&!m.skirt).skin;
 assert(Math.min(...Array.from(top.positions).filter((_,i)=>i%3===1&&top.uvs[(i-1)/3*2+1]>.5))<1.45,'The authored top covers the torso to the waistband');
 const armBones=new Set(['upperArmL','foreArmL','foreArmTwistL','handL','upperArmR','foreArmR','foreArmTwistR','handR'].map(k=>BONE[k]));
@@ -55,20 +69,16 @@ try{
  await assert.rejects(loadAuthoredAthlete(),/Tour kit\/body registration mismatch/);
  assert.equal(eala.meshes().find(m=>m.rig).skin,retainedSkin,'A failed kit reload retains the previously verified character');
 }finally{globalThis.fetch=fetchAsset;}
-const eyes=eala.meshes().find(m=>m.eyeCenters).skin;
-for(const sign of [-1,1]){
- const span=g=>{const x=Array.from(g.positions).filter((v,i)=>i%3===0&&v*sign>0);return Math.max(...x)-Math.min(...x);};
- const ratio=span(eyes)/span(sourceEyes);assert(ratio>.78&&ratio<.94,'The eye fit must reduce the oversized source eyes without collapsing them');
-}
-const fittedFace=eala.meshes().find(m=>m.rig&&m.material==='humanSkin').skin;let noseChange=0;
-for(let v=0;v<fittedFace.positions.length;v+=3){
- const old=beforeFace.positions,now=fittedFace.positions;
- assert.equal(now[v],old[v]);assert.equal(now[v+1],old[v+1]);
- assert(now[v+2]<=old[v+2]+1e-7,'Profile fit cannot push facial surfaces outward');
- if(old[v+2]<.11)assert.equal(now[v+2],old[v+2],'Profile fit cannot distort the back of the skull');
- noseChange=Math.max(noseChange,old[v+2]-now[v+2]);
-}
-assert(noseChange>.008&&noseChange<.013,'The profile correction is visible but bounded');
+try{
+ globalThis.fetch=async u=>{const r=await fetchAsset(u);return new URL(u).pathname.endsWith('/eala-head.json')?new Response(JSON.stringify({...await r.json(),rigSha256:'0'.repeat(64)})):r;};
+ await assert.rejects(loadAuthoredAthlete(),/Eala head\/body registration mismatch/);
+ assert.equal(eala.meshes().find(m=>m.rig).skin,retainedSkin,'A failed head reload keeps the verified character');
+}finally{globalThis.fetch=fetchAsset;}
+try{
+ globalThis.fetch=async u=>{const r=await fetchAsset(u);return new URL(u).pathname.endsWith('/eala-head.json')?new Response(JSON.stringify({...await r.json(),skinTextureSha256:'0'.repeat(64)})):r;};
+ await assert.rejects(loadAuthoredAthlete(),/Eala head\/body registration mismatch/);
+ assert.equal(eala.meshes().find(m=>m.rig).skin,retainedSkin,'Mismatched facial paint cannot replace the verified character');
+}finally{globalThis.fetch=fetchAsset;}
 let poses=0,anchors=0;
 for(const spec of tourPlayers)for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
  const c=new Character(spec,new Vec3(1,0,6),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.matchCompetitor=true;c.setAnimation('ready');for(let i=0;i<60;i++)c.update(1/60);
@@ -81,7 +91,8 @@ for(const spec of tourPlayers)for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2])
     for(const m of visor){
      const model=compose(m.position,m.rotation,m.scale);
      for(let v=0;v<m.skin.positions.length;v+=87){
-      const q=transformPoint(model,new Vec3(...m.skin.positions.slice(v,v+3)));
+      const source=new Vec3(...m.skin.positions.slice(v,v+3)),posed=m.rig?transformPoint(m.boneMatrices.subarray(BONE.head*16,(BONE.head+1)*16),source):source;
+      const q=transformPoint(model,new Vec3(posed.x,posed.y,posed.z));
       assert(Vec3.sub(new Vec3(q.x,q.y,q.z),p.head).len()<.32,'Visor remains attached through head turns and serve pitch');
      }
     }

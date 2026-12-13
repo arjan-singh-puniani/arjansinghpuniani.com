@@ -20,10 +20,15 @@ selected=set(sys.argv[2:]) or set(palettes)
 if not selected<=palettes.keys():raise ValueError('Unknown cast identity: '+', '.join(sorted(selected-palettes.keys())))
 for identity,(main,side,trim,bottom) in palettes.items():
  if identity not in selected:continue
- face=Image.open(source/(identity+'-face-v2.png')).convert('RGB')
+ face=Image.open(source/(identity+('-face-v3.png' if identity=='eala' else '-face-v2.png'))).convert('RGB')
  assert face.width==face.height and face.width>=1024,'Preserve the square face UV layout'
  atlas=Image.new('RGB',(1024,1024))
- calibrated=np.clip(np.asarray(body,dtype=float)*(neck(face)/base),0,255).astype(np.uint8)
+ calibration=neck(face)/base
+ if identity=='eala' and (output/'eala-head.json').exists():
+  samples=json.loads((output/'eala-head.json').read_text())['neckSamples'];pixels=np.asarray(face);body_pixels=np.asarray(body)
+  face_neck=np.array([pixels[min(face.height-1,int((s['headUV'][1]-.5)*2*face.height)),min(face.width-1,int(s['headUV'][0]*face.width))] for s in samples],dtype=float)
+  body_neck=np.array([body_pixels[min(511,int(s['bodyUV'][1]*1024)),min(1023,int(s['bodyUV'][0]*1024))] for s in samples],dtype=float);calibration=face_neck.mean(0)/np.maximum(body_neck.mean(0),1)
+ calibrated=np.clip(np.asarray(body,dtype=float)*calibration,0,255).astype(np.uint8)
  atlas.paste(Image.fromarray(calibrated),(0,0));atlas.paste(face.resize((1024,512),Image.Resampling.LANCZOS),(0,512));atlas.save(output/(identity+'-skin.webp'),'WEBP',quality=94,method=6)
  color=lambda value:tuple(bytes.fromhex(value.lstrip('#')))
  cloth=np.full((1024,1024,3),color(main),dtype=np.uint8);cloth[(width>.95)&(height<3.6)]=color(side);cloth[height>4.95]=color(trim);cloth[:,0:42]=color(main);cloth[(y>1971)&(x<42)]=color(trim)
@@ -32,10 +37,11 @@ for identity,(main,side,trim,bottom) in palettes.items():
 meta_path=output/'provenance.json';meta=json.loads(meta_path.read_text())
 sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
 for path in output.glob('*.webp'):meta['textures'][path.name]=sha(path)
-for path in source.glob('*-face-v2.*'):
+for path in source.glob('*-face-v*.*'):
  if path.name.split('-')[0] in selected:meta['sourceHashes']['tools/athlete-textures/'+path.name]=sha(path)
 for path in [Path(__file__),Path(__file__).with_name('bake-authored-athlete.py')]:meta['authoringScripts'][path.name]=sha(path)
 meta['headSource']['castTextureAdaptation']='Three original adult face variants and a neutral stylized Eala likeness authored with built-in imagegen; exact prompts in tools/athlete-textures; packed at 1024 square with neck-calibrated body albedo.'
+meta['headSource']['ealaTextureAdaptation']='Neutral Eala facial artwork authored with built-in imagegen from the official WTA portrait and user-supplied court/neutral-mouth references, using the existing Taylor UV atlas. Source and exact prompt: tools/athlete-textures/eala-face-v3.*; still an artistic likeness, not a scan.'
 meta['headSource']['ealaReference']='https://www.wtatennis.com/players/330332/alex-eala — official portrait used as an identity reference; original photograph is not bundled; artistic approximation, not a scan.'
 meta['headSource']['ealaCourtReference']='User-supplied profile and court photographs plus https://img.olympics.com/images/image/private/t_s_16_9_g_auto/t_s_w1340/f_auto/primary/w91my6ii9ul5dt2syjg8 — artistically fitted profile, white visor and match-inspired pink palette; not a scan or exact uniform replica.'
 meta_path.write_text(json.dumps(meta,indent=2)+'\n')
