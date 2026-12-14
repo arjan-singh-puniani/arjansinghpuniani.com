@@ -21,4 +21,19 @@ try{
   const range=high-low;maxHeadRange=Math.max(maxHeadRange,range);assert(range<.06,`${spec.id}/${hz}/${x},${z}: steering makes the torso dip ${range} units`);cases++;
  }
  assert(anchoredChecks>1000);console.log(JSON.stringify({cases,maxVerticalSpeed,maxHeadRange,anchoredChecks}));
+ for(const hz of [30,60,120])for(const stroke of ['swingForehand','swingBackhand']){
+  const p=new Character(playerSpec('arjan'),new Vec3(1,0,6.65),new Navigation([]),{}),o=new Character(memberData.find(s=>s.id==='mika'),new Vec3(2.4,0,-6),new Navigation([]),{}),input=new MatchInput(),match=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.mika,input);
+  match.startPoint('player');input.setEnabled(true);for(let i=0;i<hz;i++){p.update(1/hz);o.update(1/hz);}
+  match.rallyLength=6;match.ball.active=true;match.ball.position.set(2.4,1.05,-5.2);match.ball.velocity.set(0,1,-5);match.firstBounceSeen=true;
+  match.prepareShot('opponent',stroke,'clean');const pending=match.pending,start=o.position.clone();let movingFinish=false;
+  for(let i=0;i<Math.ceil(pending.duration*hz);i++){
+   p.update(1/hz);o.update(1/hz);match.update(1/hz);
+   if(o.state===stroke&&o.animTime<pending.contactAt+.10)assert(Vec3.sub(o.position,start).len()<1e-8,'Recovery cannot move the hitter before contact and its planted extension');
+   if(Vec3.sub(o.position,start).len()>.06&&o.state===stroke&&o.animTime<pending.duration)movingFinish=true;
+  }
+  assert(pending.impactStarted&&pending.released,'Recovery follows an actual string-bed hit');
+  assert(movingFinish,`${stroke}/${hz}: recovery must overlap the follow-through`);
+  match.stop();const stopped=o.position.clone();for(let i=0;i<hz/3;i++){o.update(1/hz);match.update(1/hz);}assert(Vec3.sub(o.position,stopped).len()<1e-8,'Exit clears the in-flight recovery target');
+ }
+ console.log('Opponent recovery overlaps the visible groundstroke finish at 30/60/120 Hz.');
 }finally{globalThis.fetch=fetchBefore;globalThis.Image=imageBefore;}

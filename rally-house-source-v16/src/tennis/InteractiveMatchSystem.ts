@@ -44,6 +44,7 @@ interface PendingContact {
   captured: boolean;
   impactStarted: boolean;
   released: boolean;
+  recoveryStarted: boolean;
   latchRemaining: number;
   normalDirection: number;
 }
@@ -529,6 +530,7 @@ export class InteractiveMatchSystem {
       captured: stroke === 'serve',
       impactStarted: false,
       released: false,
+      recoveryStarted: false,
       latchRemaining: 0,
       normalDirection: 1,
     };
@@ -616,13 +618,18 @@ export class InteractiveMatchSystem {
       return;
     }
 
+    // Keep the contact extension planted, then recover through the finish with the existing foot solver.
+    const groundstroke=pending.stroke==='swingForehand'||pending.stroke==='swingBackhand';
+    if(pending.side==='opponent'&&pending.released&&!pending.recoveryStarted&&pending.hitter.state===pending.stroke&&pending.hitter.animTime>=(groundstroke?pending.contactAt+.12:pending.duration)){
+      pending.recoveryStarted=true;
+      pending.hitter.steerOnCourt(new Vec3(pending.hitter.position.x+(COURT_CENTER_X+this.playerLaneMemory*.35-pending.hitter.position.x)*this.opponentProfile.recovery,0,-this.recoveryDepth()),pending.receiver.position);
+    }
+
     if (pending.hitter.animTime >= pending.duration && pending.released) {
       if (pending.hitter.state === pending.stroke) {
         pending.hitter.setAnimation('ready');
         pending.hitter.clearShotIntent();
 
-        if(pending.side==='opponent')pending.hitter.moveOnCourt(
-          new Vec3(pending.hitter.position.x+(COURT_CENTER_X+this.playerLaneMemory*.35-pending.hitter.position.x)*this.opponentProfile.recovery,0,-this.recoveryDepth()),pending.receiver.position,false);
         // Player steering survives the stroke; no automatic walk to center.
       }
 
@@ -796,6 +803,7 @@ export class InteractiveMatchSystem {
     this.pointResultAge = 0;
     this.impactBurst=0;this.impactAge=1;
     this.player.clearShotIntent();this.opponent.clearShotIntent();
+    this.player.clearCourtMove();this.opponent.clearCourtMove();
     this.landingTarget=null;
     this.ball.active = false;
     this.pending = null;
