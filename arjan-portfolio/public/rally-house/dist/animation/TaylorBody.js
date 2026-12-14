@@ -242,12 +242,13 @@ export function adultTaylorPose(source, root, yaw, constraints) {
     // Reaching shoulder blades must not drag the sternum and jersey after them.
     if (constraints.armLengths && affection?.kind !== 'hug')
         p.chest = Vec3.lerp(p.shoulderL, p.shoulderR, .5);
-    // Forward protraction clears a one-arm reach; the two-handed turn keeps its across-body guide.
+    // Forward protraction follows a one-arm reach or the release of the two-handed turn.
     if (constraints.human && stroke) {
         const center = Vec3.lerp(p.shoulderL, p.shoulderR, .5);
         for (const side of ['L', 'R']) {
             const x = Vec3.dot(Vec3.sub(p[`hand${side}`], center), torsoRight) * (side === 'L' ? -1 : 1), reach = Vec3.dot(Vec3.sub(p[`hand${side}`], p[`shoulder${side}`]), torsoForward);
-            p[`shoulder${side}`].add(torsoForward.clone().scale(.18 * stroke * Math.max(smooth((.10 - x) / .30), .85 * smooth((reach - .25) / .30) * (1 - (constraints.backhandWeight ?? 0)))));
+            const forwardWeight = 1 - (constraints.backhandWeight ?? 0) * (1 - smooth((source.sp - .42) / .25));
+            p[`shoulder${side}`].add(torsoForward.clone().scale(.18 * stroke * Math.max(smooth((.10 - x) / .30), .85 * smooth((reach - .25) / .30) * forwardWeight)));
         }
     }
     // A constrained low ball or prop is reached with the body, rather than by
