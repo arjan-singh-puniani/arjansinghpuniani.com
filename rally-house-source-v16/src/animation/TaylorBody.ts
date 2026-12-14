@@ -150,10 +150,10 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
  const forward=new Vec3(Math.sin(yaw),0,Math.cos(yaw)),torsoForward=new Vec3(Math.sin(p.torsoYaw),0,Math.cos(p.torsoYaw)),torsoRight=new Vec3(-Math.cos(p.torsoYaw)*sideSign,0,Math.sin(p.torsoYaw)*sideSign);
  // Reaching shoulder blades must not drag the sternum and jersey after them.
  if(constraints.armLengths&&affection?.kind!=='hug')p.chest=Vec3.lerp(p.shoulderL,p.shoulderR,.5);
- // The shoulder blade advances for a forward reach as well as an across-body reach.
+ // Forward protraction clears a one-arm reach; the two-handed turn keeps its across-body guide.
  if(constraints.human&&stroke){const center=Vec3.lerp(p.shoulderL,p.shoulderR,.5);for(const side of ['L','R'] as const){
   const x=Vec3.dot(Vec3.sub(p[`hand${side}`],center),torsoRight)*(side==='L'?-1:1),reach=Vec3.dot(Vec3.sub(p[`hand${side}`],p[`shoulder${side}`]),torsoForward);
-  p[`shoulder${side}`].add(torsoForward.clone().scale(.18*stroke*Math.max(smooth((.10-x)/.30),.85*smooth((reach-.25)/.30))));
+  p[`shoulder${side}`].add(torsoForward.clone().scale(.18*stroke*Math.max(smooth((.10-x)/.30),.85*smooth((reach-.25)/.30)*(1-(constraints.backhandWeight??0)))));
  }}
  // A constrained low ball or prop is reached with the body, rather than by
  // stretching a forearm through the floor. The hand keeps ownership of contact.
