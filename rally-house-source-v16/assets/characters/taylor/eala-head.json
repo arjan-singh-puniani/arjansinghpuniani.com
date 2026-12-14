@@ -23,7 +23,7 @@
     "foreArmTwistL": "foreArmTwistL",
     "foreArmTwistR": "foreArmTwistR"
   },
-  "sha256": "9b4b6f3e514bff4779686a405a0c62593239c1492c30762a3f6620c7b912c654",
+  "sha256": "6d7e9d33e1da8f43f93cba3bcf59553d6a4960bea18a15f6d9c8fa6011579c4e",
   "rigSha256": "2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604",
   "kitSha256": "54747d1f7ae93bef3fe64cf151874d384d7edd4d7cd824a28e4476b0d5ee22b5",
   "registrationSha256": "30aa320bf41cb0880219c050125fa6666630cc05ebd77ba3fc4883b59d986885",
@@ -304,6 +304,6 @@
   ],
   "sculptSha256": "d94f5ede8b9acc666d226f473569ad3626c9e5089459263e250cca4b46c1cf64",
   "scriptSha256": "572887a7d6764b89071520b75c1193505b8029954fc8d6f9fdac41da9708b8c9",
-  "blenderScriptSha256": "dbaa16dbafbf59a43591389a960462b2abe4f8011a0b7e6f45897a9e8764f0b2",
+  "blenderScriptSha256": "4acdd76df57bf251bded37bf3d3982f302dbda34fb867a60f56bc76b828f4790",
   "limit": "Reference-guided authored Eala head; not a scan. Likeness requires visual review."
 }

@@ -25,6 +25,17 @@ def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
 
+def normals(points, faces):
+    _, weld = np.unique(np.round(points, 6), axis=0, return_inverse=True)
+    summed = np.zeros((weld.max() + 1, 3))
+    tri = points[faces]
+    area = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    for corner in range(3):
+        np.add.at(summed, weld[faces[:, corner]], area)
+    n = summed[weld]
+    n /= np.maximum(np.linalg.norm(n, axis=1)[:, None], 1e-9)
+    return n
+
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 eyes = next(m for m in doc['meshes'] if m['name'] == 'eyes')['primitives'][0]
@@ -123,6 +134,37 @@ for source in doc['meshes']:
         valid = np.linalg.norm(a, axis=1) > 1e-9
         assert np.all(np.einsum('ij,ij->i', a[valid], b[valid]) > 0), 'Sculpt inverted a source triangle'
         report.append({'part': source['name'], 'moved': int(np.sum(distance > 1e-6)), 'maximum': float(distance.max())})
+    elif source['name'].startswith('visor'):
+        if source['name'] == 'visorBand':
+            points, polygons = [], []
+            for name in ['skin', 'hair']:
+                surface = bpy.data.objects[name].data
+                start = len(points)
+                points.extend([v.co[:] for v in surface.shape_keys.key_blocks['Basis'].data])
+                polygons.extend([[start + i for i in p.vertices] for p in surface.polygons])
+            visor_surface = BVHTree.FromPolygons(points, polygons, all_triangles=True)
+        edited = original.copy()
+        for i, point in enumerate(original):
+            centre = Vector((0, float(point[1]), .07464))
+            radial = Vector(point) - centre
+            direction = radial.normalized()
+            if direction.z <= .15:
+                continue
+            radius = np.hypot(radial.x / .110, radial.z / .135)
+            inner = centre + radial / radius if source['name'] == 'visorBrim' else Vector(point)
+            hit = visor_surface.ray_cast(centre + direction * .5, -direction)[0]
+            assert hit is not None, 'Visor lost its head contact surface'
+            edited[i] += np.array(hit + direction * .006 - inner) * smooth(.15, .5, direction.z)
+            if source['name'] == 'visorBrim':
+                edited[i, 1] -= .012 * min(1, max(0, (radius - 1) / (.10 / .135))) ** 2
+            elif direction.z > .5:
+                assert abs((Vector(edited[i]) - hit).dot(direction) - .006) < .0001, 'The front band must hug the head'
+        assert np.linalg.norm(edited - original, axis=1).max() < .035
+        read(attrs['POSITION'])[:] = edited
+        computed = normals(edited, faces)
+        assert np.all(np.isfinite(computed)) and np.min(np.linalg.norm(computed, axis=1)) > .99
+        read(attrs['NORMAL'])[:] = computed
+        mesh.normals_split_custom_set_from_vertices(computed.tolist())
     else:
         edited = original
     basis.data.foreach_set('co', edited.astype('f').reshape(-1))
@@ -130,20 +172,10 @@ for source in doc['meshes']:
         key = obj.shape_key_add(name=name)
         key.data.foreach_set('co', points.astype('f').reshape(-1))
     if source['name'] == 'skin':
-        def normals(points):
-            _, weld = np.unique(np.round(points, 6), axis=0, return_inverse=True)
-            summed = np.zeros((weld.max() + 1, 3))
-            tri = points[faces]
-            area = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-            for corner in range(3):
-                np.add.at(summed, weld[faces[:, corner]], area)
-            n = summed[weld]
-            n /= np.maximum(np.linalg.norm(n, axis=1)[:, None], 1e-9)
-            return n
         original_normal = read(attrs['NORMAL']).copy()
         changed = head & (original[:, 2] > .12) & (original[:, 1] > 2.10)
         n = original_normal.copy()
-        computed = normals(edited)
+        computed = normals(edited, faces)
         computed[np.einsum('ij,ij->i', computed, original_normal) < 0] *= -1
         n[changed] = computed[changed]
         assert np.all(np.isfinite(n)) and np.min(np.linalg.norm(n, axis=1)) > .99
@@ -152,7 +184,7 @@ for source in doc['meshes']:
         for target, points in zip(targets, channels):
             old_normal = original_normal + read(target['NORMAL']).copy()
             nn = old_normal.copy()
-            computed = normals(points)
+            computed = normals(points, faces)
             computed[np.einsum('ij,ij->i', computed, old_normal) < 0] *= -1
             nn[changed] = computed[changed]
             read(target['POSITION'])[:] = points - edited
