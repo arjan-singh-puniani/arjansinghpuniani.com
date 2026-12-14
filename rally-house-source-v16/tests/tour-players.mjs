@@ -123,6 +123,11 @@ for(const hand of [-1,1]){
  player.position.x=1-hand*1.8;
  const open=InteractiveMatchSystem.prototype.targetFor.call(state,'opponent','clean');
  assert((open.x-1)*hand>0,'Once the receiver is pinned, Eala uses the open court');
+ for(const offset of [-.9,.9]){
+  player.position.x=1+offset;
+  const placed=InteractiveMatchSystem.prototype.targetFor.call(state,'opponent','clean');
+  assert((placed.x-1)*offset<0,'A receiver displaced from centre leaves an open half regardless of handedness');
+ }
 }
 assert(CHAMPIONSHIP_OPPONENTS.eala.courtDepth<6.4,'Eala receives inside the baseline while the existing landing predictor still allows retreat');
 assert.equal(new Set(tourPlayers.map(s=>s.shirt)).size,3);console.log(JSON.stringify({poses,anchors,targets}));

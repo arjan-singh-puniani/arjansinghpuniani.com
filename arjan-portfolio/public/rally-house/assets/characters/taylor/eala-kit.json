@@ -2,7 +2,7 @@
   "author": "MakeHuman Community; MargaretToigo; Bobby_03; punkduck; Microsoft Rocketbox; Rally House fit and runtime adaptation; Rally House sleeveless kit fit",
   "license": "CC0-1.0 AND CC-BY-4.0 AND MIT",
   "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
-  "sha256": "8a5a0fd4f9895aa968a49d99d08924f795651ff9a973cdfb7980c5735eaeb258",
+  "sha256": "54747d1f7ae93bef3fe64cf151874d384d7edd4d7cd824a28e4476b0d5ee22b5",
   "rigSha256": "2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604",
   "boneMap": {
     "pelvis": "pelvis",
@@ -170,14 +170,14 @@
   "parts": [
     {
       "name": "skin",
-      "triangles": 2784,
-      "vertices": 1846,
+      "triangles": 3218,
+      "vertices": 2112,
       "material": "humanSkin"
     },
     {
       "name": "kit",
-      "triangles": 6548,
-      "vertices": 3544,
+      "triangles": 5200,
+      "vertices": 2937,
       "material": "performanceKnit"
     }
   ],
@@ -190,6 +190,6 @@
     "caucasian-female-young.target": "118379f6e8ba9266247fdb8788a20e1df40a239f97ced0b9905bcbcc74f6e820",
     "universal-female-young-maxmuscle-averageweight.target": "2e56b09b44a8497b927585447fdaac5ea7293521d1f3a3df1059495873c53f4e"
   },
-  "authoringScriptSha256": "be23096fd48adde9ad56b7da42d7777ea560476133ecad6e0765cc915bc87c4c",
+  "authoringScriptSha256": "2f902bda9bfcd83d6c27bb2dc2a9bb8ca73a0ea45b5ebe3c4f982069beb3baf5",
   "limit": "Original athletic tennis kit on the existing rig, not a scan or an exact licensed uniform replica."
 }

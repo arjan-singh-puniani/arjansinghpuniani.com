@@ -200,14 +200,14 @@ const bob = surface('athlete-sculpted-bob-v2', tri => {
 });
 export const CAST_HAIR_GEOMETRY = { bob, waves, ...Object.fromEntries(waveLocks.map((g, i) => [`waveLock${i}`, g])) };
 const visorBand = surface('tennis-visor-band-v1', tri => {
-    const p = (i, top) => { const a = i / 64 * Math.PI * 2; return [Math.sin(a) * .14, .047 + .051 * (1 + Math.cos(a)) * .5 + top * .043, Math.cos(a) * .135]; };
+    const p = (i, top) => { const a = i / 64 * Math.PI * 2; return [Math.sin(a) * .110, .047 + .051 * (1 + Math.cos(a)) * .5 + top * .032, Math.cos(a) * .135]; };
     for (let i = 0; i < 64; i++) {
         tri(p(i, 0), p(i + 1, 0), p(i + 1, 1));
         tri(p(i, 0), p(i + 1, 1), p(i, 1));
     }
 });
 const visorBrim = surface('tennis-visor-brim-v1', tri => {
-    const p = (i, r, under = 0) => { const a = -1.28 + i / 48 * 2.56, t = r / 8, reach = Math.cos(a / 1.28 * Math.PI / 2); return [Math.sin(a) * (.14 + t * .035), .101 - .018 * t * t + .006 * Math.cos(a) - under * .0035, Math.cos(a) * (.135 + t * .11 * reach)]; };
+    const p = (i, r, under = 0) => { const a = -1.28 + i / 48 * 2.56, t = r / 8, reach = Math.cos(a / 1.28 * Math.PI / 2); return [Math.sin(a) * (.110 + t * .025), .101 - .018 * t * t + .006 * Math.cos(a) - under * .0025, Math.cos(a) * (.135 + t * .10 * reach)]; };
     for (let i = 0; i < 48; i++) {
         for (let r = 0; r < 8; r++) {
             tri(p(i, r), p(i + 1, r + 1), p(i + 1, r));
