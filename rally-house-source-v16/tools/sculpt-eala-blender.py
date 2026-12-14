@@ -59,7 +59,7 @@ for source in doc['meshes']:
         front = smooth(.10, .17, original[:, 2]) * head
         blink = read(targets[2]['POSITION']).copy()
 
-        def sculpt(points, closed=False):
+        def sculpt(points):
             q = points.copy()
             x, y, z = original.T
             # Fuller cheek plane and lower-face contour, with a less pointed chin.
@@ -68,29 +68,25 @@ for source in doc['meshes']:
                 q[:, 2] += .0040 * cheek
                 jaw = np.exp(-((x - sign * .055) / .040) ** 2 - ((y - 2.137) / .025) ** 2) * front
                 q[:, 0] += sign * .0035 * jaw
-            chin = np.exp(-(x / .043) ** 2 - ((y - 2.112) / .022) ** 2) * front
-            q[:, 1] += .004 * chin
-            q[:, 0] += x * .10 * chin
+            chin = np.exp(-(x / .075) ** 2 - ((y - 2.112) / .022) ** 2) * front
+            q[:, 1] += .021 * chin
+            q[:, 0] += x * .04 * chin
+            mouth = np.exp(-(x / .055) ** 6 - ((y - 2.165) / .024) ** 4) * front
+            q[:, 0] -= x * .19 * mouth
             # Soften the tip and retain the width of the nasal base.
             nose = np.exp(-(x / .025) ** 2 - ((y - 2.216) / .018) ** 2) * front
             q[:, 2] -= .002 * nose
-            base = np.exp(-(x / .030) ** 2 - ((y - 2.195) / .014) ** 2) * front
-            q[:, 0] += x * .06 * base
-            if not closed:
-                lid = np.zeros(len(points))
-                for eye in centres:
-                    dx, dy = x - eye[0], y - eye[1]
-                    lid = np.maximum(lid, np.exp(-(dx / .034) ** 4 - (dy / .029) ** 4) * front)
-                q += blink * (.18 * lid[:, None])
             return q
 
         edited = sculpt(original)
-        channels = [sculpt(points, i == 2) for i, points in enumerate(channels)]
+        channels = [sculpt(points) for points in channels]
         # Lift the cheeks and widen the smile, preserving the neutral mouth and full blink.
         for sign in [-1, 1]:
             corner = np.exp(-((original[:, 0] - sign * .032) / .018) ** 2 - ((original[:, 1] - 2.168) / .018) ** 2) * front
-            channels[0][:, 0] += sign * .003 * corner
+            channels[0][:, 0] += sign * .011 * corner
             channels[0][:, 1] += .002 * corner
+        upper_lip = np.exp(-(original[:, 0] / .033) ** 4 - ((original[:, 1] - 2.158) / .008) ** 2) * smooth(2.151, 2.158, original[:, 1]) * front
+        channels[0][:, 1] += .0045 * upper_lip
         channels[0] += blink * (.06 * front[:, None])
         # Bind a fine lash rim to the moving upper-lid vertices, including the closed shape.
         lid_surfaces = [BVHTree.FromPolygons(points.tolist(), faces.tolist(), all_triangles=True) for points in [edited, *channels]]
@@ -120,7 +116,12 @@ for source in doc['meshes']:
                 strips.append(ribbon[triangles])
             lashes.append(strips)
         distance = np.linalg.norm(edited - original, axis=1)
-        assert .002 < distance.max() < .009 and np.all(distance[~head] == 0)
+        assert .002 < distance.max() < .026 and np.all(distance[~head] == 0)
+        before = original[faces]; after = edited[faces]
+        a = np.cross(before[:, 1] - before[:, 0], before[:, 2] - before[:, 0])
+        b = np.cross(after[:, 1] - after[:, 0], after[:, 2] - after[:, 0])
+        valid = np.linalg.norm(a, axis=1) > 1e-9
+        assert np.all(np.einsum('ij,ij->i', a[valid], b[valid]) > 0), 'Sculpt inverted a source triangle'
         report.append({'part': source['name'], 'moved': int(np.sum(distance > 1e-6)), 'maximum': float(distance.max())})
     else:
         edited = original
@@ -169,7 +170,7 @@ for source in doc['meshes']:
     mesh.materials.append(material)
     obj['game_asset'] = 'Same vertex indices, rig weights and five expression channels as Rally House.'
 
-# Add the authored rims to the existing hair primitive; the game still has five head parts.
+# Add the authored rims to the existing hair primitive.
 hair = next(m for m in doc['meshes'] if m['name'] == 'hair')['primitives'][0]
 hair_ids = read(hair['indices']).reshape(-1)
 lash_positions = np.concatenate([strip[0] for strip in lashes])
@@ -197,6 +198,55 @@ def append(values, kind, component=5126):
         a.update(min=values.min(0).tolist(), max=values.max(0).tolist())
     doc['accessors'].append(a)
     return len(doc['accessors']) - 1
+
+# Upper crowns follow the head; the existing lip and jaw shapes control their exposure.
+crowns = []
+for x, width, height in [(-.0285, .005, .007), (-.022, .007, .008),
+                         (-.0145, .0075, .009), (-.005, .010, .0095),
+                         (.005, .010, .0095), (.0145, .0075, .009),
+                         (.022, .007, .008), (.0285, .005, .007)]:
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, 2.156 - height / 2, .187 - 10 * x * x))
+    crown = bpy.context.object
+    crown.scale = (width * .96, height, .005)
+    crown.rotation_euler.y = float(np.arctan(20 * x))
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bevel = crown.modifiers.new('Rounded enamel', 'BEVEL')
+    bevel.width = .0007
+    bevel.segments = 2
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    for polygon in crown.data.polygons:
+        polygon.use_smooth = True
+    crowns.append(crown)
+bpy.ops.object.select_all(action='DESELECT')
+for crown in crowns:
+    crown.select_set(True)
+bpy.context.view_layer.objects.active = crowns[0]
+bpy.ops.object.join()
+teeth = bpy.context.object
+teeth.name = 'teeth'
+teeth.data.calc_loop_triangles()
+ids = np.array([t.vertices[:] for t in teeth.data.loop_triangles]).reshape(-1)
+tp = np.array([teeth.matrix_world @ v.co for v in teeth.data.vertices], dtype='f')[ids]
+tn = np.array([teeth.matrix_world.to_3x3() @ v.normal for v in teeth.data.vertices], dtype='f')[ids]
+tn /= np.linalg.norm(tn, axis=1)[:, None]
+assert .05 < np.ptp(tp[:, 0]) < .075 and np.ptp(tp[:, 1]) < .012
+oral_mesh = bpy.data.objects['skin'].data
+closed = BVHTree.FromPolygons([v.co[:] for v in oral_mesh.shape_keys.key_blocks['Basis'].data], [p.vertices[:] for p in oral_mesh.polygons], all_triangles=True)
+for point in tp:
+    lip = closed.ray_cast(Vector((float(point[0]), float(point[1]), .4)), Vector((0, 0, -1)))[0]
+    assert lip is not None and lip.z > point[2] + .0005, f'Dental arch crossed closed lips at {point.tolist()}, surface {lip}'
+enamel = bpy.data.materials.new('teeth')
+enamel.diffuse_color = (.93, .90, .84, 1)
+teeth.data.materials.append(enamel)
+doc['materials'].append({'name': 'teeth', 'pbrMetallicRoughness': {'baseColorFactor': [.93, .90, .84, 1], 'metallicFactor': 0, 'roughnessFactor': .4}})
+doc['meshes'].append({'name': 'teeth', 'primitives': [{'attributes': {
+    'POSITION': append(tp, 'VEC3'), 'NORMAL': append(tn, 'VEC3'),
+    'JOINTS_0': append(np.tile([4, 0, 0, 0], (len(tp), 1)), 'VEC4', 5123),
+    'WEIGHTS_0': append(np.tile([1, 0, 0, 0], (len(tp), 1)), 'VEC4')},
+    'material': len(doc['materials']) - 1}]})
+bone_count = len(doc['skins'][0]['joints'])
+doc['nodes'] = doc['nodes'][:bone_count] + [{'mesh': i, 'skin': 0} for i in range(len(doc['meshes']))]
+doc['scenes'][0]['nodes'] = [0, *range(bone_count, len(doc['nodes']))]
 for name, extra, kind, component in [
     ('POSITION', lash_positions, 'VEC3', 5126),
     ('NORMAL', np.tile([0, 0, 1], (lash_count, 1)), 'VEC3', 5126),
