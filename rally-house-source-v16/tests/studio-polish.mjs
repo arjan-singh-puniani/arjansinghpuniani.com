@@ -117,7 +117,8 @@ assert.deepEqual(interactionWitnesses([a,b,c],new Vec3(),id=>id==='coach',times,
 a.glanceAt(new Vec3(2,1,0),.5);for(let i=0;i<40;i++)a.update(1/60);assert.equal(a.targetLook,undefined);
 times.set('leo',0);assert(!interactionWitnesses([a,b],new Vec3(),()=>false,times,3).includes(a));
 for(const type of ['bench','plant','lamp','basket','racketRack','towelRack','scoreboard'])assert(touchForDecor(type).effect);
-assert(tuning.ballVisualRadius>=.2&&tuning.ballHaloRadius>tuning.ballVisualRadius);
+assert(tuning.ballVisualDiameter>=.12&&tuning.ballVisualDiameter<=.16,'The ball stays proportional to the player and racket');
+assert(tuning.ballHaloDiameter>tuning.ballVisualDiameter&&tuning.ballHaloDiameter<.26,'Visibility halo cannot become a second large solid ball');
 console.log(`Studio regressions pass: camera restoration, movement at 3 rates, 4 competitors, contact authority, ${flights} safe flights, lighting, gaze cleanup, decor.`);
 // Real Game interaction transaction: approach, embodied action, persistence, release.
 const {simulation}=await import('../qa/sim-harness.mjs');
@@ -177,6 +178,7 @@ const {ClubAtmosphere}=await import('../dist/rendering/ClubAtmosphere.js');
   if(m.pending?.impactStarted&&!m.pending.released){
    const ball=m.meshes().find(mesh=>mesh.id==='match-ball');
    assert(ball&&ball.scale.z<ball.scale.x*.4);
+   assert(ball.scale.x<=tuning.ballVisualDiameter*1.16,'Contact cannot inflate the ball into a large paddle');
    assert.deepEqual(ball.rotation,p.racketContactFrame().rotation,'Compression follows the live face');
    assert(Vec3.sub(ball.position,p.racketContactFrame().center).len()<.12);
    assert(Math.abs(p.racketStringOffset())>.015,'The string bed yields at real impact');
@@ -199,6 +201,7 @@ const {ClubAtmosphere}=await import('../dist/rendering/ClubAtmosphere.js');
   const head=new Vec3(8,1,0),full=trail.meshes(head),reduced=trail.meshes(head,true);
   assert(full.length>8&&full.length<=18,'Trail is connected and bounded');
   assert(full[0].scale.x>full.at(-1).scale.x*2,'Comet tapers toward its tail');
+  assert(full.every(m=>m.scale.x<tuning.ballVisualDiameter*.51),'The trail remains thinner than the ball');
   assert(reduced.length<full.length,'Reduced motion shortens the trail');
   lengths.push(8-full.at(-1).position.x);
   for(let i=0;i<hz;i++)trail.update(head,1/hz);

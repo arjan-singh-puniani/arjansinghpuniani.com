@@ -199,6 +199,26 @@ const bob = surface('athlete-sculpted-bob-v2', tri => {
         }
 });
 export const CAST_HAIR_GEOMETRY = { bob, waves, ...Object.fromEntries(waveLocks.map((g, i) => [`waveLock${i}`, g])) };
+const visorBand = surface('tennis-visor-band-v1', tri => {
+    const p = (i, top) => { const a = i / 64 * Math.PI * 2; return [Math.sin(a) * .110, .047 + .051 * (1 + Math.cos(a)) * .5 + top * .032, Math.cos(a) * .135]; };
+    for (let i = 0; i < 64; i++) {
+        tri(p(i, 0), p(i + 1, 0), p(i + 1, 1));
+        tri(p(i, 0), p(i + 1, 1), p(i, 1));
+    }
+});
+const visorBrim = surface('tennis-visor-brim-v1', tri => {
+    const p = (i, r, under = 0) => { const a = -1.28 + i / 48 * 2.56, t = r / 8, reach = Math.cos(a / 1.28 * Math.PI / 2); return [Math.sin(a) * (.110 + t * .025), .101 - .018 * t * t + .006 * Math.cos(a) - under * .0025, Math.cos(a) * (.135 + t * .10 * reach)]; };
+    for (let i = 0; i < 48; i++) {
+        for (let r = 0; r < 8; r++) {
+            tri(p(i, r), p(i + 1, r + 1), p(i + 1, r));
+            tri(p(i, r), p(i, r + 1), p(i + 1, r + 1));
+            tri(p(i, r, 1), p(i + 1, r, 1), p(i + 1, r + 1, 1));
+            tri(p(i, r, 1), p(i + 1, r + 1, 1), p(i, r + 1, 1));
+        }
+        tri(p(i, 8), p(i + 1, 8), p(i + 1, 8, 1));
+        tri(p(i, 8), p(i + 1, 8, 1), p(i, 8, 1));
+    }
+});
 export const HUMAN_TAYLOR_GEOMETRY = { face, eyeWhite, iris, pupil, upperLip, lowerLip, smileUpper, smileLower, seam, smileSeam, nostrils, mouthGap, cap, ponytail, sweep, fineSweep, ...Object.fromEntries(looseLocks.map((g, i) => [`looseLock${i}`, g])), ...Object.fromEntries(lids.map((g, i) => [`lid${i}`, g])), ...Object.fromEntries(lowerLids.map((g, i) => [`lowerLid${i}`, g])), ...Object.fromEntries(brows.map((g, i) => [`brow${i}`, g])), ...Object.fromEntries(lidFolds.map((g, i) => [`lidFold${i}`, g])) };
 export function humanHairMeshes(head, yaw, tilt, options = {}) {
     const out = [], right = new Vec3(Math.cos(yaw), 0, -Math.sin(yaw)), forward = new Vec3(Math.sin(yaw), 0, Math.cos(yaw)), width = options.width ?? 1, height = options.height ?? 1, hair = options.hair ?? '#251e1d', style = options.hairStyle ?? 'ponytail';
@@ -215,6 +235,14 @@ export function humanHairMeshes(head, yaw, tilt, options = {}) {
         part(ponytail, hair, 'groomedHair');
     if (style === 'tied')
         out[1].position = point(0, -.025, 0);
+    if (options.visor) {
+        if (style === 'tied')
+            out[1].scale = new Vec3(width, height * .65, .94);
+        for (const g of [visorBand, visorBrim]) {
+            part(g, '#f1f0e9', 'fabric');
+            out[out.length - 1].doubleSided = true;
+        }
+    }
     if (style === 'bob')
         part(bob, hair, 'groomedHair');
     if (style === 'waves')

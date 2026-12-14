@@ -1,0 +1,12 @@
+{
+  "source": "https://www.tatlerasia.com/lifestyle/sports/tennis-star-alex-eala-life-career-and-dreams",
+  "portraitSha256": "07f53e9f2d7741564f0c610c898169c558e6879526871edcc7802fb17614654c",
+  "atlasSha256": "8cb22295bac1d919bb2ba57dfd858495a4dc88a27522961bc722ba5802c28c20",
+  "method": "Higher-resolution neutral portrait projected through corresponding facial landmarks onto the existing UV surface and baked in Blender 4.0.2. Soft face mask, 0.88 maximum mix, skin-color balancing; hairline and neck retain the authored base.",
+  "colorBalance": [
+    0.9583333371029722,
+    0.9517241429914048,
+    0.9611650542743644
+  ],
+  "limit": "Uncalibrated photographic reference; no scan, motion capture or exact-likeness claim. Photographic redistribution rights have not been verified and are separate from the base mesh licenses."
+}

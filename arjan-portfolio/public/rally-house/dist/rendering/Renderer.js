@@ -27,7 +27,7 @@ export function rigidBatches(meshes, depth = false) {
 }
 /** Shared lighting maths. One source of truth for both the rigid and skinned fragment shaders. */
 const LIGHT_UNIFORMS = `
-uniform float u_maskCoverage;uniform float u_brownIris;uniform vec3 u_irisCenters[2];uniform sampler2D u_albedo;uniform float u_textured;uniform float u_alphaCutoff;uniform int u_material;uniform vec3 u_color;uniform vec3 u_sun;uniform vec3 u_viewPos;uniform float u_ambient;uniform float u_alpha;uniform float u_unlit;uniform float u_emission;uniform float u_warmth;uniform float u_roughness;uniform float u_specular;uniform float u_softness;
+uniform vec4 u_expression;uniform float u_maskCoverage;uniform float u_brownIris;uniform vec3 u_irisCenters[2];uniform sampler2D u_albedo;uniform float u_textured;uniform float u_alphaCutoff;uniform int u_material;uniform vec3 u_color;uniform vec3 u_sun;uniform vec3 u_viewPos;uniform float u_ambient;uniform float u_alpha;uniform float u_unlit;uniform float u_emission;uniform float u_warmth;uniform float u_roughness;uniform float u_specular;uniform float u_softness;
 uniform vec3 u_pointPos[8];uniform vec3 u_pointColor[8];uniform vec2 u_pointParams[8];
 uniform mat4 u_lightVP;uniform highp sampler2DShadow u_shadowMap;uniform float u_shadowStrength;uniform float u_shadowTexel;
 uniform mat4 u_lampVP;uniform highp sampler2DShadow u_lampShadow;uniform float u_lampStrength;uniform vec3 u_lampDir;uniform float u_lampTexel;
@@ -142,7 +142,16 @@ vec3 surfaceColor(vec3 p){
     float fibres=filteredWave(angle*27.0+radius*9.0)*.08;
     pigment*=mix(vec3(1.28,1.05,.73),vec3(.36,.40,.43),smoothstep(.55,1.0,radius))*(1.0+fibres);
   }
-  if(u_textured>.5)pigment*=pow(texture(u_albedo,v_uv).rgb,vec3(2.2));
+  if(u_textured>.5){
+    vec3 albedo=texture(u_albedo,v_uv).rgb;
+    // shortcut: this authored atlas paints open sockets onto lids; replace with painted lid art when available.
+    if(u_material==12&&p.y>2.05&&p.z>.12&&u_expression.z>.2){
+      vec2 eye=vec2((v_uv.x-(v_uv.x<.5?.425:.573))/.050,(v_uv.y-.640)/.014);
+      float lid=(1.0-smoothstep(.7,1.2,dot(eye,eye)))*smoothstep(.2,.9,u_expression.z);
+      albedo=mix(albedo,texture(u_albedo,vec2(v_uv.x,.664)).rgb,lid);
+    }
+    pigment*=pow(albedo,vec3(2.2));
+  }
   // Tint the licensed iris detail in place; the flag is reset per mesh so other characters keep their eyes.
   if(u_brownIris>.5&&u_material==15&&u_textured>.5){vec2 centre=u_irisCenters[p.x<0.0?0:1].xy;float iris=1.0-smoothstep(.0078,.0094,length(p.xy-centre));float light=max(pigment.r,max(pigment.g,pigment.b));pigment=mix(pigment,vec3(1.0,.26,.08)*light*.38,iris);}
   return pigment;

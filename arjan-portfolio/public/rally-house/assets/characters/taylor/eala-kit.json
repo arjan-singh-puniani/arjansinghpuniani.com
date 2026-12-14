@@ -1,0 +1,195 @@
+{
+  "author": "MakeHuman Community; MargaretToigo; Bobby_03; punkduck; Microsoft Rocketbox; Rally House fit and runtime adaptation; Rally House sleeveless kit fit",
+  "license": "CC0-1.0 AND CC-BY-4.0 AND MIT",
+  "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "sha256": "54747d1f7ae93bef3fe64cf151874d384d7edd4d7cd824a28e4476b0d5ee22b5",
+  "rigSha256": "2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604",
+  "boneMap": {
+    "pelvis": "pelvis",
+    "spine": "spine",
+    "chest": "chest",
+    "neck": "neck",
+    "head": "head",
+    "upperArmL": "upperArmL",
+    "foreArmL": "foreArmL",
+    "handL": "handL",
+    "upperArmR": "upperArmR",
+    "foreArmR": "foreArmR",
+    "handR": "handR",
+    "thighL": "thighL",
+    "shinL": "shinL",
+    "thighR": "thighR",
+    "shinR": "shinR",
+    "footL": "footL",
+    "footR": "footR",
+    "foreArmTwistL": "foreArmTwistL",
+    "foreArmTwistR": "foreArmTwistR"
+  },
+  "bind": {
+    "pelvis": [
+      -0.0,
+      1.239622675,
+      0.03565615
+    ],
+    "spine": [
+      1.3487475025719675e-19,
+      1.44439285,
+      -0.0009563250000000007
+    ],
+    "chest": [
+      1.7263968032921184e-17,
+      1.8983284500000002,
+      0.03148875
+    ],
+    "neck": [
+      -0.0,
+      2.0239413500000003,
+      -0.0022392
+    ],
+    "head": [
+      -0.0,
+      2.23200035,
+      0.07464
+    ],
+    "upperArmL": [
+      -0.23089360665247247,
+      1.8983284500000002,
+      0.03148875
+    ],
+    "foreArmL": [
+      -0.4677109562499999,
+      1.6404453062500002,
+      0.03763683125
+    ],
+    "handL": [
+      -0.7165451199919141,
+      1.4214336298806147,
+      0.3410888114970177
+    ],
+    "thighL": [
+      -0.1459102912643967,
+      1.223746125,
+      0.026120112499999997
+    ],
+    "shinL": [
+      -0.20066284938929768,
+      0.6712429625,
+      0.07234637499999999
+    ],
+    "footL": [
+      -0.24455484999999996,
+      0.08067276250000019,
+      0.046253474999999995
+    ],
+    "upperArmR": [
+      0.2308936066524725,
+      1.8983284500000004,
+      0.03148875
+    ],
+    "foreArmR": [
+      0.4677109562499999,
+      1.6404453062500002,
+      0.03763683125
+    ],
+    "handR": [
+      0.716545119991914,
+      1.421433629880614,
+      0.3410888114970178
+    ],
+    "thighR": [
+      0.1459102912643967,
+      1.223746125,
+      0.026120112499999997
+    ],
+    "shinR": [
+      0.20066284938929768,
+      0.6712429625,
+      0.07234637499999999
+    ],
+    "footR": [
+      0.24455485,
+      0.08067276249999991,
+      0.046253474999999995
+    ],
+    "wristL": [
+      -0.6322008,
+      1.45957159375,
+      0.239057925
+    ],
+    "wristR": [
+      0.6322008,
+      1.45957159375,
+      0.239057925
+    ],
+    "foreArmTwistL": [
+      -0.549955878125,
+      1.55000845,
+      0.138347378125
+    ],
+    "foreArmTwistR": [
+      0.549955878125,
+      1.55000845,
+      0.138347378125
+    ],
+    "forward": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "handDirectionL": [
+      -0.4344920206879774,
+      -0.5384611559777805,
+      0.721994645036617
+    ],
+    "handForwardL": [
+      -0.6963387887733695,
+      0.6596809479285175,
+      0.2827248453704932
+    ],
+    "foreArmForwardL": [
+      -0.6963387887733695,
+      0.6596809479285175,
+      0.2827248453704932
+    ],
+    "handDirectionR": [
+      0.4344920206879774,
+      -0.5384611559777805,
+      0.721994645036617
+    ],
+    "handForwardR": [
+      0.6963387887733695,
+      0.6596809479285175,
+      0.2827248453704932
+    ],
+    "foreArmForwardR": [
+      0.6963387887733695,
+      0.6596809479285175,
+      0.2827248453704932
+    ]
+  },
+  "parts": [
+    {
+      "name": "skin",
+      "triangles": 3218,
+      "vertices": 2112,
+      "material": "humanSkin"
+    },
+    {
+      "name": "kit",
+      "triangles": 5200,
+      "vertices": 2937,
+      "material": "performanceKnit"
+    }
+  ],
+  "sourceHashes": {
+    "base.obj": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+    "default_weights.mhw": "0f3641d651ae3d00ad6b4ccee43142edb109d3bd909d27d9e4139ef1beed8625",
+    "default.mhskel": "99f179bce0aa850b45d4191a1d0d234c5851f881c057439470ded3bddf729a24",
+    "LICENSE.ASSETS.md": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+    "asian-female-young.target": "095fe79694fa19e1fe98d93009ec116199bd524e081c640351a10eccf2cca1eb",
+    "caucasian-female-young.target": "118379f6e8ba9266247fdb8788a20e1df40a239f97ced0b9905bcbcc74f6e820",
+    "universal-female-young-maxmuscle-averageweight.target": "2e56b09b44a8497b927585447fdaac5ea7293521d1f3a3df1059495873c53f4e"
+  },
+  "authoringScriptSha256": "2f902bda9bfcd83d6c27bb2dc2a9bb8ca73a0ea45b5ebe3c4f982069beb3baf5",
+  "limit": "Original athletic tennis kit on the existing rig, not a scan or an exact licensed uniform replica."
+}

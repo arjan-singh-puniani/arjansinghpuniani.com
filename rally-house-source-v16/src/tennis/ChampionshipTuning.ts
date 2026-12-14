@@ -58,8 +58,6 @@ export const CHAMPIONSHIP_TUNING = {
   returnLateGraceSeconds: 0.065,
   /** Cue the buffered intention before the bounce; contact still waits for legality. */
   returnCueLeadSeconds: 0.65,
-  arcadeStrokeTempo: 0.72,
-  arcadeContactTempo: 0.7,
   opponentServeReadSeconds: 0.3,
 
   /** Bring the court above the thumb controls; projected corners are checked at phone sizes. */
@@ -68,10 +66,10 @@ export const CHAMPIONSHIP_TUNING = {
   portraitCameraFovDegrees: 48,
 
   /** Presentation scale for the championship ball and its locator. */
-  ballVisualRadius: 0.235,
+  ballVisualDiameter: 0.14,
   /** A livelier rebound, without changing flight targets or horizontal pace. */
   ballRestitution: 0.64,
-  ballHaloRadius: 0.35,
+  ballHaloDiameter: 0.23,
   /** A quiet incoming landing cue keeps the player's attention on the court. */
   landingCueOpacity: 0.46,
   landingCueScale: 1.25,

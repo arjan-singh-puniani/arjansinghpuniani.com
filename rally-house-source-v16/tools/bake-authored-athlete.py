@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 parser=argparse.ArgumentParser(description='Bake the licensed Rally House athlete; requires NumPy, Pillow and Blender 4.0.')
-parser.add_argument('core',type=Path);parser.add_argument('system',type=Path);parser.add_argument('output',type=Path);args=parser.parse_args()
+parser.add_argument('core',type=Path);parser.add_argument('system',type=Path,help='Clothing sources, or existing runtime athlete assets with --sleeveless');parser.add_argument('output',type=Path);parser.add_argument('--sleeveless',action='store_true',help='Bake the tour top and exposed arms on the existing athlete rig');args=parser.parse_args()
 SRC=args.core;ROOT=args.system;OUT=args.output;OUT.mkdir(parents=True,exist_ok=True)
 def obj(path):
  p=[];uv=[];faces=[];groups={};g=''
@@ -133,6 +133,106 @@ def clip_faces(p,u,f,pw,distances):
     if np.linalg.norm(np.cross(b-a,c-a))>1e-12:clipped.append((group,tri))
  p=np.array(positions);u=np.array(coords);pw=np.array(influences);f=clipped
  return p,u,f,pw
+
+def write_glb(parts,path):
+ doc={'asset':{'version':'2.0','generator':'Rally House authored athlete / MakeHuman, punkduck and Microsoft Rocketbox'},'accessors':[],'bufferViews':[],'buffers':[],'meshes':[],'materials':[],'textures':[],'images':[], 'nodes':[]};binary=bytearray()
+ def accessor(a,t,component=5126):
+  a=np.array(a,dtype={5126:'<f4',5123:'<u2',5125:'<u4'}[component]);binary.extend(bytes((-len(binary))%4));offset=len(binary);binary.extend(a.tobytes());view=len(doc['bufferViews']);doc['bufferViews'].append({'buffer':0,'byteOffset':offset,'byteLength':a.nbytes});ac={'bufferView':view,'componentType':component,'count':len(a),'type':t}
+  if t=='VEC3':ac.update(min=a.min(0).tolist(),max=a.max(0).tolist())
+  doc['accessors'].append(ac);return len(doc['accessors'])-1
+ inverse=accessor([np.linalg.inv(m).T.flatten() for m in frames],'MAT4')
+ for n,m in zip(names,frames):doc['nodes'].append({'name':n,'matrix':m.T.flatten().tolist()})
+ doc['skins']=[{'joints':list(range(len(names))),'inverseBindMatrices':inverse}]
+ def smooth_normals(p,faces):
+  normal=np.zeros_like(p)
+  for _,face in faces:
+   ids=[v[0] for v in face];normal[ids]+=np.cross(p[ids[1]]-p[ids[0]],p[ids[2]]-p[ids[0]])
+  return normal/np.maximum(np.linalg.norm(normal,axis=1)[:,None],1e-12)
+ report=[]
+ for name,p,u,f,w,tex,mat in parts:
+  normal=smooth_normals(p,f)
+  if name in normal_data:region,values=normal_data[name];normal[region]=values
+  mapping={};pos=[];norm=[];uvs=[];bi=[];bw=[];tri=[];source_ids=[]
+  for _,face in f:
+   indices=[]
+   for vi,ui in face:
+    key=(vi,ui)
+    if key not in mapping:
+     mapping[key]=len(pos);source_ids.append(vi);pos.append(metric(p[vi]));norm.append(normal[vi]*[-1,1,1]);uvs.append([u[ui,0],1-u[ui,1]])
+     order=np.argsort(w[vi])[-4:][::-1];weights=w[vi,order];weights/=max(weights.sum(),1e-8);assert weights.sum()>.99
+     bi.append(order);bw.append(weights)
+    indices.append(mapping[key])
+   for i in range(1,len(indices)-1):tri.append([indices[0],indices[i+1],indices[i]])
+  ti=len(doc['textures']);doc['images'].append({'uri':tex});doc['textures'].append({'source':ti});doc['materials'].append({'name':name,'pbrMetallicRoughness':{'baseColorTexture':{'index':ti},'metallicFactor':0,'roughnessFactor':.75},'doubleSided':name in ('hair','brows','lashes','eyes','skirt','kit'),'alphaMode':'MASK' if name in ('hair','brows','lashes','eyes') else 'OPAQUE','alphaCutoff':.35})
+  attrs={'POSITION':accessor(pos,'VEC3'),'NORMAL':accessor(norm,'VEC3'),'TEXCOORD_0':accessor(uvs,'VEC2'),'JOINTS_0':accessor(bi,'VEC4',5123),'WEIGHTS_0':accessor(bw,'VEC4')}
+  primitive={'attributes':attrs,'indices':accessor(np.array(tri).flatten(),'SCALAR',5125),'material':ti};extras={}
+  if name in morph_data:
+   source_delta=morph_data[name]
+   primitive['targets']=[]
+   for channel,delta in enumerate(source_delta):
+    normals=smooth_normals(p+delta,f)-normal
+    if name in normal_delta_data:region,values=normal_delta_data[name];normals[region]=values[channel]
+    normals=normals[source_ids]*np.array([-1,1,1])
+    primitive['targets'].append({'POSITION':accessor(delta[source_ids]*np.array([-scale,scale,scale]),'VEC3'),'NORMAL':accessor(normals,'VEC3')})
+   extras={'targetNames':['seatedDrape','crouchDrape','reserved2','reserved3','reserved4'] if name=='skirt' else ['smile','mouthOpen','blink','browRaise','grip']}
+  doc['meshes'].append({'name':name,'primitives':[primitive],'extras':extras});doc['nodes'].append({'mesh':len(doc['meshes'])-1,'skin':0});report.append({'name':name,'triangles':len(tri),'vertices':len(pos),'material':mat})
+ doc['scenes']=[{'nodes':list(range(len(doc['nodes'])))}];doc['scene']=0;doc['buffers']=[{'byteLength':len(binary)}];binary.extend(bytes((-len(binary))%4));j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*((-len(j))%4);glb=struct.pack('<III',0x46546c67,2,28+len(j)+len(binary))+struct.pack('<II',len(j),0x4e4f534a)+j+struct.pack('<II',len(binary),0x004e4942)+binary;path.write_bytes(glb)
+ return glb,report
+
+if args.sleeveless:
+ original=json.loads((ROOT/'provenance.json').read_text())
+ for name in bind:assert np.max(np.abs(bind[name]-original['bind'][name]))<2e-6, 'Tour kit must retain the exact body bind: '+name
+ body_faces=[(g,f) for g,f in faces if g=='body'];normal=np.zeros_like(shape)
+ for _,face in body_faces:
+  ids=[v for v,_ in face];normal[ids]+=np.cross(shape[ids[1]]-shape[ids[0]],shape[ids[2]]-shape[ids[0]])
+ normal/=np.maximum(np.linalg.norm(normal,axis=1)[:,None],1e-12)
+ arm_ids=[names.index(n+side) for side in ['L','R'] for n in ['upperArm','foreArm','foreArmTwist','hand']]
+ arm=W[:,arm_ids].sum(1);mp=metric(shape)
+ # The exposed source arms overlap beneath the armholes and existing wrist skin.
+ neck_band=np.minimum(mp[:,1]-1.88,2.04-mp[:,1])
+ p,u,f,w=clip_faces(shape,uv,body_faces,np.column_stack([W,normal]),np.maximum(arm-.12,neck_band))
+ for side in ['L','R']:
+  axis=bind['wrist'+side]-bind['foreArm'+side];axis/=np.linalg.norm(axis)
+  p,u,f,w=clip_faces(p,u,f,w,-(metric(p)-bind['wrist'+side])@axis-.002)
+ p,u,f,w=clip_faces(p,u,f,w,2.08-metric(p)[:,1])
+ u=u.copy();u[:,1]=.5+u[:,1]*.5
+ nn=w[:,len(names):];nn/=np.maximum(np.linalg.norm(nn,axis=1)[:,None],1e-12)
+ normal_data['skin']=(slice(None),nn)
+ parts.append(('skin',p,u,f,w[:,:len(names)],'skin.webp','humanSkin'))
+ # Retain the verified torso, collar and shorts; clip only the jersey sleeves.
+ import subprocess
+ intake=Path(__file__).resolve().parents[1]/'dist/animation/CharacterAssetIntake.js'
+ code="""import fs from 'node:fs';import {pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';
+ const [module,root]=process.argv.slice(1),{inspectCharacterAsset}=await import(pathToFileURL(module));
+ const meta=JSON.parse(fs.readFileSync(root+'/provenance.json')),bytes=fs.readFileSync(root+'/taylor.glb');
+ if(createHash('sha256').update(bytes).digest('hex')!==meta.sha256)throw Error('Source kit checksum failed');
+ const asset=inspectCharacterAsset(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),[],meta);
+ const g=asset.primitives.find(p=>p.materialSlot==='kit').geometry;
+ console.log(JSON.stringify(Object.fromEntries(['positions','normals','uvs','boneIndices','boneWeights'].map(k=>[k,Array.from(g[k])]))));"""
+ source=json.loads(subprocess.check_output(['node','--input-type=module','-e',code,str(intake),str(ROOT)],text=True))
+ p=np.array(source['positions']).reshape(-1,3);nn=np.array(source['normals']).reshape(-1,3)*[-1,1,1];u=np.array(source['uvs']).reshape(-1,2);u[:,1]=1-u[:,1]
+ joints=np.array(source['boneIndices'],dtype=int).reshape(-1,4);values=np.array(source['boneWeights']).reshape(-1,4);w=np.zeros((len(p),len(names)))
+ for j in range(4):np.add.at(w,(np.arange(len(p)),joints[:,j]),values[:,j])
+ core=w[:,[0,1,2,11,13]].sum(1);top=u[:,1]<.5;t=np.clip((1.80-p[:,1])/.18,0,1);drop=.28*core*top
+ p[:,1]-=drop*t*t*(3-2*t);nn[:,1]/=1+drop*6*t*(1-t)/.18;nn/=np.linalg.norm(nn,axis=1)[:,None]
+ p=p/[-scale,scale,scale]+[0,floor,0]
+ f=[('',[(i,i),(i+2,i+2),(i+1,i+1)]) for i in range(0,len(p),3)]
+ p,u,f,w=clip_faces(p,u,f,np.column_stack([w,nn]),.38-w[:,arm_ids].sum(1))
+ # Cut a continuous athletic neckline rather than folding the old high collar downward.
+ neckline=1.93+.16*np.minimum(1,(metric(p)[:,0]/.20)**2)
+ p,u,f,w=clip_faces(p,u,f,w,neckline-metric(p)[:,1])
+ corners=[corner for _,face in f for corner in face];vi,ui=np.array(corners).T;p,u,w=p[vi],u[ui],w[vi]
+ f=[('',[(i,i),(i+1,i+1),(i+2,i+2)]) for i in range(0,len(p),3)]
+ values,_,indices=np.unique(np.asarray(np.column_stack([p,u,w]),dtype=np.float32),axis=0,return_index=True,return_inverse=True)
+ p,u,w=values[:,:3],values[:,3:5],values[:,5:];f=[(g,[(int(indices[v]),int(indices[v])) for v,_ in face]) for g,face in f]
+ nn=w[:,len(names):];nn/=np.maximum(np.linalg.norm(nn,axis=1)[:,None],1e-12);normal_data['kit']=(slice(None),nn)
+ parts.append(('kit',p,u,f,w[:,:len(names)],'kit.webp','performanceKnit'))
+ glb,report=write_glb(parts,OUT/'eala-kit.glb')
+ sources=['base.obj','default_weights.mhw','default.mhskel','LICENSE.ASSETS.md','asian-female-young.target','caucasian-female-young.target','universal-female-young-maxmuscle-averageweight.target']
+ meta={'author':original['author']+'; Rally House sleeveless kit fit','license':original['license'],'source':original['source'],'sha256':hashlib.sha256(glb).hexdigest(),'rigSha256':original['sha256'],'boneMap':original['boneMap'],'bind':{k:v.tolist() for k,v in bind.items()},'parts':report,'sourceHashes':{name:hashlib.sha256((SRC/name).read_bytes()).hexdigest() for name in sources},'authoringScriptSha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'limit':'Original athletic tennis kit on the existing rig, not a scan or an exact licensed uniform replica.'}
+ (OUT/'eala-kit.json').write_text(json.dumps(meta,indent=2)+'\n')
+ print(json.dumps(report));print('Tour kit bytes',len(glb))
+ raise SystemExit(0)
 
 def fitted(name,folder,stem,texture,material='matte',force=None,clip=None):
  global hidden
@@ -295,48 +395,7 @@ for identity,main,side,trim,bottom in [('coach','#315d4f','#315d4f','#f4e5cb','#
  kit_atlas=atlas.copy();kit_atlas.paste(Image.fromarray(dyed),(0,1024));kit_atlas.save(OUT/(identity+'-kit.webp'),'WEBP',quality=91,method=6)
  Image.new('RGB',(4,4),color(bottom)).save(OUT/(identity+'-skirt.webp'),'WEBP',lossless=True)
 
-doc={'asset':{'version':'2.0','generator':'Rally House authored athlete / MakeHuman, punkduck and Microsoft Rocketbox'},'accessors':[],'bufferViews':[],'buffers':[],'meshes':[],'materials':[],'textures':[],'images':[], 'nodes':[]};binary=bytearray()
-def accessor(a,t,component=5126):
- a=np.array(a,dtype={5126:'<f4',5123:'<u2',5125:'<u4'}[component]);binary.extend(bytes((-len(binary))%4));offset=len(binary);binary.extend(a.tobytes());view=len(doc['bufferViews']);doc['bufferViews'].append({'buffer':0,'byteOffset':offset,'byteLength':a.nbytes});ac={'bufferView':view,'componentType':component,'count':len(a),'type':t}
- if t=='VEC3':ac.update(min=a.min(0).tolist(),max=a.max(0).tolist())
- doc['accessors'].append(ac);return len(doc['accessors'])-1
-inverse=accessor([np.linalg.inv(m).T.flatten() for m in frames],'MAT4')
-for n,m in zip(names,frames):doc['nodes'].append({'name':n,'matrix':m.T.flatten().tolist()})
-doc['skins']=[{'joints':list(range(len(names))),'inverseBindMatrices':inverse}]
-def smooth_normals(p,faces):
- normal=np.zeros_like(p)
- for _,face in faces:
-  ids=[v[0] for v in face];normal[ids]+=np.cross(p[ids[1]]-p[ids[0]],p[ids[2]]-p[ids[0]])
- return normal/np.maximum(np.linalg.norm(normal,axis=1)[:,None],1e-12)
-report=[]
-for name,p,u,f,w,tex,mat in parts:
- normal=smooth_normals(p,f)
- if name in normal_data:region,values=normal_data[name];normal[region]=values
- mapping={};pos=[];norm=[];uvs=[];bi=[];bw=[];tri=[];source_ids=[]
- for _,face in f:
-  indices=[]
-  for vi,ui in face:
-   key=(vi,ui)
-   if key not in mapping:
-    mapping[key]=len(pos);source_ids.append(vi);pos.append(metric(p[vi]));norm.append(normal[vi]*[-1,1,1]);uvs.append([u[ui,0],1-u[ui,1]])
-    order=np.argsort(w[vi])[-4:][::-1];weights=w[vi,order];weights/=max(weights.sum(),1e-8);assert weights.sum()>.99
-    bi.append(order);bw.append(weights)
-   indices.append(mapping[key])
-  for i in range(1,len(indices)-1):tri.append([indices[0],indices[i+1],indices[i]])
- ti=len(doc['textures']);doc['images'].append({'uri':tex});doc['textures'].append({'source':ti});doc['materials'].append({'name':name,'pbrMetallicRoughness':{'baseColorTexture':{'index':ti},'metallicFactor':0,'roughnessFactor':.75},'doubleSided':name in ('hair','brows','lashes','eyes','skirt','kit'),'alphaMode':'MASK' if name in ('hair','brows','lashes','eyes') else 'OPAQUE','alphaCutoff':.35})
- attrs={'POSITION':accessor(pos,'VEC3'),'NORMAL':accessor(norm,'VEC3'),'TEXCOORD_0':accessor(uvs,'VEC2'),'JOINTS_0':accessor(bi,'VEC4',5123),'WEIGHTS_0':accessor(bw,'VEC4')}
- primitive={'attributes':attrs,'indices':accessor(np.array(tri).flatten(),'SCALAR',5125),'material':ti};extras={}
- if name in morph_data:
-  source_delta=morph_data[name]
-  primitive['targets']=[]
-  for channel,delta in enumerate(source_delta):
-   normals=smooth_normals(p+delta,f)-normal
-   if name in normal_delta_data:region,values=normal_delta_data[name];normals[region]=values[channel]
-   normals=normals[source_ids]*np.array([-1,1,1])
-   primitive['targets'].append({'POSITION':accessor(delta[source_ids]*np.array([-scale,scale,scale]),'VEC3'),'NORMAL':accessor(normals,'VEC3')})
-  extras={'targetNames':['seatedDrape','crouchDrape','reserved2','reserved3','reserved4'] if name=='skirt' else ['smile','mouthOpen','blink','browRaise','grip']}
- doc['meshes'].append({'name':name,'primitives':[primitive],'extras':extras});doc['nodes'].append({'mesh':len(doc['meshes'])-1,'skin':0});report.append({'name':name,'triangles':len(tri),'vertices':len(pos),'material':mat})
-doc['scenes']=[{'nodes':list(range(len(doc['nodes'])))}];doc['scene']=0;doc['buffers']=[{'byteLength':len(binary)}];binary.extend(bytes((-len(binary))%4));j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*((-len(j))%4);glb=struct.pack('<III',0x46546c67,2,28+len(j)+len(binary))+struct.pack('<II',len(j),0x4e4f534a)+j+struct.pack('<II',len(binary),0x004e4942)+binary;(OUT/'taylor.glb').write_bytes(glb)
+glb,report=write_glb(parts,OUT/'taylor.glb')
 meta={'author':'MakeHuman Community; MargaretToigo; Bobby_03; punkduck; Microsoft Rocketbox; Rally House fit and runtime adaptation','source':'https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482','license':'CC0-1.0 AND CC-BY-4.0 AND MIT','sha256':hashlib.sha256(glb).hexdigest(),'boneMap':{n:n for n in names},'bind':{k:v.tolist() for k,v in bind.items()},'parts':report,'textures':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(OUT.glob('*.webp'))},'sourceHashes':{str(p.relative_to(SRC)) if p.is_relative_to(SRC) else str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [SRC/'base.obj',SRC/'default_weights.mhw',SRC/'default.mhskel',*textures.values(),*list((SRC/'rocketbox').iterdir())]}}
 meta['gripSign']=grip_sign;meta['facialTargets']=head['channels'];meta['headSource']={'author':'Microsoft Rocketbox','license':'MIT','revision':'0943055db6ec570bcef9f2c8b41c9e5467c808f9','source':'https://github.com/microsoft/Microsoft-Rocketbox'}
 meta['assetPacks']=['https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html','https://static.makehumancommunity.org/assets/assetpacks/skins01.html','https://static.makehumancommunity.org/assets/assetpacks/skirts01.html','https://static.makehumancommunity.org/assets/assetpacks/shirts03.html']

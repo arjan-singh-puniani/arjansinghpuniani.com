@@ -9,7 +9,7 @@ export class BallTrail {
   private remainder=0;
   private previous:Vec3|null=null;
   private readonly interval=1/90;
-  private readonly lifetime=.19;
+  private readonly lifetime=.13;
 
   reset() {
     this.samples=[];
@@ -41,14 +41,14 @@ export class BallTrail {
       const delta=Vec3.sub(newer,sample.position);
       const length=delta.len();
       distance+=length;
-      if(distance>(reducedMotion?.55:1.9))break;
+      if(distance>(reducedMotion?.55:1.2))break;
       if(length<.002)continue;
       const life=Math.max(0,1-sample.age/this.lifetime);
-      const width=.015+.135*life*life;
+      const width=.010+.060*life*life;
       const rotation=new Vec3(Math.atan2(Math.hypot(delta.x,delta.z),delta.y),Math.atan2(delta.x,delta.z),0);
       meshes.push({
         id:'ball-comet',kind:'cylinder',position:Vec3.lerp(newer,sample.position,.5),rotation,
-        scale:new Vec3(width,length+.025,width),color:'#f4f8ad',alpha:life*(reducedMotion?.22:.52),
+        scale:new Vec3(width,length+.025,width),color:'#f4f8ad',alpha:life*(reducedMotion?.22:.42),
         unlit:true,noShadow:true,
       });
       newer=sample.position;
