@@ -19,6 +19,7 @@ for(const hz of [30,60,120])for(const winner of ['player','opponent'])for(const 
  match.startPoint('player');g.matchInput.setEnabled(true);
  // A player who released steering just before losing a point leaves a tiny speed scale.
  g.player.setCourtSpeedScale(.08);const start=g.player.position.clone();
+ g.player.steerOnCourt(start.clone().add(new Vec3(-1,0,0)),opponent.position);opponent.steerOnCourt(opponent.position.clone().add(new Vec3(1,0,0)),g.player.position);
  match.rallyLength=rallyLength;match.resolvePoint(winner,'doubleBounce');
  const celebrated=rallyLength>=6,reaction=celebrated?'celebrate':'reactMiss',reacting=(winner==='player')===celebrated?g.player:opponent;
  assert.equal(reacting.state,reaction,'Point winner must retain the reaction instead of being overwritten by shuffle');
