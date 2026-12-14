@@ -1,551 +1,307 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { publications } from "@/content/publications";
-import { QaiFigureAtlas } from "@/components/QaiFigureAtlas";
+import { Appendix } from "./qai/appendix";
+import { Equation } from "./qai/equations";
+import {
+  CounterfactualTree, CueFusion, Interference, ObjectiveReduction, OpenDynamics, PathComparison,
+  PerceptionLoop, VariationalFit,
+} from "./qai/experiments";
+import { LatticeExplorer } from "./qai/lattice";
+import { CuePlot } from "./qai/plots";
+import { evidence, sources, type Source } from "./qai/references";
+import styles from "./qai/exhibition.module.css";
 
-const DOI = {
-  tegmark: "https://doi.org/10.1103/PhysRevE.61.4194",
-  hagan: "https://doi.org/10.1103/PhysRevE.65.061901",
-  ma: "https://doi.org/10.1038/nn1790",
-  friston2006: "https://doi.org/10.1016/j.jphysparis.2006.10.001",
-  friston2017: "https://doi.org/10.1162/NECO_a_00912",
-  friston2018: "https://doi.org/10.3389/fpsyg.2018.00579",
-  parr2022: "https://mitpress.mit.edu/9780262045353/active-inference/",
-  kerskens: "https://doi.org/10.1088/2399-6528/ac94be",
-  warren: "https://doi.org/10.1088/2399-6528/acc4a8",
-  kerskensReply: "https://doi.org/10.1088/2399-6528/acc636",
-  khan: "https://doi.org/10.1523/ENEURO.0291-24.2024",
-  wiest2025: "https://doi.org/10.1093/nc/niaf011",
-  paperI: "https://doi.org/10.1016/j.csbj.2025.09.017",
-  paperII: "https://doi.org/10.1016/j.csbj.2025.09.016",
-  corrigendum: "https://doi.org/10.1016/j.csbj.2025.10.016",
-  huang: "https://doi.org/10.1016/j.neuropharm.2026.110834",
-  quantumBiology: "https://doi.org/10.1038/nphys2474",
-  microtubules: "https://doi.org/10.1101/cshperspect.a022608",
-  anesthetics: "https://doi.org/10.1016/j.tips.2019.05.001",
-};
-
-const references = [
-  { id: 1, citation: "Tegmark M. Importance of quantum decoherence in brain processes. Physical Review E. 2000;61:4194.", href: DOI.tegmark },
-  { id: 2, citation: "Hagan S, Hameroff SR, Tuszyński JA. Quantum computation in brain microtubules: Decoherence and biological feasibility. Physical Review E. 2002;65:061901.", href: DOI.hagan },
-  { id: 3, citation: "Ma WJ, Beck JM, Latham PE, Pouget A. Bayesian inference with probabilistic population codes. Nature Neuroscience. 2006;9:1432–1438.", href: DOI.ma },
-  { id: 4, citation: "Friston K, Kilner J, Harrison L. A free energy principle for the brain. Journal of Physiology-Paris. 2006;100:70–87.", href: DOI.friston2006 },
-  { id: 5, citation: "Friston K, FitzGerald T, Rigoli F, Schwartenbeck P, Pezzulo G. Active Inference: A Process Theory. Neural Computation. 2017;29:1–49.", href: DOI.friston2017 },
-  { id: 6, citation: "Friston K. Am I Self-Conscious? (Or Does Self-Organization Entail Self-Consciousness?). Frontiers in Psychology. 2018;9:579.", href: DOI.friston2018 },
-  { id: 7, citation: "Parr T, Pezzulo G, Friston KJ. Active Inference: The Free Energy Principle in Mind, Brain, and Behavior. MIT Press; 2022.", href: DOI.parr2022 },
-  { id: 8, citation: "Kerskens CM, López Pérez D. Experimental indications of non-classical brain functions. Journal of Physics Communications. 2022;6:105001.", href: DOI.kerskens },
-  { id: 9, citation: "Warren WS. Comment on: Experimental indications of non-classical brain function. Journal of Physics Communications. 2023;7:038001.", href: DOI.warren },
-  { id: 10, citation: "Kerskens CM, López Pérez D. Reply to Comment on: Experimental indications of non-classical brain function. Journal of Physics Communications. 2023;7:038002.", href: DOI.kerskensReply },
-  { id: 11, citation: "Khan S et al. Microtubule-Stabilizer Epothilone B Delays Anesthetic-Induced Unconsciousness in Rats. eNeuro. 2024;11(8).", href: DOI.khan },
-  { id: 12, citation: "Wiest MC. A quantum microtubule substrate of consciousness is experimentally supported and solves the binding and epiphenomenalism problems. Neuroscience of Consciousness. 2025;2025(1):niaf011.", href: DOI.wiest2025 },
-  { id: 13, citation: "Wiest MC, Puniani AS. Conscious active inference I: A quantum model naturally implements the path integral needed for real-time planning and control. Computational and Structural Biotechnology Journal. 2025;30:108–121.", href: DOI.paperI },
-  { id: 14, citation: "Wiest MC, Puniani AS. Conscious active inference II: Quantum orchestrated objective reduction among intraneuronal microtubules naturally accounts for discrete perceptual cycles. Computational and Structural Biotechnology Journal. 2025;30:94–107.", href: DOI.paperII },
-  { id: 15, citation: "Corrigendum to Conscious active inference II. Computational and Structural Biotechnology Journal. 2025.", href: DOI.corrigendum },
-  { id: 16, citation: "Huang Y et al. Brain-penetrant microtubule-stabilizer epothilone B delays isoflurane-induced unconsciousness in mice. Neuropharmacology. 2026;287:110834.", href: DOI.huang },
-  { id: 17, citation: "Lambert N et al. Quantum biology. Nature Physics. 2013;9:10–18.", href: DOI.quantumBiology },
-  { id: 18, citation: "Goodson HV, Jonasson EM. Microtubules and Microtubule-Associated Proteins. Cold Spring Harbor Perspectives in Biology. 2018;10:a022608.", href: DOI.microtubules },
-  { id: 19, citation: "Hemmings HC Jr et al. Towards a Comprehensive Understanding of Anesthetic Mechanisms of Action: A Decade of Discovery. Trends in Pharmacological Sciences. 2019;40:464–481.", href: DOI.anesthetics },
+const paperI = publications.find(({ doi }) => doi === "10.1016/j.csbj.2025.09.017");
+const paperII = publications.find(({ doi }) => doi === "10.1016/j.csbj.2025.09.016");
+const chapters = [
+  ["qai-question", "Perception and action"],
+  ["qai-population", "Population coding"],
+  ["qai-agency", "Agency"],
+  ["qai-classical", "Classical limits"],
+  ["qai-contribution", "Quantum hypothesis"],
+  ["qai-microtubules", "Microtubules"],
+  ["qai-map", "Evidence"],
+  ["qai-ai", "Artificial consciousness"],
+  ["qai-falsifiability", "Research program"],
+  ["qai-publications", "Publications"],
 ];
 
-const evidenceGroups = [
-  {
-    label: "Established",
-    title: "Frameworks and biology",
-    items: [
-      "Active inference provides a formal framework for perception, action, learning, and planning.",
-      "Neuronal population activity can encode probability distributions and support approximate Bayesian computations.",
-      "Quantum coherence can occur in some biological or biomolecular systems under specific physical conditions; that fact alone does not imply quantum consciousness.",
-      "Microtubules are intracellular cytoskeletal structures with established structural, transport, and signaling roles.",
-      "Volatile anesthetics act through multiple molecular and circuit-level targets.",
-    ],
-    refs: "Refs 3–7, 17–19",
-  },
-  {
-    label: "Empirically relevant",
-    title: "Perturbation results",
-    items: [
-      "Epothilone B delayed isoflurane-induced loss of righting reflex in a 2024 rat experiment.",
-      "A 2026 mouse study reproduced the direction of the microtubule-stabilization effect.",
-      "These results support a functional microtubule contribution to anesthetic action without identifying that contribution as quantum mechanical.",
-    ],
-    refs: "Refs 11, 16",
-  },
-  {
-    label: "Contested",
-    title: "Physical interpretation",
-    items: [
-      "Whether the 2022 MRI result warrants an entanglement or non-classical-mediator interpretation remains disputed.",
-      "Whether biologically relevant microtubule states preserve quantum coherence for the required duration remains unresolved.",
-      "Classical molecular explanations remain viable for the anesthetic perturbation results.",
-    ],
-    refs: "Refs 1–2, 8–10",
-  },
-  {
-    label: "Theoretical",
-    title: "Mechanistic proposal",
-    items: [
-      "Orchestrated objective reduction as a generator of conscious moments.",
-      "Collective microtubule quantum states as a substrate of consciousness.",
-      "Quantum path-integral dynamics as the physical implementation of temporally deep active inference.",
-    ],
-    refs: "Refs 12–15",
-  },
+function Citation({ source, children }: { source: Source; children: ReactNode }) {
+  return <a href={sources[source][1]}>{children}</a>;
+}
+
+function Chapter({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
+  return <section className={styles.chapter} id={id} aria-labelledby={id + "-title"}>
+    <div className={`shell ${styles.chapterBody}`}>
+      <header className={styles.chapterHead}>
+        <h2 id={id + "-title"}>{title}</h2>
+        {intro && <p>{intro}</p>}
+      </header>
+      {children}
+    </div>
+  </section>;
+}
+
+function Exhibit({ id, number, topic, title, children, note }: {
+  id: string; number: string; topic: string; title: string; children: ReactNode; note?: ReactNode;
+}) {
+  return <section className={styles.exhibit} id={id} aria-labelledby={id + "-title"}>
+    <header className={styles.exhibitHead}>
+      <p>Exhibit {number} <span aria-hidden="true">/</span> {topic}</p>
+      <h3 id={id + "-title"}>{title}</h3>
+    </header>
+    <div className={styles.instrument}>{children}</div>
+    {note && <p className={styles.exhibitNote}>{note}</p>}
+  </section>;
+}
+
+function Derivation({ title, children }: { title: string; children: ReactNode }) {
+  return <details className={styles.derivation}>
+    <summary>{title}</summary>
+    <div>{children}</div>
+  </details>;
+}
+
+const mechanismClaims = [
+  ["Experimentally supported", "Microtubule assemblies show quantum-optical effects under specified laboratory conditions."],
+  ["Unresolved", "Living neurons sustain coherence in a candidate microtubule state for a functionally relevant interval."],
+  ["Hypothesized", "The candidate state implements a well-defined inferential operation."],
+  ["Hypothesized", "The operation influences measurable neuronal electrophysiology."],
+  ["Hypothesized", "Those states undergo gravity-related objective reduction."],
+  ["Unresolved", "Objective reduction constitutes phenomenal experience."],
 ];
 
-const experiments = [
-  "Directly measure a candidate microtubule quantum degree of freedom in living neural tissue at a behaviorally relevant timescale.",
-  "Perturb that degree of freedom while preserving conventional microtubule structure and transport as far as experimentally possible.",
-  "Demonstrate a reproducible change in a prespecified conscious-state measure or tightly defined neural correlate.",
-  "Show that a quantum model predicts the intervention effect better than competing classical molecular and dynamical models.",
-  "Replicate the result independently under preregistered conditions with explicit negative controls.",
+const artificialSystems = [
+  ["Classical transformer agents", "Token prediction, planning over actions and tool use can be assessed behaviorally. Attention weights and sampled tokens provide algorithmic readouts."],
+  ["Classical active inference agents", "Explicit generative models can support belief updating, preference-sensitive action and information seeking on classical hardware."],
+  ["Quantum active inference agents", "A specified encoding and measurement can realize an inference algorithm on a quantum device. Its performance and resource use are separately testable."],
+  ["Hypothesized Orch OR implementations", "The proposal adds a candidate physical criterion involving organized quantum dynamics and objective reduction."],
+  ["Biological nervous systems", "Neural activity, behavior and reports can be jointly measured. The physical mechanisms sufficient for experience remain open."],
 ];
 
-function ReferenceLink({ href, children, label }: { href: string; children: React.ReactNode; label: string }) {
-  return <a className="qai-ref-link" href={href} target="_blank" rel="noreferrer" aria-label={label}>{children}</a>;
-}
-
-function TheoryLevelDiagram() {
-  const levels = [
-    { code: "N", label: "Normative", title: "Active inference", body: "What beliefs and policies minimize variational free energy?", note: "Computational objective" },
-    { code: "P", label: "Process", title: "Neural message passing", body: "How could populations encode states, prediction errors, policies, and precision?", note: "Algorithmic mapping" },
-    { code: "M", label: "Mechanistic", title: "Biophysics", body: "What physical dynamics actually perform the required computation?", note: "Physical implementation" },
-  ];
-
-  return <figure className="qai-level-figure">
-    <div className="qai-figure-label">Conceptual diagram</div>
-    <div className="qai-levels">
-      {levels.map((level, index) => <div className="qai-level-wrap" key={level.code}>
-        <article className="qai-level-card">
-          <p>{level.label}</p>
-          <h3>{level.title}</h3>
-          <div>{level.body}</div>
-          <small>{level.note}</small>
-        </article>
-        {index < levels.length - 1 && <div className="qai-level-arrow" aria-hidden="true"><span>↓</span></div>}
-      </div>)}
-    </div>
-    <figcaption>Active inference does not require quantum mechanics at the normative level. The research question begins at the mechanistic level: what physical dynamics could implement temporally deep inference?</figcaption>
-  </figure>;
-}
-
-function TimescaleFigure() {
-  const ticks = [-20, -16, -12, -8, -4, -1];
-  const xFor = (exponent: number) => 70 + ((exponent + 20) / 19) * 760;
-  const tegmarkStart = xFor(-20);
-  const tegmarkEnd = xFor(-13);
-  const haganStart = xFor(-5);
-  const haganEnd = xFor(-4);
-  const neuralStart = xFor(-3);
-  const neuralEnd = xFor(-1);
-
-  return <figure className="qai-timescale">
-    <div className="qai-figure-label">Model comparison · logarithmic time axis</div>
-    <svg viewBox="0 0 900 350" role="img" aria-labelledby="qai-timescale-title qai-timescale-desc">
-      <title id="qai-timescale-title">Comparison of modeled quantum decoherence and neural timescales</title>
-      <desc id="qai-timescale-desc">A logarithmic axis from ten to the minus twenty seconds to ten to the minus one seconds. Tegmark&apos;s modeled range occupies ten to the minus twenty through ten to the minus thirteen seconds. Hagan and colleagues&apos; recalculation lies near ten to the minus five through ten to the minus four seconds, with longer values under additional assumptions. Neural and cognitive dynamics occupy approximately ten to the minus three through ten to the minus one seconds.</desc>
-      <line x1="70" y1="280" x2="830" y2="280" className="qai-axis" />
-      {ticks.map((tick) => <g key={tick}>
-        <line x1={xFor(tick)} y1="273" x2={xFor(tick)} y2="287" className="qai-tick" />
-        <text x={xFor(tick)} y="310" textAnchor="middle" className="qai-tick-label">10^{tick}</text>
-      </g>)}
-      <text x="830" y="335" textAnchor="end" className="qai-axis-label">seconds →</text>
-
-      <text x="70" y="48" className="qai-band-title">TEGMARK / 2000</text>
-      <rect x={tegmarkStart} y="62" width={tegmarkEnd - tegmarkStart} height="34" rx="4" className="qai-band qai-band-tegmark" />
-      <text x={tegmarkStart + 10} y="84" className="qai-band-label">10⁻²⁰–10⁻¹³ s</text>
-      <text x="70" y="116" className="qai-band-note">modeled environmental decoherence</text>
-
-      <text x="70" y="158" className="qai-band-title">HAGAN ET AL. / 2002</text>
-      <rect x={haganStart} y="172" width={Math.max(38, haganEnd - haganStart)} height="34" rx="4" className="qai-band qai-band-hagan" />
-      <line x1={xFor(-4)} y1="189" x2={xFor(-1)} y2="189" className="qai-hagan-extension" />
-      <circle cx={xFor(-1)} cy="189" r="4" className="qai-hagan-dot" />
-      <text x={haganStart - 6} y="228" className="qai-band-note">recalculation; longer values depend on additional assumptions</text>
-
-      <text x={neuralStart} y="248" textAnchor="end" className="qai-band-title">NEURAL / COGNITIVE</text>
-      <rect x={neuralStart} y="258" width={neuralEnd - neuralStart} height="18" rx="4" className="qai-band qai-band-neural" />
-    </svg>
-    <div className="qai-timescale-mobile" aria-label="Mobile summary of modeled timescales">
-      <article><span>Tegmark / 2000</span><strong>10<sup>−20</sup>–10<sup>−13</sup> s</strong><p>Modeled decoherence for the candidate neural superpositions he analyzed.</p></article>
-      <article><span>Hagan et al. / 2002</span><strong>≈10<sup>−5</sup>–10<sup>−4</sup> s</strong><p>Recalculation for a different proposed microtubule superposition. Longer values require further model assumptions.</p></article>
-      <article><span>Neural / cognitive</span><strong>≈10<sup>−3</sup>–10<sup>−1</sup> s</strong><p>Reference range used to frame the biological timing problem.</p></article>
-    </div>
-    <figcaption>The numerical gap depends on the physical model being evaluated. Tegmark and Hagan et al. modeled different candidate superpositions and reached very different estimates. These are calculations, not direct measurements of coherence in living neurons. <ReferenceLink href={DOI.tegmark} label="Open Tegmark 2000 source">[1]</ReferenceLink> <ReferenceLink href={DOI.hagan} label="Open Hagan et al. 2002 source">[2]</ReferenceLink></figcaption>
-  </figure>;
-}
-
-function PolicyFigure() {
-  return <figure className="qai-policy-figure">
-    <div className="qai-figure-label">Conceptual diagram</div>
-    <svg viewBox="0 0 1080 500" role="img" aria-labelledby="qai-policy-title qai-policy-desc">
-      <title id="qai-policy-title">Temporally deep active inference and alternative policies</title>
-      <desc id="qai-policy-desc">Observed outcomes lead to inferred hidden states. From the current state, multiple candidate policies branch into alternative expected futures, illustrating the computational problem discussed in the two companion reviews.</desc>
-      <defs>
-        <marker id="qai-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" className="qai-arrow-head" />
-        </marker>
-      </defs>
-      <text x="70" y="54" className="qai-svg-overline">OBSERVATIONS</text>
-      {[0,1,2,3].map((i) => <g key={`o-${i}`}>
-        <circle cx={88 + i * 70} cy="112" r="15" className="qai-node qai-node-observation" />
-        <text x={88 + i * 70} y="118" textAnchor="middle" className="qai-node-text">o{i + 1}</text>
-        {i < 3 && <line x1={104 + i * 70} y1="112" x2={142 + i * 70} y2="112" className="qai-flow-line" />}
-      </g>)}
-      <path d="M 330 112 C 370 112, 400 112, 438 112" className="qai-flow-line qai-flow-arrow" markerEnd="url(#qai-arrow)" />
-
-      <text x="450" y="54" className="qai-svg-overline">HIDDEN STATES</text>
-      {[0,1,2].map((i) => <g key={`s-${i}`}>
-        <rect x={450 + i * 80} y="94" width="48" height="36" rx="18" className="qai-node-state" />
-        <text x={474 + i * 80} y="118" textAnchor="middle" className="qai-node-text-dark">s{i + 1}</text>
-      </g>)}
-      <line x1="498" y1="112" x2="530" y2="112" className="qai-flow-line" />
-      <line x1="578" y1="112" x2="610" y2="112" className="qai-flow-line" />
-      <path d="M 660 112 C 730 112, 730 210, 780 210" className="qai-flow-line qai-flow-arrow" markerEnd="url(#qai-arrow)" />
-
-      <text x="690" y="54" className="qai-svg-overline">CANDIDATE POLICIES</text>
-      <circle cx="780" cy="210" r="17" className="qai-branch-origin" />
-      <text x="780" y="216" textAnchor="middle" className="qai-node-text">π</text>
-      <path d="M 798 204 C 860 160, 910 120, 1000 105" className="qai-trajectory qai-trajectory-a" />
-      <path d="M 798 210 C 875 210, 920 210, 1000 210" className="qai-trajectory qai-trajectory-b" />
-      <path d="M 798 216 C 860 260, 910 300, 1000 315" className="qai-trajectory qai-trajectory-c" />
-      <circle cx="1000" cy="105" r="12" className="qai-future-node" />
-      <circle cx="1000" cy="210" r="12" className="qai-future-node" />
-      <circle cx="1000" cy="315" r="12" className="qai-future-node" />
-      <text x="1000" y="83" textAnchor="middle" className="qai-policy-label">π₁</text>
-      <text x="1000" y="188" textAnchor="middle" className="qai-policy-label">π₂</text>
-      <text x="1000" y="293" textAnchor="middle" className="qai-policy-label">π₃</text>
-
-      <text x="70" y="420" className="qai-svg-callout">Observed outcomes constrain hidden-state beliefs.</text>
-      <text x="555" y="420" className="qai-svg-callout">Policies extend those beliefs into counterfactual futures.</text>
-      <text x="70" y="458" className="qai-svg-small">The companion reviews ask what physical dynamics could implement this temporally deep computation in real time.</text>
-    </svg>
-    <div className="qai-policy-mobile" aria-label="Mobile conceptual sequence for temporally deep active inference">
-      <article><span>01</span><div><strong>Observations</strong><p>o₁, o₂, … oₜ</p></div></article>
-      <i aria-hidden="true">↓</i>
-      <article><span>02</span><div><strong>Hidden states</strong><p>s₁, s₂, … sₜ</p></div></article>
-      <i aria-hidden="true">↓</i>
-      <article><span>03</span><div><strong>Candidate policies</strong><p>π₁ · π₂ · π₃ · … · πₙ</p></div></article>
-      <i aria-hidden="true">↓</i>
-      <article><span>04</span><div><strong>Expected futures</strong><p>Alternative trajectories weighted under the generative model.</p></div></article>
-    </div>
-    <figcaption>Paper I argues that the integration over alternative future trajectories has a natural formal correspondence with quantum path-integral dynamics. This is a proposed mechanistic implementation, not an empirical demonstration that neurons perform quantum path integration. <ReferenceLink href={DOI.paperI} label="Open Conscious active inference I">[13]</ReferenceLink></figcaption>
-  </figure>;
-}
-
-
-function OrchORInlineFigure() {
-  return <figure className="qai-orch-figure" aria-labelledby="qai-orch-title">
-    <div className="qai-orch-figure-topline">
-      <span>Mechanistic candidate / Paper II</span>
-      <small>Conceptual diagram · theoretical proposal</small>
-    </div>
-    <div className="qai-orch-figure-grid">
-      <div className="qai-orch-copy">
-        <p className="qai-figure-label">Where Orch OR enters the argument</p>
-        <h3 id="qai-orch-title">Orch OR as a proposed mechanism</h3>
-        <p>Paper II evaluates Orch OR as one candidate physical mechanism for discrete perceptual cycles. It is not a requirement of active inference and is not presented as an established substrate of consciousness.</p>
-        <div className="qai-orch-boundary"><strong>Evidence boundary</strong><span>Tubulin quantum states, orchestrated coherence, and objective reduction remain theoretical propositions. The schematic visualizes the hypothesis rather than an experimental observation.</span></div>
-      </div>
-      <div className="qai-orch-visual" aria-hidden="true">
-        <svg viewBox="0 0 846 540">
-          <g className="qai-orch-neuron">
-            <circle cx="155" cy="254" r="52"/>
-            <circle cx="155" cy="254" r="18" className="qai-orch-nucleus"/>
-            {[[155,202,120,145],[120,218,54,180],[112,250,34,252],[120,284,62,338],[149,306,132,400],[188,222,258,158],[202,250,288,244],[190,286,272,342]].map((d,i)=><path key={i} d={`M ${d[0]} ${d[1]} C ${(d[0]+d[2])/2} ${d[1]}, ${(d[0]+d[2])/2} ${d[3]}, ${d[2]} ${d[3]}`} />)}
-          </g>
-          <rect x="268" y="208" width="42" height="42" className="qai-orch-focus"/>
-          <path d="M310 210 L365 160 M310 250 L365 360" className="qai-orch-guide"/>
-          <g transform="translate(365 102)">
-            <rect x="0" y="0" width="365" height="322" rx="18" className="qai-orch-mt-panel"/>
-            <text x="24" y="34" className="qai-orch-svg-title">MICROTUBULE LATTICE · SCHEMATIC</text>
-            {Array.from({length:9}).map((_,row)=>Array.from({length:6}).map((__,col)=>{
-              const x=62+col*38+(row%2?19:0), y=82+row*26;
-              return <circle key={`${row}-${col}`} cx={x} cy={y} r="18" fill={col%2?"var(--diagram-gold)":"var(--diagram-slate)"} stroke="var(--diagram-blue)" strokeWidth="0.8"/>;
-            }))}
-            <path d="M58 105 C130 45 172 192 252 112 S305 176 326 130" className="qai-orch-coherence"/>
-            {[105,176,247,318].map((y,i)=><g key={y}><circle cx="265" cy={y} r="6" className="qai-orch-label-dot"/><line x1="271" y1={y} x2="322" y2={y} className="qai-orch-label-line"/><text x="330" y={y+5} className="qai-orch-label-text">{["candidate tubulin state","coherent evolution","orchestration / context","objective reduction"][i]}</text></g>)}
-          </g>
-          <g transform="translate(380 442)">
-            <text x="0" y="0" className="qai-orch-cycle-label">PROPOSED DISCRETE UPDATE</text>
-            {[0,1,2,3].map(i=><g key={i} transform={`translate(${i*112} 32)`}><circle cx="22" cy="22" r="19" fill="var(--diagram-rose)" stroke="var(--diagram-rust)"/><text x="22" y="60" textAnchor="middle" className="qai-orch-cycle-text">{["superposition","orchestration","reduction","update"][i]}</text>{i<3&&<path d="M46 22 H96" className="qai-orch-cycle-arrow"/>}</g>)}
-          </g>
-        </svg>
-      </div>
-    </div>
-    <figcaption>Orch OR is shown here as a candidate physical mechanism proposed in Paper II, not as established microtubule physiology. <ReferenceLink href={DOI.paperII} label="Open Conscious active inference II">[14]</ReferenceLink></figcaption>
-  </figure>;
-}
-
-function PublicationCard({ publication, index }: { publication: (typeof publications)[number]; index: number }) {
-  return <article className="qai-publication-card" data-paper={index === 0 ? "I" : "II"}>
-    <div className="qai-publication-topline">
-      <span>Paper {index === 0 ? "I" : "II"}</span>
-      <span>{publication.type}</span>
-    </div>
-    <h3>{publication.title}</h3>
-    <p className="qai-publication-authors">{publication.authors}</p>
-    <p className="qai-publication-venue">{publication.venue} · {publication.year}</p>
-    <p className="qai-publication-summary">{publication.summary}</p>
-    <dl>
-      <div><dt>Role</dt><dd>{publication.role}</dd></div>
-      <div><dt>DOI</dt><dd>{publication.doi}</dd></div>
-    </dl>
-    <div className="qai-publication-links">
-      {publication.href && <a href={publication.href} target="_blank" rel="noreferrer">Open article ↗</a>}
-      {publication.pubmed && <a href={publication.pubmed} target="_blank" rel="noreferrer">PubMed ↗</a>}
-      {publication.pmc && <a href={publication.pmc} target="_blank" rel="noreferrer">Full text ↗</a>}
-    </div>
-    {publication.correction && <p className="qai-correction"><strong>Correction record:</strong> <a href={publication.correction.href} target="_blank" rel="noreferrer">{publication.correction.label} ↗</a></p>}
-  </article>;
-}
+const researchDirections = [
+  ["Mathematical correspondence", "Specify a generative model, state encoding, allowed operations and readout. Prove which inference objective the output implements and bound its approximation error."],
+  ["Computational advantage", "Compare matched accuracy and latency against optimized classical sampling, message passing and dynamic programming. Include preparation, evolution, readout and reset in the resource budget."],
+  ["Biophysical feasibility", "Identify a candidate molecular state, measure its coupling and coherence lifetime in relevant tissue, and test whether perturbations alter a prespecified neural or behavioral endpoint while controlling conventional cytoskeletal effects."],
+  ["Objective reduction", "Specify a mass-distribution model and a collapse-dependent outcome. Compare it with standard open-system dynamics, apply negative controls and seek independent preregistered replication."],
+];
 
 export function QuantumActiveInferenceCaseStudy() {
-  const quantumPapers = publications.filter((publication) => publication.doi === "10.1016/j.csbj.2025.09.017" || publication.doi === "10.1016/j.csbj.2025.09.016");
-
-  return <article className="qai-case">
-    <header className="qai-hero">
-      <div className="qai-hero-field" aria-hidden="true">
-        <svg viewBox="0 0 1200 720" preserveAspectRatio="none">
-          <path d="M-80 510 C160 430 240 590 430 455 C620 320 680 150 860 220 C1035 285 1090 130 1280 80" />
-          <path d="M-100 580 C170 505 255 630 455 505 C650 385 735 290 900 340 C1050 385 1120 260 1280 230" />
-          <path d="M-100 440 C120 360 260 430 410 355 C575 270 675 90 850 145 C1035 205 1100 45 1275 20" />
-        </svg>
-      </div>
-      <div className="qai-hero-equations" aria-hidden="true">
-        <span><b>F[q]</b><small>variational free energy</small></span>
-        <span><b>q(s, π)</b><small>beliefs over states + policies</small></span>
-        <span><b>π₁ · π₂ · π₃</b><small>counterfactual futures</small></span>
-      </div>
-      <div className="qai-lattice" aria-hidden="true">
-        <span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span />
-      </div>
-      <div className="shell qai-hero-content">
-        <p className="qai-kicker">02 / Theoretical neuroscience · Peer-reviewed research</p>
-        <h1>Conscious<br /><em>active inference.</em></h1>
-        <p className="qai-deck">I co-authored two theoretical reviews with Michael C. Wiest in 2025. They examine quantum dynamics as a possible implementation of planning and perceptual cycles in active inference.</p>
-        <div className="qai-hero-links">
-          <a href={DOI.paperI} target="_blank" rel="noreferrer">Read Paper I ↗</a>
-          <a href={DOI.paperII} target="_blank" rel="noreferrer">Read Paper II ↗</a>
+  if (!paperI || !paperII) throw new Error("Both Conscious Active Inference papers must be in the publication record.");
+  return <article id="qai-exhibition" className={styles.page}>
+    <header className={styles.hero}>
+      <div className={`shell ${styles.heroGrid}`}>
+        <div>
+          <h1>Conscious <span>active inference</span></h1>
+          <p className={styles.question}>How does the brain compute possible futures before they become reality?</p>
+          <p className={styles.byline}>Arjan Singh Puniani · Research with Michael C. Wiest</p>
+          <p className={styles.abstract}>Perception and action require the nervous system to infer hidden causes and evaluate alternative futures under physiological constraints. In two 2025 reviews, we examined whether quantum dynamics could implement temporally deep active inference and whether orchestrated objective reduction could account for discrete perceptual cycles.</p>
+          <div className={styles.heroActions}>
+            <a className={styles.primaryLink} href="#qai-evidence-to-belief">Explore the exhibits <span aria-hidden="true">↓</span></a>
+            <a href="#qai-publications">Papers and corrigendum</a>
+          </div>
         </div>
-        <dl className="qai-facts">
-          <div><dt>Role</dt><dd>Co-author</dd></div>
-          <div><dt>Publication</dt><dd>Computational and Structural Biotechnology Journal</dd></div>
-          <div><dt>Papers</dt><dd>Two companion reviews · 2025</dd></div>
-          <div><dt>Framework</dt><dd>Active inference × quantum dynamics × Orch OR</dd></div>
-        </dl>
-        <p className="qai-hero-caption"><span>Argument arc</span> objection → perturbation → mechanistic hypothesis → discriminating experiment</p>
+        <figure className={styles.heroFigure}>
+          <h2>Two cues, one posterior</h2>
+          <CuePlot preview />
+          <figcaption>Two uncertain estimates constrain a shared hidden stimulus. The teal density is the resulting belief under the model.</figcaption>
+        </figure>
       </div>
     </header>
 
-    <aside className="qai-boundary" aria-label="Evidence boundary">
-      <div className="shell"><strong>Evidence boundary</strong><p>This is peer-reviewed theoretical work. The papers argue that quantum dynamics may provide a biologically plausible implementation of conscious active inference and evaluate Orch OR as a candidate mechanism. They do not establish that consciousness depends on quantum microtubule dynamics.</p></div>
-    </aside>
-
-    <nav className="qai-argument-nav" aria-label="Case study argument map">
+    <nav className={styles.contents} aria-label="Research exhibition contents">
       <div className="shell">
-        <a href="#qai-question"><span>00</span>Question</a>
-        <a href="#qai-objection"><span>01</span>Objection</a>
-        <a href="#qai-anesthesia"><span>02</span>Perturbation</a>
-        <a href="#qai-contribution"><span>03</span>Our work</a>
-        <a href="#qai-mri"><span>04</span>Controversy</a>
-        <a href="#qai-map"><span>05</span>Evidence</a>
-        <a href="#qai-falsifiability"><span>06</span>Test</a>
-        <a href="#qai-publications"><span>07</span>Papers</a>
+        <span>Contents</span>
+        <ul>{chapters.map(([id, label]) => <li key={id}><a href={"#" + id}>{label}</a></li>)}</ul>
       </div>
     </nav>
 
-    <section className="qai-thesis" aria-label="Research posture">
-      <div className="shell">
-        <article><span>Formal level</span><strong>What must be computed?</strong><p>Active inference specifies belief updating and policy selection under variational free-energy minimization.</p></article>
-        <article><span>Mechanistic candidate</span><strong>What could implement it?</strong><p>The papers evaluate quantum dynamics and Orch OR as candidate physical implementations, not prerequisites of active inference itself.</p></article>
-        <article><span>Standard of proof</span><strong>Proposed experimental tests</strong><p>A quantum account must outperform viable classical alternatives on discriminating, reproducible intervention predictions.</p></article>
-      </div>
-    </section>
+    <Chapter id="qai-question" title="Perception and action" intro="Sensory input is partial and noisy. A generative model describes how hidden states produce observations and how actions change the states that generate the next round of evidence.">
+      <PerceptionLoop />
+      <p className={styles.prose}>A useful policy can favor a desired outcome, reduce uncertainty about the world, or do both. Planning requires comparing what the agent expects to observe under different action sequences within the time and energy available to act. <Citation source="agency">Friston, Samothrakis and Montague, 2012</Citation>.</p>
+    </Chapter>
 
-    <section id="qai-question" data-section="00" className="qai-section qai-question" aria-labelledby="qai-question-title">
-      <div className="shell qai-two-column">
-        <p className="qai-index">00 / From process to mechanism</p>
-        <div>
-          <h2 id="qai-question-title">Computational objectives, neural processes, and physical mechanisms</h2>
-          <p className="qai-lede">The project begins by separating three levels of explanation. Active inference supplies a normative objective. Process theories map belief updating onto neuronal populations and message passing. Mechanistic models must still explain how real biophysics realizes those computations.</p>
-          <p className="qai-source-line">Scientific basis: Ma et al. 2006; Friston et al. 2006, 2017; Friston 2018; Parr, Pezzulo &amp; Friston 2022. <ReferenceLink href={DOI.ma} label="Open Ma et al. 2006">[3]</ReferenceLink> <ReferenceLink href={DOI.friston2006} label="Open Friston et al. 2006">[4]</ReferenceLink> <ReferenceLink href={DOI.friston2017} label="Open Friston et al. 2017">[5]</ReferenceLink> <ReferenceLink href={DOI.friston2018} label="Open Friston 2018">[6]</ReferenceLink> <ReferenceLink href={DOI.parr2022} label="Open Parr, Pezzulo and Friston 2022">[7]</ReferenceLink></p>
-        </div>
-      </div>
-      <div className="shell"><TheoryLevelDiagram /></div>
-    </section>
+    <Chapter id="qai-population" title="Bayesian population coding" intro="A neural population can represent a distribution over a stimulus through its pattern of responses. Ma and colleagues showed how addition can perform Bayesian cue integration for a particular family of probabilistic population codes.">
+      <Exhibit id="qai-evidence-to-belief" number="01" topic="Bayesian inference" title="From sensory evidence to belief"
+        note={<>The curves use a shared density scale. The cue likelihood profiles have unit area as functions of the stimulus in this model. The calculation assumes independent Gaussian cue errors, an unbiased observation model and a flat prior. Ma et al. analyzed a richer spike-count model. <Citation source="ma">Primary paper</Citation> · <Citation source="maSupplement">Supplementary information</Citation></>}>
+        <CueFusion />
+      </Exhibit>
+      <Derivation title="Why precisions add">
+        <p>Under conditional independence, multiply the likelihoods. Their log is a sum of two quadratic functions of the hidden stimulus. Combining the coefficients of <i>s</i><sup>2</sup> adds their precisions. Completing the square gives the mean.</p>
+        <Equation name="cuePrecision" />
+        <Equation name="cueMean" />
+        <Equation name="gaussian" />
+        <p>A cue with lower variance carries more weight. With correlated errors, the joint covariance determines the weights and the uncertainty.</p>
+      </Derivation>
+    </Chapter>
 
-    <section id="qai-objection" data-section="01" className="qai-section qai-objection" aria-labelledby="qai-objection-title">
-      <div className="shell qai-two-column">
-        <p className="qai-index">01 / The decoherence challenge</p>
-        <div>
-          <h2 id="qai-objection-title">Decoherence estimates and the neural timescale</h2>
-          <p className="qai-lede">Tegmark calculated extremely short decoherence times for candidate neural quantum states, roughly 10<sup>−13</sup> to 10<sup>−20</sup> seconds, compared with neural dynamics on roughly 10<sup>−3</sup> to 10<sup>−1</sup> second scales. The calculation became a central physical objection to quantum models of cognition. <ReferenceLink href={DOI.tegmark} label="Open Tegmark 2000">[1]</ReferenceLink></p>
-        </div>
+    <Chapter id="qai-agency" title="The mathematics of agency" intro="A model specifies what observations would be expected under each hidden state. Inverting it turns observations into beliefs. Extending it forward makes candidate actions comparable.">
+      <div className={styles.prose}>
+        <Equation name="model" />
+        <Equation name="bayes" />
+        <p>Variational inference searches within a chosen family <i>q</i>. Its objective is minimized at the exact posterior if the family includes it. The gap is relative entropy in nats. Model evidence is fixed by the observation and generative model.</p>
+        <Equation name="freeEnergy" />
+        <Equation name="freeEnergyGap" />
       </div>
-      <div className="shell"><TimescaleFigure /></div>
-      <div className="shell qai-model-dispute">
-        <article>
-          <span>Tegmark / 2000</span>
-          <h3>One physical model</h3>
-          <p>Environmental interactions rapidly decohere the superpositions he modeled, leaving a large separation from neural processing times.</p>
-          <a href={DOI.tegmark} target="_blank" rel="noreferrer">Primary source ↗</a>
-        </article>
-        <article>
-          <span>Hagan, Hameroff &amp; Tuszyński / 2002</span>
-          <h3>A different model</h3>
-          <p>They argued that Tegmark had modeled a different superposition from the Orch OR proposal and obtained longer estimates under altered assumptions.</p>
-          <a href={DOI.hagan} target="_blank" rel="noreferrer">Primary source ↗</a>
-        </article>
-        <p className="qai-dispute-status"><strong>Model dispute:</strong> calculation alone could not determine which physical description, if either, applies in living neurons.</p>
-      </div>
-    </section>
+      <Exhibit id="qai-free-energy" number="04" topic="Variational inference" title="Inference as optimization"
+        note="The target is a Gaussian with mean 50 and SD 10. The plotted gap is the Gaussian relative entropy, a dimensionless quantity measured in nats.">
+        <VariationalFit />
+      </Exhibit>
+      <Derivation title="Derive the variational bound and policy objective">
+        <p>Use log <i>p</i>(<i>o</i>, <i>s</i>) = log <i>p</i>(<i>s</i> | <i>o</i>) + log <i>p</i>(<i>o</i>) inside the expectation. The relative entropy term is nonnegative, so −ln <i>p</i>(<i>o</i>) is the lower bound. For two univariate Gaussians it specializes to:</p>
+        <Equation name="gaussianGap" />
+        <p>The fit follows a straight line in mean and log SD toward the known optimum. Gaussian relative entropy is convex in these coordinates, so each step reduces the gap.</p>
+        <p>For one future time and outcome-only preferences <i>p</i><sub>★</sub>, take the predictive joint to factor as <i>q</i>(<i>s</i> | π)<i>p</i>(<i>o</i> | <i>s</i>). Outcome risk plus expected likelihood entropy can then be written as expected preference cost minus predicted information gain.</p>
+        <Equation name="expectedFreeEnergy" />
+        <p>The first term favors preferred outcomes. The second rewards observations that are expected to resolve uncertainty about hidden states. One policy rule combines this expected free energy with a policy prior and precision γ.</p>
+        <Equation name="policy" />
+        <p>Larger γ concentrates probability on lower-cost policies, all else equal. The application to neural circuits and dopamine is a process-level proposal. <Citation source="process">Friston et al., 2017</Citation> · <Citation source="dopamine">Friston et al., 2014</Citation>.</p>
+      </Derivation>
+      <Derivation title="Notation">
+        <dl className={styles.notation}>
+          <div><dt><i>s</i>, <i>o</i>, <i>a</i></dt><dd>Hidden state, observation and action</dd></div>
+          <div><dt>π, γ</dt><dd>Policy and policy precision</dd></div>
+          <div><dt><i>p</i>, <i>q</i></dt><dd>Generative distribution and variational or predictive belief</dd></div>
+          <div><dt>ρ, <i>H</i></dt><dd>Density operator and Hamiltonian</dd></div>
+          <div><dt>φ, η, Γ<sub>φ</sub></dt><dd>Relative phase, visibility and pure dephasing rate</dd></div>
+          <div><dt><i>S</i>, ℏ</dt><dd>Physical action in a path integral, or von Neumann entropy for a density operator, and reduced Planck constant</dd></div>
+        </dl>
+      </Derivation>
+    </Chapter>
 
-    <section id="qai-anesthesia" data-section="02" className="qai-section qai-anesthesia" aria-labelledby="qai-anesthesia-title">
-      <div className="shell qai-two-column">
-        <p className="qai-index">02 / Anesthesia as a perturbation</p>
-        <div>
-          <h2 id="qai-anesthesia-title">Microtubule stabilization and anesthetic sensitivity</h2>
-          <p className="qai-lede">Volatile anesthetics act through multiple targets. Microtubules are one candidate. The cited experiments tested whether microtubule stabilization changes loss-of-righting-reflex latency.</p>
-        </div>
+    <Chapter id="qai-classical" title="The classical computational bottleneck" intro="Paper I asks whether realistic neural dynamics can evaluate many temporally extended alternatives quickly enough. Correlated samples can slow inference, and unrestricted joint distributions grow with dimensionality.">
+      <Exhibit id="qai-counterfactual" number="03" topic="Counterfactual depth" title="The geometry of possible futures"
+        note="The count assumes the same number of available actions at each step and counts fixed open-loop sequences. Feedback policies and constrained action sets have different combinatorics.">
+        <Equation name="count" />
+        <CounterfactualTree />
+      </Exhibit>
+      <div className={styles.prose}>
+        <p>Enumerating a large sequence space can be expensive. Structured problems can share intermediate work through dynamic programming or structured variational inference. Amortized inference can learn recurring computations ahead of time.</p>
+        <p>Linear summation supports exact combination for selected population codes. Recurrent stochastic circuits can exploit spiking variability to sample joint beliefs, and structured dynamics can shorten autocorrelations in models. These mechanisms give the quantum proposal meaningful classical baselines. <Citation source="ma">Ma et al., 2006</Citation> · <Citation source="fastSampling">Hennequin et al., 2014</Citation> · <Citation source="jointSampling">Zhang et al., 2023</Citation>.</p>
       </div>
-      <div className="shell qai-anesthesia-grid">
-        <article className="qai-result-card">
-          <div className="qai-figure-label">Values reported in cited source</div>
-          <span className="qai-result-year">2024 · rats</span>
-          <strong>+69 s</strong>
-          <p>Mean delay in loss of righting reflex after epothilone B under 4% isoflurane.</p>
-          <dl><div><dt>Animals</dt><dd>Male rats</dd></div><div><dt>Endpoint</dt><dd>Loss of righting reflex</dd></div><div><dt>Effect size</dt><dd>Cohen&apos;s d ≈ 1.9</dd></div></dl>
-          <a href={DOI.khan} target="_blank" rel="noreferrer">Khan et al., eNeuro ↗</a>
-        </article>
-        <article className="qai-result-card">
-          <div className="qai-figure-label">Values reported in cited source</div>
-          <span className="qai-result-year">2026 · mice</span>
-          <strong>+29 s</strong>
-          <p>Within-subject increase in loss-of-righting-reflex latency reported after 8 mg/kg epothilone B.</p>
-          <dl><div><dt>Animals</dt><dd>Male and female mice</dd></div><div><dt>Endpoint</dt><dd>Loss of righting reflex</dd></div><div><dt>Effect size</dt><dd>Cohen&apos;s d ≈ 0.8</dd></div></dl>
-          <a href={DOI.huang} target="_blank" rel="noreferrer">Huang et al., Neuropharmacology ↗</a>
-        </article>
-      </div>
-      <div className="shell">
-        <p className="qai-endpoint-note"><strong>Endpoint note:</strong> loss of righting reflex is a standard rodent behavioral proxy for anesthetic-induced unconsciousness. It is not a direct measurement of phenomenal consciousness.</p>
-        <div className="qai-evidence-ladder" aria-label="Interpretive limits of the anesthesia experiments">
-          <article><span>Observation</span><h3>Microtubule stabilization changes anesthetic sensitivity.</h3><p>The rat and mouse experiments report delayed loss of righting reflex after epothilone B. <ReferenceLink href={DOI.khan} label="Open Khan et al. 2024">[11]</ReferenceLink> <ReferenceLink href={DOI.huang} label="Open Huang et al. 2026">[16]</ReferenceLink></p></article>
-          <article><span>Supports</span><h3>A functional microtubule contribution to anesthetic action.</h3><p>The reported effects are consistent with a microtubule contribution. Classical molecular explanations remain possible.</p></article>
-          <article><span>Does not establish</span><h3>A quantum mechanism of consciousness.</h3><p>The experiments do not by themselves demonstrate quantum coherence, entanglement, objective reduction, or a microtubular substrate of phenomenal consciousness.</p></article>
-        </div>
-      </div>
-    </section>
+    </Chapter>
 
-    <section id="qai-contribution" data-section="03" className="qai-section qai-contribution" aria-labelledby="qai-contribution-title">
-      <div className="shell qai-two-column">
-        <p className="qai-index">03 / Our contribution</p>
-        <div>
-          <h2 id="qai-contribution-title">Our reviews: planning and perceptual cycles</h2>
-          <p className="qai-lede">The two companion reviews connect temporally deep active inference to a candidate physical implementation. Paper I focuses on integration over possible future trajectories. Paper II focuses on discrete perceptual cycles and evaluates Orch OR as a proposed mechanism.</p>
-        </div>
+    <Chapter id="qai-contribution" title="The quantum hypothesis" intro="Paper I proposes a correspondence between the integration over future trajectories in active inference and the quantum path integral. The physical question is what specific encoding and dynamics could turn that correspondence into fast, usable inference.">
+      <Exhibit id="qai-interference" number="02" topic="Quantum interference" title="When possible paths interfere"
+        note="This is a balanced two-path interferometer with equal path populations. The plotted vector is normalized off-diagonal coherence. At zero visibility the two port probabilities remain at 50% for any phase setting.">
+        <Interference />
+      </Exhibit>
+      <Derivation title="From a density operator to the two output probabilities">
+        <Equation name="densityOperator" />
+        <Equation name="outputs" />
+        <p>Project onto the symmetric and antisymmetric combinations of the two paths. The probabilities sum to one. The eigenvalues (1 ± η)/2 are nonnegative for visibility between zero and one. The exhibit illustrates a measurement in this ideal system.</p>
+      </Derivation>
+      <Exhibit id="qai-paths" number="05" topic="Trajectory integration" title="Two ways of integrating possibilities"
+        note="Conceptual paths with shared endpoints. The left panel normalizes five nonnegative weights with uniform reference mass and costs 0–4. The right panel sums five equal-magnitude contributions with successive phase offsets and projects onto the symmetric output of a five-mode interferometer.">
+        <PathComparison />
+      </Exhibit>
+      <div className={styles.experimentSplit}>
+        <div><h3>Classical trajectory distribution</h3><Equation name="classicalPath" /><p className={styles.note}>Here β and <i>C</i> are dimensionless. <i>Z</i> normalizes the weights.</p></div>
+        <div><h3>Real-time quantum propagator</h3><Equation name="quantumPath" /><p className={styles.note}>Here physical action <i>S</i> has units of J·s. The complex propagator acts on amplitudes.</p></div>
       </div>
-      <div className="shell"><PolicyFigure /></div>
-      <div className="shell qai-paper-claims">
-        <article>
-          <span>Paper I / theoretical claim</span>
-          <h3>Planning across possible futures</h3>
-          <p>We argued that temporally deep active inference requires integration over alternative future trajectories and that quantum path-integral dynamics offer a natural candidate implementation of that computation.</p>
-          <a href={DOI.paperI} target="_blank" rel="noreferrer">Read Paper I ↗</a>
-        </article>
-        <article>
-          <span>Paper II / theoretical claim</span>
-          <h3>Discrete perceptual cycles</h3>
-          <p>We evaluated Orch OR as a candidate physical mechanism for temporally structured conscious updating. The paper proposes a mechanistic correspondence; it does not experimentally establish objective reduction in neurons.</p>
-          <a href={DOI.paperII} target="_blank" rel="noreferrer">Read Paper II ↗</a>
-        </article>
-      </div>
-      <div className="shell"><OrchORInlineFigure /></div>
-    </section>
+      <p className={styles.prose}>Hamilton’s principle identifies stationary action. In the path integral, phases can add or cancel. Connecting this dynamics to expected free energy requires a defined objective, encoding and readout, including the cost of obtaining classical outputs from measurements. The two panels illustrate the difference, while the papers propose a mechanistic correspondence. <a href={paperI.pmc}>Paper I full text</a>.</p>
+      <Exhibit id="qai-dynamics" number="06" topic="Open systems" title="The competition between coherence and decoherence"
+        note="Illustrative parameters for a resonantly driven two-level system initialized in state 0 with pure dephasing. The displayed frequencies and lifetimes are model inputs and outputs.">
+        <OpenDynamics />
+      </Exhibit>
+      <Derivation title="Hamiltonian, dephasing and damping limits">
+        <Equation name="hamiltonian" />
+        <Equation name="dephasing" />
+        <p>At resonance ω<sub>z</sub> = 0, the population difference satisfies z″ + Γ<sub>φ</sub>z′ + Ω²z = 0 with z(0) = 1 and z′(0) = 0. The plotted population is P<sub>1</sub> = (1 − z)/2.</p>
+        <p>For Γ<sub>φ</sub> &lt; 2Ω, the damped frequency is ω<sub>d</sub> = √(Ω² − Γ<sub>φ</sub>²/4).</p>
+        <Equation name="dampingUnder" />
+        <p>For Γ<sub>φ</sub> &gt; 2Ω, the hyperbolic rate is κ = √(Γ<sub>φ</sub>²/4 − Ω²).</p>
+        <Equation name="dampingOver" />
+        <p>At the critical value Γ<sub>φ</sub> = 2Ω the solution is exp(−Ωt)(1 + Ωt). T<sub>2</sub> = 1/Γ<sub>φ</sub> is the pure dephasing timescale of the undriven model.</p>
+      </Derivation>
+    </Chapter>
 
-    <section id="qai-mri" data-section="04" className="qai-section qai-mri" aria-labelledby="qai-mri-title">
-      <div className="shell qai-two-column">
-        <p className="qai-index">04 / A disputed signal</p>
-        <div>
-          <h2 id="qai-mri-title">The disputed MRI interpretation</h2>
-          <p className="qai-lede">A 2022 MRI study interpreted multiple-quantum-coherence measurements as possible evidence of a non-classical mediator associated with brain function. A published 2023 comment argued that the measurements did not justify an entanglement claim. The original authors published a reply.</p>
-        </div>
-      </div>
-      <div className="shell qai-mri-split">
-        <article>
-          <span>Interpretation</span>
-          <h3>Possible non-classical mediator</h3>
-          <p>Kerskens and López Pérez reported an MRI signal they interpreted as consistent with a non-classical mediator and entanglement-related behavior.</p>
-          <a href={DOI.kerskens} target="_blank" rel="noreferrer">Original paper ↗</a>
-        </article>
-        <div className="qai-versus" aria-hidden="true">vs.</div>
-        <article>
-          <span>Critique</span>
-          <h3>Classical alternatives remain</h3>
-          <p>Warren argued that multiple-quantum-coherence MRI can arise through classical spin dynamics and that the reported result did not establish entanglement.</p>
-          <a href={DOI.warren} target="_blank" rel="noreferrer">Published comment ↗</a>
-        </article>
-      </div>
-      <div className="shell qai-mri-status">
-        <div><strong>Status</strong><span>Contested</span></div>
-        <p>Independent replication and stronger exclusion of classical alternatives are required. The original authors&apos; published reply is part of that record. <ReferenceLink href={DOI.kerskens} label="Open Kerskens and López Pérez 2022">[8]</ReferenceLink> <ReferenceLink href={DOI.warren} label="Open Warren 2023 comment">[9]</ReferenceLink> <ReferenceLink href={DOI.kerskensReply} label="Open Kerskens and López Pérez 2023 reply">[10]</ReferenceLink></p>
-      </div>
-    </section>
+    <Chapter id="qai-microtubules" title="Microtubules and Orch OR" intro="Microtubules are polymers of α/β-tubulin that support cell organization and intracellular transport. Paper II considers whether a collective microtubule state could couple to neuronal activity and undergo orchestrated objective reduction.">
+      <Exhibit id="qai-lattice" number="07" topic="Structural biology" title="From tubulin to neuronal computation"
+        note={<>The rotatable schematic uses the 13-protofilament architecture described in <Citation source="structure">PDB 6WVR</Citation>. The 2.90 Å cryo-EM deposition models two α/β dimers from a Taxol-stabilized microtubule. The drawn tube extrapolates the lattice schematically, and other assemblies can have different protofilament counts. <Citation source="cytoskeleton">Microtubule biology review</Citation></>}>
+        <LatticeExplorer />
+      </Exhibit>
+      <p className={styles.prose}>Orch OR proposes coordinated quantum dynamics and a gravity-related reduction event. Establishing a neuronal mechanism would require identifying the degrees of freedom, measuring a usable coherence lifetime and showing a causal coupling to neural activity. <Citation source="orch">Hameroff and Penrose, 2014</Citation> · <a href={paperII.pmc}>Paper II full text</a>.</p>
+      <Exhibit id="qai-reduction" number="08" topic="Objective reduction" title="The proposed physical timescale of conscious events"
+        note="The energy is the value the heuristic would require for the chosen interval. The inverse interval is an equivalent rate. Relating either value to an EEG rhythm or a tubulin count requires additional physical evidence and a mass-distribution model.">
+        <Equation name="reduction" />
+        <ObjectiveReduction />
+      </Exhibit>
+      <Derivation title="Gravitational self-energy convention">
+        <Equation name="gravityEnergy" />
+        <p>Δμ is the difference between the mass densities of the two candidate configurations. With densities in kg/m³ and distances in meters, the integral times <i>G</i><sub>N</sub> has units of joules. The calculator converts milliseconds to seconds and uses ℏ = 1.054571817 × 10⁻³⁴ J·s. <Citation source="penrose">Penrose, 1996</Citation>.</p>
+        <p>An underground radiation search excluded a specific natural parameter-free version of the Diósi–Penrose model. Other variants require separate predictions and tests. <Citation source="donadi">Donadi et al., 2021</Citation>.</p>
+      </Derivation>
+    </Chapter>
 
-    <section id="qai-map" data-section="05" className="qai-section qai-map" aria-labelledby="qai-map-title">
-      <div className="shell">
-        <p className="qai-index">05 / Evidence</p>
-        <h2 id="qai-map-title">Established findings, contested interpretations, and hypotheses</h2>
-        <div className="qai-figure-label qai-map-label">Evidence map</div>
-        <div className="qai-evidence-map">
-          {evidenceGroups.map((group) => <article key={group.label} data-evidence={group.label.toLowerCase().replace(" ", "-")}>
-            <span>{group.label}</span>
-            <h3>{group.title}</h3>
-            <ul>{group.items.map((item) => <li key={item}>{item}</li>)}</ul>
-            <small>{group.refs}</small>
-          </article>)}
-        </div>
+    <Chapter id="qai-map" title="What the evidence supports" intro="Each step from a measured molecular effect to experience requires its own evidence. The experiments and models below constrain different links in that chain.">
+      <ol className={styles.claims}>
+        {mechanismClaims.map(([status, claim]) => <li key={claim}><span className={styles.status} data-status={status}>{status}</span><p>{claim}</p></li>)}
+      </ol>
+      <h3>Evidence matrix</h3>
+      <div className={styles.evidence}>
+        {evidence.map(({ source, label, status, system, finding, limit, relevance, anchor }) => <article key={source} id={anchor} className={styles.evidenceRow}>
+          <header><h4><Citation source={source}>{label}</Citation></h4><span className={styles.status} data-status={status}>{status}</span></header>
+          <dl>
+            <div><dt>System and measure</dt><dd>{system}</dd></div>
+            <div><dt>Supported conclusion</dt><dd>{finding}</dd></div>
+            <div><dt>Open interpretation</dt><dd>{limit}{source === "mri" && <> <Citation source="mriComment">Comment</Citation> · <Citation source="mriReply">Reply</Citation>.</>}</dd></div>
+            <div><dt>Relevance</dt><dd>{relevance}</dd></div>
+          </dl>
+        </article>)}
       </div>
-    </section>
+    </Chapter>
 
-    <section id="qai-falsifiability" data-section="06" className="qai-section qai-falsifiability" aria-labelledby="qai-falsifiability-title">
-      <div className="shell qai-two-column">
-        <p className="qai-index">06 / Falsifiability</p>
-        <div>
-          <h2 id="qai-falsifiability-title">Proposed experiments to distinguish quantum and classical models</h2>
-          <p className="qai-lede">A useful experiment would separate a specifically quantum mechanism from conventional microtubule biology and classical network dynamics.</p>
-        </div>
+    <Chapter id="qai-ai" title="Intelligence is not necessarily experience" intro="Could a classical artificial system reproduce the measurable functions of conscious cognition while a particular physical substrate is required for experience? Behavioral equivalence and physical equivalence are separate hypotheses.">
+      <dl className={styles.comparison}>
+        {artificialSystems.map(([system, explanation]) => <div key={system}><dt>{system}</dt><dd>{explanation}</dd></div>)}
+      </dl>
+      <p className={styles.prose}>Computational functionalism locates the relevant properties in causal organization. Orch OR proposes that specific physical dynamics are necessary. Token selection is an operation in a classical generative algorithm, and claims about phenomenal experience require additional criteria. <Citation source="self">Friston, 2018</Citation> · <Citation source="orch">Hameroff and Penrose, 2014</Citation>.</p>
+    </Chapter>
+
+    <Chapter id="qai-falsifiability" title="Beyond the classical–quantum divide" intro="This prospective program extends the questions posed in the companion reviews. It asks under what conditions an open quantum system could implement a specified inference task more efficiently than a classical neural system.">
+      <div className={styles.prose}>
+        <h3>A candidate operator-valued objective</h3>
+        <p>In finite dimension let ρ be a positive, unit-trace density operator, and let <i>W</i><sub>o</sub> be a positive semidefinite generative operator with positive trace. For a normalized discrete outcome model, the traces across outcomes sum to one. Use logs on their supports, with supp(ρ) contained in supp(<i>W</i><sub>o</sub>) for finite relative entropy and the convention 0 ln 0 = 0.</p>
+        <Equation name="operatorObjective" />
+        <Equation name="operatorPosterior" />
+        <Equation name="operatorGap" />
       </div>
-      <div className="shell qai-experiment-list">
-        {experiments.map((experiment, index) => <article key={experiment}><span>{String(index + 1).padStart(2, "0")}</span><p>{experiment}</p></article>)}
+      <Derivation title="Commuting limit and the effect of dephasing">
+        <p>Simultaneously diagonalize ρ and <i>W</i><sub>o</sub> when they commute. The trace reduces to a sum over the diagonal probabilities, reproducing classical variational inference.</p>
+        <p>Let Δ dephase in the basis in which <i>W</i><sub>o</sub> is diagonal. The trace against ln <i>W</i><sub>o</sub> depends only on the diagonal of ρ, so the objective difference is the entropy increase under dephasing.</p>
+        <Equation name="dephasingGap" />
+        <p>Coherence can raise the equilibrium objective for a fixed diagonal. A potential advantage therefore needs a specified dynamical or resource benefit, or generative structure that cannot be diagonalized in a common basis.</p>
+      </Derivation>
+      <ol className={styles.roadmap}>
+        {researchDirections.map(([title, direction]) => <li key={title}><h3>{title}</h3><p>{direction}</p></li>)}
+      </ol>
+    </Chapter>
+
+    <Chapter id="qai-publications" title="Publications and references">
+      <div className={styles.publications}>
+        {[paperI, paperII].map((paper, index) => <article key={paper.doi}>
+          <h3>{paper.title}</h3>
+          <p>{paper.authors} · {paper.venue} ({paper.year})</p>
+          <p>{index === 0
+            ? "My contributions were investigation, resources, visualization, and manuscript review and editing."
+            : "My contributions were investigation and manuscript review and editing."}</p>
+          <div>
+            <a href={paper.href}>Publisher</a>
+            <a href={paper.pubmed}>PubMed</a>
+            <a href={paper.pmc}>Open full text</a>
+          </div>
+          {paper.correction && <p className={styles.correction}><a href={paper.correction.href}>Paper II corrigendum</a>. Corrects three equations on p. 102 involving the free-particle propagator, infinitesimal wavefunction evolution and its Taylor expansion. Computational and Structural Biotechnology Journal 29, 258 (2025).</p>}
+        </article>)}
       </div>
-      <div className="shell qai-falsifiability-rule"><strong>Decision rule</strong><p>A quantum account should earn explanatory status only if it predicts intervention outcomes that viable classical models do not, and those predictions replicate.</p></div>
-    </section>
-
-    <QaiFigureAtlas />
-
-    <section id="qai-publications" data-section="07" className="qai-section qai-publications" aria-labelledby="qai-publications-title">
-      <div className="shell">
-        <p className="qai-index">07 / Published work</p>
-        <h2 id="qai-publications-title">Published reviews</h2>
-        <div className="qai-publication-grid">
-          {quantumPapers.map((publication, index) => <PublicationCard publication={publication} index={index} key={publication.doi} />)}
-        </div>
-      </div>
-    </section>
-
-    <aside className="qai-coda" aria-label="Research position">
-      <div className="shell"><span>Research position</span><p>These reviews propose a mechanism; they do not demonstrate it in neurons. The anesthesia and MRI studies discussed here were conducted by other researchers. At Wellesley College in 2025, I contributed investigation, visualization, and manuscript review to both articles.</p></div>
-    </aside>
-
-    <section className="qai-section qai-references" aria-labelledby="qai-references-title">
-      <div className="shell qai-two-column">
-        <p className="qai-index">References / Primary record</p>
-        <div>
-          <h2 id="qai-references-title">Sources behind the argument.</h2>
-          <ol>{references.map((reference) => <li key={reference.id}><span>{reference.id}</span><a href={reference.href} target="_blank" rel="noreferrer">{reference.citation} ↗</a></li>)}</ol>
-          <p className="qai-reference-note">The references include the original studies, published critiques and replies, both reviews, and the Paper II corrigendum.</p>
-        </div>
-      </div>
-    </section>
-
-    <nav className="qai-footer-nav" aria-label="Case study navigation"><div className="shell"><Link href="/work">← All work</Link><Link href="/research">Research record →</Link></div></nav>
+      <Derivation title="Bibliography">
+        <ul className={styles.bibliography}>
+          {Object.entries(sources).map(([key, [citation, href]]) => <li key={key}><a href={href}>{citation}</a></li>)}
+        </ul>
+      </Derivation>
+      <Appendix />
+      <div className={styles.footerLinks}><Link href="/work">All work</Link><Link href="/research">Research record</Link></div>
+    </Chapter>
   </article>;
 }

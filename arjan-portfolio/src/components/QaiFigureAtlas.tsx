@@ -87,8 +87,8 @@ export function QaiFigureAtlas() {
     setActive(tab);
     document.getElementById(`${id}-tab-${tab}`)?.focus();
   }
-  return <section id="qai-atlas" className="qai-section qai-atlas" aria-labelledby={`${id}-title`}>
-    <div className="shell qai-atlas-heading"><h2 id={`${id}-title`}>Conceptual figure appendix</h2></div>
+  return <section className="qai-section qai-atlas" aria-labelledby={`${id}-title`}>
+    <div className="shell qai-atlas-heading"><h3 id={`${id}-title`}>Conceptual figure appendix</h3></div>
     <div className="shell qai-atlas-layout">
       <div className="qai-atlas-tabs" role="tablist" aria-label="Figure atlas">
         {figures.map((fig, index) => <button key={fig.id} id={`${id}-tab-${fig.id}`} type="button" role="tab" aria-selected={active === fig.id} aria-controls={`${id}-panel`} tabIndex={active === fig.id ? 0 : -1} onKeyDown={event => moveTab(event, index)} onClick={() => setActive(fig.id)}><b>{fig.label}</b><small>{fig.status}</small></button>)}

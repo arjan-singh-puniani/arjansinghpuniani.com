@@ -1,0 +1,22 @@
+{
+  "mode": "before",
+  "version": "12.6.1",
+  "settings": "simulate",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+  "scores": {
+    "performance": 99,
+    "accessibility": 95,
+    "best-practices": 100
+  },
+  "lcpMs": 2121.201,
+  "cls": 0,
+  "failed": [
+    "color-contrast",
+    "heading-order",
+    "label-content-name-mismatch",
+    "render-blocking-resources",
+    "unused-css-rules",
+    "network-dependency-tree-insight",
+    "render-blocking-insight"
+  ]
+}
