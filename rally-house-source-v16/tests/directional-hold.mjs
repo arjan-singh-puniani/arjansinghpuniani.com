@@ -36,7 +36,7 @@ for(const hz of [30,60,120]){
 const captures=[];
 for(const hz of [30,60,120])for(const sign of [-1,1])for(const shot of ['drive','lob'])for(const shape of [0,.5,1]){
  const p=actor('player',5),o=actor('leo',-5),input=new MatchInput(),m=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.leo,input);
- m.startPoint('player');m.rallyLength=8;m.prepareShot('player','swingForehand','clean',sign,shot,shape);
+ m.startPoint('player');m.rallyLength=8;m.firstBounceSeen=true;m.prepareShot('player','swingForehand','clean',sign,shot,shape);
  const pending=m.pending;assert.equal(pending.topspin,shot==='drive'?shape:0);
  let hits=0;m.callbacks.onHit=()=>{hits++;assert(Vec3.sub(m.stagedBall(pending),p.racketContactFrame().center).len()<.12);};
  for(let n=0;n<hz*2&&!pending.released;n++){p.update(1/hz);o.update(1/hz);m.update(1/hz);}
@@ -45,10 +45,11 @@ for(const hz of [30,60,120])for(const sign of [-1,1])for(const shot of ['drive',
  const forecast=b.firstLanding(1/hz);let bounce=null;
  for(let n=0;n<hz*3;n++){const e=b.update(1/hz);assert(!e.net);if(e.bounced){bounce={x:b.position.x,z:b.position.z,vy:b.velocity.y,vz:b.velocity.z};break;}}
  assert(bounce&&m.inSinglesCourt(new Vec3(bounce.x,0,bounce.z)));assert(Math.abs(bounce.x-forecast.x)<1e-8&&Math.abs(bounce.z-forecast.z)<1e-8,'Landing predictor stays authoritative');
- captures.push({hz,sign,shot,shape,target:pending.target.clone(),bounce});m.stop();
+ captures.push({hz,sign,shot,shape,target:pending.target.clone(),flight:pending.flightTime,bounce});m.stop();
 }
 for(const hz of [30,60,120])for(const sign of [-1,1]){
  const rows=captures.filter(r=>r.hz===hz&&r.sign===sign&&r.shot==='drive');
+ assert(rows[2].flight<rows[0].flight-.1,'A prepared drive takes time away from the receiver');
  assert(Math.abs(rows[2].target.x-1)>Math.abs(rows[0].target.x-1)+.3,'Held drives find a sharper angle within the sideline margin');
  assert(Math.abs(rows[2].bounce.vz)>Math.abs(rows[0].bounce.vz),'Topspin kicks forward');assert(rows[2].bounce.vy<rows[0].bounce.vy,'Topspin has a lower bounce');
  const lobs=captures.filter(r=>r.hz===hz&&r.sign===sign&&r.shot==='lob');assert.deepEqual(lobs[0].bounce,lobs[2].bounce,'Hold cannot change a lob');
@@ -58,3 +59,16 @@ for(const hz of [30,60,120])for(const sign of [-1,1]){
  const p=actor('player',5),o=actor('leo',-5),m=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.leo,new MatchInput());m.startPoint('player');m.prepareShot('player','serve','clean',1,'drive',1);assert.equal(m.pending.topspin,0);m.stop();
 }
 console.log('Directional hold PASS: keyboard/touch, 3 frame rates, reversal/reset/expiry, 36 physical contacts and bounded flights, unchanged lob/serve, actual topspin bounce.');
+
+// Added pace must still clear the net from low and waist-high actual contact heights.
+for(const hz of [30,60,120])for(const height of [.66,.9,1.1,1.38])for(const quality of ['perfect','clean','defensive']){
+ const p=actor('player',6.65),o=actor('leo',-6.65),m=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.leo,new MatchInput());
+ m.startPoint('player');m.rallyLength=8;
+ // The active incoming ball gives the shot planner the same measured height.
+ m.ball.active=true;m.ball.position.set(1.6,height,5.9);m.ball.velocity.set(0,-m.ball.gravity*(p.shotContactTime('swingForehand')+1/60)/2,0);
+ m.prepareShot('player','swingForehand',quality,1,'drive',1);const pending=m.pending,b=new BallPhysics();
+ b.launch(new Vec3(1,height,5.9),pending.target,pending.flightTime,pending.topspin);let landed=false;
+ for(let n=0;n<hz*3;n++){const event=b.update(1/hz);assert(!event.net,`${quality}/${height}/${hz}: loaded drive keeps net clearance`);if(event.bounced){assert(m.inSinglesCourt(b.position));landed=true;break;}}
+ assert(landed);m.stop();
+}
+console.log('Loaded-drive pace keeps net clearance and singles margins at low through high contact heights.');

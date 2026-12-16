@@ -658,9 +658,9 @@ export class Character {
         local.y = clamp(local.y, state === 'volley' ? .90 : .66, state === 'volley' ? 1.58 : 1.38);
         local.z = clamp(local.z, .55, .90);
         if (state === 'swingForehand')
-            local.x = clamp(Math.abs(local.x) + .18, .46, .88);
+            local.x = clamp(Math.abs(local.x), .46, .88);
         if (state === 'swingBackhand')
-            local.x = -clamp(Math.abs(local.x) + .12, .30, .76);
+            local.x = -clamp(Math.abs(local.x), .30, .76);
         if (state === 'volley')
             local.x = clamp(local.x, -.56, .56);
         return this.worldLocal(local.x, local.y, local.z, shotYaw);
