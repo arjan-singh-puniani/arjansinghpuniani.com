@@ -436,7 +436,9 @@ export class InteractiveMatchSystem {
   }
 
   private tryOpponentReturn(dt: number) {
-    if (this.pending || !this.firstBounceSeen) return;
+    if (this.pending) return;
+    const landing=this.landingTarget??this.ball.firstLanding();
+    if(!this.firstBounceSeen&&(!landing||!this.inSinglesCourt(landing)))return;
 
     const velocityZ = this.ball.velocity.z;
     if (velocityZ >= -0.05) return;
@@ -452,7 +454,7 @@ export class InteractiveMatchSystem {
 
     if (timeToOpponent <= 0.05 || timeToOpponent > commitThreshold) return;
 
-    const lateralGap = Math.abs(this.ball.position.x - this.opponent.position.x);
+    const lateralGap = Math.abs(this.ball.position.x + this.ball.velocity.x * timeToOpponent - this.opponent.position.x);
     const reach = .85 + this.opponentProfile.contactWindow * 0.65;
 
     if (lateralGap > reach) return;
@@ -471,7 +473,11 @@ export class InteractiveMatchSystem {
     const depth=Math.min(COURT.baselineDepth,Math.max(this.recoveryDepth(),Math.abs(landing?.z??3)+2.1));
     const time=(-depth+.65-this.ball.position.z)/this.ball.velocity.z;
     const error=(hash(this.shotSequence*13.7+this.rallyLength)*2-1)*(1-this.opponentProfile.anticipation)*.6;
-    const x=clamp(this.ball.position.x+this.ball.velocity.x*Math.max(0,time)*this.opponentProfile.anticipation+error,SINGLES_MIN_X,SINGLES_MAX_X);
+    const intercept=this.ball.position.x+this.ball.velocity.x*Math.max(0,time)*this.opponentProfile.anticipation+error;
+    const forehandSide=Math.sign(this.opponent.position.z)*this.opponent.handednessSign;
+    const spacing=(intercept-this.opponent.position.x)*forehandSide<-.25?-.45:.50;
+    // Arrive beside the ball, leaving room for the real racket instead of centering the chest under it.
+    const x=clamp(intercept-forehandSide*spacing,SINGLES_MIN_X,SINGLES_MAX_X);
     this.opponent.steerOnCourt(new Vec3(x,0,-depth),this.player.position);
   }
 
@@ -496,7 +502,8 @@ export class InteractiveMatchSystem {
       ? Math.sign(aim) * (.18 + (Math.abs(aim) - .18) * (.70 + .30 * topspin)) : aim;
     const target = this.targetFor(side, quality, placedAim, shot);
     if (topspin) target.z += .35 * topspin;
-    const flightTime = this.flightTimeFor(side, quality, shot);
+    // A loaded waist-high drive takes time away; low contacts retain their safer arc.
+    const flightTime = this.flightTimeFor(side, quality, shot)-(shaped?.12*topspin*smoothstep(.75,1.1,predictedContact.y):0);
 
     if (stroke !== 'serve') {
       hitter.setIncomingContact(predictedContact);
@@ -547,7 +554,7 @@ export class InteractiveMatchSystem {
       this.resolvePoint(this.otherSide(pending.side),'miss');return;
     }
 
-    if (!pending.captured && pending.hitter.animTime >= pending.captureAt) {
+    if (!pending.captured && this.firstBounceSeen && pending.hitter.animTime >= pending.captureAt) {
       pending.incomingStart = this.ball.position.clone();
       this.ball.active = false;
       pending.captured = true;
@@ -679,23 +686,18 @@ export class InteractiveMatchSystem {
       return new Vec3(hitter.position.x, 1.05, hitter.position.z - 0.25);
     }
 
-    const time = clamp(contactAt, 0.08, 0.42);
-    return new Vec3(
-      this.ball.position.x + this.ball.velocity.x * time,
-      Math.max(
-        this.ball.radius,
-        this.ball.position.y +
-          this.ball.velocity.y * time +
-          0.5 * this.ball.gravity * time * time,
-      ),
-      this.ball.position.z + this.ball.velocity.z * time,
-    );
+    // Forecast with the same bounce/topspin physics instead of extrapolating through the floor.
+    const forecast=Object.assign(new BallPhysics(),this.ball,{position:this.ball.position.clone(),velocity:this.ball.velocity.clone()});
+    let remaining=clamp(contactAt,.08,.42);
+    while(remaining>.000001&&forecast.active){const step=Math.min(remaining,1/60);forecast.update(step);remaining-=step;}
+    return forecast.position;
   }
 
   private strokeFor(character: Character): Stroke {
     if (!this.ball.active) return 'serve';
 
-    const localX = (this.ball.position.x - character.position.x)*Math.sign(character.position.z)*character.handednessSign;
+    const arrival=clamp(this.timeToStrikePlane(character),0,.42);
+    const localX = (this.ball.position.x + this.ball.velocity.x * arrival - character.position.x)*Math.sign(character.position.z)*character.handednessSign;
     return localX < -0.12 ? 'swingBackhand' : 'swingForehand';
   }
 
@@ -724,6 +726,17 @@ export class InteractiveMatchSystem {
       this.opponentProfile.anticipation * 0.24;
 
     this.shotSequence += 1;
+
+    if(!serve){
+      const arrival=this.timeToStrikePlane(this.opponent),lead=this.opponent.shotContactTime(this.strokeFor(this.opponent));
+      const reach=.85+this.opponentProfile.contactWindow*.65;
+      const spacing=Math.abs(this.ball.position.x+this.ball.velocity.x*Math.max(0,arrival)-this.opponent.position.x)/reach;
+      const height=this.predictedIncomingContact(arrival,this.opponent).y;
+      // Forced errors come from late or stretched contacts; comfortable returns never become random mishits.
+      if(spacing>.92||arrival<lead*.45)return 'frame';
+      if(spacing>.72||arrival<lead*(1-.35*precision)||height<.45||height>1.65)return 'defensive';
+      return roll<precision*.17?'perfect':'clean';
+    }
 
     if (roll < precision * 0.17) return 'perfect';
     if (roll < precision * 0.78) return 'clean';

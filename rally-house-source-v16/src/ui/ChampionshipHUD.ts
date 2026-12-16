@@ -146,7 +146,7 @@ export class ChampionshipHUD {
 
     this.touchPad = document.createElement('div');
     this.touchPad.className = 'championshipTouchPad';
-    this.touchPad.setAttribute('aria-label', 'Move player; hold sideways before Swing for sharper angle and topspin');
+    this.touchPad.setAttribute('aria-label', 'Move player; hold sideways before Swing for pace, sharper angle and topspin');
     const thumb=document.createElement('span');thumb.className='championshipThumb';thumb.setAttribute('aria-hidden','true');this.touchPad.append(thumb);
 
     this.swingButton = document.createElement('button');
@@ -294,7 +294,7 @@ export class ChampionshipHUD {
     if(!this.shotControl.hidden&&control){
       const direction=control.direction==='auto'?'Auto aim':control.direction==='left'?'Left':'Right';
       text(this.shotLabel,control.shot==='lob'?'Lob':direction+' drive');
-      text(this.shotDetail,control.locked?'Locked in':control.amount>=.98?'Full angle':control.amount>0?'Building angle':'Hold sideways to shape');
+      text(this.shotDetail,control.locked?'Locked in':control.amount>=.98?'Pace + angle':control.amount>0?'Building drive':'Hold sideways to shape');
       if(this.shotControl.dataset.locked!==String(control.locked))this.shotControl.dataset.locked=String(control.locked);
       // Avoid invalidating WebKit's native meter layout on unchanged frames.
       const hideMeter=control.shot==='lob';

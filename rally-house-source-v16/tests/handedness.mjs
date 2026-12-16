@@ -19,7 +19,7 @@ for(const avatar of ['arjan','taylor'])for(const yaw of [0,Math.PI/2,Math.PI,-Ma
  checked++;
 }
 for(const z of [-6,6])for(const lateral of [-1,1]){
- const c=new Character(playerSpec('arjan'),new Vec3(0,0,z),new Navigation([]),{}),ball={active:true,position:new Vec3(lateral*Math.sign(z),1,z)};
- assert.equal(InteractiveMatchSystem.prototype.strokeFor.call({ball,rallyLength:1},c),lateral>0?'swingForehand':'swingBackhand','Both baselines choose strokes from the player’s anatomical right');checked++;
+ const c=new Character(playerSpec('arjan'),new Vec3(0,0,z),new Navigation([]),{}),ball={active:true,velocity:new Vec3(),position:new Vec3(lateral*Math.sign(z),1,z)};
+ assert.equal(InteractiveMatchSystem.prototype.strokeFor.call({ball,rallyLength:1,timeToStrikePlane:InteractiveMatchSystem.prototype.timeToStrikePlane},c),lateral>0?'swingForehand':'swingBackhand','Both baselines choose strokes from the player’s anatomical right');checked++;
 }
 console.log('Anatomical handedness PASS: '+checked+' heading/avatar/baseline checks.');

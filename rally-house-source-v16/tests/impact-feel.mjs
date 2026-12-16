@@ -21,7 +21,7 @@ for(const hz of [30,60,120])for(const quality of Object.keys(CHAMPIONSHIP_CONTAC
   hits++;const p=match.pending,forecast=new BallPhysics();forecast.launch(p.hitter.racketContactFrame().center,p.target,p.flightTime);
   assert.equal(speed,forecast.velocity.len(),'Impact audio receives the actual planned launch speed at contact');
  }});
- match.startPoint('player');input.setEnabled(true);match.prepareShot('player','swingForehand',quality);
+ match.startPoint('player');input.setEnabled(true);match.firstBounceSeen=true;match.prepareShot('player','swingForehand',quality);
  for(let i=0;i<hz&&!hits;i++){player.update(1/hz);opponent.update(1/hz);match.update(1/hz);}
  assert.equal(hits,1);const feel=CHAMPIONSHIP_CONTACT_FEEL[quality],contactTime=player.animTime;
  // The stroke and steering keep moving while the sub-frame string response releases.

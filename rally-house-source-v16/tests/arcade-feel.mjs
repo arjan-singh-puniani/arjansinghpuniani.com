@@ -99,7 +99,7 @@ for(const id of Object.keys(CHAMPIONSHIP_OPPONENTS)){
  }
  match.stop();
 }
-console.log('Rally pressure PASS: 24 simulated points, forgiving openings, open-court placement, tracking reward.',{stationaryContacts,trackingContacts});
+console.log('Rally pressure PASS: forgiving openings, open-court placement, tracking reward.',{points:Object.keys(CHAMPIONSHIP_OPPONENTS).length*6,stationaryContacts,trackingContacts});
 
 // Preview the exact chosen serve, including a buffered press released before the next tick.
 for(const aim of [-1,0,1])for(const reduced of [false,true]){
@@ -121,3 +121,45 @@ for(const aim of [-1,0,1])for(const reduced of [false,true]){
  input.setEnabled(true);match.stop();assert.equal(cue(),undefined,'Leaving the court clears placement');
 }
 console.log('Serve placement preview, buffered aim, toss lock, release and lifecycle cleanup PASS');
+
+// Identical physical preparation must not turn easy returns into unforced frame hits.
+const ranks={frame:0,defensive:1,clean:2,perfect:3};let qualityChecks=0;
+for(const id of Object.keys(CHAMPIONSHIP_OPPONENTS)){
+ const {o,match}=setup(id,COURT.baselineDepth);o.position.x=1;
+ const lead=o.shotContactTime('swingForehand'),arrival=lead*.95;
+ match.ball.active=true;match.ball.position.set(1.5,1.1+.5*match.ball.gravity*arrival*arrival,-COURT.baselineDepth+.65+arrival*7);match.ball.velocity.set(0,-match.ball.gravity*arrival,-7);
+ for(let sequence=0;sequence<24;sequence++){
+  match.shotSequence=sequence;const comfortable=match.aiQuality(false);
+  assert(ranks[comfortable]>=2,`${id}: a balanced return stays clean across outcome seeds`);
+  match.ball.position.x=1+.8*(.85+CHAMPIONSHIP_OPPONENTS[id].contactWindow*.65);
+  assert(ranks[match.aiQuality(false)]<ranks[comfortable],'Stretching the same preparation weakens the return');
+  match.ball.position.x=1.5;qualityChecks++;
+ }
+ match.ball.position.z=-COURT.baselineDepth+.65+lead*.2*7;
+ assert.equal(match.aiQuality(false),'frame','A genuinely late contact retains forced error risk');match.stop();
+}
+console.log('Pressure-based return quality PASS', {qualityChecks});
+
+let anticipated=0;
+for(const hz of [30,60,120])for(const id of ['leo','sinner']){
+ const {p,o,match,tick}=setup(id);o.position.z=-5.4;match.receiver='opponent';match.flightHitter='player';match.rallyLength=6;
+ match.ball.launch(new Vec3(1,1.05,5.9),new Vec3(1,match.ball.radius,-2.95),1.02);
+ let beforeBounce=false,contact=false;
+ for(let i=0;i<hz*2;i++){
+  tick(1/hz);const pending=match.pending;
+  if(pending?.side==='opponent'&&!pending.impactStarted){
+   beforeBounce ||= !match.firstBounceSeen;
+   if(!match.firstBounceSeen){assert(match.ball.active&&!pending.captured,'Wind-up before the bounce cannot capture the real ball');}
+  }
+  if(match.rallyLength>6){contact=true;assert.notEqual(pending.quality,'frame','A prepared pressure player does not mishit a comfortable ball');break;}
+ }
+ assert(beforeBounce&&contact,`${id}/${hz}: prepare before the bounce, then return legally`);anticipated++;match.stop();
+}
+// A crossing ball chooses the side on which it will arrive, including left-handed players.
+for(const z of [-6,6])for(const handedness of ['right','left']){
+ const {p,match}=setup();p.position.set(1,0,z);p.spec.handedness=handedness;
+ const side=Math.sign(z)*p.handednessSign;
+ match.ball.active=true;match.ball.position.set(1+.3*side,1,z-Math.sign(z)*2.45);match.ball.velocity.set(-3*side,0,6*Math.sign(z));
+ assert.equal(match.strokeFor(p),'swingBackhand','Prepare for the future side instead of the ball’s earlier side');match.stop();
+}
+console.log('Anticipation PASS', {anticipated});

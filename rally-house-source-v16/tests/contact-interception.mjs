@@ -68,7 +68,7 @@ for(const hz of [30,60,120])for(const mode of ['club','match']){
 for(const direction of [-1,0,1]){
   const player=actor('player',5),opponent=actor('leo',-5),input=new MatchInput();
   const match=new InteractiveMatchSystem(player,opponent,CHAMPIONSHIP_OPPONENTS.leo,input);
-  match.startPoint('player');input.setEnabled(true);input.setTouchMovement(0,direction);
+  match.startPoint('player');input.setEnabled(true);input.setTouchMovement(0,direction);match.firstBounceSeen=true;
   match.ball.active=true;match.ball.position.set(1.2,1,3.5);match.ball.velocity.set(0,1,6);
   match.prepareShot('player','swingForehand','clean');
   for(let i=0;i<35;i++){
@@ -105,3 +105,12 @@ console.log('Contact travel PASS: continuous forward approach, exact endpoints a
  assert.equal(r.pending.state,'serve','A net error must restart with a real toss even after several strokes');
  r.stop();assert.equal(r.pending,null);assert.equal(r.ball.active,false);
 }
+
+// A reachable incoming ball already defines contact; do not add a sideways tug.
+for(const z of [-5,5])for(const handedness of ['left','right'])for(const stroke of ['swingForehand','swingBackhand']){
+ const c=actor('player',z);c.spec.handedness=handedness;c.yaw=c.targetYaw=z>0?Math.PI:0;
+ const incoming=c.worldLocal(stroke==='swingForehand'?.6:-.5,1.02,.8),outgoing=c.worldLocal(0,.09,5);
+ c.setIncomingContact(incoming);c.triggerShot(stroke,outgoing);
+ assert(Vec3.sub(c.debugKinematics().contactTarget,incoming).len()<1e-6,'Keep an anatomically reachable contact on the incoming trajectory');
+}
+console.log('Reachable contact stays on the incoming ball for both strokes and handedness.');

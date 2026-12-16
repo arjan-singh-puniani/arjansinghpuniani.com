@@ -172,7 +172,7 @@ const {ClubAtmosphere}=await import('../dist/rendering/ClubAtmosphere.js');
   if(a.bounced){assert(b.bounced);assert.deepEqual(original.position,springier.position);reboundBefore=original.velocity.y;reboundAfter=springier.velocity.y;break;}
  }
  assert(reboundAfter>reboundBefore*1.1&&reboundAfter<reboundBefore*1.2,'Springier rebound without a new landing target');
- const {m,p,tick}=match();m.prepareShot('player','swingForehand','clean');let compressed=false,released=false;
+ const {m,p,tick}=match();m.firstBounceSeen=true;m.prepareShot('player','swingForehand','clean');let compressed=false,released=false;
  for(let i=0;i<120;i++){
   tick();
   if(m.pending?.impactStarted&&!m.pending.released){
