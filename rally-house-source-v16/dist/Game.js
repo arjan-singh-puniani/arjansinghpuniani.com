@@ -2274,7 +2274,7 @@ export class Game {
         }
         for (const c of this.characters) {
             if (!this.activities.busy(c.id) && c.acting.settling) {
-                c.update(step);
+                c.update(step, this.settings.reducedMotion);
                 continue;
             }
             if (!this.activities.busy(c.id)) {
@@ -2282,13 +2282,13 @@ export class Game {
                 if (notice) {
                     notice.remaining -= step;
                     if (notice.remaining > 0) {
-                        c.update(step);
+                        c.update(step, this.settings.reducedMotion);
                         continue;
                     }
                     this.routineNotices.delete(c.id);
                     c.goTo(notice.target, notice.after);
                     c.activity = notice.activity;
-                    c.update(step);
+                    c.update(step, this.settings.reducedMotion);
                     continue;
                 }
                 const waiting = this.waitingForPlace.get(c.id);
@@ -2346,10 +2346,10 @@ export class Game {
                         this.waitingForPlace.set(c.id, court.id);
                 }
             }
-            c.update(step);
+            c.update(step, this.settings.reducedMotion);
         }
         if (!phoneOwnsPlayer)
-            this.player.update(step);
+            this.player.update(step, this.settings.reducedMotion);
         this.world.looseProps.update(step, crowd, this.world.nav);
         for (const c of crowd)
             if (c.consumeStepEvent()) {

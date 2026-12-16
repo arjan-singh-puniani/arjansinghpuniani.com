@@ -142,6 +142,7 @@ export class Character {
     racketVibration = 0;
     stepEvent = false;
     clubIdleRelax = 0;
+    clubHeelRise = 0;
     strokeAnchor = null;
     strokeSupport() {
         if (!this.strokeAnchor || !isShot(this.state))
@@ -151,7 +152,7 @@ export class Character {
         return { foot: this.strokeAnchor.foot, weight, anchor: this.strokeAnchor.point.clone() };
     }
     canFoldReferenceIdle() { return this.spec.appearance !== 'human' && this.racketStowed && this.canRelaxClubIdle() && !this.acting.micro; }
-    canRelaxClubIdle() { return (this.spec.avatar === 'taylor' || this.spec.appearance === 'human') && this.state === 'idle' && !this.majorActivity && !this.matchCompetitor && !this.spectating && !this.propKind && !this.interactionTarget && this.interactionWeight < .001 && this.socialGesture === 'none' && (this.acting.role === 'none' || this.acting.role === 'exit'); }
+    canRelaxClubIdle(state = this.state) { return (this.spec.avatar === 'taylor' || this.spec.appearance === 'human') && (state === 'idle' || this.spec.avatar === 'arjan' && state === 'watch') && !this.majorActivity && !this.matchCompetitor && (!this.spectating || this.spec.avatar === 'arjan') && !this.affection && !this.propKind && !this.interactionTarget && this.interactionWeight < .001 && this.socialGesture === 'none' && (this.acting.role === 'none' || this.acting.role === 'exit'); }
     interactionTarget;
     interactionWeight = 0;
     interactionRelease;
@@ -399,7 +400,7 @@ export class Character {
         }
         return { timing: 1, tempo: 1, coil: 1, follow: 1, reach: 1 };
     }
-    update(dt) {
+    update(dt, reducedMotion = false) {
         const tossHand = this.state === 'serve' && !this.serveFlight ? this.serveTossPoint() : null, tossTime = this.animTime;
         const reserved = this.nav.courtReserved();
         if (reserved !== this.courtWasReserved) {
@@ -573,15 +574,14 @@ export class Character {
             desired.browRaise = clamp(desired.browRaise + this.acting.values.browBias + (reaction?.brow ?? 0) * w, -.25, 1);
         }
         this.facePose = { smile: expDamp(this.facePose.smile, desired.smile, 10, dt), mouthOpen: expDamp(this.facePose.mouthOpen, desired.mouthOpen, 14, dt), browRaise: expDamp(this.facePose.browRaise, desired.browRaise, 10, dt), squint: expDamp(this.facePose.squint, desired.squint, 12, dt), focus: expDamp(this.facePose.focus, desired.focus, 12, dt) };
-        const racket = this.holdsRacket(), hands = { handRestWeight: this.state === 'idle' && !this.propKind && !this.interactionTarget && !this.affection && this.socialGesture === 'none' && this.interactionWeight < .001 ? 1 : 0, handLapWeight: this.state === 'sit' && !this.propKind && !this.affection && !racket ? 1 : 0, handGripL: racket ? (this.state === 'swingBackhand' ? 1 : this.state === 'ready' || this.state === 'shuffle' ? .45 : 0) : 0, handGripR: racket ? 1 : this.state === 'drink' || this.propKind === 'cup' ? .45 : 0, handRacketWeight: racket ? 1 : 0 };
-        // The existing hand blend also drives the rest solver, so fingers and arms change pose together.
-        if (this.spec.avatar === 'arjan' && hands.handRestWeight) {
-            const phase = this.animTime % 20;
-            hands.handRestWeight = 1 - smoothstep(6, 8, phase) + smoothstep(16, 18, phase);
-        }
+        const racket = this.holdsRacket(), hands = { handRestWeight: (this.state === 'idle' || this.spec.avatar === 'arjan' && this.canRelaxClubIdle()) && !this.propKind && !this.interactionTarget && !this.affection && this.socialGesture === 'none' && this.interactionWeight < .001 ? 1 : 0, handLapWeight: this.state === 'sit' && !this.propKind && !this.affection && !racket ? 1 : 0, handGripL: racket ? (this.state === 'swingBackhand' ? 1 : this.state === 'ready' || this.state === 'shuffle' ? .45 : 0) : 0, handGripR: racket ? 1 : this.state === 'drink' || this.propKind === 'cup' ? .45 : 0, handRacketWeight: racket ? 1 : 0 };
         for (const key of Object.keys(hands))
             this.handPose[key] = expDamp(this.handPose[key], hands[key], 12, dt);
         this.clubIdleRelax = expDamp(this.clubIdleRelax, this.canRelaxClubIdle() ? 1 : 0, 7, dt);
+        // Vary the wait between calf raises without sampling randomness in the pose/render loop.
+        const restCycle = Math.floor(this.animTime / 8), restPhase = this.animTime % 8, riseAt = 2 + (1 + Math.sin(restCycle * 2.4 + this.seed())) * 1.1;
+        const heel = !reducedMotion && this.spec.avatar === 'arjan' && this.canRelaxClubIdle() ? .46 * smoothstep(riseAt, riseAt + .55, restPhase) * (1 - smoothstep(riseAt + 1.05, riseAt + 1.9, restPhase)) : 0;
+        this.clubHeelRise = expDamp(this.clubHeelRise, heel, 12, dt);
         if (this.spec.appearance === 'human' && this.spec.presentation === 'masculine' && hasArjanHands())
             this.authoredHands = advanceArjanHands(this.pose(), this.position, this.yaw, this.authoredHands, dt, this.state === 'serve', this.affection?.kind === 'hug' ? this.affection.weight : 0);
         else if (this.spec.presentation === 'feminine' && this.spec.appearance === 'human')
@@ -782,7 +782,7 @@ export class Character {
             baseY += Math.sin(phase * 1.7) * amp * .13;
         }
         // Keep Arjan square at rest while preserving breathing and conversational gestures.
-        if (state === 'idle' && this.spec.avatar === 'arjan') {
+        if ((state === 'idle' || state === 'watch') && this.spec.avatar === 'arjan') {
             hipCoil *= .15;
             coil *= .15;
         }
@@ -853,6 +853,10 @@ export class Character {
         if (state === 'watch') {
             handL = this.worldLocal(.22, 1.12 + baseY, .25);
             handR = this.worldLocal(-.22, 1.12 + baseY, .27);
+        }
+        if (state === 'watch' && this.spec.appearance === 'human') {
+            handL = this.worldLocal(-.06, 1.15 + baseY, .42);
+            handR = this.worldLocal(.06, 1.15 + baseY, .44);
         }
         if (state === 'ready' || shuffle) {
             handL = this.worldLocal(.10, 1.24 + baseY, .56, torsoYaw);
@@ -1111,8 +1115,8 @@ export class Character {
             hipR.y -= roll;
         }
         // A shoulder-width base belongs to Arjan's club rest pose; court and walking feet keep their own anchors.
-        const squareRest = state === 'idle' && this.spec.avatar === 'arjan' && this.canRelaxClubIdle(), restWidth = squareRest ? .25 : .17;
-        const walkReach = (state === 'jog' ? .40 : .34) * gaitStyle.stride, footY = .11 + (this.affection && !moving || this.spec.appearance === 'human' && this.canRelaxClubIdle() ? 0 : baseY);
+        const squareRest = this.spec.avatar === 'arjan' && (state === 'idle' || state === 'watch') && !this.matchCompetitor, restWidth = squareRest ? .28 : .17;
+        const walkReach = (state === 'jog' ? .40 : .34) * gaitStyle.stride, footY = .11 + (squareRest || this.affection && !moving || this.spec.appearance === 'human' && this.canRelaxClubIdle(state) ? 0 : baseY);
         let footL = this.worldLocal(-restWidth, footY, .05 + gait * walkReach), footR = this.worldLocal(restWidth, footY, .05 - gait * walkReach);
         if (moving) {
             footL = this.walkCycle.feet[0].clone();
@@ -1156,6 +1160,8 @@ export class Character {
         if (!moving && !shuffle && !this.rightFootLock)
             footR.add(this.localVector(clip.stance + clip.footR.x, clip.footR.y, clip.footR.z));
         let footPitchL = 0, footPitchR = 0, footYawL = this.yaw + (squareRest ? .10 : 0) * this.handednessSign, footYawR = this.yaw - (squareRest ? .10 : 0) * this.handednessSign, footRecoveryL = 0, footRecoveryR = 0, footPivotL, footPivotR;
+        if (squareRest)
+            footPitchL = footPitchR = this.clubHeelRise;
         if (humanGroundstroke) {
             const forehand = state === 'swingForehand', drive = smoothstep(contact * 1.30, Math.min(contact + .28, .82), sp), recover = smoothstep(.78, 1, sp), pitch = .32 * drive * (1 - recover), yaw = this.yaw + (forehand ? .50 : -.50) * this.handednessSign * drive * (1 - recover * .5);
             if (forehand) {

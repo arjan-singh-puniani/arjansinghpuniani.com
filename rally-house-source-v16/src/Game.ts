@@ -1314,9 +1314,9 @@ export class Game {
     }
     const crowd=[...this.characters,this.player];for(const c of crowd){c.crowd=crowd;c.majorActivity=this.activities.active.some(a=>a.resource==='court'&&a.phase!=='traveling'&&a.participants.includes(c.id));}
     for(const c of this.characters){
-      if(!this.activities.busy(c.id)&&c.acting.settling){c.update(step);continue;}
+      if(!this.activities.busy(c.id)&&c.acting.settling){c.update(step,this.settings.reducedMotion);continue;}
       if(!this.activities.busy(c.id)){
-        const notice=this.routineNotices.get(c.id);if(notice){notice.remaining-=step;if(notice.remaining>0){c.update(step);continue;}this.routineNotices.delete(c.id);c.goTo(notice.target,notice.after);c.activity=notice.activity;c.update(step);continue;}
+        const notice=this.routineNotices.get(c.id);if(notice){notice.remaining-=step;if(notice.remaining>0){c.update(step,this.settings.reducedMotion);continue;}this.routineNotices.delete(c.id);c.goTo(notice.target,notice.after);c.activity=notice.activity;c.update(step,this.settings.reducedMotion);continue;}
         const waiting=this.waitingForPlace.get(c.id);
         if(waiting&&!this.activities.active.some(a=>a.id===waiting)){this.waitingForPlace.delete(c.id);c.currentScheduleIndex=-1;}
         if(!this.waitingForPlace.has(c.id)){
@@ -1336,9 +1336,9 @@ export class Game {
         // Nonparticipants watch from the side instead of occupying a reserved court.
         if(this.activities.reserved('court')&&this.world.nav.onCourt(c.position)){const exit=courtSpectatorSpots[c.id],target=c.path[c.path.length-1];if(!target||Vec3.sub(exit,target).len()>.1)c.goTo(exit,'watch');c.activity='Watching from the side';const court=this.activities.active.find(a=>a.resource==='court');if(court)this.waitingForPlace.set(c.id,court.id);}
       }
-      c.update(step);
+      c.update(step,this.settings.reducedMotion);
     }
-    if(!phoneOwnsPlayer)this.player.update(step);
+    if(!phoneOwnsPlayer)this.player.update(step,this.settings.reducedMotion);
     this.world.looseProps.update(step,crowd,this.world.nav);
     for(const c of crowd)if(c.consumeStepEvent()){
       const onCourt=this.world.nav.onCourt(c.position),near=Vec3.sub(c.position,this.player.position).len(),weight=c===this.player?1:this.championship?.active?(c.id===this.championshipOpponentId ? .85 : .15):Math.max(.12,1-near/20);

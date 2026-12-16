@@ -283,6 +283,21 @@ export function adultTaylorPose(source, root, yaw, constraints) {
             }
         }
     }
+    const heelRise = constraints.squareRest && constraints.restWeight ? Math.min(p.footPitchL ?? 0, p.footPitchR ?? 0) : 0;
+    if (heelRise > 0) {
+        // Carry the body over the balls of both feet; the existing leg solve retains bone lengths.
+        const lift = .105 * (Math.cos(heelRise) - 1) + .20 * Math.sin(heelRise), travel = .20 * (1 - Math.cos(heelRise)) + .105 * Math.sin(heelRise), advance = travel * Math.cos(.10);
+        let settle = 0;
+        for (const side of ['L', 'R']) {
+            const foot = p[`foot${side}`], hip = p[`hip${side}`], angle = p[`footYaw${side}`] ?? yaw;
+            const x = foot.x + Math.sin(angle) * travel - hip.x - Math.sin(yaw) * advance, z = foot.z + Math.cos(angle) * travel - hip.z - Math.cos(yaw) * advance;
+            settle = Math.max(settle, hip.y - foot.y - Math.sqrt(Math.max(.01, (TAYLOR_BODY.thigh + TAYLOR_BODY.shin - .001) ** 2 - x * x - z * z)));
+        }
+        const shift = new Vec3(Math.sin(yaw) * advance, lift - settle, Math.cos(yaw) * advance);
+        for (const key of bodyKeys)
+            p[key].add(shift);
+        p.chest?.add(shift);
+    }
     for (const side of ['R', 'L']) {
         const walk = constraints.human ? constraints.walk : undefined, walkingSoft = walk ? .012 + .018 * smooth(((side === 'L' ? -1 : 1) * Math.cos(walk.phase) + 1) / 2) : 0;
         const hip = p[`hip${side}`];
@@ -291,8 +306,9 @@ export function adultTaylorPose(source, root, yaw, constraints) {
         if (pitch > 0 || recover > 0) {
             const foot = p[`foot${side}`], angle = p[`footYaw${side}`] ?? yaw;
             // shortcut: toe lever fits the current shoes; refit it when footwear geometry changes.
-            const toe = (p[`footPivot${side}`] ?? foot).clone().add(forward.clone().scale(.28)).add(new Vec3(0, -.11, 0)), depth = .28 * Math.cos(pitch) - .11 * Math.sin(pitch);
-            foot.set(toe.x - Math.sin(angle) * depth, toe.y + .11 * Math.cos(pitch) + .28 * Math.sin(pitch), toe.z - Math.cos(angle) * depth);
+            const lever = heelRise > 0 ? .20 : .28, height = heelRise > 0 ? .105 : .11, toeForward = heelRise > 0 ? new Vec3(Math.sin(angle), 0, Math.cos(angle)) : forward;
+            const toe = (p[`footPivot${side}`] ?? foot).clone().add(toeForward.clone().scale(lever)).add(new Vec3(0, -height, 0)), depth = lever * Math.cos(pitch) - height * Math.sin(pitch);
+            foot.set(toe.x - Math.sin(angle) * depth, toe.y + height * Math.cos(pitch) + lever * Math.sin(pitch), toe.z - Math.cos(angle) * depth);
             foot.add(new Vec3(-Math.cos(yaw) * (side === 'R' ? -.06 : .06) * recover * sideSign + Math.sin(yaw) * .16 * recover, .055 * Math.sin(Math.PI * recover) ** 2, Math.sin(yaw) * (side === 'R' ? -.06 : .06) * recover * sideSign + Math.cos(yaw) * .16 * recover));
         }
         // Recovery steps change the legs after the calibrated body/contact solve, so the racket and ball retain their trajectory.

@@ -274,7 +274,7 @@ export function authoredAthleteMeshes(p, position, yaw, feet, time, identity = '
         rig[`handForward${side}`] = hands[`handForward${side}`];
         rig[`foreArmForward${side}`] = hands[`handForward${side}`];
     }
-    const hugGrip = .22 * (p.hugWeight ?? 0), handGrip = [Math.max(p.handGripR, hugGrip), Math.max(p.handGripL, hugGrip)];
+    const relaxedGrip = .18 * (1 - p.handRacketWeight) * (1 - p.handRestWeight), hugGrip = .22 * (p.hugWeight ?? 0), handGrip = [Math.max(p.handGripR, hugGrip, relaxedGrip), Math.max(p.handGripL, hugGrip, relaxedGrip)];
     for (const [i, side] of ['L', 'R'].entries()) {
         const f = feet[1 - i], angle = f.yaw - yaw;
         rig[`footForward${side}`] = new Vec3(Math.sin(angle) * Math.cos(f.pitch), -Math.sin(f.pitch), Math.cos(angle) * Math.cos(f.pitch));
