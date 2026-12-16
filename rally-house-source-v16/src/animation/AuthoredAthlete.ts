@@ -174,7 +174,7 @@ export function authoredAthleteMeshes(p:CharacterPose,position:Vec3,yaw:number,f
  rig.spine=Vec3.lerp(rig.pelvis,rig.chest,athlete.spineRatio).add(rig.forward.clone().scale(athlete.spineDepth));
  rig.neck=Vec3.lerp(rig.chest,rig.head,athlete.neckRatio).add(rig.forward.clone().scale(athlete.neckDepth));rig.headUp??=new Vec3(0,1,0);rig.headForward??=new Vec3(Math.sin(p.headYaw-yaw),0,Math.cos(p.headYaw-yaw));
  const hands=p.handDirectionL&&p.handDirectionR&&p.handForwardL&&p.handForwardR?p as AuthoredHandPose:advanceAuthoredHands(p,position,yaw,undefined,0)!;for(const side of ['L','R'] as const){rig[`handDirection${side}`]=hands[`handDirection${side}`];rig[`handForward${side}`]=hands[`handForward${side}`];rig[`foreArmForward${side}`]=hands[`handForward${side}`];}
- const hugGrip=.22*(p.hugWeight??0),handGrip:[number,number]=[Math.max(p.handGripR,hugGrip),Math.max(p.handGripL,hugGrip)];
+ const relaxedGrip=.18*(1-p.handRacketWeight)*(1-p.handRestWeight),hugGrip=.22*(p.hugWeight??0),handGrip:[number,number]=[Math.max(p.handGripR,hugGrip,relaxedGrip),Math.max(p.handGripL,hugGrip,relaxedGrip)];
  for(const [i,side] of (['L','R'] as const).entries()){const f=feet[1-i],angle=f.yaw-yaw;rig[`footForward${side}`]=new Vec3(Math.sin(angle)*Math.cos(f.pitch),-Math.sin(f.pitch),Math.cos(angle)*Math.cos(f.pitch));rig[`footUp${side}`]=new Vec3(Math.sin(angle)*Math.sin(f.pitch),Math.cos(f.pitch),Math.cos(angle)*Math.sin(f.pitch));}
  const bones=skinMatrices(rig,athlete.bind,smoothstep(0,.15,p.sp)),phase=(time+.47)%3.75,blink=phase<.05?smoothstep(0,.05,phase):1-smoothstep(.05,.18,phase);
  // The source smile target lifts corners but keeps the lips sealed; allow a restrained natural parting.

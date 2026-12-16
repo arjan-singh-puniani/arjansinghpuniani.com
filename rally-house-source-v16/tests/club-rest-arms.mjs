@@ -62,6 +62,20 @@ for(const spec of [playerSpec('taylor'),...memberData].filter(s=>s.presentation=
  const meshes=c.meshes();assert(meshes.filter(m=>m.skin).every(m=>m.boneMatrices.every(Number.isFinite)));
  const cloth=handSkirtDepth(meshes);maxHandSkirtDepth=Math.max(maxHandSkirtDepth,cloth.maxDepth);handSkirtSamples+=cloth.samples;assert(cloth.maxDepth<.004,`${spec.id}/${hz}: hand penetrates the rendered body/garments by ${JSON.stringify(cloth)} m`);checks++;
 }
+let watchChecks=0;
+for(const spec of [playerSpec('taylor'),...memberData].filter(s=>s.presentation==='feminine')){
+ const c=new Character(spec,new Vec3(),new Navigation([]),{});c.racketStowed=true;c.trigger('watch');
+ for(let i=0;i<180;i++)c.update(1/60);
+ const meshes=c.meshes(),field=bodySurface(meshes),skin=meshes.find(m=>m.rig&&m.material==='humanSkin');
+ for(const side of ['L','R']){
+  const wrist=transformPoint(skin.boneMatrices.subarray(BONE['hand'+side]*16,BONE['hand'+side]*16+16),skin.rig.bind['wrist'+side]);
+  for(const fraction of [.25,.5,.75,1]){
+   const point=Vec3.lerp(skin.rig.pose['foreArm'+side],new Vec3(wrist.x,wrist.y,wrist.z),fraction),hits=boundsAt(field,point);
+   assert(hits.length<2||point.x<Math.min(...hits)+.015||point.x>Math.max(...hits)-.015,'Watching forearms remain visible outside the actual torso and clothing');watchChecks++;
+  }
+ }
+ assert(handSkirtDepth(meshes,field).maxDepth<.004,'Watching hands stay outside the actual clothing');
+}
 for(const state of ['idle','walk']){
  const c=new Character(playerSpec('taylor'),new Vec3(1,0,5),new Navigation([]),{});c.racketStowed=true;c.yaw=c.targetYaw=Math.PI;
  if(state==='walk')c.goTo(new Vec3(1.5,0,2));for(let i=0;i<(state==='walk'?78:180);i++)c.update(1/120);
@@ -92,5 +106,5 @@ for(const time of [9,11,14]){
  assert(cloth.samples>100,'Compare Arjan’s fingers against the skinned shorts, including meshes without authored rig metadata');
  assert(cloth.maxDepth<.004,`Arjan's relaxed fingers must stay outside the actual shorts: ${JSON.stringify(cloth)}`);
 }
-console.log(JSON.stringify({checks,maxForearmError,minElbowDrop,maxHandSkirtDepth,handSkirtSamples}));
+console.log(JSON.stringify({checks,watchChecks,maxForearmError,minElbowDrop,maxHandSkirtDepth,handSkirtSamples}));
 console.log('Club rest PASS: native wrist lengths, lowered elbows, hip contact, reflected weight shift and preserved walking cadence.');
