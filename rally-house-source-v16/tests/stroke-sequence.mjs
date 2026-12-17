@@ -22,6 +22,15 @@ try{
   assert(finish[hand].y>finish[shoulder].y-.08,'The finish reaches the opposite shoulder');cases++;
   if(spec.appearance==='human'){assert(hit.headPitch<-.07&&hit.headPitch>=-.350001,'Groundstroke fixation angles toward contact without an excessive neck bend');assert(Math.abs(finish.headPitch)<.01,'The head returns through the authored finish');}
  }
+ let volleyCases=0,minVolleyContinuity=1;
+ for(const spec of [playerSpec('taylor'),playerSpec('arjan'),...tourPlayers])for(const hz of [30,60,120])for(const height of [1,1.5]){
+  const c=new Character(spec,new Vec3(1,0,2),new Navigation([]),{});c.matchCompetitor=true;c.setAnimation('ready');for(let i=0;i<hz;i++)c.update(1/hz);
+  c.setIncomingContact(new Vec3(1.45,height,2.65));c.triggerShot('volley',new Vec3(1,0,7));const contact=c.shotContactTime(),hand=spec.handedness==='left'?'handL':'handR',poses=[];
+  for(const time of [contact-.005,contact,contact+.005]){while(c.animTime<time-1e-9)c.update(Math.min(1/hz,time-c.animTime));poses.push(c.analysisPose());}
+  const [before,hit,after]=poses,dot=Vec3.dot(Vec3.sub(hit[hand],before[hand]).normalize(),Vec3.sub(after[hand],hit[hand]).normalize());minVolleyContinuity=Math.min(minVolleyContinuity,dot);
+  assert(dot>.90,`${spec.id}/${hz}/${height}: volley wrist reverses at contact (${dot})`);assert(after[hand].z>before[hand].z,'Compact punch travels through contact');assert(Vec3.sub(hit.racketCenter,c.debugKinematics().contactTarget).len()<1e-6);volleyCases++;
+ }
+ console.log({volleyCases,minVolleyContinuity});
  const replayActor=new Character(playerSpec('taylor'),new Vec3(),new Navigation([]),{});replayActor.matchCompetitor=true;replayActor.setAnimation('ready');for(let i=0;i<30;i++)replayActor.update(1/60);replayActor.triggerShot('swingBackhand',new Vec3(0,.1,5));for(let i=0;i<12;i++)replayActor.update(1/60);
  const a=captureFrame(replayActor,.2,null);replayActor.update(1/30);const b=captureFrame(replayActor,.2+1/30,null),middle=interpolateFrame(a,b,.2+1/60),part=middle.body.find(m=>m.rig),phase=Math.max(0,Math.min(1,middle.pose.sp/.15)),expected=skinMatrices(part.rig.pose,part.rig.bind,phase*phase*(3-2*phase));
  const replayPaletteError=Math.max(...expected.map((n,i)=>Math.abs(n-part.boneMatrices[i])));assert(replayPaletteError<1e-6,'Fractional replay must keep the live forearm roll correction');

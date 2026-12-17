@@ -153,7 +153,7 @@ export class ChampionshipHUD {
     this.swingButton.className = 'championshipSwing';
     this.swingButton.textContent = 'SWING';
     this.swingButton.setAttribute('aria-label', 'Swing racket');
-    this.swingButton.title = 'Space · Serve or drive the ball';
+    this.swingButton.title = 'Space · Serve, drive or volley the ball';
     this.swingButton.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       this.input.queueSwing();

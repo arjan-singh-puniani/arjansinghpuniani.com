@@ -445,7 +445,7 @@ export class Character {
     if(state==='swingForehand'){const pre=clamp(sp/contact,0,1),post=clamp((sp-contact)/(1-contact),0,1);coil+=(-.62*(1-smoothstep(0,.82,pre))+.78*style.follow*smoothstep(0,1,post))*style.coil;hipCoil+=coil*.52;lean+=.035+.07*Math.sin(sp*Math.PI);knee+=.11*Math.sin(Math.min(1,sp/contact)*Math.PI);weightShift=smoothstep(.18,.75,sp);}
     if(state==='swingBackhand'){const pre=clamp(sp/contact,0,1),post=clamp((sp-contact)/(1-contact),0,1);coil+=(.58*(1-smoothstep(0,.82,pre))-.68*style.follow*smoothstep(0,1,post))*style.coil;hipCoil+=coil*.56;lean+=.04;knee+=.10*Math.sin(Math.min(1,sp/contact)*Math.PI);weightShift=smoothstep(.20,.78,sp);}
     if(state==='serve'){const pre=clamp(sp/contact,0,1),post=clamp((sp-contact)/(1-contact),0,1),load=Math.sin(pre*Math.PI)**2,drive=smoothstep(.45,1,pre),land=smoothstep(0,.65,post);coil+=(-.36+sp*.72)*style.coil;hipCoil+=(-.18+sp*.34)*style.coil;baseY=-.035*load+SERVE_DRIVE_LIFT*drive*(1-land);lean=this.serveTorso(time).lean;knee=.12*load+.045*land;weightShift=drive;}
-    if(state==='volley'){coil+=(sp<contact?-.14:.20);hipCoil+=coil*.35;knee+=.055;weightShift=smoothstep(.18,.66,sp);}
+    if(state==='volley'){coil+=-.14+.34*smoothstep(contact-.10,contact+.25,sp);hipCoil+=coil*.35;knee+=.055;weightShift=smoothstep(.18,.66,sp);}
     // The hitting shoulder loads back for a forehand and forward for a backhand.
     if(this.spec.appearance==='human'&&(state==='swingForehand'||state==='swingBackhand')){
       const pre=clamp(sp/contact,0,1),post=clamp((sp-contact)/(1-contact),0,1),side=state==='swingForehand'?1:-1;
@@ -566,7 +566,7 @@ export class Character {
     if(state==='serve')headOffset=Vec3.add(new Vec3(0,Math.sqrt(RACKET.gripDistance**2-.125**2),0),racketForward.clone().scale(.125));
     if(state==='volley')headOffset=Vec3.add(new Vec3(0,.3875,0),racketForward.clone().scale(.2625));
     if(this.holdsRacket()||shot||humanReady)headOffset.normalize().scale(RACKET.gripDistance);
-    const humanServe=this.spec.appearance==='human'&&state==='serve';
+    const humanServe=this.spec.appearance==='human'&&state==='serve',humanVolley=this.spec.appearance==='human'&&state==='volley';
     let racketFrame:Float32Array|undefined;
     const humanGroundstroke=this.spec.appearance==='human'&&(state==='swingForehand'||state==='swingBackhand');
     if(humanGroundstroke){
@@ -626,7 +626,13 @@ export class Character {
       racketFrame=sp<contact?(pre<.70?interpolateRigidFrame(trophy,drop,smoothstep(.38,.70,pre)):interpolateRigidFrame(drop,hit,smoothstep(.70,1,pre))):interpolateRigidFrame(interpolateRigidFrame(hit,finish,smoothstep(0,.45,post)),hit,smoothstep(.55,1,post));
       headOffset=new Vec3(racketFrame[4],racketFrame[5],racketFrame[6]).scale(impactOffset.len());
     }
-    if(shot&&this.contactTarget&&!humanGroundstroke&&!humanServe){const w=bell(sp-contact,.11);const desiredHand=Vec3.sub(this.contactTarget,headOffset);handR=blendVec(handR,desiredHand,w);if(state==='swingBackhand'&&!humanGroundstroke){const secondGrip=Vec3.add(handR,racketForward.clone().scale(-.08)).add(new Vec3(0,.04,0));handL=blendVec(handL,secondGrip,clamp(w*.90+.18,0,1));}}
+    if(humanVolley){
+      // A compact punch carries velocity through contact; a bell-shaped override reversed the wrist there.
+      const pre=clamp(sp/contact,0,1),post=clamp((sp-contact)/(1-contact),0,1);
+      const impact=Vec3.sub(this.contactTarget??this.worldLocal(.30,1.35,.65),headOffset),rest=this.worldLocal(.10,1.18,.36),approach=racketForward.clone().scale(.14);
+      handR=sp<contact?strokeCurve(rest,rest.clone().add(racketForward.clone().scale(.02)),impact.clone().sub(approach),impact,pre):strokeCurve(impact,impact.clone().add(approach.clone().scale((1-contact)/contact)),rest.clone().add(racketForward.clone().scale(.12)),rest,post);
+    }
+    if(shot&&this.contactTarget&&!humanGroundstroke&&!humanServe&&!humanVolley){const w=bell(sp-contact,.11);const desiredHand=Vec3.sub(this.contactTarget,headOffset);handR=blendVec(handR,desiredHand,w);if(state==='swingBackhand'&&!humanGroundstroke){const secondGrip=Vec3.add(handR,racketForward.clone().scale(-.08)).add(new Vec3(0,.04,0));handL=blendVec(handL,secondGrip,clamp(w*.90+.18,0,1));}}
     if(humanGroundstroke&&state==='swingBackhand')handL=secondRacketHand(handR,headOffset);
     const racketGrip=handR.clone();const racketCenter=Vec3.add(racketGrip,headOffset);
     let racketRot=new Vec3(.02,Math.atan2(racketForward.x,racketForward.z),0);if(state==='swingForehand')racketRot=new Vec3(.10,torsoYaw,-.32+sp*.68);else if(state==='swingBackhand')racketRot=new Vec3(-.09,torsoYaw,.34-sp*.58);else if(state==='serve')racketRot=new Vec3(.46-sp*.58,torsoYaw,.36-sp*.72);else if(state==='volley')racketRot=new Vec3(.04,torsoYaw,-.12);
@@ -722,8 +728,8 @@ export class Character {
     this.lastPose=result;
     if(this.spec.avatar==='taylor'||this.spec.appearance==='human'){
       const contact=isShot(this.state)&&this.contactTarget?bell(result.sp-this.shotContactTime(this.state)/this.shotDuration(this.state),.11):0;
-      const serveWeight=(this.state==='serve'?t:0)+(this.previousState==='serve'?1-t:0);
-      let right=Math.max(contact,this.interactionWeight,this.spec.appearance==='human'?serveWeight:0),left=this.state==='swingBackhand'?contact:0;
+      const serveWeight=(this.state==='serve'?t:0)+(this.previousState==='serve'?1-t:0),volleyWeight=(this.state==='volley'?t:0)+(this.previousState==='volley'?1-t:0);
+      let right=Math.max(contact,this.interactionWeight,this.spec.appearance==='human'?Math.max(serveWeight,volleyWeight):0),left=this.state==='swingBackhand'?contact:0;
       if(this.propKind&&this.propAnchor){const weight=this.propWanted?1-smoothstep(.4,1,this.propAge):smoothstep(0,.65,this.propAge);if(this.propKind==='notebook')left=Math.max(left,weight);else right=Math.max(right,weight);}
       let posture:Parameters<typeof adultTaylorPose>[3]['posture'];
       if(isShot(this.state)&&this.spec.appearance==='human'&&(this.contactTarget||t>0&&result.sp<1&&(this.state==='swingForehand'||this.state==='swingBackhand'))){

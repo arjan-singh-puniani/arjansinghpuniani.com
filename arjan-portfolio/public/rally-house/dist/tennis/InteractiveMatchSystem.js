@@ -326,14 +326,24 @@ export class InteractiveMatchSystem {
             this.resolvePoint(winner, reason);
         }
     }
+    canVolley(arrival) {
+        // Prepare across the net, but the punch must meet a rally ball on our side; serves must bounce.
+        if (this.rallyLength <= 1 || this.player.position.z - .65 <= this.ball.radius || arrival < 0)
+            return false;
+        const height = this.ball.position.y + this.ball.velocity.y * arrival - .5 * this.ball.gravity * arrival * arrival;
+        const gap = Math.abs(this.ball.position.x + this.ball.velocity.x * arrival - this.player.position.x);
+        return height >= .85 && height <= 1.65 && gap <= .70;
+    }
     tryPlayerReturn() {
-        if (this.pending || !this.firstBounceSeen || !this.input.hasBufferedSwing())
+        if (this.pending || !this.input.hasBufferedSwing())
             return;
         const velocityZ = this.ball.velocity.z;
         if (velocityZ <= 0.05)
             return;
         const timeToPlayer = this.timeToStrikePlane(this.player);
-        const stroke = timeToPlayer < .13 ? 'volley' : this.strokeFor(this.player);
+        if (!this.firstBounceSeen && !this.canVolley(timeToPlayer))
+            return;
+        const stroke = !this.firstBounceSeen || timeToPlayer < .13 ? 'volley' : this.strokeFor(this.player);
         const contactAt = this.player.shotContactTime(stroke);
         // Do not consume a buffered press until the ball can plausibly meet the
         // player's racket during this animation. Slightly early inputs remain alive
@@ -471,7 +481,7 @@ export class InteractiveMatchSystem {
             this.resolvePoint(this.otherSide(pending.side), 'miss');
             return;
         }
-        if (!pending.captured && this.firstBounceSeen && pending.hitter.animTime >= pending.captureAt) {
+        if (!pending.captured && (this.firstBounceSeen || pending.stroke === 'volley') && pending.hitter.animTime >= pending.captureAt) {
             pending.incomingStart = this.ball.position.clone();
             // Physics has not advanced this step; align its snapshot to the prior animation clock.
             pending.captureAt = Math.max(0, pending.hitter.animTime - dt);
