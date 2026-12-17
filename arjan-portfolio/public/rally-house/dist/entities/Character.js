@@ -558,7 +558,7 @@ export class Character {
         if (!this.strokeStepping && moved > 0 && (this.spec.avatar === 'taylor' || this.spec.appearance === 'human') && (this.state === 'swingForehand' || this.state === 'swingBackhand')) {
             if (this.previousState !== 'shuffle' || this.transitionAge > this.transitionDuration) {
                 const p = this.lastPose ?? this.poseFor(this.state, this.animTime);
-                this.shuffleCycle.reset([p.footL, p.footR]);
+                this.shuffleCycle.reset([p.footL, p.footR], [p.footYawL ?? this.yaw, p.footYawR ?? this.yaw]);
             }
             this.strokeStepping = true;
         }
@@ -616,7 +616,7 @@ export class Character {
         this.strokeAnchor = null;
         if (next === 'shuffle' && this.state !== 'shuffle') {
             const pose = this.pose(), direction = this.courtTarget ? this.localFromWorld(this.courtTarget) : new Vec3();
-            this.shuffleCycle.reset([pose.footL, pose.footR]);
+            this.shuffleCycle.reset([pose.footL, pose.footR], [pose.footYawL ?? this.yaw, pose.footYawR ?? this.yaw]);
             this.shuffleCycle.update(this.position, this.yaw, 0, 1.4, this.shuffleShape, undefined, this.handednessSign);
             this.shuffleCycle.phase = (Math.abs(direction.x) > Math.abs(direction.z) ? direction.x > 0 : direction.z < 0) ? .5 : 0;
             this.shuffleCycle.planted = [true, true];

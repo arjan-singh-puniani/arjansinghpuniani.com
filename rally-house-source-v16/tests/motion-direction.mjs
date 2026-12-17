@@ -97,8 +97,18 @@ for(const hz of [30,60,120])for(const direction of [-1,1])for(const stroke of [f
   const p=c.analysisPose(),k=c.debugKinematics();
   for(const side of ['L','R']){const planted=k[side==='L'?'leftFootPlanted':'rightFootPlanted'];
    if(planted&&previous?.[side]){assert(Math.abs(p['footYaw'+side]-previous.p['footYaw'+side])<1e-6,'A planted shoe cannot rotate with the turning torso');plantedRotations++;}
+   if(previous&&i>hz*.25)assert(Math.abs(p['footYaw'+side]-previous.p['footYaw'+side])<.25,'An airborne shoe turns progressively through a direction change');
    if(Math.abs(p['footYaw'+side]-c.yaw)>.10)openedShoes++;
   }previous={p,L:k.leftFootPlanted,R:k.rightFootPlanted};
  }
 }
 assert(plantedRotations>30&&openedShoes>30);console.log(JSON.stringify({plantedRotations,openedShoes}));
+
+// A late running-stroke handoff inherits the heel-release angle instead of snapping it to the torso.
+for(const hz of [30,60,120])for(const stroke of ['swingForehand','swingBackhand']){
+ const c=make();c.triggerShot(stroke,facing);for(let i=0;i<Math.round(c.shotDuration(stroke)*.65*hz);i++)c.update(1/hz);
+ const side=stroke==='swingForehand'?'R':'L',before=c.analysisPose()['footYaw'+side];assert(Math.abs(before-c.yaw)>.12,`${stroke}/${hz}: exercise an already released shoe`);
+ c.steerOnCourt(c.position.clone().add(new Vec3(3,0,0)),facing);c.update(.000001);
+ assert(Math.abs(c.analysisPose()['footYaw'+side]-before)<.002,'Starting court travel retains the released shoe angle');
+}
+console.log('Late follow-through to travel retains shoe rotation at all three frame rates.');
