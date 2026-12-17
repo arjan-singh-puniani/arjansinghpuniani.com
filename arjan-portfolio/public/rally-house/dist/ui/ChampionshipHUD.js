@@ -122,10 +122,10 @@ export class ChampionshipHUD {
         this.pausePanel.append(pauseTitle, pauseCopy, pauseActions, this.soundButton, this.motionButton);
         this.results.append(this.resultTitle, this.resultSummary, this.rematchButton, this.returnButton);
         this.results.append(this.nextObjective);
-        for (const parent of [this.root, this.pausePanel, this.results]) {
+        for (const parent of [this.score, this.pausePanel, this.results]) {
             const review = document.createElement('button');
             review.className = 'championshipReview';
-            if (parent === this.root)
+            if (parent === this.score)
                 review.classList.add('championshipQuickReview');
             review.textContent = 'Analyze last swing';
             review.hidden = true;
@@ -240,11 +240,11 @@ export class ChampionshipHUD {
         const { player, opponent } = snapshot.score, { pointsToWin, winBy } = CHAMPIONSHIP_TUNING;
         const playerMatchPoint = player + 1 >= pointsToWin && player + 1 - opponent >= winBy;
         const opponentMatchPoint = opponent + 1 >= pointsToWin && opponent + 1 - player >= winBy;
-        text(this.scoreContext, snapshot.phase === 'matchResult' ? 'Match complete' : playerMatchPoint ? 'Your match point' : opponentMatchPoint ? `${opponentName}’s match point` : `First to ${pointsToWin} · Win by ${winBy}`);
-        const message = paused ? '' : this.messageFor(snapshot, cue, opponentName);
+        const matchPoint = playerMatchPoint ? 'Your match point' : opponentMatchPoint ? `${opponentName}’s match point` : '';
+        const call = snapshot.lastPoint && (snapshot.phase === 'pointResult' || snapshot.phase === 'serving' || snapshot.phase === 'matchResult') ? this.pointCall(snapshot.lastPoint, opponentName) : '';
+        text(this.scoreContext, snapshot.phase === 'matchResult' ? call || 'Match complete' : call ? call + (matchPoint ? '\n' + matchPoint : '') : matchPoint || `First to ${pointsToWin} · Win by ${winBy}`);
+        const message = paused || snapshot.phase === 'pointResult' ? '' : this.messageFor(snapshot, cue, opponentName);
         text(this.message, !paused && (cue === 'sweet' || cue === 'nice') && lesson.lastShot === 'lob' ? 'LOB · RECOVER' : message);
-        if (snapshot.phase === 'pointResult' && lesson.returns > 0 && !lesson.lobs)
-            text(this.scoreContext, 'Try Lob to recover');
         const showResults = snapshot.phase === 'matchResult';
         this.results.hidden = !showResults;
         if (showResults) {
@@ -281,6 +281,29 @@ export class ChampionshipHUD {
     gameplayPhase(phase) {
         return phase === 'serving' || phase === 'rally';
     }
+    pointCall(point, opponentName) {
+        const loser = point.winner === 'player' ? opponentName : 'You';
+        let why;
+        switch (point.reason) {
+            case 'net':
+                why = `${loser} hit the net`;
+                break;
+            case 'wide':
+                why = `${loser} hit outside the sideline`;
+                break;
+            case 'long':
+                why = `${loser} hit past the baseline`;
+                break;
+            case 'doubleBounce':
+                why = 'Ball bounced twice';
+                break;
+            case 'miss':
+                why = 'Ball not returned';
+                break;
+            default: why = 'Unreturned shot';
+        }
+        return `${point.winner === 'player' ? 'Your' : opponentName + '’s'} point · ${why}`;
+    }
     messageFor(snapshot, cue, opponentName) {
         const phase = snapshot.phase;
         if (phase === 'intro')
@@ -309,19 +332,7 @@ export class ChampionshipHUD {
             const point = snapshot.lastPoint;
             if (!point)
                 return '';
-            const reason = {
-                winner: 'winner',
-                net: 'hit the net',
-                wide: 'hit wide',
-                long: 'hit long',
-                doubleBounce: 'couldn’t reach it',
-                miss: 'missed',
-            };
-            const who = point.winner === 'player' ? opponentName : 'You';
-            const why = point.reason === 'winner' ? 'winner' : `${who} ${reason[point.reason] ?? point.reason}`;
-            return point.winner === 'player'
-                ? `Your point · ${why}`
-                : `Their point · ${why}`;
+            return this.pointCall(point, opponentName);
         }
         if (phase === 'matchResult')
             return '';

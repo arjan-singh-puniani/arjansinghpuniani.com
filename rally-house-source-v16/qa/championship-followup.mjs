@@ -7,11 +7,14 @@ const browser=await chromium.launch({...browserOptions,args:['--use-angle=metal'
 try{
  const page=await browser.newPage({viewport:{width:402,height:681},isMobile:true,hasTouch:true});page.on('pageerror',e=>report.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());});
  await page.goto(base+'?debug');await page.waitForFunction(()=>window.__rh?.ready);await page.locator('#loading').waitFor({state:'hidden'});await page.getByText('Arjan',{exact:true}).tap();await page.locator('.arrival-play').tap();await page.locator('.championshipHud[data-phase=serving]').waitFor({timeout:20000});
- const start=Date.now();let last=0,hintCaptured=false;
+ const start=Date.now();let last=0,callCaptured=false;
  // Serve normally, then let each point resolve through the actual ball simulation.
  while(Date.now()-start<180000){
   const s=await page.evaluate(()=>{const g=window.__rh.game;return {phase:g.championship.phase,server:g.championship.snapshot().server,cue:g.interactiveMatch.playerCue(),score:g.championship.score};});
-  if(s.phase==='pointResult'&&!hintCaptured&&await page.getByText('Try Lob to recover',{exact:true}).isVisible()){await page.screenshot({path:out+'/first-return-hint.png'});hintCaptured=true;}
+  if(s.phase==='pointResult'&&!callCaptured){
+   assert.match(await page.locator('.championshipScore small').textContent(),/point · /,'The point call stays beside the awarded score');
+   await page.screenshot({path:out+'/first-point-call.png'});callCaptured=true;
+  }
   if(s.phase==='matchResult')break;
   if(((s.phase==='serving'&&s.server==='player'&&s.cue!=='serving')||(s.phase==='rally'&&s.cue==='swing'&&s.score.player+s.score.opponent===0))&&Date.now()-last>800){await page.getByRole('button',{name:'Swing racket',exact:true}).tap();last=Date.now();}
   await page.waitForTimeout(120);

@@ -52,6 +52,7 @@ export class InteractiveMatchSystem {
     pending = null;
     pointResolved = false;
     pointResultAge = 0;
+    pointEnd = null;
     firstBounceSeen = false;
     shotSequence = 0;
     opponentServeDelay = 0;
@@ -116,6 +117,7 @@ export class InteractiveMatchSystem {
         this.opponent.face(this.player.position);
     }
     stop() {
+        this.pointEnd = null;
         this.landingTarget = null;
         if (this.matchClaimed) {
             this.player.setCourtSpeedScale(this.priorPlayerSpeed);
@@ -406,6 +408,8 @@ export class InteractiveMatchSystem {
     prepareShot(side, stroke, quality, aim, shot = 'drive', shape = 0) {
         if (this.pending || this.pointResolved)
             return;
+        if (stroke === 'serve')
+            this.pointEnd = null;
         const hitter = side === 'player' ? this.player : this.opponent;
         const receiver = side === 'player' ? this.opponent : this.player;
         const contactAt = hitter.shotContactTime(stroke);
@@ -714,6 +718,10 @@ export class InteractiveMatchSystem {
     resolvePoint(winner, reason) {
         if (this.pointResolved)
             return;
+        const position = this.visibleBallPosition() ?? this.ball.position.clone();
+        // An unreturned ball is useful at its last bounce, not where it leaves the runoff.
+        const mark = reason === 'miss' && this.firstBounceSeen ? this.bouncePosition.clone() : position.clone();
+        this.pointEnd = { mark, reason };
         this.pointResolved = true;
         this.pointResultAge = 0;
         this.impactBurst = 0;
@@ -753,6 +761,17 @@ export class InteractiveMatchSystem {
     }
     meshes(reducedMotion = false) {
         const meshes = [];
+        if (this.enabled && this.pointEnd) {
+            const { mark, reason } = this.pointEnd, net = reason === 'net';
+            if (net)
+                meshes.push({ id: 'point-end', kind: 'torus', position: mark.clone(),
+                    scale: new Vec3(.44, .44, .065), color: '#fff4bd', alpha: .9, unlit: true, noShadow: true });
+            else
+                for (let side = -1; side <= 1; side += 2)
+                    meshes.push({ id: 'point-end', kind: 'roundBox',
+                        position: new Vec3(mark.x, .12, mark.z), rotation: new Vec3(0, side * Math.PI / 4, 0),
+                        scale: new Vec3(.52, .018, .065), color: '#fff4bd', unlit: true, noShadow: true });
+        }
         if (this.enabled && !this.pointResolved && this.server === 'player' && this.rallyLength === 0 && !this.ball.active && this.input.enabled) {
             // Preview the same target the serve consumes, then keep it locked through the toss.
             const target = this.pending?.stroke === 'serve' ? this.pending.target : !this.pending

@@ -15,7 +15,8 @@ try{
  await page.getByText('Arjan',{exact:true}).tap();await page.locator('.arrival-play').tap();
  await page.locator('.championshipHud[data-phase=serving]').waitFor({timeout:20000});
  const rows=page.locator('.championshipScoreRow');
- assert.deepEqual(await rows.locator('.championshipPlayerName').allTextContents(),['Arjan','Leo']);
+ const opponentName=await page.evaluate(()=>{const g=window.__rh.game;return g.actor(g.championshipOpponentId).spec.name;});
+ assert.deepEqual(await rows.locator('.championshipPlayerName').allTextContents(),['Arjan',opponentName]);
  assert.deepEqual(await rows.locator('strong').allTextContents(),['0','0']);
  assert.equal(await rows.nth(0).getByRole('img',{name:'Serving'}).count(),1);
  for(const [width,height] of [[320,568],[402,681],[756,352],[440,763],[838,390],[1440,900]]){
@@ -72,8 +73,8 @@ try{
  assert(await page.evaluate(()=>window.__rh.game.championship.active),'Escape pauses without abandoning the match');
  await page.screenshot({path:out+'/back-to-match.png'});
  // Boundary score fixtures verify deuce and match point without manufacturing gameplay evidence.
- for(const [player,opponent,expected] of [[0,0,'First to 7 · Win by 2'],[6,5,'Your match point'],[6,6,'First to 7 · Win by 2'],[6,7,'Leo’s match point'],[9,8,'Your match point']]){
-  await page.evaluate(({player,opponent})=>{window.__rh.game.championship.scoreValue={player,opponent};},{player,opponent});
+ for(const [player,opponent,expected] of [[0,0,'First to 7 · Win by 2'],[6,5,'Your match point'],[6,6,'First to 7 · Win by 2'],[6,7,`${opponentName}’s match point`],[9,8,'Your match point']]){
+  await page.evaluate(({player,opponent})=>{const c=window.__rh.game.championship;c.scoreValue={player,opponent};c.lastPointValue=null;},{player,opponent});
   await page.waitForFunction(({expected,player,opponent})=>document.querySelector('.championshipScore small').textContent===expected&&[...document.querySelectorAll('.championshipScoreRow strong')].map(e=>e.textContent).join(',')===`${player},${opponent}`,{expected,player,opponent});
   assert.deepEqual(await rows.locator('strong').allTextContents(),[String(player),String(opponent)]);
  }

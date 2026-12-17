@@ -271,7 +271,7 @@ body.championship-transitioning .championshipSwing {
 .championshipPausePanel button{min-height:44px;padding:9px 12px;border-radius:12px;background:#f2ebdc;color:#294f43;font:inherit;font-size:13px;cursor:pointer}
 .championshipPausePanel button[aria-pressed="true"]{background:#416d59;color:#fffdf7}
 .championshipReview[hidden]{display:none}
-.championshipQuickReview{position:absolute;left:16px;top:108px;pointer-events:auto;border:1px solid #d6ddcc;border-radius:12px;background:#f8f5e9;color:#254a3b;padding:10px 13px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.championshipQuickReview{display:block;width:100%;margin-top:8px;min-height:44px;pointer-events:auto;border:1px solid #d6ddcc;border-radius:12px;background:#f8f5e9;color:#254a3b;padding:10px 8px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
 .championshipQuickReview:hover,.championshipQuickReview:focus-visible{background:#e2ebda;outline:2px solid #416d59;outline-offset:2px}
 .championshipPauseActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .championshipPauseActions button:first-child{background:#416d59;color:#fffdf7;font-weight:750}
@@ -304,13 +304,13 @@ button:focus-visible{outline:3px solid #d6a745;outline-offset:3px}
 .championshipHud[data-cue="queued"] .championshipSwing{background:#d8e8bb;color:#244c3e}
 @media(pointer:coarse) and (orientation:portrait){
  .championshipMessage{top:116px;bottom:auto;max-width:calc(100vw - 32px);font-size:11px}
- .championshipQuickReview{top:158px;min-height:44px}
 }
 /* The home indicator remains reserved even with Safari's short landscape viewport. */
 @media(max-height:480px){.championshipTouchPad,.championshipSwing{bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px))}}
 
 /* Keep the win condition readable without competing with the ball or touch controls. */
-.championshipScore small{display:block;margin-top:4px;padding-top:4px;border-top:1px solid #294f431a;font-size:10px;line-height:1.5;font-weight:650;letter-spacing:0;color:#46675a;white-space:nowrap}
+.championshipScore small{display:block;margin-top:4px;padding-top:4px;border-top:1px solid #294f431a;font-size:11px;line-height:1.5;font-weight:650;letter-spacing:0;color:#46675a;white-space:pre-line}
+.championshipHud[data-phase="pointResult"] .championshipScore small{font-size:13px;font-weight:800;color:#294f43}
 
 /* A second right-thumb action stays outside the court and never moves the primary swing target. */
 .championshipLob{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(130px,calc(env(safe-area-inset-bottom) + 120px));min-width:76px;min-height:48px;padding:10px 14px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #d9decd;border-radius:14px;background:#f2ebdc;color:#294f43;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
