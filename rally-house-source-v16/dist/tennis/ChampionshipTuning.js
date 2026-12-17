@@ -35,11 +35,11 @@ export const CHAMPIONSHIP_TUNING = {
      * Acceleration stays quick enough for arcade tennis, while release and
      * direction changes have very little inertia; an arcade player can chase a ball immediately.
      */
-    movementAcceleration: 38,
-    movementDeceleration: 44,
+    movementAcceleration: 26,
+    movementDeceleration: 36,
     movementReverseSharpness: 62,
     playerMinCourtSpeedScale: 0.08,
-    playerMaxCourtSpeedScale: 2.45,
+    playerMaxCourtSpeedScale: 1.8,
     /**
      * First-rally readability. Early opponent balls deliberately arrive slower
      * and closer to the player so the game teaches contact before difficulty.

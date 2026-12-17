@@ -18,8 +18,8 @@ const distances=[];
 for(const hz of [30,60,120]){
  const {p,input,match,tick}=setup();input.setTouchMovement(1,0);const start=p.position.x;
  for(let i=0;i<Math.round(hz*.35);i++)tick(1/hz);
- distances.push(p.position.x-start);assert(p.position.x-start>2,'Arcade steering crosses useful court distance in 350 ms');
- input.setTouchMovement(-1,0);for(let i=0;i<Math.round(hz*.08);i++)tick(1/hz);assert(match.movementX<-.9,'Reversal is almost immediate');
+ distances.push(p.position.x-start);assert(p.position.x-start>COURT.singlesHalfWidth*.65,'Steering crosses at least a third of the court in 350 ms without outrunning the feet');assert(p.position.x-start<COURT.singlesHalfWidth*.9,'A short directional press cannot leap across half the court');
+ input.setTouchMovement(-1,0);for(let i=0;i<Math.round(hz*.08);i++)tick(1/hz);assert(match.movementX<-.85,'Reversal responds within 80 ms');
  input.setTouchMovement(0,0);for(let i=0;i<Math.ceil(hz*.13);i++)tick(1/hz);const x=p.position.x;for(let i=0;i<hz/2;i++)tick(1/hz);assert(Math.abs(p.position.x-x)<.02,'Release does not leave drift');
  match.stop();assert.equal(p.getCourtSpeedScale(),1);assert.equal(p.matchCompetitor,false);
 }

@@ -3,7 +3,7 @@ import {secondRacketHand,supportRacketHand} from './RacketGeometry.js';
 import type {CharacterPose} from '../entities/Character.js';
 
 export const TAYLOR_BODY={pelvisHeight:1.245,strokePelvisFloor:.86,torsoScale:1.20,headScale:.62,upperArm:.425,forearm:.415,thigh:.56,shin:.55} as const;
-interface Constraints {handedness?:'left'|'right';courtFeet?:{feet:Vec3[];weight:number};armLengths?:{upperArm:number;forearm:number;wristForearm?:number;wristOffsets?:{L:Vec3;R:Vec3};palmOffsets?:{L:Vec3;R:Vec3};restPalm?:Vec3};sitting:boolean;seatWeight?:number;folded:boolean;rightWorld:number;leftWorld:number;human?:boolean;serve?:{roll:number;load:number;lean:number};affection?:{kind:'hug'|'kiss';target:Vec3;weight:number;upper:boolean;back?:{L:Vec3;R:Vec3}};shoulderScale?:number;restWeight?:number;squareRest?:boolean;rigidReach?:boolean;readyWeight?:number;backhandWeight?:number;strokeWeight?:number;groundstrokeWeight?:number;walk?:{phase:number;weight:number;swing:number;stance:number;planted?:[boolean,boolean]};posture?:{weight:number;right:Vec3;left?:Vec3};}
+interface Constraints {handedness?:'left'|'right';courtLean?:Vec3;courtFeet?:{feet:Vec3[];yaws:number[];weight:number};armLengths?:{upperArm:number;forearm:number;wristForearm?:number;wristOffsets?:{L:Vec3;R:Vec3};palmOffsets?:{L:Vec3;R:Vec3};restPalm?:Vec3};sitting:boolean;seatWeight?:number;folded:boolean;rightWorld:number;leftWorld:number;human?:boolean;serve?:{roll:number;load:number;lean:number};affection?:{kind:'hug'|'kiss';target:Vec3;weight:number;upper:boolean;back?:{L:Vec3;R:Vec3}};shoulderScale?:number;restWeight?:number;squareRest?:boolean;rigidReach?:boolean;readyWeight?:number;backhandWeight?:number;strokeWeight?:number;groundstrokeWeight?:number;walk?:{phase:number;weight:number;swing:number;stance:number;planted?:[boolean,boolean]};posture?:{weight:number;right:Vec3;left?:Vec3};}
 const smooth=(t:number)=>{const u=clamp(t,0,1);return u*u*(3-2*u);};
 // Two-bone IK uses the law of cosines to place the elbow/knee; the pole picks its bend plane.
 function joint(a:Vec3,b:Vec3,first:number,second:number,pole:Vec3,fallback:Vec3){
@@ -60,7 +60,9 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
 
  // The skinned body must carry the ready clip's hip hinge, not just its vertical load.
  if(constraints.human&&constraints.readyWeight){
-  const angle=source.lean*constraints.readyWeight,c=Math.cos(angle),s=Math.sin(angle),forward=new Vec3(Math.sin(p.torsoYaw),0,Math.cos(p.torsoYaw));
+  const forward=new Vec3(Math.sin(p.torsoYaw),0,Math.cos(p.torsoYaw)).scale(source.lean+(constraints.courtLean?.z??0));
+  forward.add(new Vec3(-Math.cos(yaw)*sideSign,0,Math.sin(yaw)*sideSign).scale(constraints.courtLean?.x??0));
+  const angle=forward.len()*constraints.readyWeight,c=Math.cos(angle),s=Math.sin(angle);forward.normalize();
   const hinge=(v:Vec3)=>{const d=Vec3.sub(v,p.pelvisCenter),depth=Vec3.dot(d,forward);return v.clone().add(forward.clone().scale(d.y*s+depth*(c-1))).add(new Vec3(0,d.y*(c-1)-depth*s,0));};
   for(const key of ['torsoCenter','shoulderL','shoulderR','head'] as const)p[key]=hinge(p[key]);
   for(const side of ['L','R'] as const)p[`hand${side}`]=Vec3.lerp(hinge(p[`hand${side}`]),p[`hand${side}`],side==='L'?constraints.leftWorld:constraints.rightWorld);
@@ -198,7 +200,7 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
    foot.add(new Vec3(-Math.cos(yaw)*(side==='R'?-.06:.06)*recover*sideSign+Math.sin(yaw)*.16*recover,.055*Math.sin(Math.PI*recover)**2,Math.sin(yaw)*(side==='R'?-.06:.06)*recover*sideSign+Math.cos(yaw)*.16*recover));
   }
   // Recovery steps change the legs after the calibrated body/contact solve, so the racket and ball retain their trajectory.
-  if(constraints.courtFeet){const w=constraints.courtFeet.weight;p[`foot${side}`]=Vec3.lerp(p[`foot${side}`],constraints.courtFeet.feet[side==='L'?0:1],w);p[`footPitch${side}`]=(p[`footPitch${side}`]??0)*(1-w);p[`footRecovery${side}`]=(p[`footRecovery${side}`]??0)*(1-w);p[`footYaw${side}`]=(p[`footYaw${side}`]??yaw)*(1-w)+yaw*w;}
+  if(constraints.courtFeet){const w=constraints.courtFeet.weight;p[`foot${side}`]=Vec3.lerp(p[`foot${side}`],constraints.courtFeet.feet[side==='L'?0:1],w);p[`footPitch${side}`]=(p[`footPitch${side}`]??0)*(1-w);p[`footRecovery${side}`]=(p[`footRecovery${side}`]??0)*(1-w);const from=p[`footYaw${side}`]??yaw,to=constraints.courtFeet.yaws[side==='L'?0:1];p[`footYaw${side}`]=from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*w;}
   // An airborne leg recovers toward the body; it cannot drag the planted body down.
   if(walk?.planted&&!walk.planted[side==='L'?0:1]||constraints.human&&constraints.readyWeight&&p[`foot${side}`].y>root.y+.115){const foot=p[`foot${side}`],delta=Vec3.sub(foot,hip),reach=TAYLOR_BODY.thigh+TAYLOR_BODY.shin-.001,horizontal=Math.hypot(delta.x,delta.z),limit=Math.sqrt(Math.max(0,reach*reach-delta.y*delta.y));if(horizontal>limit){foot.x=hip.x+delta.x*limit/horizontal;foot.z=hip.z+delta.z*limit/horizontal;}}
   const foot=p[`foot${side}`],kneePole=Vec3.lerp(hip,foot,.5).add(forward.clone().scale(.5));p[`knee${side}`]=joint(hip,foot,TAYLOR_BODY.thigh,TAYLOR_BODY.shin,kneePole,forward);

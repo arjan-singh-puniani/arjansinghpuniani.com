@@ -127,6 +127,7 @@ export class Character {
     lastPose = null;
     prevPosition;
     localVelocity = new Vec3();
+    courtLean = new Vec3();
     courtPhase = 'neutral';
     courtPhaseAge = 0;
     courtMoveDelay = 0;
@@ -541,8 +542,14 @@ export class Character {
         const locomotionStyle = locomotionStyleFor(this.spec.avatar ?? this.spec.id);
         this.yaw = dampAngle(this.yaw, this.targetYaw, isShot(this.state) ? 12 : this.acting.role === 'speak' || this.acting.role === 'listen' ? 2.8 : locomotionStyle.turnSharpness, dt);
         const worldVel = Vec3.sub(this.position, before).scale(dt > 0 ? 1 / dt : 0);
-        const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
-        this.localVelocity.set((-c * worldVel.x + s * worldVel.z) * this.handednessSign, 0, s * worldVel.x + c * worldVel.z);
+        const s = Math.sin(this.yaw), c = Math.cos(this.yaw), lateral = (-c * worldVel.x + s * worldVel.z) * this.handednessSign, forward = s * worldVel.x + c * worldVel.z;
+        // Carry acceleration and braking into the existing ready hinge, without moving the contact target or support shoes.
+        if (dt > 0) {
+            const court = this.state === 'shuffle';
+            this.courtLean.x = expDamp(this.courtLean.x, court ? clamp(lateral * .018 + (lateral - this.localVelocity.x) / dt * .0025, -.16, .16) : 0, 12, dt);
+            this.courtLean.z = expDamp(this.courtLean.z, court ? clamp(forward * .012 + (forward - this.localVelocity.z) / dt * .002, -.06, .06) : 0, 12, dt);
+        }
+        this.localVelocity.set(lateral, 0, forward);
         const instantaneous = dt > 0 ? moved / dt : 0;
         this.horizontalSpeed = expDamp(this.horizontalSpeed, instantaneous, 14, dt);
         const targetLoc = MOVING.has(this.state) ? .98 : 0;
@@ -627,7 +634,7 @@ export class Character {
             this.exitWalkPose = null;
         if (!MOVING.has(next))
             this.walkCycle.reset();
-        this.exitCourtFeet = this.strokeStepping ? [this.shuffleCycle.feet[0].clone(), this.shuffleCycle.feet[1].clone()] : undefined;
+        this.exitCourtFeet = this.strokeStepping ? { feet: [this.shuffleCycle.feet[0].clone(), this.shuffleCycle.feet[1].clone()], yaws: [this.shuffleCycle.yaws[0], this.shuffleCycle.yaws[1]] } : undefined;
         this.strokeStepping = false;
         this.previousState = this.state;
         this.previousAnimTime = this.animTime;
@@ -1160,6 +1167,10 @@ export class Character {
         if (!moving && !shuffle && !this.rightFootLock)
             footR.add(this.localVector(clip.stance + clip.footR.x, clip.footR.y, clip.footR.z));
         let footPitchL = 0, footPitchR = 0, footYawL = this.yaw + (squareRest ? .10 : 0) * this.handednessSign, footYawR = this.yaw - (squareRest ? .10 : 0) * this.handednessSign, footRecoveryL = 0, footRecoveryR = 0, footPivotL, footPivotR;
+        if (shuffle) {
+            footYawL = this.shuffleCycle.yaws[0];
+            footYawR = this.shuffleCycle.yaws[1];
+        }
         if (squareRest)
             footPitchL = footPitchR = this.clubHeelRise;
         if (humanGroundstroke) {
@@ -1314,7 +1325,7 @@ export class Character {
             const serveNow = this.state === 'serve' ? this.serveTorso(this.animTime) : undefined, serveBefore = this.previousState === 'serve' ? this.serveTorso(this.previousAnimTime + this.transitionAge * .25) : undefined;
             const serve = serveWeight ? { roll: (serveNow?.roll ?? 0) * t + (serveBefore?.roll ?? 0) * (1 - t), load: (serveNow?.load ?? 0) * t + (serveBefore?.load ?? 0) * (1 - t), lean: (serveNow?.lean ?? 0) * t + (serveBefore?.lean ?? 0) * (1 - t) } : undefined;
             // Arjan's mesh needs rigid torso reach; the fitted Taylor rig retains its calibrated solve.
-            result = adultTaylorPose(result, this.position, this.yaw, { handedness: this.spec.handedness, armLengths: this.spec.presentation === 'feminine' && this.spec.appearance === 'human' ? authoredArmLengths() : undefined, sitting: this.state === 'sit', seatWeight: this.state === 'sit' ? t : this.previousState === 'sit' ? 1 - t : 0, folded: this.canFoldReferenceIdle(), rightWorld: right, leftWorld: left, human: this.spec.appearance === 'human', serve, shoulderScale: design.shoulderScale, restWeight: this.clubIdleRelax, squareRest: this.spec.avatar === 'arjan', rigidReach: this.spec.avatar === 'arjan', courtFeet: this.strokeStepping ? { feet: this.shuffleCycle.feet, weight: 1 } : this.exitCourtFeet && t < 1 ? { feet: this.exitCourtFeet, weight: 1 - t } : undefined, strokeWeight: (isShot(this.state) ? t : 0) + (isShot(this.previousState) ? 1 - t : 0), groundstrokeWeight: (this.state === 'swingForehand' || this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingForehand' || this.previousState === 'swingBackhand' ? 1 - t : 0), backhandWeight: (this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingBackhand' ? 1 - t : 0), readyWeight: (this.state === 'ready' || this.state === 'shuffle' ? t : 0) + (this.previousState === 'ready' || this.previousState === 'shuffle' ? 1 - t : 0), affection: this.affection ?? undefined, walk: result.walking && this.spec.appearance === 'human' && !this.propKind && this.interactionWeight < .001 && this.socialGesture === 'none' ? { phase: this.gaitPhase, weight: clamp(this.horizontalSpeed / 1.2, 0, 1), stance: this.walkingShape().stance, planted: [!!this.leftFootLock, !!this.rightFootLock], swing: locomotionStyleFor(this.spec.avatar ?? this.spec.id).armSwing * .75 } : undefined, posture });
+            result = adultTaylorPose(result, this.position, this.yaw, { handedness: this.spec.handedness, armLengths: this.spec.presentation === 'feminine' && this.spec.appearance === 'human' ? authoredArmLengths() : undefined, sitting: this.state === 'sit', seatWeight: this.state === 'sit' ? t : this.previousState === 'sit' ? 1 - t : 0, folded: this.canFoldReferenceIdle(), courtLean: this.courtLean, rightWorld: right, leftWorld: left, human: this.spec.appearance === 'human', serve, shoulderScale: design.shoulderScale, restWeight: this.clubIdleRelax, squareRest: this.spec.avatar === 'arjan', rigidReach: this.spec.avatar === 'arjan', courtFeet: this.strokeStepping ? { feet: this.shuffleCycle.feet, yaws: this.shuffleCycle.yaws, weight: 1 } : this.exitCourtFeet && t < 1 ? { ...this.exitCourtFeet, weight: 1 - t } : undefined, strokeWeight: (isShot(this.state) ? t : 0) + (isShot(this.previousState) ? 1 - t : 0), groundstrokeWeight: (this.state === 'swingForehand' || this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingForehand' || this.previousState === 'swingBackhand' ? 1 - t : 0), backhandWeight: (this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingBackhand' ? 1 - t : 0), readyWeight: (this.state === 'ready' || this.state === 'shuffle' ? t : 0) + (this.previousState === 'ready' || this.previousState === 'shuffle' ? 1 - t : 0), affection: this.affection ?? undefined, walk: result.walking && this.spec.appearance === 'human' && !this.propKind && this.interactionWeight < .001 && this.socialGesture === 'none' ? { phase: this.gaitPhase, weight: clamp(this.horizontalSpeed / 1.2, 0, 1), stance: this.walkingShape().stance, planted: [!!this.leftFootLock, !!this.rightFootLock], swing: locomotionStyleFor(this.spec.avatar ?? this.spec.id).armSwing * .75 } : undefined, posture });
         }
         // Lift the solved body and both shoes together; lifting only the source torso distorts the hip joints.
         if (this.courtPhase === 'split' && !isShot(this.state)) {
