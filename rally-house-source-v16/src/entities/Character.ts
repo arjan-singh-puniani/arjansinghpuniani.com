@@ -93,7 +93,7 @@ export class Character {
   private pendingState:AnimState='idle';
   private courtTarget?:Vec3;private courtFacing?:Vec3;private courtSpeed=3.15;private courtSpeedScale=1;matchCompetitor=false;spectating=false;
   private previousState:AnimState='idle';private previousAnimTime=0;private transitionAge=1;private transitionDuration=.20;
-  private strokeStepping=false;private exitCourtFeet?:[Vec3,Vec3];private walkCycle=new WalkCycle();private shuffleCycle=new WalkCycle();private readonly shuffleShape={halfWidth:.29,lift:.06,stance:.32};private exitWalkPose:Pose|null=null;private exitWalkOrigin=new Vec3();
+  private strokeStepping=false;private exitCourtFeet?:{feet:[Vec3,Vec3];yaws:[number,number]};private walkCycle=new WalkCycle();private shuffleCycle=new WalkCycle();private readonly shuffleShape={halfWidth:.29,lift:.06,stance:.32};private exitWalkPose:Pose|null=null;private exitWalkOrigin=new Vec3();
   private walkingStride(){
     const style=locomotionStyleFor(this.spec.avatar??this.spec.id),jog=clamp((this.travelSpeed-2.2)/3.3,0,1);
     // Restore the established jog length before a fast court approach needs its full reach.
@@ -110,7 +110,7 @@ export class Character {
   private facePose:FacePose={smile:.08,mouthOpen:0,browRaise:.05,squint:0,focus:.08};
   private authoredHands?:AuthoredHandPose;
   private handPose={handRestWeight:1,handLapWeight:0,handGripL:0,handGripR:0,handRacketWeight:0};
-  private lastPose:Pose|null=null;private prevPosition:Vec3;private localVelocity=new Vec3();
+  private lastPose:Pose|null=null;private prevPosition:Vec3;private localVelocity=new Vec3();private courtLean=new Vec3();
   private courtPhase:CourtPhase='neutral';private courtPhaseAge=0;private courtMoveDelay=0;private development=50;
   private emotion:EmotionState='neutral';private emotionUntil=0;private conversationTarget?:Vec3;
   private racketImpactAge=1;
@@ -327,11 +327,14 @@ export class Character {
       else{const plant=stroking&&!this.matchCompetitor&&Math.abs(this.animTime-this.shotContactTime())<.07;const strokeScale=plant?0:stroking?(this.matchCompetitor?.92:.6):1;const step=Math.min(dist,(this.courtSpeed+this.recoveryBonus+(this.practiceCue==='recovery'?.6:0))*this.courtSpeedScale*strokeScale*dt);this.position.x+=d.x/dist*step;this.position.z+=d.z/dist*step;moved=step;if(!stroking){this.courtPhase='adjust';this.changeState('shuffle',false);}}
     }else {this.travelSpeed=expDamp(this.travelSpeed,0,7.5,dt);if(this.courtPhase==='recover'&&this.courtPhaseAge>.28){this.courtPhase='neutral';this.courtPhaseAge=0;}}
     const locomotionStyle=locomotionStyleFor(this.spec.avatar??this.spec.id);this.yaw=dampAngle(this.yaw,this.targetYaw,isShot(this.state)?12:this.acting.role==='speak'||this.acting.role==='listen'?2.8:locomotionStyle.turnSharpness,dt);
-    const worldVel=Vec3.sub(this.position,before).scale(dt>0?1/dt:0);const s=Math.sin(this.yaw),c=Math.cos(this.yaw);this.localVelocity.set((-c*worldVel.x+s*worldVel.z)*this.handednessSign,0,s*worldVel.x+c*worldVel.z);
+    const worldVel=Vec3.sub(this.position,before).scale(dt>0?1/dt:0);const s=Math.sin(this.yaw),c=Math.cos(this.yaw),lateral=(-c*worldVel.x+s*worldVel.z)*this.handednessSign,forward=s*worldVel.x+c*worldVel.z;
+    // Carry acceleration and braking into the existing ready hinge, without moving the contact target or support shoes.
+    if(dt>0){const court=this.state==='shuffle';this.courtLean.x=expDamp(this.courtLean.x,court?clamp(lateral*.018+(lateral-this.localVelocity.x)/dt*.0025,-.16,.16):0,12,dt);this.courtLean.z=expDamp(this.courtLean.z,court?clamp(forward*.012+(forward-this.localVelocity.z)/dt*.002,-.06,.06):0,12,dt);}
+    this.localVelocity.set(lateral,0,forward);
     const instantaneous=dt>0?moved/dt:0;this.horizontalSpeed=expDamp(this.horizontalSpeed,instantaneous,14,dt);const targetLoc=MOVING.has(this.state)?.98:0;this.locomotion=expDamp(this.locomotion,targetLoc,10,dt);
     // A moving stroke keeps the existing court steps; only stationary shots use the planted pivot.
     if(!this.strokeStepping&&moved>0&&(this.spec.avatar==='taylor'||this.spec.appearance==='human')&&(this.state==='swingForehand'||this.state==='swingBackhand')){
-      if(this.previousState!=='shuffle'||this.transitionAge>this.transitionDuration){const p=this.lastPose??this.poseFor(this.state,this.animTime);this.shuffleCycle.reset([p.footL,p.footR]);}
+      if(this.previousState!=='shuffle'||this.transitionAge>this.transitionDuration){const p=this.lastPose??this.poseFor(this.state,this.animTime);this.shuffleCycle.reset([p.footL,p.footR],[p.footYawL??this.yaw,p.footYawR??this.yaw]);}
       this.strokeStepping=true;
     }
     // A one-tick detour pause keeps its stride; land only once the walking motion has slowed.
@@ -368,13 +371,13 @@ export class Character {
     this.contactHoldRemaining=0;this.strokeAnchor=null;
     if(next==='shuffle'&&this.state!=='shuffle'){
       const pose=this.pose(),direction=this.courtTarget?this.localFromWorld(this.courtTarget):new Vec3();
-      this.shuffleCycle.reset([pose.footL,pose.footR]);this.shuffleCycle.update(this.position,this.yaw,0,1.4,this.shuffleShape,undefined,this.handednessSign);
+      this.shuffleCycle.reset([pose.footL,pose.footR],[pose.footYawL??this.yaw,pose.footYawR??this.yaw]);this.shuffleCycle.update(this.position,this.yaw,0,1.4,this.shuffleShape,undefined,this.handednessSign);
       this.shuffleCycle.phase=(Math.abs(direction.x)>Math.abs(direction.z)?direction.x>0:direction.z<0)?.5:0;this.shuffleCycle.planted=[true,true];
     }
     if((next==='walk'||next==='jog')&&this.state!=='walk'&&this.state!=='jog'){this.walkCycle.reset();this.walkCycle.update(this.position,this.yaw,0,this.walkingStride(),this.walkingShape(),undefined,this.handednessSign);}
     if(MOVING.has(this.state)&&!MOVING.has(next)||this.state==='ready'&&next==='shuffle'||this.state==='sit'){this.pose();this.exitWalkPose=this.lastPose;this.exitWalkOrigin=this.position.clone();}else this.exitWalkPose=null;
     if(!MOVING.has(next))this.walkCycle.reset();
-    this.exitCourtFeet=this.strokeStepping?[this.shuffleCycle.feet[0].clone(),this.shuffleCycle.feet[1].clone()]:undefined;this.strokeStepping=false;this.previousState=this.state;this.previousAnimTime=this.animTime;this.state=next;this.animTime=resetTime?0:0;this.transitionAge=0;
+    this.exitCourtFeet=this.strokeStepping?{feet:[this.shuffleCycle.feet[0].clone(),this.shuffleCycle.feet[1].clone()],yaws:[this.shuffleCycle.yaws[0],this.shuffleCycle.yaws[1]]}:undefined;this.strokeStepping=false;this.previousState=this.state;this.previousAnimTime=this.animTime;this.state=next;this.animTime=resetTime?0:0;this.transitionAge=0;
     this.transitionDuration=isShot(next)||isShot(this.previousState)?.13:MOVING.has(next)||MOVING.has(this.previousState)?.18:next==='sit'||this.previousState==='sit'?.65:.26;
     if(!MOVING.has(next)){this.leftFootLock=null;this.rightFootLock=null;}
   }
@@ -644,6 +647,7 @@ export class Character {
     if(sit){footL=this.worldLocal(-.22,.11,.48);footR=this.worldLocal(.22,.11,.48);}
     if(!moving&&!shuffle&&!this.leftFootLock)footL.add(this.localVector(-clip.stance+clip.footL.x,clip.footL.y,clip.footL.z));if(!moving&&!shuffle&&!this.rightFootLock)footR.add(this.localVector(clip.stance+clip.footR.x,clip.footR.y,clip.footR.z));
     let footPitchL=0,footPitchR=0,footYawL=this.yaw+(squareRest?.10:0)*this.handednessSign,footYawR=this.yaw-(squareRest?.10:0)*this.handednessSign,footRecoveryL=0,footRecoveryR=0,footPivotL:Vec3|undefined,footPivotR:Vec3|undefined;
+    if(shuffle){footYawL=this.shuffleCycle.yaws[0];footYawR=this.shuffleCycle.yaws[1];}
     if(squareRest)footPitchL=footPitchR=this.clubHeelRise;
     if(humanGroundstroke){
       const forehand=state==='swingForehand',drive=smoothstep(contact*1.30,Math.min(contact+.28,.82),sp),recover=smoothstep(.78,1,sp),pitch=.32*drive*(1-recover),yaw=this.yaw+(forehand?.50:-.50)*this.handednessSign*drive*(1-recover*.5);
@@ -729,7 +733,7 @@ export class Character {
       const serveNow=this.state==='serve'?this.serveTorso(this.animTime):undefined,serveBefore=this.previousState==='serve'?this.serveTorso(this.previousAnimTime+this.transitionAge*.25):undefined;
       const serve=serveWeight?{roll:(serveNow?.roll??0)*t+(serveBefore?.roll??0)*(1-t),load:(serveNow?.load??0)*t+(serveBefore?.load??0)*(1-t),lean:(serveNow?.lean??0)*t+(serveBefore?.lean??0)*(1-t)}:undefined;
       // Arjan's mesh needs rigid torso reach; the fitted Taylor rig retains its calibrated solve.
-      result=adultTaylorPose(result,this.position,this.yaw,{handedness:this.spec.handedness,armLengths:this.spec.presentation==='feminine'&&this.spec.appearance==='human'?authoredArmLengths():undefined,sitting:this.state==='sit',seatWeight:this.state==='sit'?t:this.previousState==='sit'?1-t:0,folded:this.canFoldReferenceIdle(),rightWorld:right,leftWorld:left,human:this.spec.appearance==='human',serve,shoulderScale:design.shoulderScale,restWeight:this.clubIdleRelax,squareRest:this.spec.avatar==='arjan',rigidReach:this.spec.avatar==='arjan',courtFeet:this.strokeStepping?{feet:this.shuffleCycle.feet,weight:1}:this.exitCourtFeet&&t<1?{feet:this.exitCourtFeet,weight:1-t}:undefined,strokeWeight:(isShot(this.state)?t:0)+(isShot(this.previousState)?1-t:0),groundstrokeWeight:(this.state==='swingForehand'||this.state==='swingBackhand'?t:0)+(this.previousState==='swingForehand'||this.previousState==='swingBackhand'?1-t:0),backhandWeight:(this.state==='swingBackhand'?t:0)+(this.previousState==='swingBackhand'?1-t:0),readyWeight:(this.state==='ready'||this.state==='shuffle'?t:0)+(this.previousState==='ready'||this.previousState==='shuffle'?1-t:0),affection:this.affection??undefined,walk:result.walking&&this.spec.appearance==='human'&&!this.propKind&&this.interactionWeight<.001&&this.socialGesture==='none'?{phase:this.gaitPhase,weight:clamp(this.horizontalSpeed/1.2,0,1),stance:this.walkingShape()!.stance,planted:[!!this.leftFootLock,!!this.rightFootLock],swing:locomotionStyleFor(this.spec.avatar??this.spec.id).armSwing*.75}:undefined,posture});
+      result=adultTaylorPose(result,this.position,this.yaw,{handedness:this.spec.handedness,armLengths:this.spec.presentation==='feminine'&&this.spec.appearance==='human'?authoredArmLengths():undefined,sitting:this.state==='sit',seatWeight:this.state==='sit'?t:this.previousState==='sit'?1-t:0,folded:this.canFoldReferenceIdle(),courtLean:this.courtLean,rightWorld:right,leftWorld:left,human:this.spec.appearance==='human',serve,shoulderScale:design.shoulderScale,restWeight:this.clubIdleRelax,squareRest:this.spec.avatar==='arjan',rigidReach:this.spec.avatar==='arjan',courtFeet:this.strokeStepping?{feet:this.shuffleCycle.feet,yaws:this.shuffleCycle.yaws,weight:1}:this.exitCourtFeet&&t<1?{...this.exitCourtFeet,weight:1-t}:undefined,strokeWeight:(isShot(this.state)?t:0)+(isShot(this.previousState)?1-t:0),groundstrokeWeight:(this.state==='swingForehand'||this.state==='swingBackhand'?t:0)+(this.previousState==='swingForehand'||this.previousState==='swingBackhand'?1-t:0),backhandWeight:(this.state==='swingBackhand'?t:0)+(this.previousState==='swingBackhand'?1-t:0),readyWeight:(this.state==='ready'||this.state==='shuffle'?t:0)+(this.previousState==='ready'||this.previousState==='shuffle'?1-t:0),affection:this.affection??undefined,walk:result.walking&&this.spec.appearance==='human'&&!this.propKind&&this.interactionWeight<.001&&this.socialGesture==='none'?{phase:this.gaitPhase,weight:clamp(this.horizontalSpeed/1.2,0,1),stance:this.walkingShape()!.stance,planted:[!!this.leftFootLock,!!this.rightFootLock],swing:locomotionStyleFor(this.spec.avatar??this.spec.id).armSwing*.75}:undefined,posture});
     }
     // Lift the solved body and both shoes together; lifting only the source torso distorts the hip joints.
     if(this.courtPhase==='split'&&!isShot(this.state)){

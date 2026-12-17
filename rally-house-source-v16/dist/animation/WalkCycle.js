@@ -9,10 +9,11 @@ export class WalkCycle {
     targets = [new Vec3(), new Vec3()];
     active = false;
     initialFeet;
+    initialYaws;
     swingPhase = [.55, .55];
     settleAge = 0;
     settleHeights = null;
-    reset(feet) { this.settleHeights = null; this.active = false; this.initialFeet = feet ? [feet[0].clone(), feet[1].clone()] : undefined; }
+    reset(feet, yaws) { this.settleHeights = null; this.active = false; this.initialFeet = feet ? [feet[0].clone(), feet[1].clone()] : undefined; this.initialYaws = yaws ? [...yaws] : undefined; }
     settle(dt) {
         if (!this.active || dt <= 0)
             return false;
@@ -55,10 +56,13 @@ export class WalkCycle {
             }
             this.settleHeights = null;
         }
-        const local = (side, forward) => new Vec3(position.x - Math.cos(yaw) * side * sideSign + (direction?.x ?? Math.sin(yaw)) * forward, .11, position.z + Math.sin(yaw) * side * sideSign + (direction?.z ?? Math.cos(yaw)) * forward);
+        const lateral = direction ? (-Math.cos(yaw) * direction.x + Math.sin(yaw) * direction.z) * sideSign : 0;
+        // A gathering court shoe passes behind the lead shoe instead of through its ankle.
+        const local = (side, forward) => { const gather = side * lateral < 0 ? -.12 * Math.abs(lateral) : 0; return new Vec3(position.x - Math.cos(yaw) * side * sideSign + (direction?.x ?? Math.sin(yaw)) * forward + Math.sin(yaw) * gather, .11, position.z + Math.sin(yaw) * side * sideSign + (direction?.z ?? Math.cos(yaw)) * forward + Math.cos(yaw) * gather); };
         if (!this.active) {
             const seeded = !!this.initialFeet;
-            this.yaws = [yaw, yaw];
+            this.yaws = this.initialYaws ?? [yaw, yaw];
+            this.initialYaws = undefined;
             this.phase = this.initialFeet ? 0 : .25;
             this.feet = this.initialFeet ?? [local(-shape.halfWidth, .04), local(shape.halfWidth, .04)];
             this.initialFeet = undefined;
@@ -85,8 +89,10 @@ export class WalkCycle {
                     this.targets[i] = local(i === 0 ? -shape.halfWidth : shape.halfWidth, stride * (1 - phase + shape.stance / 2));
                 }
                 this.planted[i] = false;
-                const angle = Math.atan2(Math.sin(yaw - this.yaws[i]), Math.cos(yaw - this.yaws[i]));
-                this.yaws[i] += angle * Math.min(1, distance * 24);
+                const travel = direction ? Math.atan2(direction.x, direction.z) - yaw : 0;
+                const targetYaw = yaw + clamp(Math.atan2(Math.sin(travel), Math.cos(travel)), -.55, .55) * Math.abs(lateral);
+                const angle = Math.atan2(Math.sin(targetYaw - this.yaws[i]), Math.cos(targetYaw - this.yaws[i]));
+                this.yaws[i] += direction ? clamp(angle, -distance * 2, distance * 2) : angle * Math.min(1, distance * 24);
                 this.targets[i] = local(i === 0 ? -shape.halfWidth : shape.halfWidth, stride * (1 - phase + shape.stance / 2));
                 const t = clamp((phase - this.swingPhase[i]) / (1 - this.swingPhase[i]), 0, 1);
                 this.feet[i] = Vec3.lerp(this.starts[i], this.targets[i], smoothstep(0, 1, t));

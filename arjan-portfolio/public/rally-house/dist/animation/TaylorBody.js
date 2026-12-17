@@ -100,7 +100,10 @@ export function adultTaylorPose(source, root, yaw, constraints) {
     p.handR = Vec3.lerp(arm(source.handR), source.handR, Math.max(constraints.rightWorld, groundstroke));
     // The skinned body must carry the ready clip's hip hinge, not just its vertical load.
     if (constraints.human && constraints.readyWeight) {
-        const angle = source.lean * constraints.readyWeight, c = Math.cos(angle), s = Math.sin(angle), forward = new Vec3(Math.sin(p.torsoYaw), 0, Math.cos(p.torsoYaw));
+        const forward = new Vec3(Math.sin(p.torsoYaw), 0, Math.cos(p.torsoYaw)).scale(source.lean + (constraints.courtLean?.z ?? 0));
+        forward.add(new Vec3(-Math.cos(yaw) * sideSign, 0, Math.sin(yaw) * sideSign).scale(constraints.courtLean?.x ?? 0));
+        const angle = forward.len() * constraints.readyWeight, c = Math.cos(angle), s = Math.sin(angle);
+        forward.normalize();
         const hinge = (v) => { const d = Vec3.sub(v, p.pelvisCenter), depth = Vec3.dot(d, forward); return v.clone().add(forward.clone().scale(d.y * s + depth * (c - 1))).add(new Vec3(0, d.y * (c - 1) - depth * s, 0)); };
         for (const key of ['torsoCenter', 'shoulderL', 'shoulderR', 'head'])
             p[key] = hinge(p[key]);
@@ -317,7 +320,8 @@ export function adultTaylorPose(source, root, yaw, constraints) {
             p[`foot${side}`] = Vec3.lerp(p[`foot${side}`], constraints.courtFeet.feet[side === 'L' ? 0 : 1], w);
             p[`footPitch${side}`] = (p[`footPitch${side}`] ?? 0) * (1 - w);
             p[`footRecovery${side}`] = (p[`footRecovery${side}`] ?? 0) * (1 - w);
-            p[`footYaw${side}`] = (p[`footYaw${side}`] ?? yaw) * (1 - w) + yaw * w;
+            const from = p[`footYaw${side}`] ?? yaw, to = constraints.courtFeet.yaws[side === 'L' ? 0 : 1];
+            p[`footYaw${side}`] = from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * w;
         }
         // An airborne leg recovers toward the body; it cannot drag the planted body down.
         if (walk?.planted && !walk.planted[side === 'L' ? 0 : 1] || constraints.human && constraints.readyWeight && p[`foot${side}`].y > root.y + .115) {
