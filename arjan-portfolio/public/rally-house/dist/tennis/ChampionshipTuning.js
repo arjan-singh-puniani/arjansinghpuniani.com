@@ -50,7 +50,8 @@ export const CHAMPIONSHIP_TUNING = {
     assistOpponentSpread: 0.28,
     assistPlayerReturnReach: 2.85,
     playerReturnReach: 1.45,
-    returnEarlyLeadSeconds: 0.5,
+    /** Early presses stay buffered until the stroke can meet the natural arrival. */
+    returnEarlyLeadSeconds: 0.05,
     returnLateGraceSeconds: 0.065,
     /** Cue the buffered intention before the bounce; contact still waits for legality. */
     returnCueLeadSeconds: 0.65,

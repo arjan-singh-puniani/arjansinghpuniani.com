@@ -414,7 +414,9 @@ export class InteractiveMatchSystem {
         const receiver = side === 'player' ? this.opponent : this.player;
         const contactAt = hitter.shotContactTime(stroke);
         const duration = hitter.shotDuration(stroke);
-        const predictedContact = this.predictedIncomingContact(contactAt, hitter);
+        const arrival = this.timeToStrikePlane(hitter);
+        const lead = stroke !== 'serve' && Number.isFinite(arrival) ? clamp(arrival, .10, contactAt) : contactAt;
+        const predictedContact = this.predictedIncomingContact(lead, hitter);
         // Directional holds shape drives only; contact timing, serves and lobs retain their rules.
         const shaped = side === 'player' && stroke !== 'serve' && shot === 'drive';
         const topspin = shaped && quality !== 'frame' ? clamp(shape, 0, 1) * (quality === 'defensive' ? .5 : 1) : side === 'opponent' && !this.opponentDrop() ? this.opponentProfile.style === 'variety' ? .72 : this.opponentProfile.style === 'lefty' ? .48 : 0 : 0;
@@ -430,12 +432,10 @@ export class InteractiveMatchSystem {
         }
         hitter.face(target);
         hitter.setLook(receiver.position);
-        hitter.triggerShot(stroke, target);
+        hitter.triggerShot(stroke, target, lead);
         const contactTarget = hitter.debugKinematics().contactTarget?.clone() ?? null;
-        const arrival = this.timeToStrikePlane(hitter);
-        // A buffered late press needs earlier capture, not another full wind-up
-        // of free flight past the player followed by a backwards correction.
-        const captureAt = stroke === 'serve' ? 0 : Math.max(0, Math.min(contactAt - .11, arrival - .10));
+        // Short preparation still leaves only the last tenth of a second staged.
+        const captureAt = stroke === 'serve' ? 0 : Math.max(hitter.animTime, contactAt - .10);
         this.pending = {
             hitter,
             receiver,
@@ -473,6 +473,8 @@ export class InteractiveMatchSystem {
         }
         if (!pending.captured && this.firstBounceSeen && pending.hitter.animTime >= pending.captureAt) {
             pending.incomingStart = this.ball.position.clone();
+            // Physics has not advanced this step; align its snapshot to the prior animation clock.
+            pending.captureAt = Math.max(0, pending.hitter.animTime - dt);
             this.ball.active = false;
             pending.captured = true;
         }
