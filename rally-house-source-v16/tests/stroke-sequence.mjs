@@ -20,6 +20,7 @@ try{
   assert(Vec3.dot(Vec3.sub(after[hand],before[hand]),front)>0,'The wrist extends through the ball before wrapping');
   const error=Vec3.sub(hit.racketCenter,c.debugKinematics().contactTarget).len();maxContactError=Math.max(maxContactError,error);assert(error<1e-6,'The continuous stroke must retain exact sweet-spot contact');
   assert(finish[hand].y>finish[shoulder].y-.08,'The finish reaches the opposite shoulder');cases++;
+  if(spec.appearance==='human'){assert(hit.headPitch<-.07&&hit.headPitch>=-.350001,'Groundstroke fixation angles toward contact without an excessive neck bend');assert(Math.abs(finish.headPitch)<.01,'The head returns through the authored finish');}
  }
  const replayActor=new Character(playerSpec('taylor'),new Vec3(),new Navigation([]),{});replayActor.matchCompetitor=true;replayActor.setAnimation('ready');for(let i=0;i<30;i++)replayActor.update(1/60);replayActor.triggerShot('swingBackhand',new Vec3(0,.1,5));for(let i=0;i<12;i++)replayActor.update(1/60);
  const a=captureFrame(replayActor,.2,null);replayActor.update(1/30);const b=captureFrame(replayActor,.2+1/30,null),middle=interpolateFrame(a,b,.2+1/60),part=middle.body.find(m=>m.rig),phase=Math.max(0,Math.min(1,middle.pose.sp/.15)),expected=skinMatrices(part.rig.pose,part.rig.bind,phase*phase*(3-2*phase));

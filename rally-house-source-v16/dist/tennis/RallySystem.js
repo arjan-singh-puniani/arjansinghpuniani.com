@@ -64,6 +64,7 @@ export class RallySystem {
             }
             if (!p.captured && p.hitter.animTime >= p.captureAt) {
                 p.incomingStart = this.ball.position.clone();
+                p.captureAt = Math.max(0, p.hitter.animTime - dt);
                 this.ball.active = false;
                 p.captured = true;
             }

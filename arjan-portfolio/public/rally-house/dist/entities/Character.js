@@ -366,7 +366,25 @@ export class Character {
         this.clearCourtMove(); }
     setAnimation(state) { this.changeState(state, false); }
     setIncomingContact(point) { this.incomingContact = point.clone(); }
-    triggerShot(state, outgoingTarget) { this.serveFlight = null; this.outgoingTarget = outgoingTarget.clone(); this.contactTarget = this.solveContactTarget(state, this.incomingContact); this.incomingContact = null; this.courtPhase = 'stroke'; this.courtPhaseAge = 0; this.setEmotion('focused', this.shotDuration(state)); this.trigger(state); const foot = state === 'swingForehand' ? 'R' : 'L', stance = this.poseFor(state, this.shotContactTime(state) * .72), point = stance[`foot${foot}`].clone(); point.y = .11; this.strokeAnchor = { foot, point, root: this.position.clone() }; }
+    triggerShot(state, outgoingTarget, leadSeconds = this.shotContactTime(state)) {
+        this.serveFlight = null;
+        this.outgoingTarget = outgoingTarget.clone();
+        this.contactTarget = this.solveContactTarget(state, this.incomingContact);
+        this.incomingContact = null;
+        this.courtPhase = 'stroke';
+        this.courtPhaseAge = 0;
+        this.setEmotion('focused', this.shotDuration(state));
+        this.trigger(state);
+        // Shorten late preparation, keeping the authored contact and full follow-through clock.
+        if (state !== 'serve') {
+            const contact = this.shotContactTime(state), lead = clamp(leadSeconds, .10, contact);
+            this.animTime = contact - lead;
+            this.transitionDuration = Math.min(.13, lead * .8);
+        }
+        const foot = state === 'swingForehand' ? 'R' : 'L', stance = this.poseFor(state, this.shotContactTime(state) * .72), point = stance[`foot${foot}`].clone();
+        point.y = .11;
+        this.strokeAnchor = { foot, point, root: this.position.clone() };
+    }
     clearShotIntent() { this.strokeAnchor = null; this.contactHoldRemaining = 0; this.contactTarget = null; this.outgoingTarget = null; this.incomingContact = null; this.courtPhase = 'recover'; this.courtPhaseAge = 0; }
     shotContactTime(state = this.state) { const style = this.strokeStyle(); const base = state === 'serve' ? SERVE_TIMING.contact : state === 'volley' ? .21 : state === 'swingBackhand' ? .35 : .33; const dev = this.spec.id === 'mika' ? (this.development - 50) * .0007 : 0; return Math.max(.11, base * style.timing + dev + this.preparationBonus + (this.practiceCue === 'preparation' ? .065 : 0)); }
     shotDuration(state = this.state) { const style = this.strokeStyle(); const base = state === 'serve' ? SERVE_TIMING.duration : state === 'volley' ? .50 : state === 'swingBackhand' ? .78 : .76; return base * style.tempo; }
@@ -1211,7 +1229,8 @@ export class Character {
         const head = this.worldLocal(pelvisShiftX * .25, 1.80 + baseY + actingLift + breathe - knee + clip.headNod - headStabilize + (!shot && !moving && (this.socialGesture === 'nod' || this.socialGesture === 'laugh') ? Math.sin(time * 6) * .022 : 0), .01 + pelvisShiftZ * .45, headYaw);
         const elbowL = Vec3.lerp(shoulderL, handL, .50).add(forward.clone().scale(.055)).add(right.clone().scale(-.035));
         const elbowR = Vec3.lerp(shoulderR, handR, .50).add(forward.clone().scale(.055)).add(right.clone().scale(.035));
-        const headPitch = state === 'serve' && this.spec.appearance === 'human' ? .60 * smoothstep(.18, .65, sp / contact) * (1 - smoothstep(0, .65, (sp - contact) / (1 - contact))) : undefined;
+        const groundLook = humanGroundstroke ? clamp(Math.atan2(contactLocal.y - head.y, Math.hypot(contactLocal.x, contactLocal.z)), -.35, .12) * smoothstep(0, contact * .65, sp) * (1 - smoothstep(contact + .22, 1, sp)) : 0;
+        const headPitch = state === 'serve' && this.spec.appearance === 'human' ? .60 * smoothstep(.18, .65, sp / contact) * (1 - smoothstep(0, .65, (sp - contact) / (1 - contact))) : humanGroundstroke ? groundLook : undefined;
         return { ...(headPitch === undefined ? {} : { headPitch }), baseY, breathe, walking: moving, gait, torsoYaw, hipYaw, headYaw, eyeYaw: clamp(angleDelta(headYaw, this.eyeAim), -.30, .30), right, forward, shoulderL, shoulderR, elbowL, elbowR, handL, handR, hipL, hipR, kneeL, kneeR, footL, footR, footPitchL, footPitchR, footYawL, footYawR, footRecoveryL, footRecoveryR, footPivotL, footPivotR, torsoCenter, pelvisCenter, head, racketGrip, racketHandleTop, racketCenter, racketRot, lean, knee, shot, sp, face: { ...this.facePose }, weightShift, ...this.handPose, ...this.authoredHands };
     }
     localVector(x, y, z) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return new Vec3(-c * x * this.handednessSign + s * z, y, s * x * this.handednessSign + c * z); }

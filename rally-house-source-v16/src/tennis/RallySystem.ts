@@ -40,7 +40,7 @@ export class RallySystem {
     if(this.pending){
       const p=this.pending;
       if(p.state==='serve'&&!p.impactStarted&&p.hitter.state!=='serve'){this.finishError('miss');return;}
-      if(!p.captured&&p.hitter.animTime>=p.captureAt){p.incomingStart=this.ball.position.clone();this.ball.active=false;p.captured=true;}
+      if(!p.captured&&p.hitter.animTime>=p.captureAt){p.incomingStart=this.ball.position.clone();p.captureAt=Math.max(0,p.hitter.animTime-dt);this.ball.active=false;p.captured=true;}
       if(!p.released&&p.captured){
         if(!p.impactStarted){
           const staged=this.stagedBall(p),frame=p.hitter.racketContactFrame(),gap=Vec3.sub(staged,frame.center).len();

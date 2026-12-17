@@ -35,7 +35,7 @@ for(const hz of [30,60,120])for(const mode of ['club','match']){
     rally.update(1/hz);
     const p=rally.pending;
     if(!p||p.released||(p.stroke??p.state)==='serve')continue;
-    if(mode==='club'){if(!p.captured&&rally.ball.active)preparedInFlight++;assert(p.contactAt-p.captureAt<=.100001,'Club assistance is confined to the last tenth of a second');}
+    if(mode==='club'){if(!p.captured&&rally.ball.active)preparedInFlight++;assert(p.contactAt-p.captureAt<=.100001+1/hz,'Club assistance includes only its last tenth and the preceding physics snapshot');}
     const ball=p.captured?rally.stagedBall(p):rally.ball.position;
     const front=(ball.z-p.hitter.position.z)*-Math.sign(p.hitter.position.z);
     minFront=Math.min(minFront,front);frames++;
@@ -114,3 +114,32 @@ for(const z of [-5,5])for(const handedness of ['left','right'])for(const stroke 
  assert(Vec3.sub(c.debugKinematics().contactTarget,incoming).len()<1e-6,'Keep an anatomically reachable contact on the incoming trajectory');
 }
 console.log('Reachable contact stays on the incoming ball for both strokes and handedness.');
+
+// Available preparation follows the arriving ball; its full follow-through stays on the authored clock.
+let timedReturns=0;
+for(const hz of [30,60,120])for(const handedness of ['left','right'])for(const stroke of ['swingForehand','swingBackhand'])for(const lead of [.18,.28]){
+ const p=actor('player',5),o=actor('leo',-5),input=new MatchInput();p.spec.handedness=handedness;
+ let hits=0;const m=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.leo,input,{onRallyContact:()=>hits++});
+ m.startPoint('player');p.yaw=p.targetYaw=Math.PI;input.setEnabled(true);for(let i=0;i<hz/2;i++)p.update(1/hz);
+ const incoming=p.worldLocal(stroke==='swingForehand'?.6:-.5,1.02-4.905*lead*lead,.65+6*lead);
+ m.firstBounceSeen=true;m.ball.active=true;m.ball.bounces=1;m.ball.position=incoming;m.ball.velocity.set(0,9.81*lead,6);
+ const grip=p.racketContactPoint(),contact=p.shotContactTime(stroke),duration=p.shotDuration(stroke);input.queueSwing();m.tryPlayerReturn();
+ const q=m.pending;assert.equal(q?.stroke,stroke);assert(Math.abs(p.animTime+lead-contact)<1e-8,'Late preparation meets the natural arrival time');
+ assert(Vec3.sub(p.racketContactPoint(),grip).len()<.03,'A shortened preparation blends from the actual ready pose');
+ let captured=false,elapsed=0;
+ while(m.pending===q&&elapsed<1.5){
+  const was=q.captured;p.update(1/hz);o.update(1/hz);m.update(1/hz);elapsed+=1/hz;
+  if(!was&&q.captured){
+   const speed=(q.contactTarget.z-q.incomingStart.z)/(q.contactAt-q.captureAt);
+   assert(Math.abs(speed/6-1)<.06,`${hz}/${stroke}/${handedness}: capture must retain approach speed (${speed})`);captured=true;
+  }
+ }
+ assert(captured&&hits===1,'The timed return must release exactly one physical contact');
+ assert(elapsed>=lead+duration-contact-1/hz-.001,'Preparation timing cannot shorten the finish');m.stop();timedReturns++;
+}
+console.log(`Arrival timing PASS: ${timedReturns} returns retain approach speed, entry continuity, physical contact and full recovery.`);
+{
+ const c=actor('player',5),target=new Vec3(1,.09,-5);
+ c.triggerShot('swingForehand',target,.10);c.triggerShot('swingForehand',target);c.update(.08);
+ assert(c.debugKinematics().transition<.8,'A short preparation cannot leak its faster blend into the next full stroke');
+}

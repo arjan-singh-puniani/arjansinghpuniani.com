@@ -26,7 +26,8 @@ for(const hz of [30,60,120]){
 assert(Math.max(...distances)-Math.min(...distances)<.2,'Steering is frame-rate independent');
 for(const hz of [30,60,120])for(const timing of [-.04,.08,.3,.68,.92]){
  const {p,input,match,hits,tick}=setup();match.receiver='player';match.flightHitter='opponent';match.rallyLength=1;match.firstBounceSeen=true;
- match.ball.active=true;match.ball.bounces=1;match.ball.position.set(1.7,1.1,4.35-timing*6);match.ball.velocity.set(0,2,6);
+ // The longest early lead needs enough rebound to remain airborne until arrival.
+ match.ball.active=true;match.ball.bounces=1;match.ball.position.set(1.7,1.1,4.35-timing*6);match.ball.velocity.set(0,timing>.8?4.2:2,6);
  input.queueSwing();assert.equal(match.playerCue(),'queued','Early press receives immediate visible acknowledgement');
  for(let i=0;i<hz*1.2&&!hits.length;i++)tick(1/hz);
  assert.equal(hits.length,1,`${hz} Hz, ${timing}s: early/late intention produces a contact`);assert.equal(hits[0].side,'player');assert.notEqual(hits[0].quality,'frame');assert(hits[0].gap<.12,'Contact remains at the real string bed');
