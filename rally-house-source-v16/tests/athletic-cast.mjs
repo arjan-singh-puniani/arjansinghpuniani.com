@@ -93,15 +93,16 @@ assert(new Set(memberData.map(s=>JSON.stringify(locomotionStyleFor(s.id)))).size
 console.log(JSON.stringify({actors:specs.length,poses,maxStretch,maxContactError,minStrokePelvis,identities:signatures.size}));
 console.log('Athletic cast PASS: adult proportions, distinct identities, bounded geometry, shared skin rig, anatomical motion and exact tennis contact.');
 
+// Isolate breathing here; intentional calf raises are covered by arjan-grounded-stance.
 for(const spec of specs)for(const hz of [30,60,120])for(const yaw of [0,.7,Math.PI]){
  const c=new Character({...spec},new Vec3(),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.acting.setRole('exit');
- for(let i=0;i<hz*2;i++)c.update(1/hz);
+ for(let i=0;i<hz*2;i++)c.update(1/hz,true);
  const right=new Vec3(-Math.cos(yaw),0,Math.sin(yaw)),first=c.analysisPose(),feet=Vec3.lerp(first.footL,first.footR,.5);
  const lateral=Vec3.dot(Vec3.sub(first.pelvisCenter,feet),right);
  if(spec.avatar==='arjan')assert(Math.abs(lateral)<.005,'Arjan keeps his resting weight centered after an interaction');
  else assert(lateral>.04,'The other characters retain their one-leg resting stance');
  for(let i=0;i<hz;i++){
-  c.update(1/hz);const p=c.analysisPose();
+  c.update(1/hz,true);const p=c.analysisPose();
   for(const side of ['L','R']){
    const hand=p[`hand${side}`],elbow=p[`elbow${side}`],sign=side==='L'?-1:1,offset=Vec3.sub(hand,p.pelvisCenter);
    // Arjan's lower hip contact has separate bounds; the rest of the cast keeps its fitted waist pose.
@@ -113,7 +114,7 @@ for(const spec of specs)for(const hz of [30,60,120])for(const yaw of [0,.7,Math.
   }
  }
  let prior=c.analysisPose();c.goTo(new Vec3(Math.sin(yaw)*4,0,Math.cos(yaw)*4));
- for(let i=0;i<hz;i++){c.update(1/hz);const p=c.analysisPose();assert(Vec3.sub(p.handL,prior.handL).len()<.20,'Hands leave the waist continuously when walking begins');prior=p;}
+ for(let i=0;i<hz;i++){c.update(1/hz,true);const p=c.analysisPose();assert(Vec3.sub(p.handL,prior.handL).len()<.20,'Hands leave the waist continuously when walking begins');prior=p;}
 }
 console.log('Rest stance PASS: hands at the waist, open elbows, character-specific weight distribution, grounded shoes, return after interactions and continuous walking departure.');
 for(const spec of specs)for(const hz of [30,60,120])for(const stroke of ['serve','swingForehand','swingBackhand']){

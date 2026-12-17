@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {playerSpec} from '../dist/content/PlayerAvatars.js';
 import {Character} from '../dist/entities/Character.js';
 import {Navigation} from '../dist/world/Navigation.js';
 import {RallySystem} from '../dist/tennis/RallySystem.js';
@@ -143,3 +144,25 @@ console.log(`Arrival timing PASS: ${timedReturns} returns retain approach speed,
  c.triggerShot('swingForehand',target,.10);c.triggerShot('swingForehand',target);c.update(.08);
  assert(c.debugKinematics().transition<.8,'A short preparation cannot leak its faster blend into the next full stroke');
 }
+
+// Taking the net can intercept a rally ball before its first bounce; service returns cannot.
+let volleys=0;
+for(const hz of [30,60,120])for(const hand of ['right','left'])for(const side of [-1,1])for(const depth of [.9,2.5])for(const avatar of ['arjan','taylor']){
+ const p=new Character({...playerSpec(avatar),handedness:hand},new Vec3(1,0,depth),new Navigation(),{}),o=actor('leo',-5),input=new MatchInput();
+ const hits=[],m=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.leo,input,{onRallyContact:s=>hits.push({side:s,bounces:m.ball.bounces,gap:Vec3.sub(m.stagedBall(m.pending),p.racketContactPoint()).len()})});
+ m.startPoint('opponent');input.setEnabled(true);m.receiver='player';m.flightHitter='opponent';m.rallyLength=2;
+ const lead=.20;m.ball.active=true;m.ball.position.set(p.position.x+side*.5,1.15+.5*m.ball.gravity*lead*lead,p.position.z-.65-6*lead);m.ball.velocity.set(0,0,6);
+ input.queueSwing();m.tryPlayerReturn();assert.equal(m.pending?.stroke,'volley','A reachable unbounced rally ball uses the compact punch');
+ for(let i=0;i<hz&&!hits.length;i++){p.update(1/hz);o.update(1/hz);m.update(1/hz);}
+ assert.equal(hits.length,1);assert.equal(hits[0].side,'player');assert.equal(hits[0].bounces,0,'Volley contact precedes any bounce');assert(p.racketContactPoint().z>0,`Volley stays on the receiving side of the net: ${hz} ${hand} ${side} ${depth} z=${p.racketContactPoint().z}`);assert(hits[0].gap<.12,'Volley meets the actual string bed');
+ for(let i=0;i<hz/3;i++){p.update(1/hz);o.update(1/hz);m.update(1/hz);}
+ assert.equal(hits.length,1,'The punch releases once');assert(m.ball.active,'Volley launches a live return');m.stop();assert.equal(m.visibleBallPosition(),null);volleys++;
+}
+for(const invalid of ['serve','high','low','wide','other-side']){
+ const p=actor('player',2.5),o=actor('leo',-5),input=new MatchInput(),m=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.leo,input);
+ m.startPoint('opponent');input.setEnabled(true);m.receiver='player';m.flightHitter='opponent';m.rallyLength=invalid==='serve'?1:2;
+ if(invalid==='other-side')p.position.z=.5;
+ const lead=.2;m.ball.active=true;m.ball.position.set(p.position.x+(invalid==='wide'?1:.5),(invalid==='high'?2:invalid==='low'?.5:1.15)+.5*m.ball.gravity*lead*lead,p.position.z-.65-6*lead);m.ball.velocity.set(0,0,6);
+ input.queueSwing();m.tryPlayerReturn();assert.equal(m.pending,null,invalid+': keep the command buffered instead of pulling the ball into reach');assert(input.hasBufferedSwing());if(invalid==='serve'){m.firstBounceSeen=true;m.ball.bounces=1;m.tryPlayerReturn();assert(m.pending,'Serve return becomes legal after its bounce');assert.notEqual(m.pending.stroke,'volley');}m.stop();
+}
+console.log('Net play PASS: '+volleys+' unbounced contacts, both hands/sides at 30/60/120 Hz; serve, height, width and net-side guards.');
