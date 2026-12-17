@@ -15,7 +15,8 @@ try{
  await page.getByText('Arjan',{exact:true}).tap();await page.locator('.arrival-play').tap();
  await page.locator('.championshipHud[data-phase=serving]').waitFor({timeout:20000});
  const rows=page.locator('.championshipScoreRow');
- assert.deepEqual(await rows.locator('.championshipPlayerName').allTextContents(),['Arjan','Leo']);
+ const opponentName=await page.evaluate(()=>{const g=window.__rh.game;return g.actor(g.championshipOpponentId).spec.name;});
+ assert.deepEqual(await rows.locator('.championshipPlayerName').allTextContents(),['Arjan',opponentName]);
  assert.deepEqual(await rows.locator('strong').allTextContents(),['0','0']);
  assert.equal(await rows.nth(0).getByRole('img',{name:'Serving'}).count(),1);
  for(const [width,height] of [[320,568],[402,681],[756,352],[440,763],[838,390],[1440,900]]){
@@ -23,8 +24,8 @@ try{
   const score=await page.locator('.championshipScore').boundingBox(),pause=await page.locator('.championshipPause').boundingBox();
   assert(score.x>=0&&score.y>=0&&score.x+score.width<=width&&score.y+score.height<=height);
   assert(score.x+score.width<pause.x,'Scorecard and pause do not overlap');
-  const cue=await page.locator('.championshipMessage').boundingBox();
-  assert(cue.y>=score.y+score.height||cue.x>=score.x+score.width,'Serve guidance clears the scorecard');
+  assert.equal(await page.locator('.championshipMessage').textContent(),'','Serve guidance stays in the scorecard');
+  assert((await page.locator('.championshipScore small').textContent()).includes('Your serve'));
   await page.screenshot({path:out+'/scorecard-'+width+'.png'});
  }
  await page.setViewportSize({width:440,height:763});
@@ -72,9 +73,9 @@ try{
  assert(await page.evaluate(()=>window.__rh.game.championship.active),'Escape pauses without abandoning the match');
  await page.screenshot({path:out+'/back-to-match.png'});
  // Boundary score fixtures verify deuce and match point without manufacturing gameplay evidence.
- for(const [player,opponent,expected] of [[0,0,'First to 7 · Win by 2'],[6,5,'Your match point'],[6,6,'First to 7 · Win by 2'],[6,7,'Leo’s match point'],[9,8,'Your match point']]){
-  await page.evaluate(({player,opponent})=>{window.__rh.game.championship.scoreValue={player,opponent};},{player,opponent});
-  await page.waitForFunction(({expected,player,opponent})=>document.querySelector('.championshipScore small').textContent===expected&&[...document.querySelectorAll('.championshipScoreRow strong')].map(e=>e.textContent).join(',')===`${player},${opponent}`,{expected,player,opponent});
+ for(const [player,opponent,expected] of [[0,0,'First to 7 · Win by 2'],[6,5,'Your match point'],[6,6,'First to 7 · Win by 2'],[6,7,`${opponentName}’s match point`],[9,8,'Your match point']]){
+  await page.evaluate(({player,opponent})=>{const c=window.__rh.game.championship;c.scoreValue={player,opponent};c.lastPointValue=null;},{player,opponent});
+  await page.waitForFunction(({expected,player,opponent})=>document.querySelector('.championshipScore small').textContent.split('\n')[0]===expected&&[...document.querySelectorAll('.championshipScoreRow strong')].map(e=>e.textContent).join(',')===`${player},${opponent}`,{expected,player,opponent});
   assert.deepEqual(await rows.locator('strong').allTextContents(),[String(player),String(opponent)]);
  }
  for(const server of ['opponent','player']){
@@ -102,6 +103,20 @@ try{
  await page.getByRole('button',{name:'Rematch',exact:true}).click();
  await page.locator('.championshipHud[data-phase=serving]').waitFor();
  assert.deepEqual(await page.evaluate(()=>window.__rh.game.championship.score),{player:0,opponent:0});
+ // A long point call and the next serve must share the card without a floating cue over its review button.
+ await page.evaluate(()=>{const g=window.__rh.game,c=g.championship;c.phaseValue='serving';c.serverValue='opponent';c.scoreValue={player:5,opponent:6};c.lastPointValue={winner:'opponent',reason:'wide',rallyLength:2};g.interactiveMatch.server='opponent';g.interactiveMatch.opponentServeDelay=1000;});
+ for(const [width,height] of [[320,568],[402,681],[756,352]]){
+  await page.setViewportSize({width,height});await page.waitForTimeout(250);
+  const call=await page.locator('.championshipScore small').textContent();
+  assert(call.includes('singles line')&&call.includes(opponentName+'’s match point')&&call.includes(opponentName+' serving'));
+  assert.equal(await page.locator('.championshipMessage').textContent(),'','Next-serve guidance cannot overlap the score/review block');
+  const box=await page.locator('.championshipScore').boundingBox(),review=await page.locator('.championshipQuickReview').boundingBox();
+  assert(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height);
+  assert(review.y>=box.y&&review.y+review.height<=box.y+box.height&&review.height>=44);
+  const head=await page.evaluate(()=>{const g=window.__rh.game;return g.camera.project(g.actor(g.championshipOpponentId).anatomicalPose().head);});
+  assert(box.x+box.width<head.x-8||box.y+box.height<head.y-8,'Long result call leaves the opponent’s head visible');
+  await page.screenshot({path:out+'/next-serve-call-'+width+'.png'});
+ }
  await page.locator('.championshipExit').click();await page.waitForFunction(()=>!window.__rh.game.championship.active);
  assert.equal(await page.evaluate(()=>window.__rh.game.reviewingChampionship),false);
  assert.deepEqual(report.errors,[]);report.passed=true;

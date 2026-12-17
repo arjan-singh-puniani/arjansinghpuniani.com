@@ -6,7 +6,37 @@ import {MatchInput} from '../dist/tennis/MatchInput.js';
 import {COURT} from '../dist/tennis/CourtGeometry.js';
 import {Vec3} from '../dist/rendering/Math3D.js';
 import {RACKET_FRAME} from '../dist/animation/RacketGeometry.js';
+import {InteractiveMatchSystem} from '../dist/tennis/InteractiveMatchSystem.js';
 const hasRacket=character=>character.meshes().some(m=>m.skin===RACKET_FRAME);
+
+for(const reason of ['net','wide','long','doubleBounce','miss']){
+ const g=simulation(),opponent=g.characters.find(c=>c.id==='leo'),input=new MatchInput();
+ const match=new InteractiveMatchSystem(g.player,opponent,CHAMPIONSHIP_OPPONENTS.leo,input);
+ match.startPoint('player');match.ball.active=true;match.ball.position.set(2,.4,reason==='net'?0:5);
+ const ended=match.visibleBallPosition();match.resolvePoint('opponent',reason);
+ assert.equal(match.visibleBallPosition(),null,'A resolved point cannot leave a suspended physical ball');
+ match.ball.position.set(0,0,0);match.update(.5);
+ const marker=match.meshes(true).find(m=>m.id==='point-end');
+ assert(marker,'The point end stays readable with reduced motion');
+ assert.equal(marker.position.x,ended.x);assert.equal(marker.position.z,ended.z);
+ assert.equal(marker.kind,reason==='net'?'torus':'roundBox','Net and floor marks stay distinct from the circular serve target');
+ match.prepareShot('player','serve','clean');
+ assert(match.meshes().some(m=>m.id==='point-end'),'An ignored serve during results cannot erase the marker');
+ match.startPoint('player');
+ assert.deepEqual(match.visibleBallPosition(),g.player.serveTossPoint(),'The next server holds the single live ball');
+ assert(match.meshes().some(m=>m.id==='point-end'),'The location remains available until the next serve begins');
+ match.prepareShot('player','serve','clean');
+ assert(!match.meshes().some(m=>m.id==='point-end'),'A new serve removes the preceding point marker');
+ match.resolvePoint('opponent','miss');match.stop();
+ assert.equal(match.visibleBallPosition(),null);assert(!match.meshes().some(m=>m.id==='point-end'),'Exit removes result presentation');
+}
+{
+ const g=simulation(),opponent=g.characters.find(c=>c.id==='leo'),match=new InteractiveMatchSystem(g.player,opponent,CHAMPIONSHIP_OPPONENTS.leo,new MatchInput());
+ match.startPoint('player');match.ball.active=true;match.ball.position.set(2,.4,8);match.firstBounceSeen=true;match.bouncePosition.set(1,.09,4);match.resolvePoint('opponent','miss');
+ const mark=match.meshes().find(m=>m.id==='point-end');
+ assert.equal(mark.position.z,4,'An unreturned ball marks its last real bounce, not the simulation boundary');
+ assert.equal(match.ball.position.z,8,'The marker cannot relocate the physical ball');
+}
 
 const results=[];
 for(const hz of [30,60,120])for(const winner of ['player','opponent'])for(const rallyLength of [2,6]){
