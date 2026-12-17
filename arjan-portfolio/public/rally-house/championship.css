@@ -311,6 +311,7 @@ button:focus-visible{outline:3px solid #d6a745;outline-offset:3px}
 /* Keep the win condition readable without competing with the ball or touch controls. */
 .championshipScore small{display:block;margin-top:4px;padding-top:4px;border-top:1px solid #294f431a;font-size:11px;line-height:1.5;font-weight:650;letter-spacing:0;color:#46675a;white-space:pre-line}
 .championshipHud[data-phase="pointResult"] .championshipScore small{font-size:13px;font-weight:800;color:#294f43}
+@media(max-width:360px){.championshipScore{width:calc(50vw - 32px)}}
 
 /* A second right-thumb action stays outside the court and never moves the primary swing target. */
 .championshipLob{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(130px,calc(env(safe-area-inset-bottom) + 120px));min-width:76px;min-height:48px;padding:10px 14px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #d9decd;border-radius:14px;background:#f2ebdc;color:#294f43;font:inherit;font-size:12px;font-weight:800;cursor:pointer}

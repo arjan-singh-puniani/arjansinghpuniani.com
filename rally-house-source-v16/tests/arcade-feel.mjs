@@ -55,7 +55,7 @@ for(const hz of [30,60,120])for(const aim of [-1,1]){
 {
  const snapshot={phase:'pointResult',lastPoint:{winner:'player',reason:'miss'}};
  assert.equal(ChampionshipHUD.prototype.messageFor(snapshot,'none','Leo'),'Your point · Ball not returned');
- snapshot.lastPoint={winner:'opponent',reason:'wide'};assert.equal(ChampionshipHUD.prototype.messageFor(snapshot,'none','Leo'),'Leo’s point · You hit outside the sideline');
+ snapshot.lastPoint={winner:'opponent',reason:'wide'};assert.equal(ChampionshipHUD.prototype.messageFor(snapshot,'none','Leo'),'Leo’s point · You hit outside the singles line');
  snapshot.lastPoint={winner:'player',reason:'net'};assert.equal(ChampionshipHUD.prototype.messageFor(snapshot,'none','Alex Eala'),'Your point · Alex Eala hit the net');
  snapshot.lastPoint={winner:'opponent',reason:'doubleBounce'};assert.equal(ChampionshipHUD.prototype.messageFor(snapshot,'none','Leo'),'Leo’s point · Ball bounced twice','A second bounce is a rule, not an inferred reach failure');
 }

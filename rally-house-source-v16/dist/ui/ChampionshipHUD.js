@@ -242,8 +242,10 @@ export class ChampionshipHUD {
         const opponentMatchPoint = opponent + 1 >= pointsToWin && opponent + 1 - player >= winBy;
         const matchPoint = playerMatchPoint ? 'Your match point' : opponentMatchPoint ? `${opponentName}’s match point` : '';
         const call = snapshot.lastPoint && (snapshot.phase === 'pointResult' || snapshot.phase === 'serving' || snapshot.phase === 'matchResult') ? this.pointCall(snapshot.lastPoint, opponentName) : '';
-        text(this.scoreContext, snapshot.phase === 'matchResult' ? call || 'Match complete' : call ? call + (matchPoint ? '\n' + matchPoint : '') : matchPoint || `First to ${pointsToWin} · Win by ${winBy}`);
-        const message = paused || snapshot.phase === 'pointResult' ? '' : this.messageFor(snapshot, cue, opponentName);
+        const serveGuide = snapshot.phase === 'serving' ? (snapshot.server === 'player' ? (cue === 'serving' ? 'Serving' : matchMedia('(pointer:coarse)').matches ? 'Your serve · Tap Serve' : 'Your serve · A / D aim · Space') : opponentName + ' serving') : '';
+        const scoreContext = snapshot.phase === 'matchResult' ? call || 'Match complete' : call ? call + (matchPoint ? '\n' + matchPoint : '') : matchPoint || `First to ${pointsToWin} · Win by ${winBy}`;
+        text(this.scoreContext, scoreContext + (serveGuide ? '\n' + serveGuide : ''));
+        const message = paused || snapshot.phase === 'pointResult' || serveGuide ? '' : this.messageFor(snapshot, cue, opponentName);
         text(this.message, !paused && (cue === 'sweet' || cue === 'nice') && lesson.lastShot === 'lob' ? 'LOB · RECOVER' : message);
         const showResults = snapshot.phase === 'matchResult';
         this.results.hidden = !showResults;
@@ -289,7 +291,7 @@ export class ChampionshipHUD {
                 why = `${loser} hit the net`;
                 break;
             case 'wide':
-                why = `${loser} hit outside the sideline`;
+                why = `${loser} hit outside the singles line`;
                 break;
             case 'long':
                 why = `${loser} hit past the baseline`;
