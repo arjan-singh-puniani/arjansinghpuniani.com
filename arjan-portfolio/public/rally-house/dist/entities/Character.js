@@ -34,7 +34,7 @@ export function locomotionStyleFor(id) {
 }
 const isShot = (s) => s === 'swingForehand' || s === 'swingBackhand' || s === 'serve' || s === 'volley';
 const MOVING = new Set(['walk', 'jog', 'shuffle']);
-const SERVE_DRIVE_LIFT = .055;
+const SERVE_DRIVE_LIFT = .16;
 function expDamp(current, target, sharpness, dt) { return current + (target - current) * (1 - Math.exp(-sharpness * dt)); }
 function angleDelta(a, b) { let d = (b - a + Math.PI) % (Math.PI * 2) - Math.PI; if (d < -Math.PI)
     d += Math.PI * 2; return d; }
@@ -137,6 +137,8 @@ export class Character {
     conversationTarget;
     racketImpactAge = 1;
     contactHoldRemaining = 0;
+    serveContactSampled = false;
+    serveRemainder = 0;
     serveFlight = null;
     stringImpactStrength = 0;
     stringImpactDirection = 1;
@@ -149,7 +151,7 @@ export class Character {
         if (!this.strokeAnchor || !isShot(this.state))
             return null;
         const t = this.animTime / this.shotContactTime(), travel = Vec3.sub(this.position, this.strokeAnchor.root).len();
-        const weight = smoothstep(.12, .70, t) * (1 - smoothstep(1.30, 1.90, t)) * (1 - smoothstep(.04, .14, travel));
+        const weight = smoothstep(.12, .70, t) * (1 - smoothstep(1.30, 1.90, t)) * (1 - smoothstep(.04, .14, travel)) * (this.state === 'serve' ? 1 - smoothstep(.70, .78, t) : 1);
         return { foot: this.strokeAnchor.foot, weight, anchor: this.strokeAnchor.point.clone() };
     }
     canFoldReferenceIdle() { return this.spec.appearance !== 'human' && this.racketStowed && this.canRelaxClubIdle() && !this.acting.micro; }
@@ -339,6 +341,8 @@ export class Character {
         return .44 + this.development * .0048; return .62; }
     setEmotion(emotion, duration = .9) { this.emotion = emotion; this.emotionUntil = duration; }
     notifyRacketImpact(quality = 'clean', normalDirection = 1) {
+        if (this.state === 'serve')
+            this.serveContactSampled = true;
         this.racketImpactAge = 0;
         this.stringImpactStrength = quality === 'perfect' ? 1 : quality === 'clean' ? .82 : quality === 'defensive' ? .5 : .3;
         this.stringImpactDirection = normalDirection;
@@ -367,6 +371,8 @@ export class Character {
     setAnimation(state) { this.changeState(state, false); }
     setIncomingContact(point) { this.incomingContact = point.clone(); }
     triggerShot(state, outgoingTarget, leadSeconds = this.shotContactTime(state)) {
+        this.serveContactSampled = false;
+        this.serveRemainder = 0;
         this.serveFlight = null;
         this.outgoingTarget = outgoingTarget.clone();
         this.contactTarget = this.solveContactTarget(state, this.incomingContact);
@@ -396,9 +402,9 @@ export class Character {
     }
     serveTorso(time) {
         const contact = this.shotContactTime('serve'), pre = clamp(time / contact, 0, 1), post = clamp((time - contact) / (this.shotDuration('serve') - contact), 0, 1);
-        // shortcut: authored arcade shoulder transfer; calibrate against the serve reference.
-        const loadRoll = this.spec.presentation === 'masculine' ? .18 : .17;
-        return { roll: -loadRoll * smoothstep(.12, .55, pre) * (1 - smoothstep(.70, 1, pre)) + .20 * smoothstep(.70, 1, pre) * (1 - smoothstep(0, .85, post)), load: 1 - smoothstep(.70, 1, pre), lean: -.055 * Math.sin(pre * Math.PI) ** 2 + .12 * smoothstep(.45, 1, pre) };
+        // shortcut: authored shoulder transfer; individual pro fidelity needs calibrated motion capture.
+        const loadRoll = this.spec.presentation === 'masculine' ? .18 : .17, transfer = smoothstep(.70, 1, pre);
+        return { roll: -loadRoll * smoothstep(.12, .55, pre) * (1 - transfer) + .58 * transfer * (1 - smoothstep(0, .85, post)), load: (1 - smoothstep(1 - SERVE_TIMING.dropLead / contact, 1, pre)) ** 2, lean: -.055 * Math.sin(pre * Math.PI) ** 2 + .26 * smoothstep(.45, 1, pre), follow: smoothstep(.06, .28, post) };
     }
     strokeStyle() {
         if (this.spec.id === 'alcaraz')
@@ -462,15 +468,28 @@ export class Character {
         this.eyeAim = dampAngle(this.eyeAim, aim, 20, dt);
         const held = Math.min(dt, this.contactHoldRemaining);
         this.contactHoldRemaining = Math.max(0, this.contactHoldRemaining - dt);
-        const strokeDt = dt - held;
+        let strokeDt = dt - held + this.serveRemainder;
+        this.serveRemainder = 0;
+        if (this.state === 'serve' && !this.serveContactSampled) {
+            const contact = this.shotContactTime('serve');
+            // Sample contact when a fixed step crosses it; repay the fractional step on the next update.
+            if (this.animTime < contact && this.animTime + strokeDt >= contact) {
+                this.serveRemainder = this.animTime + strokeDt - contact;
+                strokeDt = contact - this.animTime;
+                this.serveContactSampled = true;
+            }
+        }
         this.racketImpactAge += dt;
         this.animTime += strokeDt;
         this.gestureAge += dt;
         this.transitionAge += dt;
         this.courtPhaseAge += strokeDt;
         this.racketVibration = expDamp(this.racketVibration, 0, 18, dt);
-        if (this.spec.appearance === 'human' && !this.strokeStepping && (this.state === 'swingForehand' || this.state === 'swingBackhand') && this.animTime - strokeDt < this.shotDuration() && this.animTime >= this.shotDuration())
-            this.stepEvent = true;
+        if (this.spec.appearance === 'human' && !this.strokeStepping) {
+            const landing = this.state === 'serve' ? this.shotContactTime() + (this.shotDuration() - this.shotContactTime()) * SERVE_TIMING.landingFraction : this.state === 'swingForehand' || this.state === 'swingBackhand' ? this.shotDuration() : Infinity;
+            if (this.animTime - strokeDt < landing && this.animTime >= landing)
+                this.stepEvent = true;
+        }
         if (this.emotionUntil > 0) {
             this.emotionUntil = Math.max(0, this.emotionUntil - dt);
             if (this.emotionUntil === 0)
@@ -623,6 +642,8 @@ export class Character {
     debugKinematics() { const p = this.anatomicalPose(), support = this.strokeSupport(); if (support && this.handednessSign < 0)
         support.foot = support.foot === 'L' ? 'R' : 'L'; const err = this.contactTarget ? Vec3.sub(p.racketCenter, this.contactTarget).len() : 0; const lateral = Math.min(1, Math.abs(this.localVelocity.x) / Math.max(.01, this.courtSpeed)), forward = Math.min(1, Math.max(0, this.localVelocity.z) / Math.max(.01, this.courtSpeed)), backward = Math.min(1, Math.max(0, -this.localVelocity.z) / Math.max(.01, this.courtSpeed)), jog = Math.min(1, Math.max(0, (this.horizontalSpeed - 1.45) / .8)), walk = Math.min(1, this.horizontalSpeed / 1.55) * (1 - jog); return { leftFoot: p.footL.clone(), rightFoot: p.footR.clone(), leftHand: p.handL.clone(), rightHand: p.handR.clone(), leftFootPlanted: this.strokeStepping ? this.shuffleCycle.planted[this.handednessSign < 0 ? 1 : 0] : (this.handednessSign < 0 ? this.rightFootLock : this.leftFootLock) !== null, rightFootPlanted: this.strokeStepping ? this.shuffleCycle.planted[this.handednessSign < 0 ? 0 : 1] : (this.handednessSign < 0 ? this.leftFootLock : this.rightFootLock) !== null, racketGrip: p.racketGrip.clone(), racketCenter: p.racketCenter.clone(), contactTarget: this.contactTarget?.clone() ?? null, contactError: err, state: this.state, transition: clamp(this.transitionAge / this.transitionDuration, 0, 1), locomotion: this.locomotion, courtPhase: this.courtPhase, development: this.development, racketVibration: this.racketVibration, strokePlant: support, motionBlend: { idle: 1 - this.locomotion, walk, jog, lateral, forward, backward } }; }
     changeState(next, resetTime) {
+        if (next !== this.state || resetTime)
+            this.serveRemainder = 0;
         if (next === this.state) {
             if (resetTime) {
                 this.animTime = 0;
@@ -669,8 +690,13 @@ export class Character {
         if (this.spec.avatar !== 'taylor' && this.spec.appearance !== 'human')
             return 2.36;
         const arm = this.spec.presentation === 'feminine' && this.spec.appearance === 'human' ? authoredArmLengths() : undefined;
-        // The toss target rises with the leg drive; a resting-height target folds the elbow at impact.
-        return TAYLOR_BODY.pelvisHeight + .55 * TAYLOR_BODY.torsoScale + SERVE_DRIVE_LIFT + (arm?.upperArm ?? TAYLOR_BODY.upperArm) + (arm?.wristForearm ?? TAYLOR_BODY.forearm) + Math.sqrt(RACKET.gripDistance ** 2 - .125 ** 2) - .04;
+        // Project the soft arm extension from the tilted shoulder; vertical-only reach pulled short-armed bodies upright.
+        const upper = arm?.upperArm ?? TAYLOR_BODY.upperArm, forearm = arm?.wristForearm ?? TAYLOR_BODY.forearm;
+        const { roll, lean } = this.serveTorso(this.shotContactTime('serve')), width = (this.spec.presentation === 'feminine' ? .355 : .38) * .8 * (CAST_DESIGN[this.spec.avatar ?? this.spec.id] ?? CAST_DESIGN.taylor).shoulderScale;
+        const torso = .55 * TAYLOR_BODY.torsoScale, side = Math.abs(.14 - (width * Math.cos(roll) - torso * Math.sin(roll))) + .75 * (arm?.wristOffsets.R.len() ?? 0);
+        const reach2 = upper * upper + forearm * forearm + 2 * upper * forearm * Math.cos(20 * Math.PI / 180);
+        const rise = (width * Math.sin(roll) + torso * Math.cos(roll)) * Math.cos(lean);
+        return TAYLOR_BODY.pelvisHeight + 1.5 * SERVE_DRIVE_LIFT + rise + Math.sqrt(Math.max(.04, reach2 - side * side)) + Math.sqrt(RACKET.gripDistance ** 2 - .125 ** 2);
     }
     solveContactTarget(state, incoming) {
         // Intercept toward the opponent, even while the body is still turning
@@ -927,7 +953,7 @@ export class Character {
             handL = this.worldLocal(-.26 - .20 * Math.sin(post * Math.PI) + finish * .10, 1.25 + baseY + toss * .92 - finish * .10, .23 + finish * .08);
             if (this.spec.appearance === 'human') {
                 // Keep the toss arm raised through trophy, then fold it during the leg drive.
-                const tuck = smoothstep(.70, 1, pre);
+                const tuck = smoothstep(.78, 1, pre);
                 handL = Vec3.lerp(handL, this.worldLocal(-.16, .98 + baseY, .30), tuck).add(this.localVector(0, 0, .20 * Math.sin(Math.PI * tuck)));
                 handL = Vec3.lerp(handL, neutralL, finish);
             }
@@ -1075,8 +1101,8 @@ export class Character {
             // Keep the elbow folded through the racket drop, then extend toward contact.
             // The authored cast has a shorter upper arm; its loading grip must sit lower too.
             const arm = this.spec.presentation === 'feminine' ? authoredArmLengths() : undefined, loadingHeight = 1.93 - (TAYLOR_BODY.upperArm - (arm?.upperArm ?? TAYLOR_BODY.upperArm));
-            const dropTime = .70, loaded = this.worldLocal(.50, loadingHeight, -.22), loadingTangent = this.localVector(-.02, .06, .02);
-            // Split at 70% of time-to-contact. Rescale the shared tangent by each segment's
+            const dropTime = 1 - SERVE_TIMING.dropLead / this.shotContactTime('serve'), loaded = this.worldLocal(.50, loadingHeight + 1.5 * baseY, -.22 + pelvisShiftZ * .55), loadingTangent = this.localVector(-.02, .06, .02);
+            // Split at the late racket drop. Rescale the shared tangent by each segment's
             // duration so the join has no speed jump; retain the original impact velocity.
             if (sp < contact) {
                 if (pre < dropTime)
@@ -1087,14 +1113,19 @@ export class Character {
             else
                 handR = strokeCurve(impact, impact.clone().add(exit), this.worldLocal(-.36, .98, .68), this.worldLocal(.30, 1.48, .50), post);
             // The racket drops behind the wrist before accelerating up; the face turns through the release.
-            // shortcut: normalized arcade timing; tune to the supplied serve footage.
+            // shortcut: phase-matched kinematics; player-specific fidelity needs calibrated capture.
             const origin = new Vec3();
             const trophy = rigidFrame(origin, racketRight.clone().scale(.15).add(new Vec3(0, .49, 0)).add(racketForward.clone().scale(-.14)), racketRight);
             const drop = rigidFrame(origin, racketRight.clone().scale(.10).add(new Vec3(0, -.42, 0)).add(racketForward.clone().scale(-.31)), racketRight);
             const hit = rigidFrame(origin, impactOffset, racketForward);
             const finish = rigidFrame(origin, racketRight.clone().scale(-.15).add(new Vec3(0, -.35, 0)).add(racketForward.clone().scale(.36)), racketRight.clone().scale(-1));
-            racketFrame = sp < contact ? (pre < .70 ? interpolateRigidFrame(trophy, drop, smoothstep(.38, .70, pre)) : interpolateRigidFrame(drop, hit, smoothstep(.70, 1, pre))) : interpolateRigidFrame(interpolateRigidFrame(hit, finish, smoothstep(0, .45, post)), hit, smoothstep(.55, 1, post));
+            racketFrame = sp < contact ? (pre < dropTime ? interpolateRigidFrame(trophy, drop, smoothstep(.38, dropTime, pre)) : interpolateRigidFrame(drop, hit, smoothstep(dropTime, 1, pre))) : interpolateRigidFrame(interpolateRigidFrame(hit, finish, smoothstep(0, .45, post)), hit, smoothstep(.55, 1, post));
             headOffset = new Vec3(racketFrame[4], racketFrame[5], racketFrame[6]).scale(impactOffset.len());
+            if (pre >= dropTime) {
+                // Keep long-axis turnover moving through contact, then settle back into the receiving grip.
+                const turn = Math.PI * .5 * clamp((this.shotContactTime('serve') - time) / SERVE_TIMING.dropLead, -1, 1) * (1 - smoothstep(.55, 1, post));
+                racketFrame = rigidFrame(origin, headOffset, racketForward.clone().scale(Math.cos(turn)).add(racketRight.clone().scale(Math.sin(turn))));
+            }
         }
         if (humanVolley) {
             // A compact punch carries velocity through contact; a bell-shaped override reversed the wrist there.
@@ -1173,9 +1204,11 @@ export class Character {
                 footR = this.worldLocal(.25, .11 + baseY, .13 + weightShift * .08);
             }
             else if (state === 'serve') {
-                const post = clamp((sp - contact) / (1 - contact), 0, 1), land = smoothstep(0, .65, post);
-                footL = this.worldLocal(-.20, .11, .14 + weightShift * .08 + land * .18);
-                footR = this.worldLocal(.23, .11 + .08 * Math.sin(post * Math.PI) ** 2, -.14 + weightShift * .12 + land * .30);
+                const pre = sp / contact, post = clamp((sp - contact) / (1 - contact), 0, 1);
+                const flight = 1.5 * SERVE_DRIVE_LIFT * smoothstep(.78, 1, pre) * (1 - smoothstep(.08, SERVE_TIMING.landingFraction, post)), advance = .24 * smoothstep(.78, 1.32, pre);
+                const kick = smoothstep(.02, .30, post) * (1 - smoothstep(.55, 1, post)), recover = smoothstep(.60, 1, post);
+                footL = this.worldLocal(-.20, .11 + flight, .18 + advance);
+                footR = this.worldLocal(.23, .11 + flight + .25 * kick, -.14 + advance - .40 * kick + .38 * recover);
             }
             else {
                 footL = this.worldLocal(-.26, .11 + baseY, .12);
@@ -1213,10 +1246,11 @@ export class Character {
             }
         }
         if (humanServe) {
-            const drive = smoothstep(.62, 1, sp / contact), land = smoothstep(0, .65, (sp - contact) / (1 - contact));
-            footPitchR = .28 * drive * (1 - land);
-            footYawR = this.yaw + .22 * this.handednessSign * drive * (1 - land);
-            footRecoveryR = land;
+            const pre = sp / contact, post = clamp((sp - contact) / (1 - contact), 0, 1), push = smoothstep(.62, .80, pre) * (1 - smoothstep(.78, 1, pre)), kick = smoothstep(.02, .30, post) * (1 - smoothstep(.55, 1, post));
+            footPitchL = .22 * push;
+            footPitchR = .28 * push + .45 * kick;
+            footYawR = this.yaw + .22 * this.handednessSign * push;
+            footPivotL = footL.clone();
             footPivotR = footR.clone();
         }
         const kneePulse = moving ? Math.max(0, -Math.cos(this.gaitPhase * 2)) * .018 : 0;
@@ -1348,7 +1382,7 @@ export class Character {
                 result.face = { ...result.face, smile: Math.max(design.restSmile, result.face.smile), squint: Math.max(.08, result.face.squint) };
             }
             const serveNow = this.state === 'serve' ? this.serveTorso(this.animTime) : undefined, serveBefore = this.previousState === 'serve' ? this.serveTorso(this.previousAnimTime + this.transitionAge * .25) : undefined;
-            const serve = serveWeight ? { roll: (serveNow?.roll ?? 0) * t + (serveBefore?.roll ?? 0) * (1 - t), load: (serveNow?.load ?? 0) * t + (serveBefore?.load ?? 0) * (1 - t), lean: (serveNow?.lean ?? 0) * t + (serveBefore?.lean ?? 0) * (1 - t) } : undefined;
+            const serve = serveWeight ? { roll: (serveNow?.roll ?? 0) * t + (serveBefore?.roll ?? 0) * (1 - t), load: (serveNow?.load ?? 0) * t + (serveBefore?.load ?? 0) * (1 - t), lean: (serveNow?.lean ?? 0) * t + (serveBefore?.lean ?? 0) * (1 - t), follow: (serveNow?.follow ?? 0) * t + (serveBefore?.follow ?? 0) * (1 - t) } : undefined;
             // Arjan's mesh needs rigid torso reach; the fitted Taylor rig retains its calibrated solve.
             result = adultTaylorPose(result, this.position, this.yaw, { handedness: this.spec.handedness, armLengths: this.spec.presentation === 'feminine' && this.spec.appearance === 'human' ? authoredArmLengths() : undefined, sitting: this.state === 'sit', seatWeight: this.state === 'sit' ? t : this.previousState === 'sit' ? 1 - t : 0, folded: this.canFoldReferenceIdle(), courtLean: this.courtLean, rightWorld: right, leftWorld: left, human: this.spec.appearance === 'human', serve, shoulderScale: design.shoulderScale, restWeight: this.clubIdleRelax, squareRest: this.spec.avatar === 'arjan', rigidReach: this.spec.avatar === 'arjan', courtFeet: this.strokeStepping ? { feet: this.shuffleCycle.feet, yaws: this.shuffleCycle.yaws, weight: 1 } : this.exitCourtFeet && t < 1 ? { ...this.exitCourtFeet, weight: 1 - t } : undefined, strokeWeight: (isShot(this.state) ? t : 0) + (isShot(this.previousState) ? 1 - t : 0), groundstrokeWeight: (this.state === 'swingForehand' || this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingForehand' || this.previousState === 'swingBackhand' ? 1 - t : 0), backhandWeight: (this.state === 'swingBackhand' ? t : 0) + (this.previousState === 'swingBackhand' ? 1 - t : 0), readyWeight: (this.state === 'ready' || this.state === 'shuffle' ? t : 0) + (this.previousState === 'ready' || this.previousState === 'shuffle' ? 1 - t : 0), affection: this.affection ?? undefined, walk: result.walking && this.spec.appearance === 'human' && !this.propKind && this.interactionWeight < .001 && this.socialGesture === 'none' ? { phase: this.gaitPhase, weight: clamp(this.horizontalSpeed / 1.2, 0, 1), stance: this.walkingShape().stance, planted: [!!this.leftFootLock, !!this.rightFootLock], swing: locomotionStyleFor(this.spec.avatar ?? this.spec.id).armSwing * .75 } : undefined, posture });
         }

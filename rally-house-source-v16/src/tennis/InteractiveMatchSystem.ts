@@ -3,6 +3,7 @@ import { Vec3, clamp, smoothstep } from '../rendering/Math3D.js';
 import type { Mesh } from '../rendering/Renderer.js';
 import type { Character } from '../entities/Character.js';
 import { BallPhysics, solveLaunch } from './BallPhysics.js';
+import {SERVE_TIMING} from './ServeToss.js';
 import { BallTrail } from './BallTrail.js';
 import type { ChampionshipOpponentProfile } from './ChampionshipController.js';
 import { CHAMPIONSHIP_TUNING, CHAMPIONSHIP_CONTACT_FEEL } from './ChampionshipTuning.js';
@@ -267,7 +268,7 @@ export class InteractiveMatchSystem {
 
   private updatePlayerMovement(dt: number) {
     const serving=this.pending?.hitter===this.player&&this.pending.stroke==='serve';
-    if(serving&&this.player.animTime<this.pending!.contactAt+.18){
+    if(serving&&this.player.animTime<this.pending!.contactAt+(this.pending!.duration-this.pending!.contactAt)*SERVE_TIMING.landingFraction){
       this.movementX=this.movementZ=0;this.player.clearCourtMove();return;
     }
     const intent=this.input.movement();

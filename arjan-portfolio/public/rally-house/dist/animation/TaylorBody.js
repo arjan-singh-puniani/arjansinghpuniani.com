@@ -425,8 +425,12 @@ export function adultTaylorPose(source, root, yaw, constraints) {
         }
         // IK's pole chooses the bend direction, not the wrist endpoint or limb length.
         // Keep the loaded elbow beside the shoulder; load fades to zero into impact.
-        if (constraints.human && side === 'R' && constraints.serve)
-            pole = Vec3.lerp(pole, shoulder.clone().add(torsoRight.clone().scale(.60)).add(torsoForward.clone().scale(-.25)).add(new Vec3(0, .04, 0)), constraints.serve.load * stroke);
+        if (constraints.human && side === 'R' && constraints.serve) {
+            const load = constraints.serve.load, follow = constraints.serve.follow;
+            pole = Vec3.lerp(pole, shoulder.clone().add(torsoRight.clone().scale(.60)).add(torsoForward.clone().scale(-.25)).add(new Vec3(0, .04, 0)), load * stroke);
+            // A forward recovery guide keeps the elbow plane from flipping as the throwing arm comes down.
+            pole = Vec3.lerp(pole, shoulder.clone().add(torsoRight.clone().scale(.60)).add(torsoForward.clone().scale(.55)).add(new Vec3(0, -.36, 0)), follow * stroke);
+        }
         const endpoint = armEnd(side, p[`hand${side}`]), reach = arms.upperArm + forearm - .001, delta = Vec3.sub(endpoint, shoulder), excess = delta.len() - reach;
         if (stroke && constraints.human && excess > 0) {
             // A small shoulder reach preserves the wrist endpoint without stretching the sleeve.
