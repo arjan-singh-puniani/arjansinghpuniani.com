@@ -404,7 +404,7 @@ export class Character {
         const contact = this.shotContactTime('serve'), pre = clamp(time / contact, 0, 1), post = clamp((time - contact) / (this.shotDuration('serve') - contact), 0, 1);
         // shortcut: authored shoulder transfer; individual pro fidelity needs calibrated motion capture.
         const loadRoll = this.spec.presentation === 'masculine' ? .18 : .17, transfer = smoothstep(.70, 1, pre);
-        return { roll: -loadRoll * smoothstep(.12, .55, pre) * (1 - transfer) + .58 * transfer * (1 - smoothstep(0, .85, post)), load: (1 - smoothstep(1 - SERVE_TIMING.dropLead / contact, 1, pre)) ** 2, lean: -.055 * Math.sin(pre * Math.PI) ** 2 + .26 * smoothstep(.45, 1, pre), follow: smoothstep(.06, .28, post) };
+        return { roll: -loadRoll * smoothstep(.12, .55, pre) * (1 - transfer) + .58 * transfer * (1 - smoothstep(0, .85, post)), load: (1 - smoothstep(1 - SERVE_TIMING.dropLead / contact, 1, pre)) ** 2, lean: -.055 * Math.sin(pre * Math.PI) ** 2 + .26 * smoothstep(.45, 1, pre) + .34 * smoothstep(.02, .30, post) * (1 - smoothstep(.55, 1, post)), follow: smoothstep(.06, .28, post) };
     }
     strokeStyle() {
         if (this.spec.id === 'alcaraz')
@@ -1101,17 +1101,25 @@ export class Character {
             // Keep the elbow folded through the racket drop, then extend toward contact.
             // The authored cast has a shorter upper arm; its loading grip must sit lower too.
             const arm = this.spec.presentation === 'feminine' ? authoredArmLengths() : undefined, loadingHeight = 1.93 - (TAYLOR_BODY.upperArm - (arm?.upperArm ?? TAYLOR_BODY.upperArm));
-            const dropTime = 1 - SERVE_TIMING.dropLead / this.shotContactTime('serve'), loaded = this.worldLocal(.50, loadingHeight + 1.5 * baseY, -.22 + pelvisShiftZ * .55), loadingTangent = this.localVector(-.02, .06, .02);
+            const dropTime = 1 - SERVE_TIMING.dropLead / this.shotContactTime('serve'), loaded = this.worldLocal(.50, loadingHeight + 1.5 * baseY, -.22 + pelvisShiftZ * .55), loadingTangent = this.localVector(.50, -.20, .02);
             // Split at the late racket drop. Rescale the shared tangent by each segment's
             // duration so the join has no speed jump; retain the original impact velocity.
             if (sp < contact) {
                 if (pre < dropTime)
-                    handR = strokeCurve(this.worldLocal(.34, 1.55, .24), this.worldLocal(.48, 1.72, .10), loaded.clone().sub(loadingTangent), loaded, pre / dropTime);
+                    handR = strokeCurve(this.worldLocal(.34, 1.55, .24), this.worldLocal(.58, 2.35, .10), loaded.clone().sub(loadingTangent), loaded, pre / dropTime);
                 else
                     handR = strokeCurve(loaded, loaded.clone().add(loadingTangent.clone().scale((1 - dropTime) / dropTime)), impact.clone().sub(approach.clone().scale(1 - dropTime)), impact, (pre - dropTime) / (1 - dropTime));
             }
-            else
-                handR = strokeCurve(impact, impact.clone().add(exit), this.worldLocal(-.36, .98, .68), this.worldLocal(.30, 1.48, .50), post);
+            else {
+                // Carry the strike down across the body before recovering; one long curve left the hand beside the face at landing.
+                const sweep = .42, low = this.worldLocal(-.30, 1.32, .65), ready = this.worldLocal(.30, 1.48, .50);
+                if (post < sweep) {
+                    const u = post / sweep;
+                    handR = strokeCurve(impact, impact.clone().add(exit.clone().scale(sweep)), low, low, u).add(racketForward.clone().scale(.35 * Math.sin(Math.PI * u) ** 4));
+                }
+                else
+                    handR = strokeCurve(low, low, ready, ready, (post - sweep) / (1 - sweep));
+            }
             // The racket drops behind the wrist before accelerating up; the face turns through the release.
             // shortcut: phase-matched kinematics; player-specific fidelity needs calibrated capture.
             const origin = new Vec3();
@@ -1119,7 +1127,7 @@ export class Character {
             const drop = rigidFrame(origin, racketRight.clone().scale(.10).add(new Vec3(0, -.42, 0)).add(racketForward.clone().scale(-.31)), racketRight);
             const hit = rigidFrame(origin, impactOffset, racketForward);
             const finish = rigidFrame(origin, racketRight.clone().scale(-.15).add(new Vec3(0, -.35, 0)).add(racketForward.clone().scale(.36)), racketRight.clone().scale(-1));
-            racketFrame = sp < contact ? (pre < dropTime ? interpolateRigidFrame(trophy, drop, smoothstep(.38, dropTime, pre)) : interpolateRigidFrame(drop, hit, smoothstep(dropTime, 1, pre))) : interpolateRigidFrame(interpolateRigidFrame(hit, finish, smoothstep(0, .45, post)), hit, smoothstep(.55, 1, post));
+            racketFrame = sp < contact ? (pre < dropTime ? interpolateRigidFrame(trophy, drop, smoothstep(.78, dropTime, pre)) : interpolateRigidFrame(drop, hit, smoothstep(dropTime, 1, pre))) : interpolateRigidFrame(interpolateRigidFrame(hit, finish, smoothstep(0, .45, post)), hit, smoothstep(.55, 1, post));
             headOffset = new Vec3(racketFrame[4], racketFrame[5], racketFrame[6]).scale(impactOffset.len());
             if (pre >= dropTime) {
                 // Keep long-axis turnover moving through contact, then settle back into the receiving grip.
@@ -1207,8 +1215,9 @@ export class Character {
                 const pre = sp / contact, post = clamp((sp - contact) / (1 - contact), 0, 1);
                 const flight = 1.5 * SERVE_DRIVE_LIFT * smoothstep(.78, 1, pre) * (1 - smoothstep(.08, SERVE_TIMING.landingFraction, post)), advance = .24 * smoothstep(.78, 1.32, pre);
                 const kick = smoothstep(.02, .30, post) * (1 - smoothstep(.55, 1, post)), recover = smoothstep(.60, 1, post);
+                const pullStart = this.spec.id === 'alcaraz' ? .20 : .40, pinpoint = this.spec.id === 'alcaraz' || this.spec.id === 'eala' ? smoothstep(pullStart, pullStart + .35, pre) * (1 - smoothstep(0, .45, post)) : 0;
                 footL = this.worldLocal(-.20, .11 + flight, .18 + advance);
-                footR = this.worldLocal(.23, .11 + flight + .25 * kick, -.14 + advance - .40 * kick + .38 * recover);
+                footR = this.worldLocal(.23 - .27 * pinpoint, .11 + flight + .25 * kick, -.14 + .24 * pinpoint + advance - .40 * kick + .38 * recover);
             }
             else {
                 footL = this.worldLocal(-.26, .11 + baseY, .12);
