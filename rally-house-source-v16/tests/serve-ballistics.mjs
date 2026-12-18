@@ -5,7 +5,8 @@ import {BALL_GRAVITY} from '../dist/tennis/BallPhysics.js';
 import {releaseServeToss,serveToss,SERVE_RELEASE} from '../dist/tennis/ServeToss.js';
 import {Character} from '../dist/entities/Character.js';
 import {playerSpec} from '../dist/content/PlayerAvatars.js';
-import {memberData} from '../dist/content/content.js';
+import {memberData,tourPlayers} from '../dist/content/content.js';
+import {loadArjanUpperBody} from '../dist/animation/ArjanUpperBody.js';
 import {loadAuthoredAthlete} from '../dist/animation/AuthoredAthlete.js';
 import {Navigation} from '../dist/world/Navigation.js';
 import {MatchInput} from '../dist/tennis/MatchInput.js';
@@ -13,7 +14,7 @@ import {InteractiveMatchSystem} from '../dist/tennis/InteractiveMatchSystem.js';
 import {RallySystem} from '../dist/tennis/RallySystem.js';
 import {CHAMPIONSHIP_OPPONENTS} from '../dist/tennis/ChampionshipOpponents.js';
 import {angle} from '../dist/analysis/MotionCapture.js';
-globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};await loadAuthoredAthlete();
+globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};await Promise.all([loadAuthoredAthlete(),loadArjanUpperBody()]);
 const origin=new Vec3(.1,2.3,.2),target=new Vec3(.2,3.18,.5),duration=.7,toss=releaseServeToss(origin,target,duration);
 assert.deepEqual(serveToss(toss,0),origin);assert(Vec3.sub(serveToss(toss,duration),target).len()<1e-9);
 assert.equal(toss.gravity,BALL_GRAVITY);assert(toss.velocity.y+toss.gravity*duration<0,'Contact is on the descent');
@@ -22,7 +23,7 @@ for(const dt of [1/30,1/60,1/120]){const a=serveToss(toss,.3-dt),b=serveToss(tos
 for(const invalid of [0,-1,NaN,Infinity])assert.throws(()=>releaseServeToss(new Vec3(),new Vec3(),invalid),RangeError);
 const actor=(spec,z)=>new Character({...spec},new Vec3(1,0,z),new Navigation([]),{});
 let cases=0,maxContactGap=0,minSeparation=Infinity;
-for(const spec of [playerSpec('taylor'),playerSpec('arjan'),...memberData])for(const hz of [30,60,120])for(const owner of ['interactive','autonomous']){
+for(const spec of [playerSpec('taylor'),playerSpec('arjan'),...memberData,...tourPlayers])for(const hz of [30,60,120])for(const owner of ['interactive','autonomous']){
  const p=actor(spec,owner==='interactive'?5:-5),o=actor({...playerSpec('arjan'),id:'opponent'},owner==='interactive'?-5:5),input=new MatchInput(),events=[];
  let count=0,launches=0,afterRelease=null,afterReleaseTime=0;
  const onHit=()=>{
@@ -62,3 +63,23 @@ for(const owner of ['interactive','autonomous'])for(const hz of [30,60,120]){
 }
 console.log(JSON.stringify({cases,maxContactGap,minSeparation,interruptedServeCases:6}));
 console.log('Serve ballistics PASS: constant gravity, detached release, exact event order, immediate launch, recovery and interruption safety in both tennis owners at 30/60/120 Hz.');
+
+// Sampling a sub-frame serve contact must preserve elapsed time and cleanly yield to another animation.
+for(const hz of [30,60,120]){
+ const c=actor(playerSpec('arjan'),5);c.triggerShot('serve',new Vec3(1,.09,-3));let elapsed=0,sampled=false;
+ for(let i=0;i<hz*2;i++){c.update(1/hz);elapsed+=1/hz;assert(Math.abs(c.animTime+c.serveRemainder-elapsed)<1e-8,'Contact sampling cannot stretch the serve duration');if(c.serveRemainder>0){assert.equal(c.animTime,c.shotContactTime());sampled=true;c.setAnimation('ready');c.update(.01);assert(Math.abs(c.animTime-.01)<1e-8,'Interrupted contact remainder cannot leak into ready');break;}}
+ if(hz===30)assert(sampled,'Exercise an actual fractional serve contact');
+}
+
+// Held steering waits for the actual lead-foot landing; the existing step event accompanies that landing.
+for(const hz of [30,60,120]){
+ const p=actor(playerSpec('arjan'),5),o=actor({...playerSpec('arjan'),id:'opponent'},-5),input=new MatchInput(),m=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.leo,input),landings=[];
+ m.startPoint('player');input.setEnabled(true);input.setTouchMovement(1,0);input.queueSwing();let airborne=false,recovered=false;
+ for(let i=0;i<hz*2;i++){
+  p.update(1/hz);o.update(1/hz);m.update(1/hz);const pose=p.analysisPose();
+  if(p.state==='serve'&&p.animTime>p.shotContactTime()&&pose.footL.y>.115){airborne=true;assert(Math.abs(p.position.x-1)<1e-8,'Airborne serving cannot become lateral foot skating');}
+  if(p.consumeStepEvent()&&p.state==='serve'){landings.push(p.animTime);assert(pose.footL.y<.116,'Shoe event coincides with lead-foot support');}
+  recovered ||= p.position.x>1.1;
+ }
+ assert(airborne&&recovered);assert.equal(landings.length,1,'One lead-foot landing emits one step');m.stop();
+}

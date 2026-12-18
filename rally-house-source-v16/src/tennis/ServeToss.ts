@@ -2,7 +2,7 @@ import {Vec3} from '../rendering/Math3D.js';
 import {BALL_GRAVITY,solveLaunch} from './BallPhysics.js';
 
 export const SERVE_RELEASE=.35;
-export const SERVE_TIMING={contact:1.02,duration:1.72} as const;
+export const SERVE_TIMING={contact:1.02,duration:1.72,dropLead:.09,landingFraction:.34} as const;
 export interface ServeFlight {origin:Vec3;velocity:Vec3;gravity:number;}
 
 /** Freeze launch conditions at palm release; later racket movement cannot steer the toss. */

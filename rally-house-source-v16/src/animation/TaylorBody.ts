@@ -3,7 +3,7 @@ import {secondRacketHand,supportRacketHand} from './RacketGeometry.js';
 import type {CharacterPose} from '../entities/Character.js';
 
 export const TAYLOR_BODY={pelvisHeight:1.245,strokePelvisFloor:.86,torsoScale:1.20,headScale:.62,upperArm:.425,forearm:.415,thigh:.56,shin:.55} as const;
-interface Constraints {handedness?:'left'|'right';courtLean?:Vec3;courtFeet?:{feet:Vec3[];yaws:number[];weight:number};armLengths?:{upperArm:number;forearm:number;wristForearm?:number;wristOffsets?:{L:Vec3;R:Vec3};palmOffsets?:{L:Vec3;R:Vec3};restPalm?:Vec3};sitting:boolean;seatWeight?:number;folded:boolean;rightWorld:number;leftWorld:number;human?:boolean;serve?:{roll:number;load:number;lean:number};affection?:{kind:'hug'|'kiss';target:Vec3;weight:number;upper:boolean;back?:{L:Vec3;R:Vec3}};shoulderScale?:number;restWeight?:number;squareRest?:boolean;rigidReach?:boolean;readyWeight?:number;backhandWeight?:number;strokeWeight?:number;groundstrokeWeight?:number;walk?:{phase:number;weight:number;swing:number;stance:number;planted?:[boolean,boolean]};posture?:{weight:number;right:Vec3;left?:Vec3};}
+interface Constraints {handedness?:'left'|'right';courtLean?:Vec3;courtFeet?:{feet:Vec3[];yaws:number[];weight:number};armLengths?:{upperArm:number;forearm:number;wristForearm?:number;wristOffsets?:{L:Vec3;R:Vec3};palmOffsets?:{L:Vec3;R:Vec3};restPalm?:Vec3};sitting:boolean;seatWeight?:number;folded:boolean;rightWorld:number;leftWorld:number;human?:boolean;serve?:{roll:number;load:number;lean:number;follow:number};affection?:{kind:'hug'|'kiss';target:Vec3;weight:number;upper:boolean;back?:{L:Vec3;R:Vec3}};shoulderScale?:number;restWeight?:number;squareRest?:boolean;rigidReach?:boolean;readyWeight?:number;backhandWeight?:number;strokeWeight?:number;groundstrokeWeight?:number;walk?:{phase:number;weight:number;swing:number;stance:number;planted?:[boolean,boolean]};posture?:{weight:number;right:Vec3;left?:Vec3};}
 const smooth=(t:number)=>{const u=clamp(t,0,1);return u*u*(3-2*u);};
 // Two-bone IK uses the law of cosines to place the elbow/knee; the pole picks its bend plane.
 function joint(a:Vec3,b:Vec3,first:number,second:number,pole:Vec3,fallback:Vec3){
@@ -276,7 +276,12 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
   }
   // IK's pole chooses the bend direction, not the wrist endpoint or limb length.
   // Keep the loaded elbow beside the shoulder; load fades to zero into impact.
-  if(constraints.human&&side==='R'&&constraints.serve)pole=Vec3.lerp(pole,shoulder.clone().add(torsoRight.clone().scale(.60)).add(torsoForward.clone().scale(-.25)).add(new Vec3(0,.04,0)),constraints.serve.load*stroke);
+  if(constraints.human&&side==='R'&&constraints.serve){
+   const load=constraints.serve.load,follow=constraints.serve.follow;
+   pole=Vec3.lerp(pole,shoulder.clone().add(torsoRight.clone().scale(.60)).add(torsoForward.clone().scale(-.25)).add(new Vec3(0,.04,0)),load*stroke);
+   // A forward recovery guide keeps the elbow plane from flipping as the throwing arm comes down.
+   pole=Vec3.lerp(pole,shoulder.clone().add(torsoRight.clone().scale(.60)).add(torsoForward.clone().scale(.55)).add(new Vec3(0,-.36,0)),follow*stroke);
+  }
   const endpoint=armEnd(side,p[`hand${side}`]),reach=arms.upperArm+forearm-.001,delta=Vec3.sub(endpoint,shoulder),excess=delta.len()-reach;
   if(stroke&&constraints.human&&excess>0){
    // A small shoulder reach preserves the wrist endpoint without stretching the sleeve.

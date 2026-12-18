@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {Character} from '../dist/entities/Character.js';
 import {playerSpec} from '../dist/content/PlayerAvatars.js';
-import {memberData} from '../dist/content/content.js';
+import {memberData,tourPlayers} from '../dist/content/content.js';
 import {Navigation} from '../dist/world/Navigation.js';
 import {Vec3,compose} from '../dist/rendering/Math3D.js';
+import {loadArjanUpperBody} from '../dist/animation/ArjanUpperBody.js';
 import {loadAuthoredAthlete} from '../dist/animation/AuthoredAthlete.js';
 import {SERVE_RELEASE,releaseServeToss,serveToss} from '../dist/tennis/ServeToss.js';
 import {captureFrame,interpolateFrame} from '../dist/analysis/MotionCapture.js';
 import {demonstration} from '../dist/analysis/LabDemonstrations.js';
-globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};await loadAuthoredAthlete();
+globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{async decode(){}};await Promise.all([loadAuthoredAthlete(),loadArjanUpperBody()]);
 const start=new Vec3(-.2,2.2,.1),end=new Vec3(.14,3.18,.38),flight=releaseServeToss(start,end,.70);
 assert.deepEqual(serveToss(flight,0),start);assert(Vec3.sub(serveToss(flight,.70),end).len()<1e-8);
 let peaks=0,previous=start.y,ascending=true;
@@ -20,22 +21,24 @@ const compact=new Character({...playerSpec('arjan'),avatar:undefined,appearance:
 compact.triggerShot('serve',new Vec3(2,.1,8));
 assert(Math.abs(compact.debugKinematics().contactTarget.y-2.36)<1e-9,'Compact serve keeps its original court-relative contact height');
 let cases=0,minContinuity=1,maxContactError=0,minTransfer=Infinity,minRecovery=Infinity,maxReplayError=0,minImpactBend=Infinity,maxImpactBend=0,minTossRise=Infinity,minLoadBend=Infinity,maxLoadBend=0,maxLoadedElbowHeight=0,minDropContinuity=1;
-for(const spec of [playerSpec('taylor'),playerSpec('arjan'),...memberData])for(const hz of [30,60,120])for(const yaw of [0,.7,Math.PI,4.9]){
+for(const spec of [playerSpec('taylor'),playerSpec('arjan'),...memberData,...tourPlayers])for(const hz of [30,60,120])for(const yaw of [0,.7,Math.PI,4.9]){
  const c=new Character(spec,new Vec3(),new Navigation([]),{});c.yaw=c.targetYaw=yaw;const forward=new Vec3(Math.sin(yaw),0,Math.cos(yaw));c.matchCompetitor=true;c.setAnimation('ready');for(let i=0;i<hz;i++)c.update(1/hz);c.triggerShot('serve',forward.clone().scale(5).add(new Vec3(0,.1,0)));const contact=c.shotContactTime(),duration=c.shotDuration(),poses=[];
- const sample=time=>{while(c.animTime<time-1e-9)c.update(Math.min(1/hz,time-c.animTime));return c.analysisPose();};
+ const sample=time=>{while(c.animTime<time-1e-9)c.update(Math.min(1/hz,time-c.animTime));const p=c.analysisPose();if(spec.handedness==='left')for(const key of ['shoulder','elbow','hand','wrist','hip','knee','foot']){const l=p[key+'L'];p[key+'L']=p[key+'R'];p[key+'R']=l;}return p;};
  for(const u of [.20,SERVE_RELEASE-.05]){const p=sample(contact*u);assert(Vec3.sub(c.serveBallPoint(),p.handL).len()<1e-8,'Ball stays in the tossing palm before release');}
  const tossBefore=sample(contact*(SERVE_RELEASE-.02)).handL,releasedHand=sample(contact*SERVE_RELEASE).handL,rise=releasedHand.y-tossBefore.y;minTossRise=Math.min(minTossRise,rise);
  assert(rise>.001,`${spec.id}/${hz}/${yaw}: toss must leave a rising hand, rise ${rise}`);
  assert(Vec3.sub(c.serveBallPoint(),releasedHand).len()<1e-8,'Release remains attached to the actual tossing hand at the boundary');
- for(const time of [contact*.5,contact*(.70-.002),contact*.70,contact*(.70+.002),contact-.002,contact,contact+.002,contact+(duration-contact)*.45,duration*.99])poses.push(sample(time));
+ const dropAt=contact-.09;
+ for(const time of [contact*.5,dropAt-.002,dropAt,dropAt+.002,contact-.002,contact,contact+.002,contact+(duration-contact)*.45,duration*.99])poses.push(sample(time));
  const [load,dropBefore,drop,dropAfter,before,hit,after,release,finish]=poses,continuity=Vec3.dot(Vec3.sub(hit.handR,before.handR).normalize(),Vec3.sub(after.handR,hit.handR).normalize());minContinuity=Math.min(minContinuity,continuity);assert(continuity>.95,`${spec.id}/${hz}: serving wrist reverses at impact (${continuity})`);
  const dropAxis=Vec3.sub(drop.racketCenter,drop.racketGrip);assert(dropAxis.y<-.35&&Vec3.dot(dropAxis,forward)<-.25,'Racket drops behind the wrist before acceleration');
  for(const p of poses){const shaft=Vec3.sub(p.racketCenter,p.racketGrip),frame=compose(new Vec3(),p.racketRot);assert(Math.abs(shaft.len()-RACKET.gripDistance)<1e-6,'Racket rotation preserves shaft length');assert(Vec3.dot(shaft.normalize(),new Vec3(frame[4],frame[5],frame[6]))>.999999,'Rendered shaft follows the measured racket axis');}
+ const face=p=>{const m=compose(new Vec3(),p.racketRot);return new Vec3(m[8],m[9],m[10]);},faceIn=Vec3.sub(face(hit),face(before)),faceOut=Vec3.sub(face(after),face(hit));assert(faceIn.len()>.01&&faceOut.len()>.01,'Racket turnover cannot stop on either side of contact');assert(Vec3.dot(faceIn.clone().normalize(),faceOut.clone().normalize())>.90,'Long-axis turnover continues through contact');
  const dropFrame=compose(new Vec3(),drop.racketRot),hitFrame=compose(new Vec3(),hit.racketRot);assert(Math.abs(Vec3.dot(new Vec3(dropFrame[8],dropFrame[9],dropFrame[10]),new Vec3(hitFrame[8],hitFrame[9],hitFrame[10])))<.3,'Racket face rotates out of the edge-on preparation');
  assert(Vec3.sub(release.racketCenter,release.racketGrip).y<-.30,'Racket turns down through the follow-through');assert(Vec3.sub(finish.racketCenter,finish.racketGrip).y>.50,'Recovery returns the racket toward receiving orientation');
  const shoulderTilt=p=>{const d=Vec3.sub(p.shoulderR,p.shoulderL);return Math.atan2(d.y,Math.hypot(d.x,d.z));};
  assert(shoulderTilt(load)<-.12&&shoulderTilt(hit)>.08,`${spec.id}/${hz}/${yaw}: shoulder transfer ${shoulderTilt(load)} → ${shoulderTilt(hit)}`);
- const right=new Vec3(-forward.z,0,forward.x);assert(Vec3.dot(Vec3.sub(load.head,load.pelvisCenter),right)>Vec3.dot(Vec3.sub(hit.head,hit.pelvisCenter),right)+.10,'Upper trunk carries the shoulder transfer instead of only moving the collar');
+ const right=new Vec3(-forward.z,0,forward.x).scale(c.handednessSign);assert(Vec3.dot(Vec3.sub(load.head,load.pelvisCenter),right)>Vec3.dot(Vec3.sub(hit.head,hit.pelvisCenter),right)+.10,'Upper trunk carries the shoulder transfer instead of only moving the collar');
  assert(hit.handL.y<hit.shoulderL.y-.15,'The tossing arm tucks before impact instead of remaining overhead');
  const elbowBend=p=>{const upper=Vec3.sub(p.shoulderR,p.elbowR).normalize(),forearm=Vec3.sub(p.wristR??p.handR,p.elbowR).normalize();return 180-Math.acos(Math.max(-1,Math.min(1,Vec3.dot(upper,forearm))))*180/Math.PI;};
  // Broad rendered-pose limits catch the raised/straight arm and the rejected tucked-elbow iteration.
@@ -47,6 +50,13 @@ for(const spec of [playerSpec('taylor'),playerSpec('arjan'),...memberData])for(c
  const error=Vec3.sub(hit.racketCenter,c.debugKinematics().contactTarget).len();maxContactError=Math.max(maxContactError,error);assert(error<1e-6);
  const transfer=Vec3.dot(Vec3.sub(hit.pelvisCenter,load.pelvisCenter),forward),recovery=Vec3.dot(Vec3.sub(finish.footR,hit.footR),forward);minTransfer=Math.min(minTransfer,transfer);minRecovery=Math.min(minRecovery,recovery);assert(transfer>.16,'Hips drive toward contact before impact');assert(recovery>.20,'Trailing leg steps forward into recovery');
  assert(hit.pelvisCenter.y>load.pelvisCenter.y+.10,'Legs extend into impact instead of afterward');
+ assert(hit.footL.y>.21&&hit.footR.y>.21,'Both shoes leave the court after the leg drive');
+ assert(release.footL.y<.115&&release.footR.y>.30,'Lead leg lands while the rear leg counterbalances');
+ assert(Vec3.dot(Vec3.sub(release.footR,release.pelvisCenter),forward)<-.15,'Rear leg kicks behind the body instead of stepping through early');
+ const knee=p=>180-Math.acos(Math.max(-1,Math.min(1,Vec3.dot(Vec3.sub(p.hipL,p.kneeL).normalize(),Vec3.sub(p.footL,p.kneeL).normalize()))))*180/Math.PI;
+ assert(knee(load)>50&&knee(load)<90&&knee(hit)>10&&knee(hit)<38,'Knee loading releases before contact');
+ const trunk=Vec3.sub(Vec3.lerp(hit.shoulderL,hit.shoulderR,.5),hit.pelvisCenter),tilt=Math.acos(trunk.y/trunk.len())*180/Math.PI;
+ assert(tilt>28&&tilt<50,`${spec.id}/${spec.avatar}/${hz}/${yaw}: upper-body transfer tilt ${tilt}`);
  const frame=captureFrame(c,1,c.serveBallPoint());c.update(1/hz);const next=captureFrame(c,1+1/hz,c.serveBallPoint()),middle=interpolateFrame(frame,next,1+.5/hz);const errorReplay=Vec3.sub(middle.pose.handR,Vec3.lerp(frame.pose.handR,next.pose.handR,.5)).len();maxReplayError=Math.max(maxReplayError,errorReplay);assert(errorReplay<1e-6);cases++;
 }
 const demo=demonstration('serve',playerSpec('taylor')),toss=demo.frames.filter(f=>f.state==='serve'&&f.ball&&!f.contact&&f.pose.sp<.20);

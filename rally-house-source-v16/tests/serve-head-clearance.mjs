@@ -21,7 +21,7 @@ let samples=0,headFaces=0,lineTests=0,arjanFaceSamples=0;
 for(const avatar of ['taylor','arjan'])for(const hz of [30,60,120])for(const yaw of [0,Math.PI]){
  const c=new Character(playerSpec(avatar),new Vec3(),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.matchCompetitor=true;c.setAnimation('ready');
  for(let i=0;i<120;i++)c.update(1/120);c.triggerShot('serve',new Vec3(0,.1,5*Math.cos(yaw)));
- for(let pre=.25;pre<=.80001;pre+=.05){
+ for(let pre=.25;pre<=.98001;pre+=.025){
   const time=c.shotContactTime()*pre;while(c.animTime<time-1e-9)c.update(Math.min(1/hz,time-c.animTime));
   const p=c.analysisPose(),frame=compose(new Vec3(),p.racketRot),right=new Vec3(frame[0],frame[1],frame[2]),up=new Vec3(frame[4],frame[5],frame[6]);
   const lines=[[p.racketGrip,p.racketCenter]],ring=Array.from({length:33},(_,i)=>(()=>{const [x,y]=racketHoop(i*Math.PI/16);return p.racketCenter.clone().add(right.clone().scale(x)).add(up.clone().scale(y));})());
