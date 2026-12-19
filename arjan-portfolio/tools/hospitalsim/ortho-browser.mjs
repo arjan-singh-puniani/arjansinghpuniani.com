@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium, devices, webkit} from 'playwright';
-import {makeCase} from '../../public/hospitalsim/ortho/model.mjs';
 
 const base = process.env.ORTHO_BASE || 'http://127.0.0.1:8782/hospitalsim';
 const out = process.env.ORTHO_OUT;
@@ -14,7 +13,6 @@ const browser = await chromium.launch({args:soft
   ? ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
   : metal ? ['--use-gl=angle','--use-angle=metal','--enable-gpu'] : []});
 const report = {chromium:browser.version(), runs:[]};
-const baseline = makeCase().baseline;
 
 try {
   const clinic = await browser.newPage();

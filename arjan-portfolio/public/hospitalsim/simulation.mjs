@@ -1,12 +1,12 @@
 import {roomKits} from './upgrades.mjs?v=158';
 import {CLINIC_DEPARTMENTS,CLINIC_ROLES,CLINIC_CASES,clinicBuilds} from './clinic.mjs?v=158';
 import {openingBuilds,openingCount} from './opening.mjs?v=158';
-import {initOperations,upgradeOperations,roomReady,teamFor,startTurnover,say,intakeAssistant,validTeam,validateOperations,tickOperations,claimDesk,checkIn,caseFor,react,deskAvailable,deskPost,deskStation,deskBay,assignDesk,reliefBay} from './operations.mjs?v=158';
+import {initOperations,upgradeOperations,roomReady,teamFor,startTurnover,intakeAssistant,validTeam,validateOperations,tickOperations,claimDesk,checkIn,caseFor,react,deskStation,assignDesk,reliefBay} from './operations.mjs?v=158';
 import {entrance,exit,gateDirection,door,blocked,path,reachable} from './navigation.mjs?v=158';
 export {entrance,exit,gateDirection,door,blocked,path,reachable} from './navigation.mjs?v=158';
 // The original LCG, BFS, pathway and queue policy are retained from Hospital Works v0.1.
 // No DOM, clock or renderer dependencies. One tick is one fictional game second.
-import {shiftSeconds,shiftEnd,CAMPUS,CAMPUS_V1,placementStep,siteOf,VERSION,STEP,GRID,WALK_SUBSTEPS,TYPES,TRAITS,SCENARIOS,DECOR,GOALS,STAFF_ROLES,initialRole,CASES,ROLE_SKILLS,ROOM_ROLES} from './content.mjs?v=158';
+import {shiftSeconds,shiftEnd,CAMPUS,CAMPUS_V1,placementStep,siteOf,VERSION,GRID,WALK_SUBSTEPS,TYPES,TRAITS,SCENARIOS,DECOR,GOALS,STAFF_ROLES,initialRole,CASES,ROLE_SKILLS,ROOM_ROLES} from './content.mjs?v=158';
 export {shiftSeconds,shiftEnd,placementStep,siteOf,VERSION,STEP,GRID,TYPES,TRAITS,SCENARIOS,DECOR,STAFF_ROLES,initialRole} from './content.mjs?v=158';
 const names=['Alex','Sam','Noor','Jordan','Maya','Eli','Robin','Avery','Kai','Imani','Rae','Morgan'];
 export function initial(scenario='clinic',seed=431,mode='sandbox',continuity={}){
@@ -159,7 +159,7 @@ export function tick(s){
   if(p.state==='changing'){p.progress++;if(p.progress===3)p.wardrobe='gown';if(p.progress>=6){p.state='leaving-room';p.progress=0}continue}
   if(p.state==='dressing-out'){p.progress++;if(p.progress>=1)p.wardrobe='casual';if(p.progress>=2){p.state='exiting';p.progress=0;p.destination={...exit(s)};p.route=path(p,exit(s),s.rooms,[],siteOf(s))||[]}continue}
   if(p.state==='entering-hospital'){p.progress++;if(p.progress>=2){p.state='waiting';p.progress=0}continue}
-  if(p.state==='leaving-hospital'){p.progress++;if(p.progress>=2){p.state='done';if(p.outcome==='completed'){s.served++;if(s.first){const n=openingCount(s),grant=n===1?250:n===3?350:n===6?500:0;if(grant){s.cash+=grant;recordAction(s,'opening-reward',{neighbors:n,grant});if(n===3){const r=s.rooms.find(r=>r.type==='consult');if(r&&!r.decor.includes('plant'))r.decor.push('plant')}}}}else s.left++;{const{route,state,...record}=p;s.records.push({...record,total:s.seconds-p.arrival})};note(s,`${p.name} heads home through the exit. ${s.served} neighbors helped.`)}continue}
+  if(p.state==='leaving-hospital'){p.progress++;if(p.progress>=2){p.state='done';if(p.outcome==='completed'){s.served++;if(s.first){const n=openingCount(s),grant=n===1?250:n===3?350:n===6?500:0;if(grant){s.cash+=grant;recordAction(s,'opening-reward',{neighbors:n,grant});if(n===3){const r=s.rooms.find(r=>r.type==='consult');if(r&&!r.decor.includes('plant'))r.decor.push('plant')}}}}else s.left++;{const record={...p,total:s.seconds-p.arrival};delete record.route;delete record.state;s.records.push(record)}note(s,`${p.name} heads home through the exit. ${s.served} neighbors helped.`)}continue}
   if(p.state==='queue-walking'){
    const r=(p.intakeDone||s.clinic&&p.stage==='intake')&&s.rooms.find(r=>r.type===p.stage&&roomReady(s,r)&&!reservedAtStart.has(r.id)&&!s.patients.some(q=>q.target===r.id));
    if(r){const route=path(p,door(r),s.rooms,traffic(s,p),siteOf(s));if(route){p.room=r.id;p.target=r.id;p.destination=door(r);p.route=route;p.state='walking'}}

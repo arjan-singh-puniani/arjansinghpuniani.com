@@ -2,9 +2,9 @@ import {CLINIC_DEPARTMENTS,CLINIC_ROLES,CLINIC_CASES,clinicBuilds,clinicSite} fr
 import {archiveHospital,hospitalArchives} from './archive.mjs?v=158';
 import {openingBuilds,openingCount} from './opening.mjs?v=158';
 import {characterReaction} from './reactions.mjs?v=158';
-import {deskPost,deskAvailable,staffTask,react,eventChoice,assignDesk,dispatchFacilities} from './operations.mjs?v=158';
+import {staffTask,react,eventChoice,assignDesk,dispatchFacilities} from './operations.mjs?v=158';
 import {landingOptions,landingCheck} from './landing.mjs?v=158';
-import {initial,expandSite,gentleOpening,enableFirstMinute,enableEquipment,upgradePlan,shiftSeconds,shiftEnd,placementStep,siteOf,tick,openClinic,hireCost,build,buildCost,upgrade,remove,roomEditCheck,rotateRoom,undo,policy,placement,door,queueFor,TYPES,VERSION,validate,report,TRAITS,SCENARIOS,DECOR,assignStaff,staffingPlan,staffModule,arrangeWaiting,decorate,acknowledge,causes,mastery,continueHospital,entrance,exit,gatePlacement,moveGate,canLift,dropPlacement,relocate,STAFF_ROLES} from './simulation.mjs?v=158';
+import {initial,expandSite,gentleOpening,enableFirstMinute,enableEquipment,upgradePlan,shiftSeconds,shiftEnd,placementStep,siteOf,tick,openClinic,hireCost,build,upgrade,remove,roomEditCheck,rotateRoom,undo,policy,placement,door,queueFor,TYPES,VERSION,validate,report,TRAITS,SCENARIOS,DECOR,assignStaff,staffingPlan,staffModule,arrangeWaiting,decorate,acknowledge,causes,mastery,continueHospital,entrance,exit,gatePlacement,moveGate,canLift,relocate,STAFF_ROLES} from './simulation.mjs?v=158';
 import {installExtras} from './extras.mjs?v=158';
 import {nextStep} from './guidance.mjs?v=158';
 import {Diorama} from './renderer.mjs?v=158';
