@@ -19,8 +19,8 @@ export const metadata: Metadata = {
       "Research experience with collaborators at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
     images: [
       {
-        url: "/images/research/rnel-gamified-bci-task.jpg",
-        alt: "Gamified brain-computer interface calibration task in a research laboratory",
+        url: "/images/research/rnel-gamified-task-timing.webp",
+        alt: "Timing diagram comparing standard and gamified BCI calibration trials",
       },
     ],
   },
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: "Research in Neural Engineering, Active Inference & Clinical Trials | Arjan Singh Puniani",
     description:
       "Research experience with collaborators at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
-    images: ["/images/research/rnel-gamified-bci-task.jpg"],
+    images: ["/images/research/rnel-gamified-task-timing.webp"],
   },
 };
 

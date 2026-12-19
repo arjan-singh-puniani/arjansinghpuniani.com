@@ -1,3 +1,4 @@
+import { TrialDiagram } from "@/components/TrialDiagram";
 import { IntervalFigure } from "@/components/IntervalFigure";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -64,13 +65,13 @@ export default function Home() {
 
         <article className={styles.study} aria-labelledby="study-title">
           <Link href="/work/bci-calibration" aria-label="View the BCI calibration experiment">
-            <Image src="/images/home/bci-calibration.webp" alt="Calibration game running on a monitor in the Pitt research lab" width={1200} height={676} decoding="sync" priority sizes="(max-width: 760px) 100vw, 48vw" />
+            <TrialDiagram />
           </Link>
           <div>
             <p className={styles.eyebrow}>Pitt RNEL · Working manuscript</p>
             <h3 id="study-title"><Link href="/work/bci-calibration">Gamified BCI calibration</Link></h3>
             <p>Could we make a repetitive sensory test more engaging without changing what it measures?</p>
-            <p>Three participants tried both versions. Each reported higher engagement on at least two survey items. We found no significant overall change in detection thresholds, but the study could not establish equivalence.</p>
+            <p>Three participants tried both versions. Each rated the game higher on at least two survey items. Those items varied by person. We found no significant overall change in detection thresholds, but the study could not establish equivalence.</p>
             <Link className={styles.textLink} href="/work/bci-calibration">Inspect the experiment and findings</Link>
           </div>
         </article>

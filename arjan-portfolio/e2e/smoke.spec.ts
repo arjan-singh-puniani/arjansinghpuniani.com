@@ -70,3 +70,56 @@ for (const allowed of [true, false]) {
     }
   });
 }
+
+test("project links preserve filters across reload, back, forward and reset", async ({page}) => {
+  await page.goto("/work?ref=portfolio");
+  const neuro = page.getByRole("button", { name: "Neurotechnology" });
+  const all = page.getByRole("button", { name: "All", exact: true });
+  await neuro.click();
+  await expect(page).toHaveURL(/ref=portfolio&category=neurotechnology/);
+  await page.reload();
+  await expect(neuro).toHaveAttribute("aria-pressed", "true");
+  await all.click();
+  await expect(page).toHaveURL(/work\?ref=portfolio$/);
+  await page.goBack();
+  await expect(neuro).toHaveAttribute("aria-pressed", "true");
+  await page.goForward();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/work?category=invalid");
+  await expect(page.locator(".project-card")).toHaveCount(12);
+});
+
+test("mobile navigation keeps the current section and dismisses on focus exit", async ({page}) => {
+  await page.setViewportSize({width: 390, height: 340});
+  await page.goto("/work/bci-calibration");
+  const menu = page.getByRole("button", { name: /navigation/ });
+  await menu.click();
+  const nav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(nav.getByRole("link", {name: "Work"})).toHaveAttribute("aria-current", "location");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await menu.press("Enter");
+  await nav.getByRole("link", {name: "Contact"}).focus();
+  await page.keyboard.press("Tab");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#main")).toBeFocused();
+  await menu.click();
+  await page.mouse.click(15, 200);
+  await expect(nav).toHaveCount(0);
+});
+
+test("thermal comparison exposes the complete sampled traces", async ({page, request}) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/work/seizefreeze");
+  await expect(page.getByRole("img", {name:/Hot-side temperature over 120 seconds/})).toBeVisible();
+  await expect(page.locator(".thermal-comparison tbody tr")).toHaveCount(4);
+  const href = await page.getByRole("link", {name:/Download all four runs/}).getAttribute("href");
+  const csv = await request.get(href!);
+  expect(csv.ok()).toBe(true);
+  const rows = (await csv.text()).trim().split("\n");
+  expect(errors).toEqual([]);
+  expect(rows).toHaveLength(9605);
+  expect(rows[1]).toMatch(/^8,0\.00,37\.000000/);
+  expect(rows.at(-1)).toMatch(/^64,120\.00,/);
+});

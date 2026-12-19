@@ -1,3 +1,5 @@
+import { TrialDiagram } from "./TrialDiagram";
+import { publications } from "@/content/publications";
 import Image from "next/image";
 import Link from "next/link";
 import { DiagramSequence } from "./DiagramSequence";
@@ -36,25 +38,15 @@ export function BciCalibrationCaseStudy() {
               At Pitt, I redesigned the cues and tablet responses for a repeated sensory test. Three participants with implanted interfaces reported which of two intervals they thought contained the stimulation. Our working manuscript compares engagement and detection thresholds across both versions.
             </p>
             <div className={styles.heroMeta} role="group" aria-label="Project details">
-              <div><span>Role</span><strong>R&amp;D neural engineer</strong></div>
+              <div><span>Role</span><strong>BCI researcher</strong></div>
               <div><span>Setting</span><strong>Rehab Neural Engineering Labs</strong></div>
               <div><span>Focus</span><strong>Psychophysics · ICMS · human factors</strong></div>
             </div>
           </div>
 
           <figure className={styles.heroFigure}>
-            <Image
-              src="/images/research/rnel-gamified-session.webp"
-              alt="Research participant in the Rehab Neural Engineering Labs during a gamified intracortical BCI calibration session, with the task displayed on a monitor and a tablet controller nearby"
-              width={1600}
-              height={900}
-              priority
-              sizes="(max-width: 900px) 100vw, 48vw"
-            />
-            <figcaption>
-              A real research session in the lab. The arcade-style task is visible on the monitor; the
-              participant uses a tablet response interface during calibration.
-            </figcaption>
+            <TrialDiagram />
+            <figcaption>Illustrative trial, timing simplified. The diagram shows the stimulus for the reader. The participant had to identify the interval by sensation.</figcaption>
           </figure>
         </div>
       </section>
@@ -255,29 +247,21 @@ export function BciCalibrationCaseStudy() {
               <span className={styles.badge}>WORKING MANUSCRIPT</span>
               <h3>Participant experience</h3>
               <p>
-                In the working manuscript, all three participants reported significantly higher scores on at least
-                two engagement-related indicators in the gamified condition. The pattern included dimensions such
-                as aesthetic appeal, motivation, reward, absorption, fatigue, and frustration, with the exact
-                significant dimensions differing by participant.
+                Each participant gave the game higher ratings on at least two survey items. The items differed across people. The six questions covered both positive experiences, such as motivation, and burdens, such as fatigue. A higher score means something different for each question.
               </p>
             </article>
             <article className={styles.finding}>
               <span className={styles.badge}>MEASUREMENT CHECK</span>
               <h3>Psychophysical threshold</h3>
               <p>
-                The reported aggregate analyses did not show a statistically significant gamification effect on
-                detection thresholds. Some electrode-level comparisons varied, so the result is presented here as
-                preliminary rather than as proof of equivalence.
+                We found no statistically significant overall difference in detection thresholds between the two tasks. Results varied across electrodes. We tested six to eight channels per person, but the participant count was still three.
               </p>
             </article>
           </div>
 
           <div className={styles.boundary}>
-            <strong>Result summary</strong>
-            <p>
-              Working analyses showed stronger engagement across participants while aggregate detection
-              thresholds did not shift significantly. The comparison involved three participants. The 3,024 hours listed on my CV cover my entire RNEL research role. They do not measure participant time or the duration of this comparison.
-            </p>
+            <strong>What would establish equivalence?</strong>
+            <p>Before collecting data, define the largest threshold change that would still be acceptable for calibration. Then estimate the difference between tasks, accounting for repeated measurements within each participant. To support equivalence, the entire confidence interval would need to fall inside those bounds.</p>
           </div>
         </div>
       </section>
@@ -303,33 +287,14 @@ export function BciCalibrationCaseStudy() {
         <div className="shell">
           <div className={styles.sectionHead}>
             <span>09 / TEAM</span>
-            <h2>RNEL research team</h2>
+            <h2>Research collaborators</h2>
           </div>
-          <figure className={styles.teamFigure}>
-            <Image
-              src="/images/research/rnel-team-with-participant.webp"
-              alt="Rehab Neural Engineering Labs research team gathered around a participant in the laboratory"
-              width={1800}
-              height={1350}
-              sizes="(max-width: 900px) 100vw, 1180px"
-            />
-            <figcaption>
-              A collaborative lab environment around long-running human BCI research. No participant names or clinical details are published on this page.
-            </figcaption>
-          </figure>
-
-          <div className={styles.communitySupport}>
-            <figure>
-              <Image
-                src="/images/research/rnel-community-candid.webp"
-                alt="RNEL research community gathered outdoors with a research participant"
-                width={1600}
-                height={1200}
-                sizes="(max-width: 900px) 100vw, 760px"
-              />
-              <figcaption>Research community beyond the experimental setup.</figcaption>
-            </figure>
-          </div>
+          {publications.filter(paper => paper.status === "working" && paper.title.includes("psychophysical")).map(paper =>
+            <div className={styles.practiceGrid} key={paper.title}>
+              <p className={styles.lede}>{paper.authors}</p>
+              <p><cite>{paper.title}</cite><br />{paper.year} · {paper.venue} · {paper.role}</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -356,17 +321,13 @@ export function BciCalibrationCaseStudy() {
               <article>
                 <span>RESEARCH ARTIFACT</span>
                 <h3>2023 technical talk</h3>
-                <p>The supplied talk describes the task design, two-interval trials, tablet response flow, and questionnaire. A public recording is not linked here.</p>
+                <p>My presentation covered the two intervals, tablet response and questionnaire. The timing diagram above shows how the two interfaces differed.</p>
               </article>
               <article>
                 <span>WORKING MANUSCRIPT</span>
-                <h3>Gamified BCI calibration manuscript</h3>
-                <p>The supplied manuscript, “Making routine psychophysical calibration tasks for bidirectional brain-computer interfaces more fun,” contains the methods and preliminary analyses. A public manuscript link is not available here.</p>
-              </article>
-              <article>
-                <span>LAB PHOTOGRAPHY</span>
-                <h3>RNEL lab photography</h3>
-                <p>Shows the real research environment and participant-facing experimental setup.</p>
+                <h3>Methods and preliminary analyses</h3>
+                <p>The 2024 manuscript is the source for the study results. The public record lists authorship and scope. The full manuscript and participant data are unavailable here.</p>
+                <Link href="/research#publications">View the research record</Link>
               </article>
             </div>
           </div>

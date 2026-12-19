@@ -113,34 +113,6 @@
   position: relative;
 }
 
-.heroFigure::before {
-  content: "LIVE LAB / HUMAN BCI";
-  position: absolute;
-  z-index: 2;
-  top: 14px;
-  left: 14px;
-  padding: 8px 10px;
-  background: var(--bci-sky);
-  border: 1px solid var(--bci-navy);
-  color: var(--bci-navy);
-  font: 10px var(--font-mono);
-  letter-spacing: .1em;
-}
-
-.heroFigure img,
-.teamFigure img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--bci-line);
-  background: #dfe5e8;
-}
-
-.heroFigure img {
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-}
-
 .heroFigure figcaption,
 .teamFigure figcaption {
   margin-top: 9px;
