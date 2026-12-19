@@ -10,3 +10,12 @@ for (const path of ["/", "/work", "/contact", "/research", "/work/seizefreeze", 
     expect(report.violations.map(({id,nodes}) => [id, nodes.map(n => n.target)])).toEqual([]);
   });
 }
+
+test("narrow screens keep research downloads and simulation controls in view", async ({page}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  for (const path of ["/research", "/playground/vector-tennis", "/playground/hemodynamic-observatory"]) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+});
