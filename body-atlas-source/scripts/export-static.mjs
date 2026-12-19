@@ -40,6 +40,10 @@ try {
  const build=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build','--webpack'],{cwd:temp,env:{...process.env,NEXT_PUBLIC_ATLAS_BASE_PATH:'/atlas'},stdio:'inherit'});
  assert.equal(build.status,0,'Static atlas build failed');
  assert.equal(await exportDigest(root),sourceDigest,'Source changed during export; retry with a stable source tree');
+ // The host redirects /atlas/ to /atlas. Keep directory output for nested routes.
+ const index=path.join(temp,'out','index.html');
+ const html=await readFile(index,'utf8');
+ await writeFile(index,html.replace(/https:\/\/arjansinghpuniani\.com\/atlas\/(?=\\?")/g,'https://arjansinghpuniani.com/atlas'));
  const manifest={application:'BODY//ATLAS',basePath:'/atlas',sourceDigest,snapshotExportedAt:snapshot.exportedAt,sourceRecords:snapshot.records.length,cachedSources:snapshot.sources.length,disposition:'Research preview; anatomical text contexts remain Provisional.'};
  await writeFile(path.join(temp,'out',marker),JSON.stringify(manifest,null,2)+'\n');
  // Only replace a recognized generated atlas directory, after a successful build.

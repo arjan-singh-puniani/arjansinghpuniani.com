@@ -31,6 +31,8 @@ if (process.argv.includes('--self-test')) {
   assert.equal(manifest.application, 'BODY//ATLAS');
   assert.equal(manifest.sourceDigest, await exportDigest(root), 'Atlas export is stale. Run node scripts/export-static.mjs ../arjan-portfolio/public/atlas from body-atlas-source.');
   const head = (await readFile(path.join(destination, 'index.html'), 'utf8')).split('</head>', 1)[0];
+  assert.ok(head.includes('rel="canonical" href="https://arjansinghpuniani.com/atlas"'));
+  assert.ok(head.includes('property="og:url" content="https://arjansinghpuniani.com/atlas"'));
   const imageUrl = 'https://arjansinghpuniani.com/atlas/atlas-share-v1.jpg';
   assert.ok(head.includes(`property="og:image" content="${imageUrl}"`), 'Main Atlas share image must be in the initial HTML head.');
   assert.ok(head.includes('name="twitter:card" content="summary_large_image"'));
