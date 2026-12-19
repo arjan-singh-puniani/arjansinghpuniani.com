@@ -53,7 +53,7 @@ export const projects: Project[] = [
       { label: "FDA openFDA device data and limitations", url: "https://open.fda.gov/apis/device/", verified: true },
       { label: "Original Activa FDA evidence used in the neurotechnology workflow", url: "https://www.accessdata.fda.gov/cdrh_docs/pdf/P960009B.pdf", verified: true },
       { label: "ClinicalTrials.gov data API", url: "https://clinicaltrials.gov/data-api/api", verified: true },
-      { label: "Human Reference Atlas geometry — Browne and Schlehlein (2023)", url: "https://doi.org/10.48539/HBM646.RKKC.257", verified: true },
+      { label: "Human Reference Atlas geometry — Browne and Schlehlein (2023), DataCite metadata (JSON)", url: "https://api.datacite.org/dois/10.48539/HBM646.RKKC.257", verified: true },
       { label: "Creative Commons Attribution 4.0 license", url: "https://creativecommons.org/licenses/by/4.0/", verified: true }
     ]
   },
