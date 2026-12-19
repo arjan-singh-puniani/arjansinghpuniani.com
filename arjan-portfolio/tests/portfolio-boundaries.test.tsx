@@ -30,6 +30,9 @@ it("compares matched events across four thermal resistances", () => {
     expect(rows[index]).toHaveTextContent(run.minimum.toFixed(2));
   });
   expect(screen.getByText(/raised the hot-side peak by 0.38/)).toBeVisible();
+  expect(runs[0].refined.minimum).toBeCloseTo(34.68, 2);
+  expect(runs[3].refined.peak - runs[0].refined.peak).toBeCloseTo(0.39, 2);
+  expect(runs[0].minimum - runs[0].refined.minimum).toBeGreaterThan(runs[3].minimum - runs[0].minimum);
 });
 
 it("shows the trial design, author credit and limits of inference", () => {

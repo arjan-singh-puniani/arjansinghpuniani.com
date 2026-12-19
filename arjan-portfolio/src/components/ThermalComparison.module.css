@@ -3,3 +3,11 @@
 .figure svg { display: block; width: 100%; font: 17px system-ui, sans-serif; fill: #263c48; font-variant-numeric: tabular-nums; }
 .figure p { font-size: .9rem; line-height: 1.5; }
 .figure ~ a { margin-bottom: 1rem; }
+
+.resolution { margin: 1.5rem 0; border-block: 1px solid #9ba8aa; }
+.resolution summary { padding: 1rem 0; font-weight: 650; cursor: pointer; }
+.resolution a { display: inline-block; margin: 1rem 0; }
+@media (max-width: 560px) {
+  .figure svg { font-size: 21px; }
+  .figure figcaption { font-size: 14px; }
+}

@@ -71,7 +71,7 @@ export default function Home() {
             <p className={styles.eyebrow}>Pitt RNEL · Working manuscript</p>
             <h3 id="study-title"><Link href="/work/bci-calibration">Gamified BCI calibration</Link></h3>
             <p>Could we make a repetitive sensory test more engaging without changing what it measures?</p>
-            <p>Three participants tried both versions. Each reported higher engagement on at least two survey items. We found no significant overall change in detection thresholds, but the study could not establish equivalence.</p>
+            <p>Three participants tried both versions. Each rated the game higher on at least two survey items. Those items varied by person. We found no significant overall change in detection thresholds, but the study could not establish equivalence.</p>
             <Link className={styles.textLink} href="/work/bci-calibration">Inspect the experiment and findings</Link>
           </div>
         </article>

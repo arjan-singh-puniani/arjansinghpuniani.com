@@ -51,7 +51,7 @@ export const publications: Publication[] = [
     year: 2024,
     status: "working",
     type: "Working manuscript",
-    summary: "Three participants compared standard and arcade-style stimulation detection tasks. Engagement scores improved on different survey items for each participant. Aggregate threshold analyses did not establish equivalence.",
+    summary: "Three participants compared standard and arcade-style stimulation detection tasks. Each participant rated the game higher on at least two survey items. The items varied by person. Aggregate threshold analyses did not establish equivalence.",
     role: "First author",
     evidence: [{ label: "Supplied manuscript", verified: true }],
   },

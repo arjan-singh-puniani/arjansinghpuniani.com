@@ -11,7 +11,7 @@ export function ThermalComparison() {
   return <>
     <figure className={styles.figure}>
       <figcaption>Simulated hot-side temperature (°C)</figcaption>
-      <svg viewBox="0 0 600 270" role="img" aria-labelledby="heat-plot-title heat-plot-desc">
+      <svg viewBox="0 0 620 270" role="img" aria-labelledby="heat-plot-title heat-plot-desc">
         <title id="heat-plot-title">{`Hot-side temperature over ${reference.duration} seconds`}</title>
         <desc id="heat-plot-desc">Both curves start at 37 °C. With higher resistance the peak rises and the hot side cools more slowly. The table gives the extrema for all four runs.</desc>
         {[37, 37.25, 37.5, 37.75, 38].map(temp => <g key={temp}>
@@ -32,7 +32,14 @@ export function ThermalComparison() {
       <thead><tr><th scope="col">Heat rejection resistance</th><th scope="col">Minimum tissue temperature</th><th scope="col">Peak hot-side temperature</th></tr></thead>
       <tbody>{runs.map(run => <tr key={run.resistance}><th scope="row">{run.resistance} K/W</th><td>{run.minimum.toFixed(2)} °C</td><td>{run.peak.toFixed(2)} °C</td></tr>)}</tbody>
     </table>
-    <p>Increasing resistance from {reference.resistance} to {restricted.resistance} K/W raised the hot-side peak by {difference(reference.peak, restricted.peak)} °C. The tissue minimum rose by only {difference(reference.minimum, restricted.minimum)} °C. Looking at the cold side alone would miss most of that change.</p>
+    <p>Increasing resistance from {reference.resistance} to {restricted.resistance} K/W raised the hot-side peak by {difference(reference.peak, restricted.peak)} °C. The tissue minimum rose by only {difference(reference.minimum, restricted.minimum)} °C. These differences use the unrounded results.</p>
+    <details className={styles.resolution}>
+      <summary>How much does the calculation depend on grid size?</summary>
+      <p>I reran the comparison with tissue layers half as thick (0.25 instead of 0.5 mm) and time steps a quarter as long (2.5 instead of 10 ms).</p>
+      <p>At {reference.resistance} K/W, the minimum shifted from {reference.minimum.toFixed(2)} to {reference.refined.minimum.toFixed(2)} °C. That shift is larger than the difference between the two tissue minima. The hot-side contrast persisted, rising from {difference(reference.peak, restricted.peak)} to {difference(reference.refined.peak, restricted.refined.peak)} °C.</p>
+      <p>The comparison gives me more confidence in the direction of the hot-side change than in the exact tissue minimum. A bench test would need independent temperature measurements at both interfaces.</p>
+      <a className="text-link" href="https://github.com/arjan-singh-puniani/arjansinghpuniani.com/blob/main/arjan-portfolio/tools/seizefreeze/comparison.mjs">Inspect the comparison script</a>
+    </details>
     <p>To reproduce the two curves in the lab, compare “Event-triggered actuation” and “Limited heat rejection” at their default settings.</p>
     <a className="text-link" href="/seizefreeze-lab/comparison.csv" download>Download all four runs at 20 Hz (CSV)</a>
   </>;
