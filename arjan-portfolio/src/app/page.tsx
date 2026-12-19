@@ -41,7 +41,7 @@ export default function Home() {
           <div>
             <h1 id="intro-title">Arjan Singh<br />Puniani</h1>
             <p className={styles.introLead}>I’m a neural engineer building tools for research and medical education.</p>
-            <p className={styles.introBody}>At the University of Pittsburgh, I redesigned a <Link href="/work/bci-calibration">calibration task</Link> for implanted brain–computer interfaces. In <Link href="/work/vector-ekg-reasonos/demo">ReasonOS</Link>, I built a way to trace an ECG interpretation back to the measurements behind it.</p>
+            <p className={styles.introBody}>At the University of Pittsburgh, I redesigned a <Link href="/work/bci-calibration">calibration task</Link> for implanted brain–computer interfaces. In <Link prefetch={false} href="/work/vector-ekg-reasonos/demo">ReasonOS</Link>, I built a way to trace an ECG interpretation back to the measurements behind it.</p>
             <nav className={styles.introLinks} aria-label="Introduction">
               <a className={styles.primaryLink} href="#selected-work" data-analytics-event="hero_project_click">Selected work</a>
               <Link href="/research#publications">Publications</Link>
@@ -78,7 +78,7 @@ export default function Home() {
         <div className={styles.supportingGrid}>
           <article className={`${styles.supporting} project-tile`} aria-labelledby="atlas-home-title">
             <a className={styles.supportingImage} href="/atlas" aria-label="Open BODY//ATLAS">
-              <Image src="/images/home/body-atlas-current.webp" alt="Current BODY//ATLAS interface showing the anatomical body surface, intervention locations, and original-source records" width={1600} height={1100} unoptimized />
+              <Image src="/images/home/body-atlas-current.webp" alt="Current BODY//ATLAS interface showing the anatomical body surface, intervention locations, and original-source records" width={1600} height={1100} sizes="(max-width: 600px) 100vw, 48vw" />
             </a>
             <p className={styles.eyebrow}>Research software · Design &amp; development</p>
             <h3 id="atlas-home-title"><a href="/atlas">BODY//ATLAS</a></h3>
@@ -100,7 +100,7 @@ export default function Home() {
           </header>
           <figure className={styles.orthoImage}>
             <a href="/hospitalsim/ortho/index.html" aria-label="Open ORTHO Lab’s interactive fracture case">
-              <Image src="/images/home/ortho-lab-capture.webp" alt="Actual ORTHO Lab interface: a clamp at a displaced femur fracture, with front and side views and alignment controls" width={2440} height={1618} unoptimized />
+              <Image src="/images/home/ortho-lab-capture.webp" alt="Actual ORTHO Lab interface: a clamp at a displaced femur fracture, with front and side views and alignment controls" width={2440} height={1618} sizes="(max-width: 1224px) 100vw, 1224px" />
             </a>
             <figcaption>Aligning a displaced femur fracture in ORTHO Lab</figcaption>
           </figure>

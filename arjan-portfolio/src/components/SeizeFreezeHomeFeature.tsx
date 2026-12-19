@@ -20,7 +20,7 @@ export function SeizeFreezeHomeFeature() {
         </nav>
       </div>
       <figure className={styles.visual}>
-        <Image src="/images/home/cyberpunk-reality-team.webp" alt="The Cyberpunk Reality team with the Kuzneski Innovation Cup" width={1600} height={1200} unoptimized />
+        <Image src="/images/home/cyberpunk-reality-team.webp" alt="The Cyberpunk Reality team with the Kuzneski Innovation Cup" width={1600} height={1200} sizes="(max-width: 850px) 100vw, 52vw" />
         <figcaption>Cyberpunk Reality team<br /><span>Kuzneski Innovation Cup</span></figcaption>
       </figure>
       <dl className={styles.facts}>
