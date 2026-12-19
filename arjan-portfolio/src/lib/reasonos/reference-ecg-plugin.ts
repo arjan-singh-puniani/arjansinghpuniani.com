@@ -176,9 +176,12 @@ const constraints: readonly DomainConstraint[] = [
         point !== null && Number.isFinite(point.x) && Number.isFinite(point.y);
       const validRaw = validPoint(pointA) && validPoint(pointB) &&
         (pointA?.x !== pointB?.x || pointA?.y !== pointB?.y);
+      const recordingId = draft.outputState.payload.recordingId ?? draft.payload.recordingId;
       const hasCalibrationInput = inputStates(context).some((state) =>
         state.role === 'calibration' &&
-        (state.payload.calibrationId === calibrationId || state.payload.recordingId === draft.outputState.payload.recordingId)
+        state.payload.calibrationId === calibrationId &&
+        state.payload.recordingId === recordingId &&
+        (draft.payload.recordingId === undefined || draft.payload.recordingId === recordingId)
       );
       return result(
         this.code,
@@ -417,7 +420,7 @@ export function evidenceConceptAssertions(textValue: string, location: string, l
     ['pr-interval', /\bpr\b/, /pr not measured|unknown pr/],
     ['qrs-duration', /qrs duration|narrow qrs|wide qrs/, /qrs not measured|unknown qrs/],
     ['qt-interval', /\bqt\b/, /qt not measured|unknown qt/],
-    ['lead-i-polarity', /lead i|\bi\b/, /lead i not assessed/],
+    ['lead-i-polarity', /\blead i\b|\bi\b/, /lead i not assessed/],
     ['avf-polarity', /avf/, /avf not assessed/],
     ['axis-angle', /axis/, /axis not measured|unknown axis/],
     ['st-elevation', /st elevation|st-elevation/, /no st elevation/],

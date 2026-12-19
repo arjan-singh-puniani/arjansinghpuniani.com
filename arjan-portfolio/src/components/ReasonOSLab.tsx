@@ -357,13 +357,16 @@ export function ReasonOSLab() {
       },
     );
     if (result.accepted && result.outputStateId) {
-      setMeasurement({
-        key,
-        stateId: result.outputStateId,
-        kind,
-        duration: interval,
-        uncertainty,
-      });
+      // Other intervals belong in the trace, but cannot replace the QRS evidence.
+      if (kind === "QRS") {
+        setMeasurement({
+          key,
+          stateId: result.outputStateId,
+          kind,
+          duration: interval,
+          uncertainty,
+        });
+      }
       setMessage(
         `${kind} measurement recorded with its calibration dependency.`,
       );
