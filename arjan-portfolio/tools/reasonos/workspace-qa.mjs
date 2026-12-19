@@ -220,12 +220,16 @@ for (const [name, engine] of [["chromium", chromium], ["firefox", firefox], ["we
     await root.getByLabel("Grid A y", { exact: true }).fill("100");
     await root.getByLabel("Grid B x", { exact: true }).fill("283.33");
     await root.getByLabel("Grid B y", { exact: true }).fill("100");
+    assert.deepEqual(await root.locator("fieldset input[type=number]").evaluateAll(fields => fields.map(field => [field.valueAsNumber, field.validity.valid])),
+      [[100,true],[100,true],[283.33,true],[100,true]]);
     await root.getByLabel("I checked the grid span and printed paper speed.", { exact: true }).check();
     await root.getByRole("button", { name: "Measure", exact: true }).click();
     await root.getByLabel("Endpoint A x", { exact: true }).fill("150");
     await root.getByLabel("Endpoint A y", { exact: true }).fill("600");
     await root.getByLabel("Endpoint B x", { exact: true }).fill("333.33");
     await root.getByLabel("Endpoint B y", { exact: true }).fill("600");
+    assert.deepEqual(await root.locator("fieldset input[type=number]").evaluateAll(fields => fields.map(field => [field.valueAsNumber, field.validity.valid])),
+      [[150,true],[600,true],[333.33,true],[600,true]]);
     await root.getByLabel("Both endpoints use the stated lead and the same time scale.", { exact: true }).check();
     await root.getByRole("button", { name: "Save measurement", exact: true }).click();
     await root.getByRole("button", { name: /^Review 1$/ }).click();
