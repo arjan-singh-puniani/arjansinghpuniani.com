@@ -21,9 +21,7 @@ type Source = {
   signal?: DigitalECG; image?: string; width: number; height: number; page?: number;
 };
 type PointPair = [ImagePoint, ImagePoint];
-const DEMO_RECORD = "00010";
-const DEMO_ENDPOINTS = [433, 852] as const;
-const DEMO_REVISED_B = 822;
+import { DEMO_RECORD, DEMO_ENDPOINTS, DEMO_REVISED_B } from "@/lib/reasonos/demo";
 const evidenceDemoPath = "/work/vector-ekg-reasonos/demo";
 const pair = (a: number, b: number, y = 110): PointPair => [{ x: a, y }, { x: b, y }];
 const round = (v: number, digits = 1) => Number(v.toFixed(digits));

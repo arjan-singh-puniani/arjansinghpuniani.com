@@ -1,3 +1,4 @@
+import { IntervalFigure } from "@/components/IntervalFigure";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -74,6 +75,17 @@ export default function Home() {
           </div>
         </article>
         <SeizeFreezeHomeFeature />
+
+        <article className={`${styles.study} ${styles.interval}`} aria-labelledby="interval-title">
+          <IntervalFigure />
+          <div>
+            <p className={styles.eyebrow}>Research software · ECG measurement</p>
+            <h3 id="interval-title"><Link href="/work/vector-ekg-reasonos">ReasonOS</Link></h3>
+            <p>What happens to a note when someone edits the measurement behind it?</p>
+            <p>Move one marker 60 milliseconds earlier and it misses the second peak. I built ReasonOS to keep both measurements and flag the original note for review. You can follow each change back to the recorded signal.</p>
+            <Link prefetch={false} className={styles.textLink} href="/work/vector-ekg-reasonos/demo">Try the revision on this ECG</Link>
+          </div>
+        </article>
 
         <div className={styles.supportingGrid}>
           <article className={`${styles.supporting} project-tile`} aria-labelledby="atlas-home-title">
