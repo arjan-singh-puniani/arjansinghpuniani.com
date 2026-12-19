@@ -21,10 +21,10 @@ try {
     await page.goto(base);
     const card=page.getByRole('article',{name:'BODY//ATLAS',exact:true});
     await card.scrollIntoViewIfNeeded();
-    assert.equal(await card.getByRole('img').getAttribute('alt'),'BODY//ATLAS research preview: Neuralink recording mechanism and source-linked anatomy');
+    assert.equal(await card.getByRole('img').getAttribute('alt'),'Current BODY//ATLAS interface showing the anatomical body surface, intervention locations, and original-source records');
     await card.screenshot({path:`${out}/home-${name}.png`});
-    assert.equal(await card.getByRole('link',{name:'Launch BODY//ATLAS'}).getAttribute('href'),'/atlas');
-    await card.getByRole('link',{name:'BODY//ATLAS',exact:true}).click();
+    assert.equal(await card.getByRole('link',{name:'Open BODY//ATLAS'}).getAttribute('href'),'/atlas');
+    await card.getByRole('link',{name:'How I linked anatomy to source records',exact:true}).click();
     await page.waitForURL('**/work/body-atlas');
     assert.equal(await page.getByRole('heading',{level:1}).innerText(),'BODY//ATLAS');
     assert.match(await page.locator('main').innerText(),/Provisional source-text contexts/);
@@ -44,6 +44,7 @@ try {
     assert.deepEqual(errors,[]);
     await page.locator('.page-hero').getByRole('link',{name:'Launch interactive atlas'}).click();
     await page.waitForURL('**/atlas');
+    await page.getByRole('button',{name:'Toggle internal organs',pressed:false}).click();
     await page.waitForSelector('[data-organs-status="loaded"]',{timeout:90000});
     assert.match(await page.getByTestId('scene-status').innerText(),/Reference loaded/);
     assert.equal(await page.getByText('Research preview',{exact:true}).isVisible(),true);

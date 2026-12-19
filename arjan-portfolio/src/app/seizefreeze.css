@@ -44,3 +44,6 @@
 .thermal-comparison :is(th,td) { padding:1em .25em; text-align:right; border-block:1px solid #9ba8aa; overflow-wrap:anywhere; }
 .thermal-comparison th:first-child { text-align:left; }
 @media(max-width:560px){.thermal-comparison {font-size:13px;} .sf-opening-grid > div {min-width:0;}}
+
+.sf-opening-grid h2 + p, .sf-opening-grid p + p { margin-top: 1em; }
+.sf-opening-grid p + .text-link { display: inline-block; margin-top: 1em; }
