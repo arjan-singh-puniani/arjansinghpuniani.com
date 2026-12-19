@@ -1,4 +1,4 @@
-export type Evidence = { label: string; url?: string; sourceFile?: string; verified: boolean };
+export type Evidence = { label: string; url?: string; verified: boolean };
 export type ProjectStatus =
   | "Published"
   | "Completed research"
