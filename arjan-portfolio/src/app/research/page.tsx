@@ -9,14 +9,14 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Research in Neural Engineering, Active Inference & Clinical Trials",
   description:
-    "Research by Arjan Singh Puniani at Wellesley, Pitt, and UCSF, spanning active inference, implanted brain-computer interfaces, neurophysiology, and clinical trials.",
+    "Research by Arjan Singh Puniani with collaborators at Wellesley, Pitt, and UCSF, spanning active inference, implanted brain-computer interfaces, neurophysiology, and clinical trials.",
   alternates: { canonical: "/research" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/research`,
     title: "Research in Neural Engineering, Active Inference & Clinical Trials | Arjan Singh Puniani",
     description:
-      "Research experience at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
+      "Research experience with collaborators at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
     images: [
       {
         url: "/images/research/rnel-gamified-bci-task.jpg",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Research in Neural Engineering, Active Inference & Clinical Trials | Arjan Singh Puniani",
     description:
-      "Research experience at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
+      "Research experience with collaborators at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
     images: ["/images/research/rnel-gamified-bci-task.jpg"],
   },
 };
@@ -94,7 +94,7 @@ export default function Research() {
     <header className="page-hero">
       <div className="shell">
         <h1>Research</h1>
-        <p>I worked on theoretical neuroscience at Wellesley, implanted brain–computer interfaces and neural data analysis at Pitt, and digital clinical trials at UCSF.</p>
+        <p>I studied implanted brain–computer interfaces and neural signals at Pitt and worked on digital clinical trials at UCSF. Our two theoretical reviews list my affiliation as Pitt’s Rehab Neural Engineering Labs and Michael C. Wiest’s as Wellesley College.</p>
         <div className="cv-actions">
           <a className="button-secondary" href="#publications">Publications and manuscripts</a>
           <Link className="button" href="/cv">View CV</Link>

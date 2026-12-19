@@ -276,7 +276,7 @@ export function BciCalibrationCaseStudy() {
             <strong>Result summary</strong>
             <p>
               Working analyses showed stronger engagement across participants while aggregate detection
-              thresholds did not shift significantly. The comparison involved three participants. My résumé also reports analysis of more than 940 calibration sessions across my broader lab work. That count describes a separate scope of work.
+              thresholds did not shift significantly. The comparison involved three participants. The 3,024 hours listed on my CV cover my entire RNEL research role. They do not measure participant time or the duration of this comparison.
             </p>
           </div>
         </div>

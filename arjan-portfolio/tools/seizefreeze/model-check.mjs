@@ -16,6 +16,15 @@ for (const scenario of Object.keys(scenarios)) {
   }
   results[scenario] = result;
 }
+// Keep the two rounded case-study rows reproducible from the public solver.
+for (const [scenario, resistance, minimum, peak] of [
+  ['event', 8, '34.83', '37.66'], ['rejection', 64, '34.87', '38.05']
+]) {
+  const { params, summary } = results[scenario];
+  assert.equal(params.rejectionResistance, resistance);
+  assert.equal(summary.minTissue.toFixed(2), minimum);
+  assert.equal(summary.maxHot.toFixed(2), peak);
+}
 const baseline = results.baseline;
 assert.ok(baseline.frames.every(frame => frame.tissue.every(value => Math.abs(value - 37) < 1e-10)));
 assert.equal(baseline.summary.electricalEnergy, 0);

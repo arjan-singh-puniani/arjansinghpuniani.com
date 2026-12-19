@@ -14,7 +14,7 @@ export const publications: Publication[] = [
     doi: "10.1016/j.csbj.2025.09.017",
     pubmed: "https://pubmed.ncbi.nlm.nih.gov/41036467/",
     pmc: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12481606/",
-    role: "Co-author",
+    role: "Co-author · investigation, resources, visualization, review and editing",
     evidence: [
       { label: "Publisher PDF", sourceFile: "_Arjan_SP_ConsciousnessPaper.pdf", verified: true },
       { label: "PubMed record", url: "https://pubmed.ncbi.nlm.nih.gov/41036467/", verified: true },
@@ -37,7 +37,7 @@ export const publications: Publication[] = [
       label: "2025 corrigendum correcting equations on page 102",
       href: "https://doi.org/10.1016/j.csbj.2025.10.016",
     },
-    role: "Co-author",
+    role: "Co-author · investigation, review and editing",
     evidence: [
       { label: "PubMed record", url: "https://pubmed.ncbi.nlm.nih.gov/41019231/", verified: true },
       { label: "PubMed Central full text", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12475526/", verified: true },

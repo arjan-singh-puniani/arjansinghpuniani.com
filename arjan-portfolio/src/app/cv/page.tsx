@@ -87,7 +87,7 @@ export default function CV() {
           <div className="section-head"><h2>Publications and recognition</h2></div>
           <p>I co-authored two peer-reviewed reviews on conscious active inference and reported on brain-computer interfaces and neuroimaging for <em>Physics World</em>.</p>
           <p><Link className="text-link" href="/research">View publications and science writing →</Link></p>
-          <p>Recognition includes the Mosaic MPH Scholarship, the Kuzneski Innovation Cup Grand Prize (2022), and third place in the Randall Family Big Idea Competition (2023).</p>
+          <p>I received the CEHS Mosaic Scholarship in 2025. Our Cyberpunk Reality team won $7,500 in the 2022 Kuzneski Innovation Cup and $5,000 for third place in the 2023 Randall Family Big Idea Competition. <a className="text-link" href="/work/seizefreeze#project-record">View award records</a></p>
         </div>
       </section>
     </>

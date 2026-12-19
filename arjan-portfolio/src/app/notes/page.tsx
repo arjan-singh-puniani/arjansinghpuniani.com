@@ -31,7 +31,7 @@ const notes = [
     title: "BCI calibration: interface effects",
     body: [
       "Sensors are not the only thing shaping a measurement. Instructions, feedback, pacing, fatigue, attention, and task effort can change the conditions under which data are collected.",
-      "That was the challenge in my BCI calibration work. We could make a repetitive task easier to stay with, but we could not quietly change what the experiment measured. The case study describes preliminary engagement and threshold results in three participants. The more-than-940-session count belongs to my broader RNEL calibration work.",
+      "That was the challenge in my BCI calibration work. We could make a repetitive task easier to stay with, but we could not quietly change what the experiment measured. The case study describes preliminary engagement and threshold results in three participants. The two-choice response stayed fixed while cues and feedback changed.",
     ],
     takeaway: "Decide what must stay fixed before redesigning the task. Then improve the experience around that constraint.",
     href: "/work/bci-calibration",
