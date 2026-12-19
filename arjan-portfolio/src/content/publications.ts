@@ -16,7 +16,7 @@ export const publications: Publication[] = [
     pmc: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12481606/",
     role: "Co-author · investigation, resources, visualization, review and editing",
     evidence: [
-      { label: "Publisher PDF", sourceFile: "_Arjan_SP_ConsciousnessPaper.pdf", verified: true },
+      { label: "Publisher PDF", verified: true },
       { label: "PubMed record", url: "https://pubmed.ncbi.nlm.nih.gov/41036467/", verified: true },
     ],
   },
@@ -53,7 +53,7 @@ export const publications: Publication[] = [
     type: "Working manuscript",
     summary: "Three participants compared standard and arcade-style stimulation detection tasks. Engagement scores improved on different survey items for each participant. Aggregate threshold analyses did not establish equivalence.",
     role: "First author",
-    evidence: [{ label: "Supplied manuscript", sourceFile: "Gamifying BCI Calibration v8 _ preprint.pdf", verified: true }],
+    evidence: [{ label: "Supplied manuscript", verified: true }],
   },
 ];
 

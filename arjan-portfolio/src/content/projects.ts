@@ -66,7 +66,7 @@ export const projects: Project[] = [
     limitations: ["No claim of clinical validation, human testing, seizure suppression in patients, or regulatory clearance.", "Awards support the competition record; they do not establish device safety or effectiveness."],
     collaborators: ["Academic and clinical advisors listed only after public approval"], featured: true,
     media: [{ src: "/images/neurotechnology/seizefreeze-exploded-concept.png", alt: "Exploded rendering of the layered SeizeFreeze focal cortical-cooling device concept", caption: "Concept rendering. The device has not been clinically validated." }, { src: "/images/awards/randall-competition-5000-award.jpeg", alt: "Arjan Puniani holding a third-place five-thousand-dollar award check for Cyberpunk Reality", caption: "Third place and $5,000 in the 2023 Randall Family Big Idea Competition." }, { src: "/images/awards/kuzneski-7500-winner-graphic.jpg", alt: "Cyberpunk Reality team shown as winners of the seventy-five-hundred-dollar Kuzneski Innovation Cup", caption: "Cyberpunk Reality won $7,500 in the 2022 Kuzneski Innovation Cup." }],
-    evidence: [{ label: "Pitt 2023 Randall winner record", url: "https://www.bigidea.pitt.edu/wp-content/uploads/2023/04/Meet-the-Randall-2023-Winners-PDF.pdf", verified: true }, { label: "Pitt 2022–23 research report: competition winners", url: "https://www.research.pitt.edu/sites/default/files/pitt-research-annual-report-2022-23.pdf", verified: true }, { label: "Portfolio résumé and application essays", sourceFile: "ArjanSinghPuniani_2026.pdf; HCOP Essay.pdf", verified: true }]
+    evidence: [{ label: "Pitt 2023 Randall winner record", url: "https://www.bigidea.pitt.edu/wp-content/uploads/2023/04/Meet-the-Randall-2023-Winners-PDF.pdf", verified: true }, { label: "Pitt 2022–23 research report: competition winners", url: "https://www.research.pitt.edu/sites/default/files/pitt-research-annual-report-2022-23.pdf", verified: true }, { label: "Portfolio résumé and application essays", verified: true }]
   },
   {
     slug: "bci-calibration", title: "Gamified BCI calibration", shortDescription: "An arcade-style intracortical stimulation task compared with standard calibration in three BCI participants at Pitt RNEL.",
@@ -76,7 +76,7 @@ export const projects: Project[] = [
     results: ["Built the tablet response interface and compared engagement and detection thresholds in a three-participant study. Findings are preliminary.", "Examined longitudinal signal changes; their cause remains unresolved."],
     limitations: ["The working manuscript reports preliminary results from three participants. A nonsignificant aggregate threshold difference does not establish equivalence."], featured: true,
     media: [{ src: "/images/research/rnel-gamified-bci-task.jpg", alt: "A research participant using a tablet beside a robotic arm while a gamified calibration task runs on a monitor", caption: "Gamified psychophysical calibration task in the Rehab Neural Engineering Labs." }],
-    evidence: [{ label: "Portfolio résumé", sourceFile: "ArjanSinghPuniani_2026.pdf", verified: true }]
+    evidence: [{ label: "Portfolio résumé", verified: true }]
   },
   {
     slug: "clutchlab-vr", title: "ClutchLab VR", shortDescription: "A standalone Meta Quest training laboratory that makes manual-transmission clutch control visible through deterministic simulation, live diagnostics, and repeatable practice scenarios.",
@@ -94,7 +94,7 @@ export const projects: Project[] = [
     results: ["Built a debug-signed Android package. Headset testing is pending.", "Passed 26 EditMode tests, 12 PlayMode tests, and all ten deterministic reference scenarios in the canonical validation runs.", "Preserved machine-readable build metadata, test results, package audit evidence, and per-scenario telemetry for public claims."],
     limitations: ["APK installation and launch on Quest 2, Quest 3, or Quest 3S have not been verified.", "No public claim is made for headset controls, haptic quality, comfort, frame rate, thermals, memory, or runtime stability.", "The drivetrain is internally coherent under the documented teaching model; it is not calibrated against a real vehicle and does not establish transfer of learning.", "The standalone Unity repository and debug APK are not yet published as public links."], featured: false,
     media: [{ src: "/images/software/clutchlab-vr/clutchlab-vr-running-scene.png", alt: "ClutchLab VR engineering console running in Unity with clutch, throttle, brake, gear, diagnostic, and telemetry controls", caption: "Unity-generated running-scene capture. This is desktop validation evidence, not headset footage." }, { src: "/images/software/clutchlab-vr/clutchlab-vr-scene-hierarchy.png", alt: "Unity-generated evidence view listing the serialized ClutchLab VR scene hierarchy and engineering-console children", caption: "Serialized-scene hierarchy captured by a passing PlayMode test." }],
-    evidence: [{ label: "Android build and independent APK audit", sourceFile: "Documentation/Validation/GateE/Summary.md; BuildMetadata.json; ApkAudit.txt", verified: true }, { label: "Automated test and deterministic scenario results", sourceFile: "Documentation/Validation/GateB–D summaries and result files", verified: true }, { label: "Headset-validation boundary", sourceFile: "Documentation/Validation/GateF/Summary.md; AdbDevices.txt", verified: true }]
+    evidence: [{ label: "Android build and independent APK audit", verified: true }, { label: "Automated test and deterministic scenario results", verified: true }, { label: "Headset-validation boundary", verified: true }]
   },
   {
     slug: "rigetti-quantum-operations", title: "Quantum systems operations", shortDescription: "A retrospective Rigetti operating case study paired with an independent interactive model of a superconducting quantum-computing control chain.",
@@ -105,7 +105,7 @@ export const projects: Project[] = [
     limitations: ["The model is not a Rigetti product, proprietary design, dimensional replica, or representation of confidential hardware.", "Displayed telemetry is illustrative and simulated; it is not measured device performance.", "The model provides educational context and does not imply processor, cryostat, or control-system engineering performed during the documented Rigetti role."],
     featured: true,
     links: [{ label: "Open the full-screen interactive laboratory", href: "/quantum-computer-lab/index.html" }],
-    evidence: [{ label: "Documented Rigetti role", sourceFile: "Portfolio résumé", verified: true }, { label: "Three.js model source, production build, and QA record", sourceFile: "Documentation/Validation/Quantum/README.md", verified: true }]
+    evidence: [{ label: "Documented Rigetti role", verified: true }, { label: "Three.js model source, production build, and QA record", verified: true }]
   },
   {
     slug: "quantum-active-inference", title: "Conscious active inference", shortDescription: "Two peer-reviewed theoretical reviews co-authored with Michael C. Wiest on quantum dynamics as a possible implementation of active inference.",
@@ -124,7 +124,7 @@ export const projects: Project[] = [
     approach: ["Outlined a longitudinal rotation model guided by tribal communities.", "Centered tribal sovereignty and community-defined needs.", "Identified faculty guidance and tribal governance as prerequisites for implementation."],
     results: ["Developed an initial concept and educational rationale."],
     limitations: ["This is a proposal. No tribal partnership, community approval, or implemented rotation is established in the public record."], featured: true,
-    evidence: [{ label: "HCOP essay", sourceFile: "HCOP Essay.pdf", verified: true }]
+    evidence: [{ label: "HCOP essay", verified: true }]
   },
   {
     slug: "ucsf-eureka", title: "Clinical research systems at UCSF Eureka", shortDescription: "Operational tools and protocols for remote and digital clinical studies.",
@@ -133,7 +133,7 @@ export const projects: Project[] = [
     approach: ["Translated study protocols and consent materials into participant-facing workflows with engineers.", "Authored and refined standard operating procedures.", "Coordinated cross-functional deployment work."],
     results: ["Completed approximately 960 hours from January through July 2021, translating protocols and consent materials into participant-facing workflows, writing training materials, and supporting usability."],
     limitations: ["Public case material focuses on workflow design and operations rather than study-specific participant data."], featured: true,
-    evidence: [{ label: "Portfolio résumé", sourceFile: "ArjanSinghPuniani_2026.pdf", verified: true }]
+    evidence: [{ label: "Portfolio résumé", verified: true }]
   },
   {
     slug: "motorsport-neurotrauma-toolkit", title: "Mechanism-to-Medical Center", shortDescription: "An F1-focused incident explorer and annotated handoff demonstration, extending an independent pilot documentation toolkit.",
@@ -142,7 +142,7 @@ export const projects: Project[] = [
     approach: ["Designed a four-domain intake structure covering crash mechanism, occupant protection, acute neurological observations, and initial disposition.", "Built a companion pilot disposition algorithm for four-wheeled racing, separating clinical decisions from Race Control authority.", "Mapped fields and terminology against cited concussion and motorsport-safety references while preserving local-protocol constraints.", "Revised crash and extrication criteria after review by physicians and safety professionals through the International Council of Motorsport Sciences."],
     results: ["Produced a Version 0.2 pilot intake card and disposition algorithm.", "External expert critique was requested and received through documented March 2026 correspondence.", "Revised crash and extrication criteria in response to physician and safety-professional review."],
     limitations: ["Pilot documentation framework with revisions following expert review; formal validation remains pending.", "Current scope is four-wheeled racing; motorcycle events require a separate governance and return-to-competition model.", "Operational adoption would require review by the responsible medical director, sanctioning body, venue, emergency medical services agency, and local protocol authority."], featured: true,
-    evidence: [{ label: "Version 0.2 pilot documentation toolkit", sourceFile: "Mechanism to Medical Center Crash and Concussion Card.pdf", verified: true }, { label: "Version 0.2 pilot disposition algorithm", sourceFile: "Red Flag and Dispo Algorithm.pdf", verified: true }, { label: "March 2026 expert-review correspondence", sourceFile: "Trackside toolkit grassroots motorsports email chain.pdf", verified: true }]
+    evidence: [{ label: "Version 0.2 pilot documentation toolkit", verified: true }, { label: "Version 0.2 pilot disposition algorithm", verified: true }, { label: "March 2026 expert-review correspondence", verified: true }]
   },
   {
     slug: "belmont-motorsport-systems", title: "Belmont motorsport systems", shortDescription: "Belmont Abbey College coursework: a 16-item risk register, mitigation plan, and proposed emergency and medical operations annex.",
@@ -151,7 +151,7 @@ export const projects: Project[] = [
     approach: ["Built and ranked a 16-item event risk register using consistent likelihood and impact criteria.", "Developed controls for heat illness, medical surge, high-energy crashes, fire, hazardous materials, severe weather, security threats, and technology failure.", "Assigned decision roles across Race Control, fire-rescue, medical leadership, security, operations, and public information.", "Defined recovery gates for track condition, containment, communications, medical coverage, responder access, security, and required records."],
     results: ["Produced an integrated academic portfolio consisting of a risk analysis, mitigation plan, and proposed emergency and medical operations annex.", "Converted a static risk matrix into triggers, decision ownership, communications requirements, and conditions for resuming operations."],
     limitations: ["Academic, role-based proposal developed through Belmont Abbey College coursework.", "The study was developed independently as coursework rather than as a venue or sanctioning-body commission.", "An operational version would need reconciliation with current venue plans, sanctioning-body procedures, hospital agreements, credentialing rules, radio assignments, and contact lists."], featured: true,
-    evidence: [{ label: "Belmont Abbey College risk-analysis assignment", sourceFile: "Assignment_3_Analyzing_Risk_Sonoma_Raceway_Exceptional.pdf", verified: true }, { label: "Belmont Abbey College mitigation assignment", sourceFile: "ARJAN Assignment_4_Techniques_in_Mitigation_Sonoma_Raceway.pdf", verified: true }, { label: "Proposed emergency and medical operations annex", sourceFile: "Assignment_6_Emergency_Disaster_Planning_Sonoma_Raceway_Exceptional.pdf", verified: true }]
+    evidence: [{ label: "Belmont Abbey College risk-analysis assignment", verified: true }, { label: "Belmont Abbey College mitigation assignment", verified: true }, { label: "Proposed emergency and medical operations annex", verified: true }]
   },
   {
     slug: "vector-ekg-reasonos", title: "Vector EKG and ReasonOS", shortDescription: "An interactive ECG case that keeps measurements, calculations, alternate explanations, and revisions visible.",
@@ -161,7 +161,7 @@ export const projects: Project[] = [
     results: ["Built an ECG prototype with interval, axis, and QTc calculations and a replayable record of accepted and rejected steps.", "The portfolio includes a smaller executable example. Archived v0.5.0 release records report 15 kernel, 8 ECG-plugin, and 27 integrated application tests passing on August 2, 2026."],
     limitations: ["Educational research software only. It is not a diagnostic medical device and has not been clinically validated.", "The archive reports no validated expert-trace corpus, educational-efficacy study, clinical-outcome evidence, or production multi-tenant security."], featured: true,
     links: [{ label: "Open the flagship case study", href: "/work/vector-ekg-reasonos" }, { label: "Replay an evidence change", href: "/work/vector-ekg-reasonos/demo" }],
-    evidence: [{ label: "ReasonOS v0.5.0 source and release records", sourceFile: "EKG Vector.zip", verified: true }, { label: "Portfolio kernel tests and production build", sourceFile: "src/lib/reasonos; tests/reasonos-kernel.test.ts", verified: true }]
+    evidence: [{ label: "ReasonOS v0.5.0 source and release records", verified: true }, { label: "Portfolio kernel tests and production build", verified: true }]
   }
 ];
 export const categories = ["All", "Neurotechnology", "Clinical Research", "Public Health", "Education", "Motorsport Medicine", "Software and Simulation"] as const;

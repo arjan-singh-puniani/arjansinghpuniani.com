@@ -70,3 +70,21 @@ for (const allowed of [true, false]) {
     }
   });
 }
+
+test("project links preserve filters across reload, back, forward and reset", async ({page}) => {
+  await page.goto("/work?ref=portfolio");
+  const neuro = page.getByRole("button", { name: "Neurotechnology" });
+  const all = page.getByRole("button", { name: "All", exact: true });
+  await neuro.click();
+  await expect(page).toHaveURL(/ref=portfolio&category=neurotechnology/);
+  await page.reload();
+  await expect(neuro).toHaveAttribute("aria-pressed", "true");
+  await all.click();
+  await expect(page).toHaveURL(/work\?ref=portfolio$/);
+  await page.goBack();
+  await expect(neuro).toHaveAttribute("aria-pressed", "true");
+  await page.goForward();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/work?category=invalid");
+  await expect(page.locator(".project-card")).toHaveCount(12);
+});
