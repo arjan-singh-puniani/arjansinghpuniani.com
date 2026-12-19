@@ -169,6 +169,17 @@ vec3 characterSurfaceNormal(vec3 N,vec3 world){
   float det=dot(dx,r1);if(abs(det)<.0000000001)return N;
   return normalize(abs(det)*N-sign(det)*(dFdx(h)*r1+dFdy(h)*r2));
 }
+float skinSpecular(vec3 N,vec3 L,vec3 V){
+  float nl=max(dot(N,L),0.0),nv=max(dot(N,V),.001);
+  if(nl<=0.0)return 0.0;
+  vec3 halfVector=L+V;if(dot(halfVector,halfVector)<.000001)return 0.0;
+  vec3 H=normalize(halfVector);float nh=max(dot(N,H),0.0),lh=max(dot(L,H),0.0);
+  float a=u_roughness*u_roughness,a2=a*a,d=nh*nh*(a2-1.0)+1.0;
+  float distribution=a2/(3.14159265*d*d);
+  float visibility=.5/max(nl*sqrt(nv*nv*(1.0-a2)+a2)+nv*sqrt(nl*nl*(1.0-a2)+a2),.0001);
+  float fresnel=u_specular+(1.0-u_specular)*pow(1.0-lh,5.0);
+  return min(3.0,distribution*visibility*fresnel*nl);
+}
 vec3 shade(vec3 N,vec3 world){
   N=characterSurfaceNormal(N,world);
   vec3 base=surfaceColor(v_surface);
@@ -200,8 +211,8 @@ vec3 shade(vec3 N,vec3 world){
   float glossExp=mix(72.0,9.0,clamp(u_roughness,0.0,1.0));
   float spec=pow(max(dot(N,H),0.0),glossExp)*u_specular*(0.18+ndl*0.82)*shadow;
   if((u_material==12||u_material==17)){
-    // A broad secondary lobe avoids a waxy, single white highlight.
-    spec+=pow(max(dot(N,H),0.0),8.0)*.018*shadow;
+    // View-dependent dielectric reflection replaces the painted-looking broad gloss.
+    spec=skinSpecular(N,L,V)*shadow;
   }else if(u_material==13){
     // Keep the authored strand highlights readable under the room lights.
     spec+=pow(1.0-abs(dot(N,V)),2.5)*pow(max(dot(N,H),0.0),5.0)*.035*shadow;
@@ -225,6 +236,7 @@ vec3 shade(vec3 N,vec3 world){
       vec3 localH=normalize(localL+V);
       float localGloss=mix(58.0,8.0,clamp(u_roughness,0.0,1.0));
       float ls=pow(max(dot(N,localH),0.0),localGloss)*u_specular*att*intensity*.20*occ;
+      if(u_material==12||u_material==17)ls=skinSpecular(N,localL,V)*att*intensity*.20*occ;
       localSpec+=u_pointColor[i]*ls;
     }
   }
@@ -589,7 +601,7 @@ export class Renderer {
             case 'skin': return { roughness: .68, specular: .040, softness: .30 };
             case 'hair': return { roughness: .72, specular: .028, softness: .14 };
             case 'referenceSkin':
-            case 'humanSkin': return { roughness: .53, specular: .082, softness: .27 };
+            case 'humanSkin': return { roughness: .43, specular: .028, softness: .27 };
             case 'groomedHair': return { roughness: .52, specular: .065, softness: .10 };
             case 'lip': return { roughness: .28, specular: .19, softness: .16 };
             case 'iris': return { roughness: .18, specular: .18, softness: .02 };

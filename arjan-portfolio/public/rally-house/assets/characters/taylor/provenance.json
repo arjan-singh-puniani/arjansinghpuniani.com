@@ -217,9 +217,9 @@
     "shoes.webp": "3af53b14cb45d2e1a5f09cab63d55b534ee8f7e0f2cb54b63c9f9c8e7513d018",
     "skin.webp": "ec769c1543ecb476613019d221950cd0ffb439d5d85679167b6b2b150a9418a4",
     "skirt.webp": "3ac69eb7fd0f27c3c78318e71cab59928b76632a4d236f80a6a8af47199fe822",
-    "coach-skin.webp": "bb0f63406bb5b552504e80dd54dc5dcc0677448bc298ed8f07b45e039fd5f81d",
-    "nia-skin.webp": "75d9ccf9e303a333c62e186c334a01fcdcd1bb9f06ff1da5c3bab34c5544f115",
-    "mika-skin.webp": "92cd7b6fbee69fc27af14e2f6bd26af6fc4b9c89b975355eccb9b94348761730",
+    "coach-skin.webp": "4d7d3944169443bb1e6142dc017e80f9dc1db16b8b751cbb865db8d9c8f87005",
+    "nia-skin.webp": "8fecaced2d41a3ffd76045fa61f6cade5b09ba51a8d32a4f1290038075a05ece",
+    "mika-skin.webp": "2455c9e908a3744af8ce6ca799f92cccb9c6580155fe3e0c792f651dba85fd45",
     "eala-kit.webp": "9c1147ad268920a81189ec411bd82c81a40a61bde568710a61f0054b10ec4dbe",
     "eala-skirt.webp": "520209432ca9ec904922f42fcdbd5f479febc81728a9cd073c41e2b42ba031c2",
     "eala-skin.webp": "debd0e864ac37ad2d8f139a4ca963a580d53cb09fb8e905e6f1b8be1bffc2347"
@@ -298,7 +298,7 @@
     "revision": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
     "source": "https://github.com/microsoft/Microsoft-Rocketbox",
     "textureAdaptation": "Brunette recolor and face albedo refinement using built-in imagegen; source image and exact prompt in tools/athlete-textures/",
-    "castTextureAdaptation": "Three original adult face variants and a reference-fitted Eala study; authoring sources in tools/athlete-textures; packed at 1024 square with neck-calibrated body albedo.",
+    "castTextureAdaptation": "Three original adult face variants packed at 2048 square and a separate reference-fitted Eala study at 1024 square; existing source art in tools/athlete-textures with neck-calibrated body albedo.",
     "ealaReference": "https://www.tatlerasia.com/lifestyle/sports/tennis-star-alex-eala-life-career-and-dreams \u2014 photography by Mark Nicdao; neutral portrait used as an identity reference. Original photograph is not bundled; artistic approximation, not a scan.",
     "ealaCourtReference": "User-supplied profile and court photographs plus https://img.olympics.com/images/image/private/t_s_16_9_g_auto/t_s_w1340/f_auto/primary/w91my6ii9ul5dt2syjg8 \u2014 artistically fitted profile, white visor and match-inspired pink palette; not a scan or exact uniform replica.",
     "ealaTextureAdaptation": "Higher-resolution neutral Tatler portrait features projected onto the existing UVs in Blender with color balancing and a soft face mask. Packed source and provenance: tools/athlete-textures/eala-reference-features.*. Photo-derived artwork; photographic redistribution rights are unverified and separate from the base mesh licenses. Not a scan or exact likeness."
@@ -313,6 +313,6 @@
     "bake-authored-athlete.py": "2f902bda9bfcd83d6c27bb2dc2a9bb8ca73a0ea45b5ebe3c4f982069beb3baf5",
     "fit-athlete-kit.py": "45f342144d1c7c32c8db2065adeb40da11ba304884ad6ed1160c2734a0e0c62c",
     "fit-athlete-head.py": "4cc1fcdec5710d4b11e052b39f08bb8443cc715825518a2c785f009864b85c2f",
-    "pack-cast-textures.py": "3cd8a59a519a442b7c6a27059e00453976d37e08987a5d78479a34eca3e40756"
+    "pack-cast-textures.py": "3aba087c70acc04688665f16e3e585968eab559b311e759309bfaf5582b8e2d8"
   }
 }
