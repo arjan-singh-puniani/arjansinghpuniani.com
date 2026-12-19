@@ -1,3 +1,4 @@
+import { ConceptFilm } from "./ConceptFilm";
 import { ThermalComparison } from "./ThermalComparison";
 import Image from "next/image";
 import Link from "next/link";
@@ -67,7 +68,7 @@ export function SeizeFreezeCaseStudy(){return <article className="sf-case">
       </div>
     </div>
   </section>
-  <section className="sf-film sf-section" aria-labelledby="sf-film-title"><div className="shell"><div className="sf-section-head"><div><p className="sf-index">Concept film / 02:17</p><h2 id="sf-film-title">Early concept film</h2></div><p>An early pitch film describing the proposed device and its intended application.</p></div><video className="sf-video" controls playsInline preload="none" poster="/images/neurotechnology/seizefreeze/concept-film-poster.webp" aria-describedby="sf-film-context"><source src="/video/seizefreeze-concept-film.mp4" type="video/mp4"/>Your browser does not support embedded video.</video><p id="sf-film-context" className="sf-film-note">Film context: drug-resistant focal epilepsy, the proposed closed-loop cooling concept, early device imagery, and the intended application. Audio is optional; the case study below contains the substantive engineering narrative.</p></div></section>
+  <section className="sf-film sf-section" aria-labelledby="sf-film-title"><div className="shell"><div className="sf-section-head"><div><p className="sf-index">Concept film / 02:17</p><h2 id="sf-film-title">Early concept film</h2></div><p>An early pitch film describing the proposed device and its intended application.</p></div><ConceptFilm /><p id="sf-film-context" className="sf-film-note">Film context: drug-resistant focal epilepsy, the proposed closed-loop cooling concept, early device imagery, and the intended application. Audio is optional; the case study below contains the substantive engineering narrative.</p></div></section>
   {chapters.map((chapter, index) => <section className="sf-chapter sf-section" key={chapter.number}>
     <div className="shell">
       <div className="sf-chapter-intro"><p className="sf-index">{chapter.number} / {chapter.eyebrow}</p><div><h2>{chapter.title}</h2><p>{chapter.body}</p></div></div>
