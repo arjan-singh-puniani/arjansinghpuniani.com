@@ -13,6 +13,9 @@ test("every indexed page has a unique canonical, heading and readable initial HT
     expect(html, path).toContain(`rel="canonical" href="${url}"`);
     expect(html.match(/<h1(?:\s|>)/g), path).toHaveLength(1);
     expect(html, path).not.toContain('name="robots" content="noindex');
+    const title = html.match(/<title>(.*?)<\/title>/)?.[1];
+    expect(title, path).toBeTruthy();
+    expect(title?.match(/Arjan Singh Puniani/g)?.length ?? 0, path).toBeLessThanOrEqual(1);
     expect(html, path).toContain('name="description"');
     expect(html, path).toContain(`property="og:url" content="${url}"`);
     expect(html, path).toContain('property="og:image"');

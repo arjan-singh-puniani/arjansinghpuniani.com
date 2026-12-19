@@ -3,7 +3,7 @@ import Link from "next/link";
 import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Notes — Arjan Singh Puniani",
+  title: "Engineering and Research Notes",
   description:
     "Notes by Arjan Singh Puniani on BCI experiments, research software, motorsport safety, anatomy, and design choices from his projects.",
   alternates: { canonical: "/notes" },
