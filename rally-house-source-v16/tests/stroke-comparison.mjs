@@ -9,3 +9,6 @@ const left=guest.analysisPose();assert.equal(measurementInfo(left,'elbow').name,
 console.log('Stroke comparison PASS: matching strokes only, observed preparation/normalized reach, missing-data abstention, opponent event timing, reset and anatomical left-arm measures.');
 
 const volley={...clip,frames:clip.frames.map(f=>({...f,state:'volley'}))};assert.equal(compareStroke(volley).reference,null);assert.match(compareStroke(volley).insight,/No matching volley from Jannik Sinner/,'An unrecorded opponent volley cannot be labelled a forehand');
+
+recorder.reset();const ball=new Vec3(1,2,3);recorder.markBounce();recorder.record(.04,player,ball,guest);
+const captured=recorder.clip.frames[0];assert.deepEqual(captured.opponent.ball,captured.ball);assert.notEqual(captured.opponent.ball,captured.ball);assert.equal(captured.opponent.bounce,true);ball.x=99;assert.equal(captured.opponent.ball.x,1,'Both actors retain the same detached shared-ball sample');

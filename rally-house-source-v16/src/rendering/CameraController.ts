@@ -14,6 +14,8 @@ export class CameraController {
   azimuth=Math.PI/4; desiredAzimuth=Math.PI/4; elevation=0.62; desiredElevation=.62; position=new Vec3(); fov=26*Math.PI/180; aspect=1;private viewIndex=0;
   /** True until the player zooms. While true the club is reframed automatically on resize/rotate. */
   autoFrame=true;
+  /** Lens framing in normalized screen coordinates; does not move the camera through the world. */
+  projectionOffset=new Vec3();
   /** QA aid. While locked the camera ignores focus, pan and zoom requests so A/B captures are pixel-comparable. */
   locked=false;
   fitDistance=48; minDistance=16; maxDistance=58;
@@ -49,11 +51,11 @@ export class CameraController {
   captureState(){
     return {target:this.target.clone(),desiredTarget:this.desiredTarget.clone(),distance:this.distance,desiredDistance:this.desiredDistance,
       azimuth:this.azimuth,desiredAzimuth:this.desiredAzimuth,elevation:this.elevation,desiredElevation:this.desiredElevation,
-      fov:this.fov,autoFrame:this.autoFrame,viewIndex:this.viewIndex,targetVelocity:this.targetVelocity.clone(),
+      fov:this.fov,projectionOffset:this.projectionOffset.clone(),autoFrame:this.autoFrame,viewIndex:this.viewIndex,targetVelocity:this.targetVelocity.clone(),
       distanceVelocity:this.distanceVelocity,azimuthVelocity:this.azimuthVelocity,elevationVelocity:this.elevationVelocity};
   }
   restoreState(state:ReturnType<CameraController['captureState']>){
-    Object.assign(this,state,{target:state.target.clone(),desiredTarget:state.desiredTarget.clone(),targetVelocity:state.targetVelocity.clone()});
+    Object.assign(this,state,{target:state.target.clone(),desiredTarget:state.desiredTarget.clone(),projectionOffset:state.projectionOffset.clone(),targetVelocity:state.targetVelocity.clone()});
     this.update(0);
   }
   /** Freeze exactly where the camera is right now. Used by the lock so A/B captures match. */
@@ -72,9 +74,10 @@ export class CameraController {
   }
   /** A render-only contact pulse never feeds back into the camera springs. */
   viewProjection(impulse?:CameraViewImpulse):Mat4{
-    if(!impulse)return multiply(perspective(this.fov,this.aspect,.1,120),lookAt(this.position,this.target));
+    const lens=perspective(this.fov,this.aspect,.1,120);lens[8]-=this.projectionOffset.x;lens[9]-=this.projectionOffset.y;
+    if(!impulse)return multiply(lens,lookAt(this.position,this.target));
     const eye=this.position.clone().add(Vec3.sub(this.target,this.position).normalize().scale(impulse.pushIn)).add(impulse.offset);
-    return multiply(perspective(this.fov,this.aspect,.1,120),lookAt(eye,this.target.clone().add(impulse.offset)));
+    return multiply(lens,lookAt(eye,this.target.clone().add(impulse.offset)));
   }
   focus(x=0,z=0,distance=this.fitDistance,height=0){if(this.locked)return;this.autoFrame=false;this.desiredTarget.set(clamp(x,-12,12),height,clamp(z,-9,9));this.desiredDistance=clamp(distance,this.minDistance,this.maxDistance);}
   nudgeFocus(x:number,z:number,amount=.18){if(this.locked)return;this.desiredTarget.x=clamp(this.desiredTarget.x+(x-this.desiredTarget.x)*amount,-8,8);this.desiredTarget.z=clamp(this.desiredTarget.z+(z-this.desiredTarget.z)*amount,-5.5,5.5);}
@@ -82,7 +85,7 @@ export class CameraController {
   pan(dxPixels:number,dyPixels:number){if(this.locked)return;const scale=this.distance*.0019;const forward=Vec3.sub(this.target,this.position);forward.y=0;forward.normalize();const right=Vec3.cross(forward,new Vec3(0,1,0)).normalize();this.desiredTarget.add(right.scale(-dxPixels*scale)).add(forward.scale(dyPixels*scale));this.desiredTarget.x=clamp(this.desiredTarget.x,-8,8);this.desiredTarget.z=clamp(this.desiredTarget.z,-5.5,5.5);}
   rotate(deltaPixels:number){if(this.locked)return;this.desiredAzimuth=clamp(this.desiredAzimuth+deltaPixels*.0045,-.95,.95);}
   cycleView(){this.viewIndex=(this.viewIndex+1)%3;this.desiredAzimuth=[Math.PI/4,-Math.PI/4,0][this.viewIndex];this.desiredElevation=[.62,.62,.69][this.viewIndex];this.frameAcademy();return this.viewIndex;}
-  rayFromScreen(clientX:number,clientY:number){const r=this.canvas.getBoundingClientRect();const nx=((clientX-r.left)/r.width)*2-1,ny=1-((clientY-r.top)/r.height)*2;const forward=Vec3.sub(this.target,this.position).normalize();const right=Vec3.cross(forward,new Vec3(0,1,0)).normalize();const up=Vec3.cross(right,forward).normalize();const hh=Math.tan(this.fov/2);const dir=forward.clone().add(right.scale(nx*hh*this.aspect)).add(up.scale(ny*hh)).normalize();return {origin:this.position.clone(),dir};}
+  rayFromScreen(clientX:number,clientY:number){const r=this.canvas.getBoundingClientRect();const nx=((clientX-r.left)/r.width)*2-1,ny=1-((clientY-r.top)/r.height)*2;const forward=Vec3.sub(this.target,this.position).normalize();const right=Vec3.cross(forward,new Vec3(0,1,0)).normalize();const up=Vec3.cross(right,forward).normalize();const hh=Math.tan(this.fov/2);const dir=forward.clone().add(right.scale((nx-this.projectionOffset.x)*hh*this.aspect)).add(up.scale((ny-this.projectionOffset.y)*hh)).normalize();return {origin:this.position.clone(),dir};}
   groundPoint(clientX:number,clientY:number){const ray=this.rayFromScreen(clientX,clientY);if(Math.abs(ray.dir.y)<1e-5)return null;const t=-ray.origin.y/ray.dir.y;if(t<0)return null;return ray.origin.add(ray.dir.scale(t));}
   project(v:Vec3,viewport?:{left:number;top:number;width:number;height:number},impulse?:CameraViewImpulse){const p=transformPoint(this.viewProjection(impulse),v),r=viewport??this.canvas.getBoundingClientRect();return {x:r.left+(p.x*.5+.5)*r.width,y:r.top+(1-(p.y*.5+.5))*r.height,visible:p.z>-1&&p.z<1};}
 }

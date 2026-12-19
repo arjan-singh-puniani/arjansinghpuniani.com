@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {strokeReview,strokeChange} from '../dist/analysis/ServeSnapshots.js';
+import {strokeReview,strokeChange,shotTrace} from '../dist/analysis/ServeSnapshots.js';
 import {demonstration} from '../dist/analysis/LabDemonstrations.js';
 import {value} from '../dist/analysis/MotionCapture.js';
 import {playerSpec} from '../dist/content/PlayerAvatars.js';
@@ -41,3 +41,14 @@ for(const kind of ['serve','forehand']){
  assert.equal(strokeChange(missing,'ankle'),null,'Missing measurements abstain');
 }
 assert.equal(strokeChange(null,'elbow'),null);
+
+const review=strokeReview(forehand),setback=f=>{const p=f.pose;return (p.racketCenter.x-(p.shoulderL.x+p.shoulderR.x)/2)*review.contact.pose.forward.x+(p.racketCenter.z-(p.shoulderL.z+p.shoulderR.z)/2)*review.contact.pose.forward.z;};
+const takeback=review.snapshots[0];assert.equal(takeback.title,'Takeback');assert.equal(setback(takeback.frame),Math.min(...review.frames.filter(f=>f.time<review.contact.time).map(setback)),'Groundstroke preparation follows racket takeback, not knee bend');
+const trace=shotTrace(forehand);assert(trace.direction&&trace.flight.length>2);assert.equal(trace.ending,'bounce');assert(trace.flight.at(-1).bounce);assert(trace.flight.slice(1,-1).every(f=>!f.bounce));
+const cut=trace.flight[2],withReturn={...forehand,frames:forehand.frames.map(f=>f===cut?{...f,opponent:{...f,contact:true}}:f)};
+assert.equal(shotTrace(withReturn).flight.at(-1).time,cut.time,'A returned ball cannot join the next stroke');
+const gap={...forehand,frames:forehand.frames.map(f=>f.time>=cut.time?{...f,time:f.time+.5}:f)};assert.equal(shotTrace(gap).flight.length,2,'No path crosses a recording gap');
+assert.equal(shotTrace({...forehand,frames:forehand.frames.map(f=>({...f,ball:null}))}).direction,null,'Missing ball data cannot imply an exit direction');
+const mirror={...forehand,frames:forehand.frames.map(f=>({...f,root:new f.root.constructor(f.root.x,f.root.y,-f.root.z),ball:f.ball?new f.ball.constructor(-f.ball.x,f.ball.y,-f.ball.z):null}))};
+assert(Math.abs(shotTrace(mirror).exitAngle-trace.exitAngle)<1e-6,'Left/right direction is viewed from behind either hitter');
+console.log('Shot trace PASS: takeback selection, recorded outbound path only, first bounce/return, gaps, missing data and baseline-relative direction.');

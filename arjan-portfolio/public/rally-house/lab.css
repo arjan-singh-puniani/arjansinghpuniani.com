@@ -18,7 +18,7 @@
 .lab-provenance{font-size:12px;color:#d1dfcc;line-height:1.5;margin:0 0 8px}
 .lab-shot-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
 .lab-shot-nav p{font-size:14px;font-weight:650;text-align:center;margin:0}
-.lab-shot-nav button{font-size:11px;padding:6px 9px}
+.lab-shot-nav button{min-width:44px;font-size:11px;padding:6px 9px}
 .lab-snapshots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
 .lab-snapshots button{min-width:0;min-height:64px;padding:9px 8px;text-align:left}
 .lab-snapshots strong,.lab-snapshots small{display:block}
@@ -120,3 +120,18 @@
  .lab-comparison>p:first-of-type{display:none}
  .lab-comparison caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+
+/* Shot context leads; joint measurements remain an explicit detail view. */
+.lab-focus{display:flex;gap:4px}.lab-focus button{flex:1;min-width:44px;font-size:11px;padding:8px 3px}.lab-focus button:first-child{flex:1.35}
+.lab-shot-overview h3{font-size:20px;font-weight:500;margin:14px 0 10px}
+.lab-shot-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px}
+.lab-shot-legend span::before{content:'';display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;background:var(--trace-color)}
+.lab-shot-overview dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;font-size:13px;line-height:1.4}
+.lab-shot-overview dt{color:#cbded0}.lab-shot-overview dd{margin:0;color:#f4dfb2}
+.lab-shot-overview>p:last-child{font-size:11px;line-height:1.55;color:#cbded0}
+.lab-shot-view .lab-metrics,.lab-court-view .lab-shot-overview{display:none}
+.lab-advanced{margin:16px 0;font-size:13px}.lab-advanced>summary{cursor:pointer;min-height:44px;padding:12px 0}
+.lab-advanced .lab-comparison{margin:4px 0}
+@media(max-width:850px){.lab-shot-overview h3{font-size:17px}.lab-shot-overview dl{font-size:12px;gap:7px}.lab-focus button{flex-basis:0}.lab-shot-legend{gap:8px;font-size:10px}}
+
+@media(max-width:850px) and (min-height:541px){.lab-shot-view .lab-panel{max-height:47vh}.lab-shot-overview h3{margin:8px 0}.lab-shot-overview dl{margin:8px 0}.lab-shot-overview>p:last-child{margin:8px 0}.lab-modes{margin:6px 0}}
