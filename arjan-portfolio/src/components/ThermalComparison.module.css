@@ -1,0 +1,5 @@
+.figure { margin: 2rem 0 0; border-top: 2px solid #094c75; padding-top: 1rem; }
+.figure figcaption { font-weight: 650; }
+.figure svg { display: block; width: 100%; font: 17px system-ui, sans-serif; fill: #263c48; font-variant-numeric: tabular-nums; }
+.figure p { font-size: .9rem; line-height: 1.5; }
+.figure ~ a { margin-bottom: 1rem; }

@@ -1,3 +1,4 @@
+import { ThermalComparison } from "./ThermalComparison";
 import Image from "next/image";
 import Link from "next/link";
 import { DiagramSequence } from "./DiagramSequence";
@@ -60,15 +61,7 @@ export function SeizeFreezeCaseStudy(){return <article className="sf-case">
       <div>
         <h2 id="thermal-check">Where does the heat go?</h2>
         <p>The cold side draws heat from the modeled tissue. The hot side must dissipate both that heat and the electrical energy supplied to the cooler. A similar cooling trace can hide a difference on the hot side.</p>
-        <table className="thermal-comparison">
-          <caption>Simulated temperatures with the same synthetic event and 0.32 A current limit</caption>
-          <thead><tr><th scope="col">Heat rejection resistance</th><th scope="col">Minimum tissue temperature</th><th scope="col">Peak hot-side temperature</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">8 K/W</th><td>34.83 °C</td><td>37.66 °C</td></tr>
-            <tr><th scope="row">64 K/W</th><td>34.87 °C</td><td>38.05 °C</td></tr>
-          </tbody>
-        </table>
-        <p>In the lab, compare “Event-triggered actuation” with “Limited heat rejection” at the default settings. Increasing resistance eightfold raised the simulated hot-side peak while the tissue minima stayed within 0.04 °C of each other.</p>
+        <ThermalComparison />
         <p>The one-dimensional model uses assumed properties. Its synthetic signal stays fixed even when the controller cools the tissue. These calculations cannot establish seizure suppression, safe temperature limits or prototype performance.</p>
         <a className="text-link" href="/seizefreeze-lab/model.js">Inspect the simulation source</a>
       </div>
