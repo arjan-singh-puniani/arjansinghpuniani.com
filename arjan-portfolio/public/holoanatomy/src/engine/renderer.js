@@ -1,5 +1,5 @@
 import {
-  add3, bboxCenter, bboxEmpty, bboxInclude, bboxRadius, bboxSize, bboxUnion,
+  add3, bboxCenter, bboxEmpty, bboxRadius, bboxSize, bboxUnion,
   clamp, cross3, hexToRgb01, length3, lerp, mat4LookAt, mat4Multiply, mat4Perspective, normalize3, scale3, sub3
 } from './math.js';
 import { LAYERS, MATERIALS } from '../anatomy/manifest.js';

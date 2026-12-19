@@ -9,14 +9,14 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Research in Neural Engineering, Active Inference & Clinical Trials",
   description:
-    "Research by Arjan Singh Puniani at Wellesley, Pitt, and UCSF, spanning active inference, implanted brain-computer interfaces, neurophysiology, and clinical trials.",
+    "Research by Arjan Singh Puniani with collaborators at Wellesley, Pitt, and UCSF, spanning active inference, implanted brain-computer interfaces, neurophysiology, and clinical trials.",
   alternates: { canonical: "/research" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/research`,
     title: "Research in Neural Engineering, Active Inference & Clinical Trials | Arjan Singh Puniani",
     description:
-      "Research experience at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
+      "Research experience with collaborators at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
     images: [
       {
         url: "/images/research/rnel-gamified-bci-task.jpg",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Research in Neural Engineering, Active Inference & Clinical Trials | Arjan Singh Puniani",
     description:
-      "Research experience at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
+      "Research experience with collaborators at Wellesley, Pitt, and UCSF, two peer-reviewed theoretical reviews, a first-author BCI manuscript, and science writing.",
     images: ["/images/research/rnel-gamified-bci-task.jpg"],
   },
 };
@@ -41,7 +41,7 @@ export default function Research() {
     "@type": "ItemList",
     "@id": `${siteUrl}/research#publications`,
     name: "Research publications by Arjan Singh Puniani",
-    itemListElement: publications.map((publication, index) => ({
+    itemListElement: publications.filter(({ status }) => status === "published").map((publication, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
@@ -61,6 +61,8 @@ export default function Research() {
         isPartOf: publication.venue.startsWith("Computational and Structural Biotechnology Journal")
           ? { "@type": "Periodical", name: "Computational and Structural Biotechnology Journal" }
           : undefined,
+        genre: publication.type,
+        datePublished: String(publication.year),
         description: publication.summary,
       },
     })),
@@ -92,8 +94,9 @@ export default function Research() {
     <header className="page-hero">
       <div className="shell">
         <h1>Research</h1>
-        <p>I worked on theoretical neuroscience at Wellesley, implanted brain–computer interfaces and neural data analysis at Pitt, and digital clinical trials at UCSF.</p>
+        <p>I studied implanted brain–computer interfaces and neural signals at Pitt and worked on digital clinical trials at UCSF. Our two theoretical reviews list my affiliation as Pitt’s Rehab Neural Engineering Labs and Michael C. Wiest’s as Wellesley College.</p>
         <div className="cv-actions">
+          <a className="button-secondary" href="#publications">Publications and manuscripts</a>
           <Link className="button" href="/cv">View CV</Link>
           <a className="button-secondary" href={links.resume} download data-analytics-event="download_resume">Download résumé (PDF)</a>
         </div>
@@ -121,8 +124,8 @@ export default function Research() {
       </section>
     ))}
 
-    <section className="section"><div className="shell"><div className="section-head"><h2>Publications and manuscripts</h2></div>{publications.map((publication) => {
-      const citation = `${publication.authors} (${publication.year}). ${publication.title}. ${publication.venue}.`;
+    <section className="section"><div className="shell"><div className="section-head"><h2 id="publications">Publications and manuscripts</h2></div>{publications.map((publication) => {
+      const citation = `${publication.authors} (${publication.year}). ${publication.title}. ${publication.venue}.${publication.href ? ` ${publication.href}` : ""}`;
       const relatedHref = publication.title.includes("active inference")
         ? "/work/quantum-active-inference"
         : publication.title.includes("psychophysical calibration")
@@ -132,6 +135,7 @@ export default function Research() {
         <p className="publication-meta">{publication.type} · {publication.year}</p>
         <h3>{publication.title}</h3>
         <p><strong>{publication.authors}</strong></p>
+        {publication.doi && <p><cite>{publication.venue}</cite></p>}
         <p>{publication.summary}</p>
         <p><strong>Role:</strong> {publication.role}</p>
         {(publication.href || publication.pubmed || publication.pmc || publication.correction) && <p>
@@ -142,7 +146,7 @@ export default function Research() {
         </p>}
         {publication.correction && <p className="publication-meta">{publication.correction.label}.</p>}
         {relatedHref && <p><Link className="text-link" href={relatedHref}>Read the related case study</Link></p>}
-        <CitationButton citation={citation}/>
+        <CitationButton citation={citation} title={publication.title}/>
       </article>;
     })}</div></section>
 

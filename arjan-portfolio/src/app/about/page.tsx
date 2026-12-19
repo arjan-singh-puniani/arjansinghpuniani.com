@@ -8,7 +8,7 @@ import { siteUrl } from "@/lib/site";
 import styles from "./about.module.css";
 
 export const metadata: Metadata = {
-  title: "About Arjan Singh Puniani",
+  title: "About",
   description: profile.intro,
   alternates: { canonical: "/about" },
   openGraph: {

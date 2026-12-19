@@ -1,3 +1,4 @@
+import { IntervalFigure } from "@/components/IntervalFigure";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,13 +9,13 @@ import { siteUrl } from "@/lib/site";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Arjan Singh Puniani | Neural Engineer Pursuing Medicine" },
+  title: { absolute: "Arjan Singh Puniani | Neural Engineering & Research Software" },
   description: profile.intro,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: "Arjan Singh Puniani | Neural Engineer Pursuing Medicine",
+    title: "Arjan Singh Puniani | Neural Engineering & Research Software",
     description: profile.intro,
     images: [
       {
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arjan Singh Puniani | Neural Engineer Pursuing Medicine",
+    title: "Arjan Singh Puniani | Neural Engineering & Research Software",
     description: profile.intro,
     images: ["/images/hero/arjan-headshot.webp"],
   },
@@ -40,11 +41,11 @@ export default function Home() {
         <div className={styles.introGrid}>
           <div>
             <h1 id="intro-title">Arjan Singh<br />Puniani</h1>
-            <p className={styles.introLead}>I’m a neural engineer pursuing medicine.</p>
-            <p className={styles.introBody}>My background includes implanted brain–computer interface research at Pitt, clinical research at UCSF, and emergency department work. I build research software and interactive tools for medical education.</p>
+            <p className={styles.introLead}>I’m a neural engineer building tools for research and medical education.</p>
+            <p className={styles.introBody}>At the University of Pittsburgh, I redesigned a <Link href="/work/bci-calibration">calibration task</Link> for implanted brain–computer interfaces. In <Link prefetch={false} href="/work/vector-ekg-reasonos/demo">ReasonOS</Link>, I built a way to trace an ECG interpretation back to the measurements behind it.</p>
             <nav className={styles.introLinks} aria-label="Introduction">
               <a className={styles.primaryLink} href="#selected-work" data-analytics-event="hero_project_click">Selected work</a>
-              <Link href="/research">Research</Link>
+              <Link href="/research#publications">Publications</Link>
               <Link href="/cv">View CV</Link>
             </nav>
           </div>
@@ -61,8 +62,49 @@ export default function Home() {
           <Link href="/work">All projects</Link>
         </header>
 
+        <article className={styles.study} aria-labelledby="study-title">
+          <Link href="/work/bci-calibration" aria-label="View the BCI calibration experiment">
+            <Image src="/images/home/bci-calibration.webp" alt="Calibration game running on a monitor in the Pitt research lab" width={1200} height={676} decoding="sync" priority sizes="(max-width: 760px) 100vw, 48vw" />
+          </Link>
+          <div>
+            <p className={styles.eyebrow}>Pitt RNEL · Working manuscript</p>
+            <h3 id="study-title"><Link href="/work/bci-calibration">Gamified BCI calibration</Link></h3>
+            <p>Could we make a repetitive sensory test more engaging without changing what it measures?</p>
+            <p>Three participants tried both versions. Each reported higher engagement on at least two survey items. We found no significant overall change in detection thresholds, but the study could not establish equivalence.</p>
+            <Link className={styles.textLink} href="/work/bci-calibration">Inspect the experiment and findings</Link>
+          </div>
+        </article>
         <SeizeFreezeHomeFeature />
 
+        <article className={`${styles.study} ${styles.interval}`} aria-labelledby="interval-title">
+          <IntervalFigure />
+          <div>
+            <p className={styles.eyebrow}>Research software · ECG measurement</p>
+            <h3 id="interval-title"><Link href="/work/vector-ekg-reasonos">ReasonOS</Link></h3>
+            <p>What happens to a note when someone edits the measurement behind it?</p>
+            <p>Move one marker 60 milliseconds earlier and it misses the second peak. I built ReasonOS to keep both measurements and flag the original note for review. You can follow each change back to the recorded signal.</p>
+            <Link prefetch={false} className={styles.textLink} href="/work/vector-ekg-reasonos/demo">Try the revision on this ECG</Link>
+          </div>
+        </article>
+
+        <div className={styles.supportingGrid}>
+          <article className={`${styles.supporting} project-tile`} aria-labelledby="atlas-home-title">
+            <a className={styles.supportingImage} href="/atlas" aria-label="Open BODY//ATLAS">
+              <Image src="/images/home/body-atlas-current.webp" alt="Current BODY//ATLAS interface showing the anatomical body surface, intervention locations, and original-source records" width={1600} height={1100} sizes="(max-width: 600px) 100vw, 48vw" />
+            </a>
+            <p className={styles.eyebrow}>Research software · Design &amp; development</p>
+            <h3 id="atlas-home-title"><a href="/atlas">BODY//ATLAS</a></h3>
+            <p>Explore medical interventions through anatomy, original FDA records, and linked research. Open an entry to inspect its evidence and limitations.</p>
+            <Link className={styles.textLink} href="/work/body-atlas">How I linked anatomy to source records</Link>
+          </article>
+          <article className={styles.supporting} aria-labelledby="reviews-title">
+            <p className={styles.eyebrow}>Computational neuroscience · 2025</p>
+            <h3 id="reviews-title">Conscious active inference</h3>
+            <p>Michael C. Wiest and I co-authored two theoretical reviews. We asked how a physical system might evaluate possible futures and how perception might unfold in discrete cycles.</p>
+            <p>The papers propose quantum mechanisms. Neither demonstrates that neurons use them.</p>
+            <Link className={styles.textLink} href="/research#publications">Read the papers and correction</Link>
+          </article>
+        </div>
         <article className={`${styles.ortho} project-tile`} aria-labelledby="ortho-home-title">
           <header className={styles.projectHeading}>
             <div><p className={styles.eyebrow}>hospitalSIM · Interactive medical education</p><h3 id="ortho-home-title"><a href="/hospitalsim/ortho/index.html">ORTHO Lab</a></h3></div>
@@ -70,7 +112,7 @@ export default function Home() {
           </header>
           <figure className={styles.orthoImage}>
             <a href="/hospitalsim/ortho/index.html" aria-label="Open ORTHO Lab’s interactive fracture case">
-              <Image src="/images/home/ortho-lab-capture.webp" alt="Actual ORTHO Lab interface: a clamp at a displaced femur fracture, with front and side views and alignment controls" width={2440} height={1618} unoptimized />
+              <Image src="/images/home/ortho-lab-capture.webp" alt="Actual ORTHO Lab interface: a clamp at a displaced femur fracture, with front and side views and alignment controls" width={2440} height={1618} sizes="(max-width: 1224px) 100vw, 1224px" />
             </a>
             <figcaption>Aligning a displaced femur fracture in ORTHO Lab</figcaption>
           </figure>
@@ -81,26 +123,6 @@ export default function Home() {
           </div>
         </article>
 
-        <div className={styles.supportingGrid}>
-          <article className={`${styles.supporting} project-tile`} aria-labelledby="atlas-home-title">
-            <a className={styles.supportingImage} href="/atlas" aria-label="Open BODY//ATLAS">
-              <Image src="/images/home/body-atlas-current.webp" alt="Current BODY//ATLAS interface showing the anatomical body surface, intervention locations, and original-source records" width={1600} height={1100} unoptimized />
-            </a>
-            <p className={styles.eyebrow}>Research software · Design &amp; development</p>
-            <h3 id="atlas-home-title"><a href="/atlas">BODY//ATLAS</a></h3>
-            <p>Explore medical interventions through anatomy, original FDA records, and linked research. Open an entry to inspect its evidence and limitations.</p>
-            <a className={styles.textLink} href="/atlas">Explore the atlas</a>
-          </article>
-          <article className={`${styles.supporting} project-tile`} aria-labelledby="bci-home-title">
-            <Link className={styles.supportingImage} href="/work/bci-calibration" aria-label="Read about gamified BCI calibration">
-              <Image src="/images/home/bci-calibration.webp" alt="The real brain–computer interface calibration task running on a monitor in the Pitt research laboratory" width={1200} height={676} unoptimized />
-            </Link>
-            <p className={styles.eyebrow}>Pitt RNEL · R&amp;D neural engineer</p>
-            <h3 id="bci-home-title"><Link href="/work/bci-calibration">Gamified BCI calibration</Link></h3>
-            <p>A repeated tactile-detection task redesigned as a game for implanted BCI research. The two-choice measurement stayed intact.</p>
-            <Link className={styles.textLink} href="/work/bci-calibration">Read the project record</Link>
-          </article>
-        </div>
         <nav className={styles.moreWork} aria-label="More of my work">
           <Link href="/research">Publications &amp; research</Link><Link href="/playground">Games &amp; experiments</Link><Link href="/cv">Curriculum vitae</Link>
         </nav>

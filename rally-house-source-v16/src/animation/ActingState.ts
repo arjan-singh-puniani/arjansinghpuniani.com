@@ -7,7 +7,7 @@ export const REACTIONS:Record<ReactionName,{smile:number;brow:number;lift:number
 };
 const unit=(v:number)=>Number.isFinite(v)?clamp(v,0,1):.5;
 export function deriveActing(state:InnerState,bond?:{warmth:number;familiarity:number;trust:number;rivalry:number},id='mika'):ActingValues{
- const energy=unit(state.energy),confidence=unit(state.confidence),social=unit(state.social),tone=unit(state.tone),warmth=unit((bond?.warmth??0)/100),familiarity=unit((bond?.familiarity??0)/100);
+ const energy=unit(state.energy),confidence=unit(state.confidence),tone=unit(state.tone),warmth=unit((bond?.warmth??0)/100),familiarity=unit((bond?.familiarity??0)/100);
  return {postureLift:(confidence-.5)*.06+(energy-.5)*.025,shoulderOpenness:(confidence-.5)*.06+warmth*.016,headTilt:(.5-confidence)*.055,gazeHold:1.8+confidence*1.2+warmth*.8,gestureAmplitude:clamp(.65+energy*.22+confidence*.18+(id==='nia'?.05:id==='coach'?-.1:0),.6,1.12),idleFidgetRate:clamp(.2+energy*.4+(1-confidence)*.3,.2,.95),stepEnergy:.94+energy*.04+confidence*.02,reactionLatency:id==='coach'?.55:id==='leo'?.14:id==='nia'?.22:.24,smileBias:(tone-.5)*.22+warmth*.06,browBias:(.5-confidence)*.16,personalDistance:1.46-warmth*.18-familiarity*.10};
 }
 const DEFAULT:InnerState={energy:.7,confidence:.6,social:.5,practice:.6,comfort:.6,tone:.6};

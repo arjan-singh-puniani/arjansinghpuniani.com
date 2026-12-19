@@ -10,14 +10,14 @@ export class HUD {
     onBuildClose = () => { };
     onPlay = () => { };
     onSpeed = () => { };
-    onBook = (tab) => { };
+    onBook = () => { };
     onCoach = () => { };
     onBuild = () => { };
     onWeather = () => { };
     onCamera = () => { };
     onSave = () => { };
-    onBuildSelect = (type) => { };
-    onBuildRotate = (direction) => { };
+    onBuildSelect = () => { };
+    onBuildRotate = () => { };
     context = byId('context');
     book = byId('book');
     build = byId('buildPanel');

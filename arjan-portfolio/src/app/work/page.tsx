@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import styles from "./work.module.css";
 import Link from "next/link";
 import { CuratedProjectFilter } from "@/components/CuratedProjectFilter";
 import { siteUrl } from "@/lib/site";
@@ -30,10 +31,10 @@ export default function Work() {
     <header className="page-hero work-hero">
       <div className="shell">
         <h1>Work</h1>
-        <p>Brain–computer interfaces, research software, medical education, and early-stage device concepts.</p>
+        <p>Compare the research question, my role and the evidence each project produced.</p>
         <p><Link className="text-link" href="/notes">Read project notes</Link></p>
       </div>
     </header>
-    <section className="section work-index"><div className="shell"><CuratedProjectFilter/></div></section>
+    <section className={`section work-index ${styles.index}`}><div className="shell"><CuratedProjectFilter/></div></section>
   </>;
 }

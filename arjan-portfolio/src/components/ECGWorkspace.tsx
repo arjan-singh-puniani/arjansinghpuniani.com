@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { flushSync } from "react-dom";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -20,9 +21,7 @@ type Source = {
   signal?: DigitalECG; image?: string; width: number; height: number; page?: number;
 };
 type PointPair = [ImagePoint, ImagePoint];
-const DEMO_RECORD = "00010";
-const DEMO_ENDPOINTS = [433, 852] as const;
-const DEMO_REVISED_B = 822;
+import { DEMO_RECORD, DEMO_ENDPOINTS, DEMO_REVISED_B } from "@/lib/reasonos/demo";
 const evidenceDemoPath = "/work/vector-ekg-reasonos/demo";
 const pair = (a: number, b: number, y = 110): PointPair => [{ x: a, y }, { x: b, y }];
 const round = (v: number, digits = 1) => Number(v.toFixed(digits));
@@ -308,13 +307,13 @@ export function ECGWorkspace({ fullScreen = false, engineeringDemo = false }: { 
     });
   }, [signal, lead, windowStart, span, panelSpan, gain, overviewOpen, stripHeight]);
   function goToPanel(next: typeof panel) {
-    setPanel(next);
+    // Finish the focus handoff before the user can start entering coordinates.
+    // A deferred heading focus can interrupt the next field's first edit.
+    flushSync(() => setPanel(next));
     if (window.innerWidth <= 760) inspector.current?.scrollIntoView({ block: "start", behavior: "instant" });
-    requestAnimationFrame(() => {
-      const heading = inspector.current?.querySelector("h3");
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView({ block: "nearest" });
-    });
+    const heading = inspector.current?.querySelector<HTMLElement>("h2, h3");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "nearest" });
   }
   function movePoint(index: 0 | 1, point: ImagePoint) {
     const update = (old: PointPair): PointPair => old.map((p, i) => i === index ? point : p) as PointPair;
@@ -483,13 +482,15 @@ export function ECGWorkspace({ fullScreen = false, engineeringDemo = false }: { 
     : "Place A before B. Drag a caliper to adjust it.";
   const exampleReady = engineeringDemo && !revisedMeasurement && reviewedMeasurement?.payload.entryOrigin === "prepared-example";
   const canRestartExample = engineeringDemo && Boolean(revisedMeasurement) && saved.every(state => state.payload.entryOrigin === "prepared-example");
+  const Heading = fullScreen ? "h1" : "h2";
+  const Subheading = fullScreen ? "h2" : "h3";
   return <section className={`${s.workspace} ${fullScreen ? s.fullScreen : ""} ${engineeringDemo ? s.engineering : ""}`} aria-labelledby="workspace-title" data-ecg-workspace data-ecg-fullscreen={fullScreen || undefined}>
     <header className={s.masthead}>
       {engineeringDemo ? <>
-        <div><span className={s.productName}>ReasonOS</span><h2 id="workspace-title">Evidence change review</h2><p>Change one ECG sample endpoint and see which saved observation needs review.</p></div>
+        <div><span className={s.productName}>ReasonOS</span><Heading id="workspace-title">Evidence change review</Heading><p>Change one ECG sample endpoint and see which saved observation needs review.</p></div>
         <Link href="/work/vector-ekg-reasonos/workspace">Open ECG workspace ↗</Link>
       </> : <>
-        <div><h2 id="workspace-title">ECG workspace</h2><p>Choose a case, mark two points, and check what the interval tells you.</p></div>
+        <div><Heading id="workspace-title">ECG workspace</Heading><p>Choose a case, mark two points, and check what the interval tells you.</p></div>
         <nav className={s.workspaceLinks} aria-label="Workspace links">
           <Link href={evidenceDemoPath}>Engineering demo ↗</Link>
           {fullScreen ? <Link href="/work/vector-ekg-reasonos">← Case study</Link> : <Link href="/work/vector-ekg-reasonos/workspace">Open full screen ↗</Link>}
@@ -519,7 +520,7 @@ export function ECGWorkspace({ fullScreen = false, engineeringDemo = false }: { 
             {clipped && <p className={s.clipping} role="status">Some recorded peaks exceed the vertical display range. Original values are retained. {gain > 1 && <button onClick={() => setGain(gain > 10 ? 10 : gain > 5 ? 5 : 1)}>Lower display gain</button>}</p>}
 
             {exercise && !editing && !showEvidenceReview && <div className={s.practice}>
-              <h3>{exercise.title}</h3>
+              <Subheading>{exercise.title}</Subheading>
               <div className={s.landmarks}>
                 {exercise.landmarks.map((landmark, index) => <p key={landmark}><b>{index === 0 ? "A" : "B"}</b>{index === 0 && sharedPeak !== null ? "Use the middle R peak for interval two." : landmark}</p>)}
               </div>
@@ -561,7 +562,7 @@ export function ECGWorkspace({ fullScreen = false, engineeringDemo = false }: { 
               </div>}
               {showEvidenceReview && reviewedMeasurement && <section ref={evidenceReview} tabIndex={-1} className={s.evidenceReview} aria-label="Evidence review" data-review-needed={noteNeedsReview}>
                 <header className={s.reviewHeading}>
-                  <h3>{noteNeedsReview ? "Observation needs review" : revisedMeasurement ? "Interval revised" : "Observation linked to measurement"}</h3>
+                  <Subheading>{noteNeedsReview ? "Observation needs review" : revisedMeasurement ? "Interval revised" : "Observation linked to measurement"}</Subheading>
                   <p>{reviewedMeasurement.payload.label as string} · Lead {leadLabel(String(reviewedMeasurement.payload.lead))} · {source.name}</p>
                 </header>
                 <dl className={s.revisionValues} data-comparison={Boolean(revisedMeasurement)}>
@@ -657,27 +658,27 @@ export function ECGWorkspace({ fullScreen = false, engineeringDemo = false }: { 
       <aside ref={inspector} id="workspace-inspector" className={s.inspector} aria-label="Measurements and reasoning">
         <nav className={s.tabs} aria-label="Evidence panels">{(["measure", "reason", "review", "source"] as const).map(name => <button key={name} aria-pressed={panel === name} onClick={() => goToPanel(name)}>{name === "reason" ? "Notes" : name[0].toUpperCase() + name.slice(1)}{name === "review" && saved.length > 0 ? ` ${saved.length}` : ""}</button>)}</nav>
         {panel === "measure" && <div className={s.panel}>
-          <h3 tabIndex={-1}>{editing ? "Revise measurement" : "Measure an interval"}</h3>
+          <Subheading tabIndex={-1}>{editing ? "Revise measurement" : "Measure an interval"}</Subheading>
           <p>{editing ? "Adjust an endpoint. Saving keeps the earlier interval and flags notes linked to it." : "Place A and B on the trace, or enter their positions below."}</p>
           <div className={s.fields}><label>Interval <select aria-label="Interval type" value={kind} onChange={e => setKind(e.target.value)}>{["RR", "PR", "QRS", "QT", "Other"].map(k => <option key={k} value={k}>{k === "Other" ? "Manual interval" : k}</option>)}</select></label>
             {!signal && <label>Lead <input aria-label="Image lead label" value={imageLead} maxLength={40} onChange={e => { setImageLead(e.target.value); setImageLeadConfirmed(false); }} /></label>}</div>
           {!signal && <div className={s.calibrationNotice}>{confirmed ? "Grid calibration confirmed by you." : "First calibrate a known horizontal grid span."}<button onClick={() => { setPanel("source"); setTool("calibrate"); setOverlays(true); }}>Check calibration →</button></div>}
           <div className={s.pointButtons}>{([0, 1] as const).map(i => <button key={i} aria-pressed={nextPoint === i} onClick={() => { setTool("measure"); setNextPoint(i); setOverlays(true); }}>Place {i === 0 ? "A" : "B"}</button>)}</div>
-          <fieldset className={s.endpoints}><legend>{signal ? "Endpoints · seconds from recording start" : "Endpoints · source pixels"}</legend>{points.map((p, i) => <div key={i}><span>{i === 0 ? "A" : "B"}</span><label><span className={s.srOnly}>{i === 0 ? "A" : "B"} {signal ? "time in seconds" : "x coordinate"}</span><input aria-label={`Endpoint ${i === 0 ? "A" : "B"} ${signal ? "seconds" : "x"}`} type="number" step={signal ? 1 / signal.sampleRate : 1} min={signal ? windowStart : 0} max={signal ? windowStart + span : coordWidth} value={signal ? round(windowStart + p.x / stripWidth * span, 6) : round(p.x, 2)} onChange={e => { const x = signal ? (Number(e.target.value) - windowStart) / span * stripWidth : Number(e.target.value); setPoints(old => old.map((v, j) => j === i ? { ...v, x } : v) as PointPair); setPlaced(old => old.map((v, j) => j === i ? true : v) as [boolean, boolean]); }}/></label>
-            {!signal && <label><span className={s.srOnly}>{i === 0 ? "A" : "B"} y coordinate</span><input aria-label={`Endpoint ${i === 0 ? "A" : "B"} y`} type="number" min="0" max={coordHeight} value={round(p.y, 2)} onChange={e => { setPoints(old => old.map((v, j) => j === i ? { ...v, y: Number(e.target.value) } : v) as PointPair); setPlaced(old => old.map((v, j) => j === i ? true : v) as [boolean, boolean]); }}/></label>}</div>)}</fieldset>
+          <fieldset className={s.endpoints}><legend>{signal ? "Endpoints · seconds from recording start" : "Endpoints · source pixels"}</legend>{points.map((p, i) => <div key={i}><span>{i === 0 ? "A" : "B"}</span><label><span className={s.srOnly}>{i === 0 ? "A" : "B"} {signal ? "time in seconds" : "x coordinate"}</span><input aria-label={`Endpoint ${i === 0 ? "A" : "B"} ${signal ? "seconds" : "x"}`} type="number" step={signal ? 1 / signal.sampleRate : "any"} min={signal ? windowStart : 0} max={signal ? windowStart + span : coordWidth} value={signal ? round(windowStart + p.x / stripWidth * span, 6) : round(p.x, 2)} onChange={e => { const x = signal ? (Number(e.target.value) - windowStart) / span * stripWidth : Number(e.target.value); setPoints(old => old.map((v, j) => j === i ? { ...v, x } : v) as PointPair); setPlaced(old => old.map((v, j) => j === i ? true : v) as [boolean, boolean]); }}/></label>
+            {!signal && <label><span className={s.srOnly}>{i === 0 ? "A" : "B"} y coordinate</span><input aria-label={`Endpoint ${i === 0 ? "A" : "B"} y`} type="number" step="any" min="0" max={coordHeight} value={round(p.y, 2)} onChange={e => { const y = Number(e.currentTarget.value); setPoints(old => old.map((v, j) => j === i ? { ...v, y } : v) as PointPair); setPlaced(old => old.map((v, j) => j === i ? true : v) as [boolean, boolean]); }}/></label>}</div>)}</fieldset>
           {!signal && <label className={s.check}><input type="checkbox" checked={imageLeadConfirmed} onChange={e => setImageLeadConfirmed(e.target.checked)} /> Both endpoints use the stated lead and the same time scale.</label>}
           <div className={s.readout}><span>{!placed.every(Boolean) ? "Preview" : kind === "Other" ? "Selected" : kind} interval</span><strong>{canSave && measured?.ordered ? round(measured.duration, 2) : "—"}<small> ms</small></strong><p>{canSave && measured?.ordered ? `±${round(measured.uncertainty, 2)} ms · ${signal ? "sample rounding only" : "pixel placement only"}` : "Select both endpoints to measure."}</p>{canSave && measured?.ordered && kind === "RR" && measured.duration > 0 && <p><b>{round(60000 / measured.duration, 1)} bpm</b> from this interval (60,000 ÷ {round(measured.duration, 2)} ms). One interval does not establish a regular rhythm.</p>}</div>
           <small className={s.limit}>{signal ? "Manual landmark selection and acquisition uncertainty are additional." : "Bound uses your pixel-placement estimate. Perspective, paper distortion and ambiguous feature boundaries are additional."}</small>
           {!traceActions && !(signal && editing) && saveButton}
           {!editing && (!traceActions || nextInterval >= 0) && addNote}
         </div>}
-        {panel === "reason" && <div className={s.panel}><h3 tabIndex={-1}>Write an observation</h3><p>Choose the saved interval your note depends on.</p>
+        {panel === "reason" && <div className={s.panel}><Subheading tabIndex={-1}>Write an observation</Subheading><p>Choose the saved interval your note depends on.</p>
           <label>Supporting measurement<select aria-label="Supporting measurement" value={selectedState?.role === "measurement" ? selectedState.id : ""} onChange={e => { const st = saved.find(v => v.id === e.target.value); if (st) inspect(st); }}><option value="">Select saved evidence</option>{saved.filter(st => st.role === "measurement").map(st => <option key={st.id} value={st.id}>{st.payload.label as string} · {st.payload.lead as string} · {round(Number(st.payload.durationMs))} ms · {st.id}</option>)}</select></label>
           <label>Your observation and reasoning<textarea aria-label="Observation and reasoning" value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder="What does this interval show?" rows={4}/></label>
           {selectedState?.role === "measurement" && selectedState.payload.label === "RR" && <button className={s.secondary} onClick={() => { const ms = Number(selectedState.payload.durationMs); setDraft(`The selected peaks are ${round(ms, 2)} ms apart (${round(60000 / ms, 1)} bpm for this interval). One interval does not establish regularity.`); }}>Use the interval in my note</button>}
           <button className={s.primary} disabled={!selectedState || selectedState.role !== "measurement" || draft.trim().length < 3 || loading} onClick={saveClaim}>Save note</button>
         </div>}
-        {panel === "review" && <div className={s.panel}><h3 tabIndex={-1}>{engineeringDemo ? "Evidence history" : "Review your work"}</h3><p>{engineeringDemo ? "The observation stays linked to the exact measurement it cited." : "Revise a saved interval to see which notes need another look."}</p>
+        {panel === "review" && <div className={s.panel}><Subheading tabIndex={-1}>{engineeringDemo ? "Evidence history" : "Review your work"}</Subheading><p>{engineeringDemo ? "The observation stays linked to the exact measurement it cited." : "Revise a saved interval to see which notes need another look."}</p>
           {!saved.length && <div className={s.empty}>No saved evidence yet.<button onClick={() => setPanel("measure")}>Start with a measurement →</button></div>}
           <ol className={s.journal}>{saved.map(st => {
             const isNote = st.role === "claim";
@@ -708,11 +709,11 @@ export function ECGWorkspace({ fullScreen = false, engineeringDemo = false }: { 
           </details>}
           <div className={s.export}><button disabled={!trace} onClick={() => exportWorksheet("text")}>Export summary</button><button disabled={!trace} onClick={() => exportWorksheet("json")}>Export full trace</button></div><small className={s.limit}>Exports omit the recording. Your written notes are included. Worksheets last for this tab session; export before closing.</small>
         </div>}
-        {panel === "source" && <div className={s.panel}><h3 tabIndex={-1}>{signal ? "Recorded digital signal" : "Original source page"}</h3><p>{signal ? "Voltage is decoded from original samples using the header gain and baseline. Time comes from the sample rate." : "The page remains an image. Calibrate a known paper-grid span before recording a time interval."}</p>
+        {panel === "source" && <div className={s.panel}><Subheading tabIndex={-1}>{signal ? "Recorded digital signal" : "Original source page"}</Subheading><p>{signal ? "Voltage is decoded from original samples using the header gain and baseline. Time comes from the sample rate." : "The page remains an image. Calibrate a known paper-grid span before recording a time interval."}</p>
           {!signal && source && <><div className={s.pointButtons}><button aria-pressed={tool === "calibrate"} onClick={() => { setTool("calibrate"); setNextPoint(0); setOverlays(true); }}>Place grid A, then B</button><button onClick={() => { setTool("measure"); setPanel("measure"); }}>Return to interval</button></div>
             <p className={s.limit}>Choose two points along one horizontal grid line. Verify the span and printed speed yourself. This corrects rotation, not perspective distortion.</p>
-            <div className={s.fields}><label>Grid span (mm)<input aria-label="Calibration span mm" type="number" min=".1" max="1000" value={mm} onChange={e => { setMm(Number(e.target.value)); setConfirmed(false); }}/></label><label>Paper speed (mm/s)<input aria-label="Paper speed mm per second" type="number" min="1" max="200" value={speed} onChange={e => { setSpeed(Number(e.target.value)); setConfirmed(false); }}/></label><label>Endpoint bound (px)<input aria-label="Pixel endpoint bound" type="number" min="0" max="100" value={errorPx} onChange={e => { setErrorPx(Number(e.target.value)); setConfirmed(false); }}/></label></div>
-            <fieldset className={s.endpoints}><legend>Grid endpoints · source pixels</legend>{grid.map((p, i) => <div key={i}><span>{i ? "B" : "A"}</span>{(["x", "y"] as const).map(axis => <label key={axis}><span className={s.srOnly}>Grid {i ? "B" : "A"} {axis}</span><input aria-label={`Grid ${i ? "B" : "A"} ${axis}`} type="number" min="0" max={axis === "x" ? coordWidth : coordHeight} value={round(p[axis], 2)} onChange={e => { setGrid(old => old.map((v, j) => j === i ? { ...v, [axis]: Number(e.target.value) } : v) as PointPair); setConfirmed(false); }}/></label>)}</div>)}</fieldset>
+            <div className={s.fields}><label>Grid span (mm)<input aria-label="Calibration span mm" type="number" step="any" min=".1" max="1000" value={mm} onChange={e => { setMm(Number(e.target.value)); setConfirmed(false); }}/></label><label>Paper speed (mm/s)<input aria-label="Paper speed mm per second" type="number" min="1" max="200" value={speed} onChange={e => { setSpeed(Number(e.target.value)); setConfirmed(false); }}/></label><label>Endpoint bound (px)<input aria-label="Pixel endpoint bound" type="number" min="0" max="100" value={errorPx} onChange={e => { setErrorPx(Number(e.target.value)); setConfirmed(false); }}/></label></div>
+            <fieldset className={s.endpoints}><legend>Grid endpoints · source pixels</legend>{grid.map((p, i) => <div key={i}><span>{i ? "B" : "A"}</span>{(["x", "y"] as const).map(axis => <label key={axis}><span className={s.srOnly}>Grid {i ? "B" : "A"} {axis}</span><input aria-label={`Grid ${i ? "B" : "A"} ${axis}`} type="number" step="any" min="0" max={axis === "x" ? coordWidth : coordHeight} value={round(p[axis], 2)} onChange={e => { const value = Number(e.currentTarget.value); setGrid(old => old.map((v, j) => j === i ? { ...v, [axis]: value } : v) as PointPair); setConfirmed(false); }}/></label>)}</div>)}</fieldset>
             <label className={s.check}><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> I checked the grid span and printed paper speed.</label>
           </>}
           {source && <dl className={s.metadata}><dt>Source</dt><dd>{source.local ? "Local import · no upload" : "PTB-XL 1.0.3 · CC BY 4.0"}</dd><dt>SHA-256</dt><dd className={s.digest}>{source.sha}</dd>{source.page && <><dt>PDF page</dt><dd>{source.page} of {pageCount}</dd></>}{signal && <><dt>Sampling</dt><dd>{signal.sampleRate} samples/s · {signal.sampleCount} samples/lead</dd><dt>Voltage</dt><dd>Millivolts · original calibration</dd></>}</dl>}

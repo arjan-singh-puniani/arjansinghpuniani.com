@@ -815,7 +815,6 @@ export class Character {
         const gait = moving ? Math.cos(this.gaitPhase) : 0;
         const gaitStyle = locomotionStyleFor(this.spec.avatar ?? this.spec.id);
         const stepLift = moving ? Math.pow(Math.abs(Math.sin(this.gaitPhase)), 1.7) * gaitStyle.bounce * (this.spec.appearance === 'human' ? .25 : 1) : 0;
-        const gaitCounter = moving ? Math.sin(this.gaitPhase) * gaitStyle.torsoCounter : 0;
         // Keep the receiving hinge while the legs spring beneath a steady torso.
         if (shuffle && this.spec.appearance === 'human') {
             baseY = -.020;
@@ -1440,9 +1439,8 @@ export class Character {
         const m = [];
         const p = this.position;
         const pose = this.anatomicalPose();
-        const { baseY, torsoYaw, hipYaw, headYaw, right, forward, shoulderL, shoulderR, elbowL, elbowR, handL, handR, racketGrip, racketHandleTop, racketCenter, racketRot, footL, footR, torsoCenter, pelvisCenter, head } = pose;
+        const { baseY, torsoYaw, hipYaw, headYaw, right, forward, shoulderL, shoulderR, elbowL, elbowR, handL, handR, racketGrip, racketCenter, racketRot, footL, footR, torsoCenter, pelvisCenter, head } = pose;
         const taylor = this.spec.avatar === 'taylor', human = this.spec.appearance === 'human', feline = taylor && !human, athlete = taylor || human, feminine = this.spec.presentation !== 'masculine', design = CAST_DESIGN[this.spec.avatar ?? this.spec.id] ?? CAST_DESIGN.taylor;
-        const ready = this.state === 'ready' || this.state === 'shuffle';
         const seed = this.seed();
         m.push({ kind: 'sphere', position: new Vec3(p.x, .028, p.z), scale: new Vec3(.78, .045, .50), color: '#4f5d53', alpha: .16, unlit: true });
         if (selected)

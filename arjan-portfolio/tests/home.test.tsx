@@ -6,7 +6,11 @@ it("features real work with working destinations and preserves the focused selec
   const { container } = render(<Home />);
   const work = screen.getByRole("region", { name: "Selected work" });
   expect(within(work).getAllByRole("heading", { level: 3 }).map((h) => h.textContent))
-    .toEqual(["SeizeFreeze", "ORTHO Lab", "BODY//ATLAS", "Gamified BCI calibration"]);
+    .toEqual(["Gamified BCI calibration", "SeizeFreeze", "ReasonOS", "BODY//ATLAS", "Conscious active inference", "ORTHO Lab"]);
+  expect(screen.getByText("Peak to peak · 838 ms")).toBeInTheDocument();
+  expect(screen.getByText("Revised · 778 ms")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Try the revision on this ECG" }))
+    .toHaveAttribute("href", "/work/vector-ekg-reasonos/demo");
   expect(screen.getByLabelText("Cyberpunk Reality")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Try the fracture case" }))
     .toHaveAttribute("href", "/hospitalsim/ortho/index.html");

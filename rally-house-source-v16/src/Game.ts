@@ -460,8 +460,8 @@ export class Game {
         onHit:(quality,side,direction,speed,shot)=>this.playChampionshipHit(quality,side,direction,speed,shot),
         onBounce:()=>{this.audio.bounce();this.motionRecorder?.markBounce();},
         onNet:()=>this.audio.net(),
-        onRallyContact:(_side,quality)=>{
-          this.motionRecorder?.markContact(_side);
+        onRallyContact:side=>{
+          this.motionRecorder?.markContact(side);
           // The first authoritative contact is the serve. Promote lifecycle
           // state before counting it so the controller records that contact.
           if(this.championship.phase==='serving')this.championship.markServeStarted();
@@ -534,7 +534,7 @@ export class Game {
     this.interactiveMatch?.stop();
     this.interactiveMatch=null;
     this.championshipHud.hide();
-    this.championshipCamera.restoreClubView(this.settings.reducedMotion);
+    this.championshipCamera.restoreClubView();
     this.championship.forceReset();
     this.championshipActivityId=null;
     this.championshipOpponentId=null;

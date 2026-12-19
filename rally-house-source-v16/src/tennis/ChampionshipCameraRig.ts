@@ -231,7 +231,7 @@ export class ChampionshipCameraRig {
    */
   beginReturn(){this.returning=true;this.impactKick=0;}
 
-  restoreClubView(_reducedMotion:boolean){
+  restoreClubView(){
     if(this.exactState)this.camera.restoreState(this.exactState);
     this.exactState=null;this.savedClubView=null;this.returning=false;
     this.lastMode='club';this.introElapsed=0;this.introStart=null;this.impactKick=0;

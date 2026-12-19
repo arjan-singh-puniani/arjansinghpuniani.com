@@ -84,7 +84,6 @@ export class World {
   }
   private add(kind:Mesh['kind'],x:number,y:number,z:number,sx:number,sy:number,sz:number,color:string,rotY=0,alpha=1,unlit=false,id?:string,material?:MaterialKind){this.meshes.push({kind,position:new Vec3(x,y,z),rotation:new Vec3(0,rotY,0),scale:new Vec3(sx,sy,sz),color,alpha,unlit,id,material});}
   private rb(x:number,y:number,z:number,sx:number,sy:number,sz:number,color:string,rotY=0,alpha=1,unlit=false,id?:string,material?:MaterialKind){this.add('roundBox',x,y,z,sx,sy,sz,color,rotY,alpha,unlit,id,material)}
-  private shadow(_x:number,_z:number,_sx:number,_sz:number,_a=.055){}
   private shelf(x:number,y:number,z:number,w:number,color=palette.woodDark){this.rb(x,y,z,w,.10,.55,color);}
   private book(x:number,y:number,z:number,c:string,rot=0){this.rb(x,y,z,.18,.58,.36,c,rot);}
   private build(){
@@ -120,9 +119,8 @@ export class World {
     // Warm string lights, deliberately sparse.
     for(let i=0;i<10;i++){const x=-10.7+i*2.25,y=3.76-Math.sin(i*.72)*.18;this.add('sphere',x,y,-9.12,.13,.13,.13,'#e9ca88',0,1,true);if(i<9)this.rb(x+1.12,y+.03,-9.12,2.22,.018,.018,'#6a756c',0,.42,true);}
 
-    // Lounge rug and shadow anchors.
+    // Lounge rug.
     this.rb(8.5,.003,5.65,4.65,.002,3.05,'#ead7c2');for(let i=0;i<7;i++)this.rb(6.45+i*.70,.0045,5.65,.10,.001,2.72,i%2?'#dfa990':'#a8c5a4',0,.30,true);
-    this.shadow(-9,4.8,3.1,1.15);this.shadow(-9.1,-5.8,3.8,1.2);this.shadow(8.5,5.8,3.6,1.45);this.shadow(9.2,-4.5,3.3,1.35);this.shadow(-7.5,.2,1.5,1.0);this.shadow(10.2,3.9,1.45,1.0);
 
     // Reception: softened desk, monitor, ledger, tiny bell and pin board.
     this.rb(-9.0,.55,4.8,3.4,1.1,1.12,palette.wood,0,1,false,undefined,'wood');this.rb(-9.0,1.13,4.8,3.55,.11,1.25,'#c99c72',0,1,false,undefined,'wood');this.rb(-9.70,1.38,4.55,.82,.50,.09,'#f7f0e2',-.08);this.rb(-8.25,1.22,4.55,.52,.08,.72,'#f0e5d3');
@@ -351,7 +349,8 @@ export class World {
 
   private addPlant(x:number,z:number,s=1){this.add('cone',x,.38*s,z,.66*s,.76*s,.66*s,palette.terracotta,0,1,false,undefined,'ceramic');this.add('cylinder',x,.94*s,z,.12*s,1.0*s,.12*s,'#5d725e',0,1,false,undefined,'wood');for(const [dx,dy,dz,c] of [[-.28,.0,0,'#6d896f'],[.28,.08,0,'#78aa82'],[0,.16,.18,'#7b987b'],[0,.08,-.2,'#668268']] as [number,number,number,string][])this.add('foliage',x+dx*s,1.28*s+dy*s,z+dz*s,.56*s,.28*s,.31*s,c,0,1,false,undefined,'leaf');}
   private addLamp(x:number,z:number){this.add('cylinder',x,1.1,z,.07,2.2,.07,'#56665b',0,1,false,undefined,'metal');this.add('cone',x,2.18,z,.80,.68,.80,palette.peach,0,1,true,undefined,'fabric');this.add('sphere',x,1.9,z,.22,.22,.22,'#f3d99b',0,1,true)}
-  lighting(minutes:number,_presentationFocus=0,focus?:Vec3):Lighting{
+  // Preserve the positional presentation slot for existing replay and camera callers.
+  lighting(minutes:number,_presentationFocus?:number,focus?:Vec3):Lighting{
     const h=minutes/60;const daylight=smoothstep(5.45,7.9,h)*(1-smoothstep(18.15,20.65,h));const golden=Math.exp(-Math.pow((h-17.15)/1.65,2));const over=this.weather==='cloudy',rain=this.weather==='rain';
     // Keep the room slightly cooler and quieter than the practical fixtures.
     // Cozy contrast comes from warm islands inside a calm ambient field, not
@@ -395,7 +394,7 @@ export class World {
     }
     return {sunDir,ambient,background:bg,warmth:warmMix,pointLights,shadowStrength,sunColor,skyColor,bounceColor,castingLight};
   }
-  dynamicMeshes(time:number,minutes:number,cameraPosition?:Vec3,dt=1/60,_presentationFocus=0,effectTime=time):Mesh[]{const m:Mesh[]=[];
+  dynamicMeshes(time:number,minutes:number,cameraPosition?:Vec3,dt=1/60,_presentationFocus?:number,effectTime=time):Mesh[]{const m:Mesh[]=[];
     // Camera-aware dollhouse cutaway. The far side wall stays tall; the near wall sinks smoothly to a low architectural lip.
     const camX=cameraPosition?.x??20,targetWest=camX>=0?4.55:.48,targetEast=camX>=0?.48:4.55,k=1-Math.exp(-dt*7.5);this.wallHeights.west+=(targetWest-this.wallHeights.west)*k;this.wallHeights.east+=(targetEast-this.wallHeights.east)*k;
     for(const [x,h,c] of [[-12.85,this.wallHeights.west,'#f2eadc'],[12.85,this.wallHeights.east,'#f5ecdd']] as [number,number,string][]){m.push({kind:'roundBox',position:new Vec3(x,h/2,0),scale:new Vec3(.34,h,19.7),color:c,alpha:h<1?.82:1});m.push({kind:'roundBox',position:new Vec3(x>0?12.55:-12.55,.22,0),scale:new Vec3(.20,.24,19),color:'#b8aa92',alpha:.88});}

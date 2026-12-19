@@ -16,7 +16,7 @@ const byId=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const text=(node:Node,value:string)=>{if(node.textContent!==value)node.textContent=value;};
 export class HUD {
   onContextClose=()=>{};onPanelOpen=()=>{};
-  onBuildClose=()=>{};onPlay=()=>{};onSpeed=()=>{};onBook=(tab?:string)=>{};onCoach=()=>{};onBuild=()=>{};onWeather=()=>{};onCamera=()=>{};onSave=()=>{};onBuildSelect=(type:string)=>{};onBuildRotate=(direction:number)=>{};
+  onBuildClose=()=>{};onPlay=()=>{};onSpeed=()=>{};onBook:(tab?:string)=>void=()=>{};onCoach=()=>{};onBuild=()=>{};onWeather=()=>{};onCamera=()=>{};onSave=()=>{};onBuildSelect:(type:string)=>void=()=>{};onBuildRotate:(direction:number)=>void=()=>{};
   private context=byId<HTMLElement>('context');private book=byId<HTMLElement>('book');private build=byId<HTMLElement>('buildPanel');private toastTimer=0;private momentTimer=0;private speechTimer=0;private bookData:BookData|null=null;private activeTab='today';private activeBuildCategory:DecorCategory='clubhouse';private buildFunds=-1;
   private opener:HTMLElement|null=null;
   private focusPanel(panel:HTMLElement){if(!panel.contains(document.activeElement))this.opener=document.activeElement as HTMLElement;requestAnimationFrame(()=>{if(panel.classList.contains('open'))panel.querySelector<HTMLButtonElement>('button')?.focus();});}

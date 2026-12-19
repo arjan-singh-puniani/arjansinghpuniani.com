@@ -469,7 +469,7 @@ export class Character {
       coil=side*(.95*smoothstep(0,.38,pre)*(1-.82*smoothstep(.50,1,pre))-.78*style.follow*smoothstep(0,1,post))*style.coil;
       hipCoil=side*(.50*smoothstep(0,.30,pre)*(1-.95*smoothstep(.37,.88,pre))-.34*style.follow*smoothstep(0,.70,post))*style.coil;
     }
-    const moving=state==='walk'||state==='jog';const shuffle=state==='shuffle';const gait=moving?Math.cos(this.gaitPhase):0;const gaitStyle=locomotionStyleFor(this.spec.avatar??this.spec.id);const stepLift=moving?Math.pow(Math.abs(Math.sin(this.gaitPhase)),1.7)*gaitStyle.bounce*(this.spec.appearance==='human'?.25:1):0;const gaitCounter=moving?Math.sin(this.gaitPhase)*gaitStyle.torsoCounter:0;
+    const moving=state==='walk'||state==='jog';const shuffle=state==='shuffle';const gait=moving?Math.cos(this.gaitPhase):0;const gaitStyle=locomotionStyleFor(this.spec.avatar??this.spec.id);const stepLift=moving?Math.pow(Math.abs(Math.sin(this.gaitPhase)),1.7)*gaitStyle.bounce*(this.spec.appearance==='human'?.25:1):0;
     // Keep the receiving hinge while the legs spring beneath a steady torso.
     if(shuffle&&this.spec.appearance==='human'){baseY=-.020;knee=.038;lean=.10;}
     if(!shot&&!moving&&this.socialGesture==='think'){lean+=.055;}
@@ -817,9 +817,9 @@ export class Character {
   }
 
   meshes(selected=false):RenderItem[]{
-    const m:RenderItem[]=[];const p=this.position;const pose=this.anatomicalPose();const {baseY,torsoYaw,hipYaw,headYaw,right,forward,shoulderL,shoulderR,elbowL,elbowR,handL,handR,racketGrip,racketHandleTop,racketCenter,racketRot,footL,footR,torsoCenter,pelvisCenter,head}=pose;
+    const m:RenderItem[]=[];const p=this.position;const pose=this.anatomicalPose();const {baseY,torsoYaw,hipYaw,headYaw,right,forward,shoulderL,shoulderR,elbowL,elbowR,handL,handR,racketGrip,racketCenter,racketRot,footL,footR,torsoCenter,pelvisCenter,head}=pose;
     const taylor=this.spec.avatar==='taylor',human=this.spec.appearance==='human',feline=taylor&&!human,athlete=taylor||human,feminine=this.spec.presentation!=='masculine',design=CAST_DESIGN[this.spec.avatar??this.spec.id]??CAST_DESIGN.taylor;
-    const ready=this.state==='ready'||this.state==='shuffle';const seed=this.seed();
+    const seed=this.seed();
     m.push({kind:'sphere',position:new Vec3(p.x,.028,p.z),scale:new Vec3(.78,.045,.50),color:'#4f5d53',alpha:.16,unlit:true});
     if(selected)m.push({kind:'torus',position:new Vec3(p.x,.055,p.z),rotation:new Vec3(Math.PI/2,0,0),scale:new Vec3(1.35,1.35,.55),color:'#e4c967',alpha:.52,unlit:true});
     const leftShoePitch=pose.walking&&!(this.handednessSign<0?this.rightFootLock:this.leftFootLock)?clamp(-pose.gait*.18*this.handednessSign,-.18,.18):pose.footPitchL??0,rightShoePitch=pose.walking&&!(this.handednessSign<0?this.leftFootLock:this.rightFootLock)?clamp(pose.gait*.18*this.handednessSign,-.18,.18):pose.footPitchR??0;

@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
       { source: "/reasonos", destination: "/work/vector-ekg-reasonos", permanent: true },
       {
         source: "/reasonos/architecture",
-        destination: "/work/vector-ekg-reasonos#architecture-heading",
+        destination: "/work/vector-ekg-reasonos#architecture",
         permanent: true,
       },
       { source: "/reasonos/manifesto", destination: "/work/vector-ekg-reasonos", permanent: true },

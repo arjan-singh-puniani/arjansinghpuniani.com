@@ -177,7 +177,7 @@ export class ChampionshipCameraRig {
      * This matters because users may have intentionally panned/orbited the club.
      */
     beginReturn() { this.returning = true; this.impactKick = 0; }
-    restoreClubView(_reducedMotion) {
+    restoreClubView() {
         if (this.exactState)
             this.camera.restoreState(this.exactState);
         this.exactState = null;

@@ -102,3 +102,26 @@ The homepage launch link and case-study button navigate directly to `/atlas`, wh
 Source, tests, ingestion code and attribution are maintained in `../body-atlas-source`. Geometry and original responses are shared through relative symlinks to the hosted assets. To rebuild the snapshot: `cd ../body-atlas-source && npm ci && node scripts/export-static.mjs ../arjan-portfolio/public/atlas`. The exporter validates source checksums and refuses to overwrite an unrecognized destination. It copies only application code, explicit public snapshot JSON and manifest-listed original responses; private data and ingestion databases are excluded.
 
 The direct-launch regression also opens the actual atlas on desktop and mobile emulation, waits for organs/brain geometry, selects Activa through its anatomical region, verifies a cached FDA response against its SHA-256, downloads a cited Markdown brief, and exercises evidence retrieval. Both case-study and atlas states pass the inspected automated accessibility checks.
+
+## Local evidence checks
+
+Run these commands inside `arjan-portfolio` after installing the locked dependencies and Playwright browsers.
+
+```sh
+rtk npm run typecheck
+rtk npm run lint
+rtk npm test
+rtk npm run build
+rtk npm run test:e2e
+rtk node tools/seizefreeze/model-check.mjs
+rtk npm run test:shoulder
+```
+
+Playwright starts the production build on loopback port 3772. To test an already running build, set `PORTFOLIO_TEST_URL` to its origin. The contact test intercepts delivery. The desktop Chromium, mobile WebKit and Firefox projects check navigation, draft recovery, ECG revisions, initial HTML, social metadata and accessibility. Set `FIREFOX_PATH` only to select an installed Playwright Firefox binary when the default binary is unavailable.
+
+For deeper checks, start a local production server and run these separately. The Atlas test uses installed Chrome, downloads a local brief and verifies the cached source. The ECG workflow generates public-reference fixtures locally and checks measurement and revision history across browser engines.
+
+```sh
+rtk node tests/body-atlas.browser.mjs http://127.0.0.1:3772
+rtk env REASONOS_BASE_URL=http://127.0.0.1:3772 REASONOS_QA_OUT=test-results/measurement node tools/reasonos/workspace-qa.mjs
+```

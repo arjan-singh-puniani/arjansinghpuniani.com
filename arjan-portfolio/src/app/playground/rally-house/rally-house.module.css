@@ -20,7 +20,7 @@
 .steps { margin: 0; padding: 0; list-style: none; }
 .step { display: grid; grid-template-columns: .33fr 1fr; gap: 50px; align-items: center; padding: 44px 0; }
 .step + .step { border-top: 1px solid #244c3e20; }
-.stepNumber { font-size: 12px; font-weight: 600; letter-spacing: .1em; color: #687b6c; }
+.stepNumber { font-size: 12px; font-weight: 600; letter-spacing: .1em; color: #526358; }
 .step h3 { font-size: clamp(24px, 2.3vw, 33px); line-height: 1.16; letter-spacing: -.035em; font-weight: 500; margin: 15px 0; }
 .stepCopy p { font-size: 15px; line-height: 1.65; color: #526358; max-width: 27ch; margin: 0; }
 .screen { position: relative; }

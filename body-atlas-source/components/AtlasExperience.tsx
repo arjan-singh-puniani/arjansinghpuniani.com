@@ -1603,12 +1603,12 @@ export default function AtlasExperience() {
                 male v1.5 assembly; the brain is v1.3.
               </p>
               <p>
-                <External href="https://doi.org/10.48539/HBM646.RKKC.257">
-                  Human reference
+                <External href="https://api.datacite.org/dois/10.48539/HBM646.RKKC.257">
+                  Body metadata (JSON)
                 </External>{" "}
                 ·{" "}
-                <External href="https://doi.org/10.48539/HBM929.XKCL.339">
-                  Brain reference
+                <External href="https://api.datacite.org/dois/10.48539/HBM929.XKCL.339">
+                  Brain metadata (JSON)
                 </External>
               </p>
               <h3>What the diagram means</h3>
