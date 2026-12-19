@@ -26,8 +26,11 @@ export function ConceptFilm() {
     return () => observer.disconnect();
   }, []);
 
-  return <video ref={ref} className="sf-video" controls playsInline preload="none" aria-describedby="sf-film-context">
-    <source src="/video/seizefreeze-concept-film.mp4" type="video/mp4" />
-    <a href="/video/seizefreeze-concept-film.mp4">Open the concept film</a>
-  </video>;
+  return <>
+    <video ref={ref} className="sf-video" controls playsInline preload="none" aria-describedby="sf-film-context">
+      <source src="/video/seizefreeze-architecture-excerpt.mp4" type="video/mp4" />
+      <track default kind="captions" src="/video/seizefreeze-architecture.en.vtt" srcLang="en" label="English" />
+    </video>
+    <a className="sf-download" download href="/video/seizefreeze-architecture-excerpt.mp4">Download the excerpt (MP4)</a>
+  </>;
 }

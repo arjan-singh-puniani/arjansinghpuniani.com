@@ -47,6 +47,7 @@ export function VectorTennisLab() {
   const [selectedShot, setSelectedShot] = useState<ArcadeShot>("flat");
   const [difficulty, setDifficulty] = useState<Difficulty>("arcade");
   const [physics, setPhysics] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
   const [sound, setSound] = useState(true);
   const [hud, setHud] = useState<Hud>(INITIAL_HUD);
 
@@ -57,8 +58,19 @@ export function VectorTennisLab() {
 
   const unlockAudio = () => {
     if (!soundRef.current) return;
-    audioRef.current ??= new AudioContext();
-    void audioRef.current.resume();
+    try {
+      const context = audioRef.current ??= new AudioContext();
+      if (context.state === "running") return;
+      void context.resume().catch(() => {
+        if (audioRef.current === context) {
+          soundRef.current = false;
+          setSound(false);
+        }
+      });
+    } catch {
+      soundRef.current = false;
+      setSound(false);
+    }
   };
 
   useEffect(() => {
@@ -66,7 +78,10 @@ export function VectorTennisLab() {
     const stage = stageRef.current;
     if (!canvas || !stage) return;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      setUnavailable(true);
+      return;
+    }
 
     let width = 1100;
     let height = 680;
@@ -638,14 +653,17 @@ export function VectorTennisLab() {
     document.addEventListener("visibilitychange", visibilityChange);
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previous = performance.now(); }, { rootMargin: "100px" });
-    intersection.observe(stage);
+    const intersection = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previous = performance.now(); }, { rootMargin: "100px" });
+    intersection?.observe(stage);
     resize();
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      const audio = audioRef.current;
+      audioRef.current = null;
+      if (audio && audio.state !== "closed") void audio.close().catch(() => undefined);
       observer.disconnect();
-      intersection.disconnect();
+      intersection?.disconnect();
       stage.removeEventListener("keydown", keyDown);
       stage.removeEventListener("keyup", keyUp);
       stage.removeEventListener("blur", releaseInput, true);
@@ -655,6 +673,7 @@ export function VectorTennisLab() {
   }, []);
 
   const shoot = (shot: ArcadeShot) => {
+    if (unavailable) return;
     unlockAudio();
     shotRequestRef.current = shot;
     setSelectedShot(shot);
@@ -687,7 +706,11 @@ export function VectorTennisLab() {
         {(["chill", "arcade", "turbo"] as const).map((level) => <button key={level} type="button" aria-pressed={difficulty === level} onClick={() => setDifficulty(level)}>{level}</button>)}
       </div>
       <button className="learning-toggle" type="button" aria-pressed={physics} onClick={() => setPhysics((value) => !value)}>Physics vision {physics ? "on" : "off"}</button>
-      <button type="button" aria-pressed={sound} onClick={() => { unlockAudio(); setSound((value) => !value); }}>Sound {sound ? "on" : "off"}</button>
+      <button type="button" aria-pressed={sound} disabled={unavailable} onClick={() => {
+        soundRef.current = !sound;
+        setSound(!sound);
+        if (!sound) unlockAudio();
+      }}>Sound {sound ? "on" : "off"}</button>
       <button type="button" onClick={() => { resetRef.current = true; }}>New match</button>
     </div>
 
@@ -705,15 +728,15 @@ export function VectorTennisLab() {
     >
       <canvas ref={canvasRef} aria-hidden="true" />
       <div className="stage-focus-hint control-map" aria-label="Keyboard controls"><span><kbd>W</kbd><i><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></i><b>Move</b></span><span><kbd className="key-wide">J</kbd><b>Start / Flat</b></span><span><kbd>K</kbd><b>Topspin</b></span><span><kbd>L</kbd><b>Slice</b></span><span><kbd className="key-wide">Click</kbd><b>Flat</b></span></div>
-      {hud.waiting && <button type="button" className="start-prompt" onClick={() => shoot("flat")}><span>J / Click</span><strong>Start rally</strong><small>Your first flat swing is buffered.</small></button>}
+      {hud.waiting && <button type="button" className="start-prompt" disabled={unavailable} onClick={() => shoot("flat")}><span>{unavailable ? "Canvas unavailable" : "J / Click"}</span><strong>Start rally</strong><small>{unavailable ? "Use a browser with 2D canvas support." : "Your first flat swing is buffered."}</small></button>}
       <div className="overdrive-meter"><span>Overdrive</span><i><b style={{ width: `${hud.energy}%` }} /></i><strong>{hud.energy >= 92 ? "READY" : `${hud.energy}%`}</strong></div>
     </div>
 
-    <p id="tennis-status" className="tennis-status" aria-live="polite"><span>{hud.shot}</span>{hud.status}</p>
+    <p id="tennis-status" className="tennis-status" aria-live="polite"><span>{unavailable ? "OFFLINE" : hud.shot}</span>{unavailable ? "Canvas unavailable. This mode needs a 2D drawing surface." : hud.status}</p>
 
     <div className="arcade-console">
       <div className="shot-deck" role="group" aria-label="Choose and play shot">
-        {(["flat", "topspin", "slice"] as const).map((shot, index) => <button key={shot} type="button" className={`shot-card shot-${shot}`} aria-pressed={selectedShot === shot} onClick={() => shoot(shot)}><span>{["J", "K", "L"][index]}</span><strong>{shot}</strong><small>{shot === "flat" ? "fast cannon shot" : shot === "topspin" ? "high arc + hard kick" : "wide bend + low skid"}</small></button>)}
+        {(["flat", "topspin", "slice"] as const).map((shot, index) => <button key={shot} type="button" disabled={unavailable} className={`shot-card shot-${shot}`} aria-pressed={selectedShot === shot} onClick={() => shoot(shot)}><span>{["J", "K", "L"][index]}</span><strong>{shot}</strong><small>{shot === "flat" ? "fast cannon shot" : shot === "topspin" ? "high arc + hard kick" : "wide bend + low skid"}</small></button>)}
       </div>
       <div className="arcade-readouts" aria-label="Live ball telemetry">
         <div><span>Pace</span><strong>{hud.speed}</strong><small>km/h*</small></div>

@@ -91,3 +91,7 @@ button:enabled {
     outline-color: #000;
   }
 }
+
+@media (max-width: 600px) {
+  main { overflow-wrap: anywhere; }
+}

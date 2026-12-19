@@ -1,4 +1,4 @@
-.figure { margin: 2rem 0 0; border-top: 2px solid #094c75; padding-top: 1rem; }
+.figure { container-type: inline-size; margin: 2rem 0 0; border-top: 2px solid #094c75; padding-top: 1rem; }
 .figure figcaption { font-weight: 650; }
 .figure svg { display: block; width: 100%; font: 17px system-ui, sans-serif; fill: #263c48; font-variant-numeric: tabular-nums; }
 .figure p { font-size: .9rem; line-height: 1.5; }
@@ -7,7 +7,19 @@
 .resolution { margin: 1.5rem 0; border-block: 1px solid #9ba8aa; }
 .resolution summary { padding: 1rem 0; font-weight: 650; cursor: pointer; }
 .resolution a { display: inline-block; margin: 1rem 0; }
-@media (max-width: 560px) {
-  .figure svg { font-size: 21px; }
+.legend { display: none; }
+@container (max-width: 510px) {
+  .figure svg { font-size: 29px; }
+  .minor, .endLabel { display: none; }
+  .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .9rem; }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 2rem;
+    margin-right: .4rem;
+    vertical-align: middle;
+    border-top: 3px solid #094c75;
+  }
+  .legend span + span::before { border-top: 3px dashed #934325; }
   .figure figcaption { font-size: 14px; }
 }

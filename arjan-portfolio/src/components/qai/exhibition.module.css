@@ -136,7 +136,7 @@
 .contents a:hover { text-decoration: underline; }
 
 .chapter { padding-block: clamp(42px, 6vw, 78px); border-bottom: 1px solid var(--qai-border); }
-.chapterBody { display: grid; gap: 24px; min-width: 0; }
+.chapterBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
 .chapterHead { max-width: 75ch; }
 .chapterHead h2 {
   font-size: clamp(2.15rem, 4.1vw, 3.6rem);
@@ -400,7 +400,7 @@
 }
 @media (max-width: 620px) {
   .chapterBody { gap: 19px; }
-  .experimentSplit, .controls, .comparison > div, .roadmap, .publications { grid-template-columns: 1fr; }
+  .experimentSplit, .controls, .comparison > div, .roadmap, .publications { grid-template-columns: minmax(0, 1fr); }
   .comparison > div { gap: 4px; }
   .claims, .evidenceRow dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .loop ol { grid-template-columns: minmax(0, 1fr); gap: 12px; }
