@@ -6,6 +6,10 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 root = Path(sys.argv[sys.argv.index('--') + 1]).resolve()
+features = json.loads(Path(__file__).with_name('eala-head-sculpt.json').read_text())['features']
+mouth_y = features['61'][1]
+upper_lip_y = features['13'][1]
+head_y = json.loads((root / 'provenance.json').read_text())['bind']['head'][1] + .025
 path = root / 'eala-head.glb'
 blob = bytearray(path.read_bytes())
 length = struct.unpack_from('<I', blob, 12)[0]
@@ -36,6 +40,30 @@ def normals(points, faces):
     n /= np.maximum(np.linalg.norm(n, axis=1)[:, None], 1e-9)
     return n
 
+def expression_normals(base, active, faces, rest_normals):
+    # Transfer the local deformation onto the reviewed normals; retessellation alone must not change shading.
+    _, weld = np.unique(np.round(base, 6), axis=0, return_inverse=True)
+    count = weld.max() + 1
+    edges = np.unique(np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1), axis=0)
+    a, b = edges.T
+    edge = base[b] - base[a]
+    delta = (active[b] - base[b]) - (active[a] - base[a])
+    weight = 1 / np.maximum(np.einsum('ij,ij->i', edge, edge), 1e-10)
+    c = np.zeros((count, 3, 3)); d = np.zeros_like(c)
+    gram = np.einsum('ni,nj,n->nij', edge, edge, weight)
+    change = np.einsum('ni,nj,n->nij', delta, edge, weight)
+    for ids in [weld[a], weld[b]]:
+        np.add.at(c, ids, gram); np.add.at(d, ids, change)
+    normal = np.zeros((count, 3)); np.add.at(normal, weld, rest_normals)
+    normal /= np.maximum(np.linalg.norm(normal, axis=1)[:, None], 1e-8)
+    c += np.einsum('ni,nj->nij', normal, normal) + np.eye(3)[None] * 1e-4
+    jacobian = np.eye(3)[None] + d @ np.linalg.inv(c)
+    inverse = np.linalg.pinv(jacobian)
+    posed = np.einsum('nji,nj->ni', inverse[weld], rest_normals)
+    posed /= np.maximum(np.linalg.norm(posed, axis=1)[:, None], 1e-8)
+    assert np.all(np.isfinite(posed)) and np.min(np.linalg.norm(posed, axis=1)) > .99
+    return posed
+
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 eyes = next(m for m in doc['meshes'] if m['name'] == 'eyes')['primitives'][0]
@@ -52,6 +80,7 @@ for source in doc['meshes']:
     mesh = bpy.data.meshes.new(source['name'])
     mesh.from_pydata(original.tolist(), [], faces.tolist())
     mesh.update()
+    mesh.use_auto_smooth = True
     obj = bpy.data.objects.new(source['name'], mesh)
     bpy.context.collection.objects.link(obj)
     for poly in mesh.polygons:
@@ -70,35 +99,9 @@ for source in doc['meshes']:
         front = smooth(.10, .17, original[:, 2]) * head
         blink = read(targets[2]['POSITION']).copy()
 
-        def sculpt(points):
-            q = points.copy()
-            x, y, z = original.T
-            # Fuller cheek plane and lower-face contour, with a less pointed chin.
-            for sign in [-1, 1]:
-                cheek = np.exp(-((x - sign * .063) / .039) ** 2 - ((y - 2.207) / .033) ** 2) * front
-                q[:, 2] += .0040 * cheek
-                jaw = np.exp(-((x - sign * .055) / .040) ** 2 - ((y - 2.137) / .025) ** 2) * front
-                q[:, 0] += sign * .0035 * jaw
-            chin = np.exp(-(x / .075) ** 2 - ((y - 2.112) / .022) ** 2) * front
-            q[:, 1] += .021 * chin
-            q[:, 0] += x * .04 * chin
-            mouth = np.exp(-(x / .055) ** 6 - ((y - 2.165) / .024) ** 4) * front
-            q[:, 0] -= x * .19 * mouth
-            # Soften the tip and retain the width of the nasal base.
-            nose = np.exp(-(x / .025) ** 2 - ((y - 2.216) / .018) ** 2) * front
-            q[:, 2] -= .002 * nose
-            return q
-
-        edited = sculpt(original)
-        channels = [sculpt(points) for points in channels]
-        # Lift the cheeks and widen the smile, preserving the neutral mouth and full blink.
-        for sign in [-1, 1]:
-            corner = np.exp(-((original[:, 0] - sign * .032) / .018) ** 2 - ((original[:, 1] - 2.168) / .018) ** 2) * front
-            channels[0][:, 0] += sign * .011 * corner
-            channels[0][:, 1] += .002 * corner
-        upper_lip = np.exp(-(original[:, 0] / .033) ** 4 - ((original[:, 1] - 2.158) / .008) ** 2) * smooth(2.151, 2.158, original[:, 1]) * front
-        channels[0][:, 1] += .0045 * upper_lip
-        channels[0] += blink * (.06 * front[:, None])
+        edited = original.copy()
+        # A restrained authored smile preserves the likeness without an independent jaw-opening boost.
+        channels[0] = channels[0] + blink * .08
         # Bind a fine lash rim to the moving upper-lid vertices, including the closed shape.
         lid_surfaces = [BVHTree.FromPolygons(points.tolist(), faces.tolist(), all_triangles=True) for points in [edited, *channels]]
         for eye in centres:
@@ -127,7 +130,7 @@ for source in doc['meshes']:
                 strips.append(ribbon[triangles])
             lashes.append(strips)
         distance = np.linalg.norm(edited - original, axis=1)
-        assert .002 < distance.max() < .026 and np.all(distance[~head] == 0)
+        assert distance.max() < .026 and np.all(distance[~head] == 0)
         before = original[faces]; after = edited[faces]
         a = np.cross(before[:, 1] - before[:, 0], before[:, 2] - before[:, 0])
         b = np.cross(after[:, 1] - after[:, 0], after[:, 2] - after[:, 0])
@@ -156,10 +159,17 @@ for source in doc['meshes']:
             assert hit is not None, 'Visor lost its head contact surface'
             edited[i] += np.array(hit + direction * .006 - inner) * smooth(.15, .5, direction.z)
             if source['name'] == 'visorBrim':
-                edited[i, 1] -= .012 * min(1, max(0, (radius - 1) / (.10 / .135))) ** 2
+                reach = min(1, max(0, (radius - 1) / (.10 / .135)))
+                edited[i] += np.array(direction) * (.025 * reach)
+                # A curved bill and substantial band, rather than a flat floating strip.
+                edited[i, 1] -= .012 * reach ** 2 + .012 * (abs(point[0]) / .135) ** 2 * reach
             elif direction.z > .5:
                 assert abs((Vector(edited[i]) - hit).dot(direction) - .006) < .0001, 'The front band must hug the head'
-        assert np.linalg.norm(edited - original, axis=1).max() < .035
+            if source['name'] == 'visorBand':
+                angle = np.arctan2(point[0], point[2] - .07464)
+                bottom = head_y + .047 + .051 * (1 + np.cos(angle)) * .5
+                edited[i, 1] += .018 * np.clip((point[1] - bottom) / .032, 0, 1) * smooth(.15, .65, direction.z)
+        assert np.linalg.norm(edited - original, axis=1).max() < .06
         read(attrs['POSITION'])[:] = edited
         computed = normals(edited, faces)
         assert np.all(np.isfinite(computed)) and np.min(np.linalg.norm(computed, axis=1)) > .99
@@ -173,20 +183,17 @@ for source in doc['meshes']:
         key.data.foreach_set('co', points.astype('f').reshape(-1))
     if source['name'] == 'skin':
         original_normal = read(attrs['NORMAL']).copy()
-        changed = head & (original[:, 2] > .12) & (original[:, 1] > 2.10)
+        changed = head & (original[:, 2] > .04) & (original[:, 1] > 2.10)
         n = original_normal.copy()
         computed = normals(edited, faces)
         computed[np.einsum('ij,ij->i', computed, original_normal) < 0] *= -1
-        n[changed] = computed[changed]
+        # The neutral surface uses the protected checkpoint normals, including the lip patch.
+        n = original_normal.copy()
         assert np.all(np.isfinite(n)) and np.min(np.linalg.norm(n, axis=1)) > .99
         read(attrs['POSITION'])[:] = edited
         read(attrs['NORMAL'])[:] = n
         for target, points in zip(targets, channels):
-            old_normal = original_normal + read(target['NORMAL']).copy()
-            nn = old_normal.copy()
-            computed = normals(points, faces)
-            computed[np.einsum('ij,ij->i', computed, old_normal) < 0] *= -1
-            nn[changed] = computed[changed]
+            nn = expression_normals(edited, points, faces, n)
             read(target['POSITION'])[:] = points - edited
             read(target['NORMAL'])[:] = nn - n
         mesh.normals_split_custom_set_from_vertices(n.tolist())
@@ -231,16 +238,32 @@ def append(values, kind, component=5126):
     doc['accessors'].append(a)
     return len(doc['accessors']) - 1
 
-# Upper crowns follow the head; the existing lip and jaw shapes control their exposure.
+# Upper crowns follow the head and fit behind the actual neutral lip surface.
+oral_mesh = bpy.data.objects['skin'].data
+closed = BVHTree.FromPolygons([v.co[:] for v in oral_mesh.shape_keys.key_blocks['Basis'].data], [p.vertices[:] for p in oral_mesh.polygons], all_triangles=True)
+opening = [a.co + (b.co - a.co) * .6 for a, b in zip(oral_mesh.shape_keys.key_blocks['Basis'].data, oral_mesh.shape_keys.key_blocks['mouthOpen'].data)]
+smiling = BVHTree.FromPolygons(opening, [p.vertices[:] for p in oral_mesh.polygons], all_triangles=True)
+def opening_top(x):
+    rows = []
+    for y in np.linspace(upper_lip_y - .04, upper_lip_y + .006, 160):
+        origin = Vector((x, float(y), .4))
+        rest = closed.ray_cast(origin, Vector((0, 0, -1)))[0]
+        active = smiling.ray_cast(origin, Vector((0, 0, -1)))[0]
+        if rest is not None and active is not None and rest.z - active.z > .008:
+            rows.append(float(y))
+    return max(rows) if rows else None
+central_top = opening_top(0)
+assert central_top is not None, 'Smile does not open the mouth cavity'
+central_top=max(central_top,upper_lip_y+.004)
 crowns = []
 for x, width, height in [(-.0285, .005, .007), (-.022, .007, .008),
                          (-.0145, .0075, .009), (-.005, .010, .0095),
                          (.005, .010, .0095), (.0145, .0075, .009),
                          (.022, .007, .008), (.0285, .005, .007)]:
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, 2.156 - height / 2, .187 - 10 * x * x))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, central_top - .001 - height / 2, features['13'][2] - .006 - 15 * x * x))
     crown = bpy.context.object
     crown.scale = (width * .96, height, .005)
-    crown.rotation_euler.y = float(np.arctan(20 * x))
+    crown.rotation_euler.y = float(np.arctan(30 * x))
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     bevel = crown.modifiers.new('Rounded enamel', 'BEVEL')
     bevel.width = .0007
@@ -248,6 +271,17 @@ for x, width, height in [(-.0285, .005, .007), (-.022, .007, .008),
     bpy.ops.object.modifier_apply(modifier=bevel.name)
     for polygon in crown.data.polygons:
         polygon.use_smooth = True
+    crown.data.calc_loop_triangles()
+    clearance = 0
+    for triangle in crown.data.loop_triangles:
+        a, b, c = [crown.matrix_world @ crown.data.vertices[i].co for i in triangle.vertices]
+        for u in np.linspace(0, 1, 6):
+            for w in np.linspace(0, 1 - u, 6):
+                point = a * (1 - u - w) + b * u + c * w
+                lip = closed.ray_cast(Vector((point.x, point.y, .4)), Vector((0, 0, -1)))[0]
+                assert lip is not None, 'The tooth arch left the closed mouth surface'
+                clearance = max(clearance, point.z - lip.z + .002)
+    crown.location.z -= clearance
     crowns.append(crown)
 bpy.ops.object.select_all(action='DESELECT')
 for crown in crowns:
@@ -306,5 +340,6 @@ for area in bpy.context.screen.areas:
     if area.type == 'VIEW_3D':
         area.spaces.active.region_3d.view_location = (0, 2.23, .10)
         area.spaces.active.region_3d.view_distance = .75
+bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(root.parent.parent.parent / 'tools/athlete-textures/eala-head.blend'))
 print('EALA_SCULPT ' + json.dumps(report))

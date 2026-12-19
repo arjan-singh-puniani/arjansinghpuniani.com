@@ -261,13 +261,18 @@ console.log(JSON.stringify({assetTriangles:asset.primitives.reduce((n,p)=>n+p.ge
   assert(!Array.from({length:skin.skin.positions.length/9},(_,t)=>[0,1,2].every(j=>{const v=t*3+j;return skin.skin.uvs[v*2]>.5&&skin.skin.uvs[v*2+1]>.8&&skin.skin.positions[v*3+2]<-.075;})).some(Boolean),'alternate hairstyles must not retain the source ponytail core');
   for(let v=0;v<skin.skin.normals.length;v+=3*29)for(const delta of skin.skin.morphNormals){const n=skin.skin.normals;assert(Math.abs(Math.hypot(n[v]+delta[v],n[v+1]+delta[v+1],n[v+2]+delta[v+2])-1)<1e-5,'shaped expression normals must remain unit length');}
   const eg=eyes.skin;for(const side of [0,1])for(let axis=0;axis<3;axis++){const values=[];for(let v=0;v<eg.positions.length/3;v++)if((eg.positions[v*3]<0?0:1)===side)values.push(eg.positions[v*3+axis]);assert(Math.abs(eyes.eyeCenters[side*3+axis]-(Math.min(...values)+Math.max(...values))/2)<1e-6,'shaped eyes must retain their actual rotation centers');}
-  let fittedCore=0;
+  let fittedCore=0,fullerThigh=0;
   for(let v=0;v<body.positions.length/3;v+=31)if(![0,1,2,3].some(j=>body.boneIndices[v*4+j]===BONE.head&&body.boneWeights[v*4+j]>.99)){
-   const source=new Vec3(...body.positions.slice(v*3,v*3+3)),fitted=new Vec3(...skin.skin.positions.slice(v*3,v*3+3));assert(Vec3.sub(source,fitted).len()<.025,'Cast fitting stays close to the verified body');
+   const source=new Vec3(...body.positions.slice(v*3,v*3+3)),fitted=new Vec3(...skin.skin.positions.slice(v*3,v*3+3));assert(Vec3.sub(source,fitted).len()<(source.y>1.6&&source.y<1.95?.055:.025),'Cast fitting stays inside its torso/limb sculpt envelope');
    if([0,1,2,3].some(j=>[BONE.handL,BONE.handR,BONE.footL,BONE.footR].includes(body.boneIndices[v*4+j])&&body.boneWeights[v*4+j]>.99))assert.deepEqual(fitted,source,'Cast fitting preserves palms and shoe anchors');
    if(source.y>1.4&&source.y<1.6&&Math.abs(source.x)>.1&&Math.abs(source.x)<.3){assert(Math.abs(fitted.x)<Math.abs(source.x),'The torso fit must actually narrow the waist');fittedCore++;}
+   if(source.y>1.00&&source.y<1.17&&Math.abs(source.x)>.2&&Math.abs(source.x)<.35){assert(Math.abs(fitted.x)>Math.abs(source.x),'The fictional cast retains the fuller upper-leg silhouette');fullerThigh++;}
   }
   assert(fittedCore>8,'Inspect the fitted torso, not just the face');
+  assert(fullerThigh>4,'Inspect the actual leg surface, not just a body-shape parameter');
+  let chestDepth=0;
+  for(let v=0;v<fittedKit.positions.length/3;v++){const i=v*3,x=fittedKit.positions[i],y=fittedKit.positions[i+1],z=fittedKit.positions[i+2];if(y>1.70&&y<1.86&&Math.abs(x)>.06&&Math.abs(x)<.16&&z>.10)chestDepth=Math.max(chestDepth,kit.skin.positions[i+2]-z);}
+  assert(chestDepth>.025&&chestDepth<.10,'The fitted tennis top must follow the rounded torso sculpt within its authored envelope');
   for(const state of ['sit','idle','ready']){actor.trigger(state);for(let i=0;i<90;i++)actor.update(1/60);assert(actor.meshes().filter(m=>m.rig).every(m=>m.boneMatrices.every(Number.isFinite)));}
   actor.matchCompetitor=true;actor.racketStowed=false;actor.setAnimation('ready');actor.update(.3);actor.setIncomingContact(new Vec3(-.6,1.02,.9));actor.triggerShot('swingBackhand',new Vec3(0,.09,5));const contactTime=actor.shotContactTime('swingBackhand');for(let i=0;i<60;i++)actor.update(contactTime/60);assert(Vec3.sub(actor.analysisPose().racketCenter,actor.debugKinematics().contactTarget).len()<1e-6,'cast appearance must preserve the world-owned racket contact');
   const frame=captureFrame(actor,0,null);assert(frame.body.some(m=>m.skin===skin.skin),'capture must retain the selected face geometry');

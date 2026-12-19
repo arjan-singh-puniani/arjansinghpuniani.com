@@ -116,7 +116,7 @@ export async function loadAuthoredAthlete() {
         throw Error('Invalid character eye geometry');
     const looks = new Map();
     for (const id of castIds) {
-        const { width = 1, height = 1, jaw = 1, noseProjection = 1, eyeScale = 1 } = CAST_DESIGN[id].head, center = bind.head;
+        const { width = 1, height = 1, jaw = 1, noseProjection = 1, eyeScale = 1 } = CAST_DESIGN[id].head, center = bind.head, fuller = id !== 'eala';
         const source = id === 'eala' ? [ealaHead.primitives.find(p => p.materialSlot === 'skin'), tourKit.primitives.find(p => p.materialSlot === 'kit'), ...result.primitives.filter(p => ['skirt', 'shoes'].includes(p.materialSlot)), ...ealaHead.primitives.filter(p => p.materialSlot !== 'skin'), tourKit.primitives.find(p => p.materialSlot === 'skin')] : result.primitives;
         const parts = source.filter(p => p.materialSlot !== 'hair' || id === 'eala').map(part => {
             if (part.materialSlot === 'shoes')
@@ -167,13 +167,19 @@ export async function loadAuthoredAthlete() {
                     }
                     const gauss = (at, spread) => { const d = (p.y - at) / spread, value = Math.exp(-d * d); return [value, -2 * d / spread * value]; };
                     const [cheek, cheekSlope] = gauss(center.y - .10, .09), [waist, waistSlope] = gauss(1.52, .16), [hip, hipSlope] = gauss(1.20, .17);
-                    const sx = head ? width * (1 - (1 - jaw) * cheek) : 1 - core * (.045 * waist + .025 * hip), dx = head ? -width * (1 - jaw) * cheekSlope : -core * (.045 * waistSlope + .025 * hipSlope), sy = head ? height : 1;
-                    const sz = !head && p.z < 0 ? 1 - core * .05 * hip : 1, dz = !head && p.z < 0 ? -core * .05 * hipSlope : 0;
+                    const hipGain = fuller ? .045 : -.025, sx = head ? width * (1 - (1 - jaw) * cheek) : 1 + core * (-.045 * waist + hipGain * hip), dx = head ? -width * (1 - jaw) * cheekSlope : core * (-.045 * waistSlope + hipGain * hipSlope), sy = head ? height : 1;
+                    const rearGain = fuller ? .04 : -.05, sz = !head && p.z < 0 ? 1 + core * rearGain * hip : 1, dz = !head && p.z < 0 ? core * rearGain * hipSlope : 0;
                     // One smooth field fits the profile and every facial expression without separating oral surfaces.
                     const ny = p.y - center.y + .055, t = Math.max(0, Math.min(1, (p.z - center.z - .04) / .06)), front = t * t * (3 - 2 * t), field = head && noseProjection !== 1 ? (noseProjection - 1) * .08 * Math.exp(-((p.x / .035) ** 2) - ((ny / .036) ** 2)) : 0;
                     const nose = field * front, noseX = -2 * p.x / (.035 * .035) * nose, noseY = -2 * ny / (.036 * .036) * nose, noseZ = field * 6 * t * (1 - t) / .06;
-                    const nz = n.z / (sz + noseZ), nx = (n.x - noseX * nz) / sx;
-                    return { p: new Vec3(p.x * sx, head ? center.y + (p.y - center.y) * height : p.y, p.z * sz + nose), n: new Vec3(nx, (n.y - p.x * dx * nx - (p.z * dz + noseY) * nz) / sy, nz).normalize() };
+                    // Shape the fictional adult cast and their clothing through one continuous field.
+                    const [chest, chestSlope] = gauss(1.78, .14), left = Math.exp(-(((p.x - .115) / .15) ** 2)), right = Math.exp(-(((p.x + .115) / .15) ** 2)), frontT = Math.max(0, Math.min(1, (p.z - .015) / .10)), frontWeight = frontT * frontT * (3 - 2 * frontT), amount = !head && fuller ? .62 * core : 0, targetDepth = .12 + .14 * (left + right), gap = targetDepth - p.z;
+                    const chestDepth = amount * chest * gap * frontWeight, chestX = -2 * amount * chest * .14 * ((p.x - .115) * left + (p.x + .115) * right) / (.15 * .15) * frontWeight, chestY = amount * chestSlope * gap * frontWeight, chestZ = amount * chest * (gap * 6 * frontT * (1 - frontT) / .10 - frontWeight);
+                    const depthScale = sz + noseZ + chestZ;
+                    if (depthScale < .25)
+                        throw Error('Cast body fit folds the authored surface');
+                    const nz = n.z / depthScale, nx = (n.x - (noseX + chestX) * nz) / sx;
+                    return { p: new Vec3(p.x * sx, head ? center.y + (p.y - center.y) * height : p.y, p.z * sz + nose + chestDepth), n: new Vec3(nx, (n.y - p.x * dx * nx - (p.z * dz + noseY + chestY) * nz) / sy, nz).normalize() };
                 };
                 const i = v * 3, p = new Vec3(...g.positions.subarray(i, i + 3)), normal = new Vec3(...g.normals.subarray(i, i + 3)), base = fit(p, normal);
                 positions.set([base.p.x, base.p.y, base.p.z], i);
@@ -281,8 +287,9 @@ export function authoredAthleteMeshes(p, position, yaw, feet, time, identity = '
         rig[`footUp${side}`] = new Vec3(Math.sin(angle) * Math.sin(f.pitch), Math.cos(f.pitch), Math.cos(angle) * Math.sin(f.pitch));
     }
     const bones = skinMatrices(rig, athlete.bind, smoothstep(0, .15, p.sp)), phase = (time + .47) % 3.75, blink = phase < .05 ? smoothstep(0, .05, phase) : 1 - smoothstep(.05, .18, phase);
-    // The source smile target lifts corners but keeps the lips sealed; allow a restrained natural parting.
-    const expression = [p.face.smile, Math.min(1, p.face.mouthOpen + Math.max(0, p.face.smile - .2) * (identity === 'eala' ? .75 : .4)), Math.min(1, blink + p.face.squint * .35), p.face.browRaise];
+    // Eala's authored smile includes lip parting; adding the old jaw boost opens it twice.
+    const smile = identity === 'eala' ? Math.max(0, Math.min(1, (p.face.smile - .14) / .64)) : p.face.smile;
+    const expression = [smile, Math.min(1, p.face.mouthOpen + (identity === 'eala' ? 0 : Math.max(0, p.face.smile - .2) * .4)), Math.min(1, blink + p.face.squint * .35), p.face.browRaise];
     // Thigh pitch alone also occurs during a serve; retain the seated transition gate.
     // shortcut: seated/crouched correctives; use cloth simulation for unrestricted contact folds.
     const thighPitch = (side) => { const axis = Vec3.sub(rig[`shin${side}`], rig[`thigh${side}`]); return axis.z / Math.max(axis.len(), .00001); };
