@@ -257,8 +257,11 @@ console.log(JSON.stringify({assetTriangles:asset.primitives.reduce((n,p)=>n+p.ge
   const actor=new Character({...spec},new Vec3(),new Navigation([]),{});actor.racketStowed=true;for(let i=0;i<180;i++)actor.update(1/60);
   const parts=actor.meshes(),skin=parts.find(m=>m.rig&&m.material==='humanSkin'),eyes=parts.find(m=>m.eyeCenters),kit=parts.find(m=>m.rig&&m.material==='performanceKnit'&&!m.skirt);
   assert(skin.skin.id.endsWith(':'+spec.id)&&skin.diffuse&&kit.diffuse,'each adult woman must use her authored look');castFaces.add(skin.skin);castKits.add(kit.diffuse);
-  assert.equal(parts.filter(m=>m.rig).length,5,'authored body replaces the assembled fallback parts');
-  assert(!Array.from({length:skin.skin.positions.length/9},(_,t)=>[0,1,2].every(j=>{const v=t*3+j;return skin.skin.uvs[v*2]>.5&&skin.skin.uvs[v*2+1]>.8&&skin.skin.positions[v*3+2]<-.075;})).some(Boolean),'alternate hairstyles must not retain the source ponytail core');
+  assert.equal(parts.filter(m=>m.rig).length,6,'The authored body and strand groom share one existing rig');
+  const groom=parts.find(m=>m.rig&&m.material==='groomedHair');
+  assert(groom.diffuse&&groom.alphaCutoff>0&&groom.doubleSided,'The cast must retain the authored strand texture and cutout geometry');
+  assert(!parts.some(m=>m.skin?.id.startsWith('taylor-human-groomed-hair')),'A procedural scalp cannot overlap the authored groom');
+  assert(parts.filter(m=>m.rig).every(m=>m.boneMatrices===groom.boneMatrices),'Hair cannot use an independent drifting head transform');
   for(let v=0;v<skin.skin.normals.length;v+=3*29)for(const delta of skin.skin.morphNormals){const n=skin.skin.normals;assert(Math.abs(Math.hypot(n[v]+delta[v],n[v+1]+delta[v+1],n[v+2]+delta[v+2])-1)<1e-5,'shaped expression normals must remain unit length');}
   const eg=eyes.skin;for(const side of [0,1])for(let axis=0;axis<3;axis++){const values=[];for(let v=0;v<eg.positions.length/3;v++)if((eg.positions[v*3]<0?0:1)===side)values.push(eg.positions[v*3+axis]);assert(Math.abs(eyes.eyeCenters[side*3+axis]-(Math.min(...values)+Math.max(...values))/2)<1e-6,'shaped eyes must retain their actual rotation centers');}
   let fittedCore=0,fullerThigh=0;
@@ -276,6 +279,7 @@ console.log(JSON.stringify({assetTriangles:asset.primitives.reduce((n,p)=>n+p.ge
   for(const state of ['sit','idle','ready']){actor.trigger(state);for(let i=0;i<90;i++)actor.update(1/60);assert(actor.meshes().filter(m=>m.rig).every(m=>m.boneMatrices.every(Number.isFinite)));}
   actor.matchCompetitor=true;actor.racketStowed=false;actor.setAnimation('ready');actor.update(.3);actor.setIncomingContact(new Vec3(-.6,1.02,.9));actor.triggerShot('swingBackhand',new Vec3(0,.09,5));const contactTime=actor.shotContactTime('swingBackhand');for(let i=0;i<60;i++)actor.update(contactTime/60);assert(Vec3.sub(actor.analysisPose().racketCenter,actor.debugKinematics().contactTarget).len()<1e-6,'cast appearance must preserve the world-owned racket contact');
   const frame=captureFrame(actor,0,null);assert(frame.body.some(m=>m.skin===skin.skin),'capture must retain the selected face geometry');
+  assert.equal(frame.body.find(m=>m.skin===groom.skin)?.diffuse,groom.diffuse,'Replay retains the same strand texture and geometry');
  }
  assert.equal(castFaces.size,3);assert.equal(castKits.size,3);console.log('Three distinct authored adult cast looks retain their body, eye centers, seated pose, contact and capture.');
  const blinkActor=new Character(playerSpec('taylor'),new Vec3(),new Navigation([]),{});let previousBlink=0,maxBlink=0,maxBlinkStep=0;

@@ -4,7 +4,6 @@ import {inspectCharacterAsset,type AssetProvenance,type IntakeResult} from './Ch
 import {BONE,rigFromPose,skinMatrices,transportedFrame,type RigPoseLocal} from './CharacterSkin.js';
 import type {CharacterPose} from '../entities/Character.js';
 import {CAST_DESIGN} from '../content/CastDesign.js';
-import {humanHairMeshes} from './TaylorHuman.js';
 
 type CastLook={parts:IntakeResult['primitives'];eyeCenters:Float32Array;skin:string};
 const castIds=['coach','mika','nia','eala'] as const;
@@ -66,21 +65,10 @@ export async function loadAuthoredAthlete(){
  const looks=new Map<string,CastLook>();
  for(const id of castIds){const {width=1,height=1,jaw=1,noseProjection=1,eyeScale=1}=CAST_DESIGN[id].head,center=bind.head,fuller=id!=='eala';
   const source=id==='eala'?[ealaHead.primitives.find(p=>p.materialSlot==='skin')!,tourKit.primitives.find(p=>p.materialSlot==='kit')!,...result.primitives.filter(p=>['skirt','shoes'].includes(p.materialSlot)),...ealaHead.primitives.filter(p=>p.materialSlot!=='skin'),tourKit.primitives.find(p=>p.materialSlot==='skin')!]:result.primitives;
-  const parts=source.filter(p=>p.materialSlot!=='hair'||id==='eala').map(part=>{
+  const parts=source.map(part=>{
    if(part.materialSlot==='shoes')return part;
-   let g=part.geometry;
+   const g=part.geometry;
    if(part.materialSlot.startsWith('visor'))return {...part,geometry:{...g,id:'tennis-visor-'+part.materialSlot.slice(5).toLowerCase()+':'+headMeta.sha256}};
-   const maskTail=id!=='eala'&&result.primitives.includes(part)&&part.materialSlot==='skin';
-   if(maskTail){
-    // shortcut: source hair islands; re-author these masks if the verified head changes.
-    const keep:number[]=[];for(let v=0;v<g.positions.length/3;v+=3){
-     const hidden=[v,v+1,v+2].every(i=>g.uvs![i*2]>.5&&g.uvs![i*2+1]>.8&&g.positions[i*3+2]<-.075);
-     if(!hidden)keep.push(v,v+1,v+2);
-    }
-    if(g.positions.length/3-keep.length!==960)throw Error('Cast hair mask no longer matches the authored head');
-    const take=(data:Float32Array,size:number)=>{const out=new Float32Array(keep.length*size);for(let i=0;i<keep.length;i++)out.set(data.subarray(keep[i]*size,(keep[i]+1)*size),i*size);return out;};
-    g={...g,positions:take(g.positions,3),normals:take(g.normals,3),boneIndices:take(g.boneIndices,4),boneWeights:take(g.boneWeights,4),uvs:take(g.uvs!,2),morphs:g.morphs?.map(d=>take(d,3)),morphNormals:g.morphNormals?.map(d=>take(d,3))};
-   }
    const positions=g.positions.slice(),normals=g.normals.slice(),morphs=g.morphs?.map(d=>d.slice()),morphNormals=g.morphNormals?.map(d=>d.slice());
    for(let v=0;v<positions.length/3;v++){
     const head=[0,1,2,3].some(j=>g.boneIndices[v*4+j]===BONE.head&&g.boneWeights[v*4+j]>.99);
@@ -195,5 +183,5 @@ export function authoredAthleteMeshes(p:CharacterPose,position:Vec3,yaw:number,f
  const textureId=identity,look=athlete.looks.get(identity),parts=look?.parts??athlete.parts;
  const meshes:SkinnedMesh[]=parts.map(part=>({poseRig:true,eyeCenters:part.materialSlot==='eyes'?(look?.eyeCenters??athlete!.eyeCenters):undefined,eyeYaw:part.materialSlot==='eyes'?p.eyeYaw??0:0,skirt:part.materialSlot==='skirt',rig:sourceRig,expression:part.materialSlot==='skirt'?drape:expression,handGrip,skin:part.geometry,boneMatrices:bones,position:new Vec3(position.x,0,position.z),rotation:new Vec3(0,yaw,0),color:part.materialSlot==='teeth'?'#eee6d7':part.materialSlot==='skin'&&look?look.skin:part.materialSlot==='hair'?(identity==='eala'?CAST_DESIGN.eala.head.hair!:'#65584f'):'#ffffff',material:part.materialSlot==='skin'?'humanSkin':part.materialSlot==='eyes'?'iris':part.materialSlot==='teeth'?'ceramic':['hair','brows','lashes'].includes(part.materialSlot)?'groomedHair':'performanceKnit',diffuse:part.albedo?athlete!.images.get(look?(part.materialSlot==='skin'||part.materialSlot==='eyes'?`${textureId}-skin.webp`:part.materialSlot==='kit'?`${textureId}-kit.webp`:part.materialSlot==='skirt'?`${textureId}-skirt.webp`:part.albedo):part.albedo):undefined,alphaCutoff:part.alphaCutoff,doubleSided:part.doubleSided}));
  for(const mesh of meshes)if(mesh.skin.id.startsWith('tennis-visor-')){mesh.color='#f1f0e9';mesh.material='fabric';}
- return look&&identity!=='eala'?[...meshes,...humanHairMeshes(p.head,p.headYaw,0,{...CAST_DESIGN[identity].head,pitch:p.headPitch})]:meshes;
+ return meshes;
 }
