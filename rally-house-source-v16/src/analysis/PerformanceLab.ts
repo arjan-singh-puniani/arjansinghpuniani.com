@@ -6,7 +6,7 @@ import type {CameraController} from '../rendering/CameraController.js';
 import type {CharacterSpec} from '../entities/Character.js';
 import type {PhoneRecording} from './PhoneCapture.js';
 import {demonstration} from './LabDemonstrations.js';
-import {strokeReview,strokeChange,compareStroke,type StrokeSnapshot} from './ServeSnapshots.js';
+import {strokeReview,strokeChange,compareStroke,shotTrace,type StrokeSnapshot} from './ServeSnapshots.js';
 import {ballRideView,ballMapPoint,ballMapPath,ballMapBounds} from './BallRide.js';
 import {ReplayTimeline,focusKey,measurementInfo,FOCUS_KEYS,JOINT_KEYS,LIMBS,MEASUREMENTS,jointTriplet,measurementRays,value,summary,type Joint,type LabMode,type MotionClip,type MotionFrame,type SampleKind} from './MotionCapture.js';
 
@@ -46,6 +46,10 @@ export class PerformanceLab {
   private contacts:MotionFrame[]=[];
   private selectedContact=-1;
   private review:ReturnType<typeof strokeReview>=null;
+  private trace:ReturnType<typeof shotTrace>=null;
+  private showPath=true;
+  private shotOverview=document.createElement('section');
+  private pathMeshes:RenderItem[]=[];
   private source=document.createElement('select');
   private plot=document.createElementNS(svgNS,'svg');
   private plotPath=document.createElementNS(svgNS,'path');
@@ -96,7 +100,7 @@ export class PerformanceLab {
     this.provenance.className='lab-provenance';
     const modes=document.createElement('div');modes.className='lab-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label','Analysis view');
     for(const [id,title] of [['court','Footwork'],['body','Swing'],['combined','Both'],['ball','Ball ride']] as [LabMode,string][]){
-      const b=document.createElement('button');b.textContent=title;b.title=id==='ball'?'Travel with the recorded ball':id==='combined'?'Court and body together':id==='court'?'VectorCourt · court movement':'AnatomyMotion · body movement';b.dataset.mode=id;b.onclick=()=>{if(!this.timeline)return;this.timeline.mode=id;const frames=this.viewFrames;this.timeline.seek(clamp(this.timeline.time,frames[0].time,frames.at(-1)!.time));this.invalidate();this.frameCamera();this.syncControls();this.refresh();};modes.append(b);
+      const b=document.createElement('button');b.textContent=title;b.title=id==='ball'?'Travel with the recorded ball':id==='combined'?'Court and body together':id==='court'?'VectorCourt · court movement':'AnatomyMotion · body movement';b.dataset.mode=id;b.onclick=()=>{if(!this.timeline)return;this.timeline.mode=id;const frames=this.viewFrames;this.timeline.seek(clamp(this.timeline.time,frames[0].time,frames.at(-1)!.time));this.invalidate();this.syncControls();this.frameCamera();this.refresh();};modes.append(b);
     }
     const label=document.createElement('label');label.textContent='Replay source';label.htmlFor='labSource';this.source.id='labSource';
     this.source.onchange=()=>this.load(this.source.value as SampleKind);
@@ -113,7 +117,8 @@ export class PerformanceLab {
     this.shotNav.append(this.previousShot,this.shotName,this.nextShot);
     this.snapshots.className='lab-snapshots';this.snapshots.setAttribute('aria-label','Compare phases of this shot');this.snapshots.hidden=true;
     this.readout.className='lab-readout';this.readout.setAttribute('aria-label','Selected joint measurement');this.readout.setAttribute('aria-describedby','labDefinition labUse');
-    const focus=document.createElement('div');focus.className='lab-focus';focus.setAttribute('role','group');focus.setAttribute('aria-label','Joint focus');
+    const focus=document.createElement('div');focus.className='lab-focus';focus.setAttribute('role','group');focus.setAttribute('aria-label','Shot path or joint detail');
+    const path=document.createElement('button');path.textContent='Shot path';path.dataset.labAction='path';path.onclick=()=>{this.showPath=true;this.invalidate();this.syncControls();this.frameCamera();this.refresh();};focus.append(path);
     for(const j of ['knee','hip','ankle','shoulder','elbow'] as Joint[]){const b=document.createElement('button');b.dataset.joint=j;b.textContent=j;b.onclick=()=>this.focus(j);focus.append(b);}
     this.plot.setAttribute('viewBox','0 0 340 118');this.plot.setAttribute('role','img');this.plot.setAttribute('aria-label','Joint measurement over replay time');
     this.plotPath.setAttribute('fill','none');this.plotPath.setAttribute('stroke','#e6c889');this.plotPath.setAttribute('stroke-width','2');
@@ -145,9 +150,11 @@ export class PerformanceLab {
     courtHeading.textContent='Where did you move?';courtText.textContent='Follow the mint route up to the replay time. Warmer patches contain more recorded positions. Look at where you recover after each shot.';courtLegend.textContent='Faint gold lines: ball flight. Gold rings: racket contacts. Mint rings: ball bounces. Distances use the club’s own units.';this.courtGuide.append(courtHeading,courtText,courtLegend);
     this.phase.className='lab-phase';
     const inspection=document.createElement('div');inspection.className='lab-orbit';inspection.append(this.lens,this.separation);
-    const metrics=document.createElement('div');metrics.className='lab-metrics';metrics.append(this.metricName,this.readout,this.definition,this.usefulness,focus,this.snapshots,this.phase,this.plotTitle,this.plot);
+    const metrics=document.createElement('div');metrics.className='lab-metrics';metrics.append(this.metricName,this.readout,this.definition,this.usefulness,this.plotTitle,this.plot);
     this.comparison.className='lab-comparison';this.comparison.setAttribute('aria-label','Recorded stroke comparison');
-    this.panel.append(this.heading,this.provenance,modes,this.shotNav,this.comparison,metrics,this.courtGuide,label,this.source,this.journey,this.stats,inspection,orbit,record,products,note);
+    this.shotOverview.className='lab-shot-overview';
+    const advanced=document.createElement('details'),advancedTitle=document.createElement('summary');advanced.className='lab-advanced';advancedTitle.textContent='Compare recorded players';advanced.append(advancedTitle,this.comparison);
+    this.panel.append(this.heading,this.provenance,modes,this.shotNav,focus,this.snapshots,this.shotOverview,metrics,this.phase,this.courtGuide,this.journey,label,this.source,advanced,this.stats,inspection,orbit,record,products,note);
     this.transport.className='lab-transport';this.play.dataset.labAction='play';this.play.onclick=()=>this.togglePlay();
     this.scrub.type='range';this.scrub.min='0';this.scrub.max='1000';this.scrub.step='1';this.scrub.setAttribute('aria-label','Replay time');
     this.scrub.oninput=()=>{if(!this.timeline)return;this.timeline.playing=false;const frames=this.viewFrames;this.timeline.seek(frames[0].time+(frames.at(-1)!.time-frames[0].time)*Number(this.scrub.value)/1000);if(this.timeline.clip.kind==='phone'&&this.phone?.url){this.video.pause();this.video.currentTime=this.timeline.time;}this.invalidate();this.refresh();};
@@ -160,11 +167,11 @@ export class PerformanceLab {
   open(spec:CharacterSpec,recording:MotionClip|null,phone:PhoneRecording|null=null,preferred?:SampleKind,returnToMatch=false){
     if(this.active)return;
     this.restoreFocus=document.activeElement instanceof HTMLElement&&document.activeElement!==document.body?document.activeElement:this.canvas;
-    this.prior=this.camera.captureState();this.priorAspect=this.camera.aspect;this.active=true;this.separateRig=false;this.clips.clear();
+    this.prior=this.camera.captureState();this.priorAspect=this.camera.aspect;this.active=true;this.separateRig=false;this.showPath=true;this.clips.clear();
     for(const kind of ['gait','forehand','serve'] as const)this.clips.set(kind,demonstration(kind,spec));
     if(recording&&recording.frames.length>2){
       this.clips.set('championship',recording);
-      const frames=recording.frames.flatMap(f=>f.opponent?[{...f.opponent,opponent:{...f,opponent:undefined}}]:[]);
+      const frames=recording.frames.flatMap(f=>f.opponent?[{...f.opponent,ball:f.ball,bounce:f.bounce,opponent:{...f,opponent:undefined}}]:[]);
       if(frames.length>2&&frames.some(f=>f.contact))this.clips.set('opponent',{name:`${frames[0].actorName??'Opponent'} · recorded game motion`,kind:'opponent',source:'game-recording',frames});
     }
     this.phone=phone;if(phone&&phone.clip.frames.length>2)this.clips.set('phone',phone.clip);
@@ -180,7 +187,7 @@ export class PerformanceLab {
       if(contact){
         this.timeline.seek(contact.time);this.timeline.playing=false;this.timeline.speed=.25;this.timeline.mode='body';
         this.transport.querySelector<HTMLSelectElement>('select')!.value=String(.25);
-        this.invalidate();this.frameCamera();this.syncControls();this.refresh();
+        this.invalidate();this.syncControls();this.frameCamera();this.refresh();
       }
     }
     this.layer.querySelector<HTMLButtonElement>('header button')!.focus({preventScroll:true});
@@ -192,14 +199,14 @@ export class PerformanceLab {
     if(this.prior)this.camera.restoreState(this.prior);
     if(this.camera.aspect!==this.priorAspect){const aspect=this.camera.aspect;this.camera.aspect=0;this.camera.setAspect(aspect);this.camera.update(0);}
     this.video.pause();this.video.controls=false;this.video.removeAttribute('src');this.video.load();this.videoBox.hidden=true;this.phone=null;
-    this.prior=null;this.timeline=null;this.cached=[];this.clips.clear();this.source.replaceChildren();this.plotFrames=null;this.courtClip=null;this.courtHistory=[];this.snapshotCards=[];this.contacts=[];this.review=null;this.selectedContact=-1;this.snapshots.replaceChildren();this.snapshots.hidden=true;this.annotation.hidden=true;
+    this.prior=null;this.timeline=null;this.cached=[];this.clips.clear();this.source.replaceChildren();this.plotFrames=null;this.courtClip=null;this.courtHistory=[];this.snapshotCards=[];this.contacts=[];this.review=null;this.trace=null;this.pathMeshes=[];this.selectedContact=-1;this.snapshots.replaceChildren();this.snapshots.hidden=true;this.annotation.hidden=true;
     for(const el of document.querySelectorAll<HTMLElement>('.topbar,.hud,.objective,#scenePeek'))el.inert=false;
     const target=this.restoreFocus?.isConnected&&!this.restoreFocus.closest('[hidden]')?this.restoreFocus:this.canvas;
     target.focus({preventScroll:true});this.restoreFocus=null;this.onReturn();
   }
   load(kind:SampleKind){
     const clip=this.clips.get(kind);if(!clip)return;
-    const mode=this.timeline?.mode??'combined',focus=this.timeline?.clip.kind===kind?this.timeline.focus:kind==='gait'?'knee':'elbow';
+    const mode=this.timeline?.mode??'body',focus=this.timeline?.clip.kind===kind?this.timeline.focus:kind==='gait'?'knee':'elbow';
     this.timeline=new ReplayTimeline(clip);this.timeline.mode=mode;this.timeline.focus=focus;
     const hasBall=clip.frames.some(f=>f.ball);
     this.panel.querySelector<HTMLButtonElement>('[data-mode=ball]')!.disabled=!hasBall;
@@ -217,13 +224,13 @@ export class PerformanceLab {
     this.video.controls=!this.videoBox.hidden;
     if(clip.kind==='phone'&&this.phone?.url){if(this.video.getAttribute('src')!==this.phone.url)this.video.src=this.phone.url;this.video.defaultPlaybackRate=this.timeline.speed;this.video.playbackRate=this.timeline.speed;this.video.currentTime=this.timeline.start;this.timeline.playing=false;this.videoBox.open=this.canvas.clientWidth>850;const a=this.videoBox.querySelector('a')!;a.href=this.phone.url;a.download=`Rally-House-phone-capture.${this.phone.mime.includes('mp4')?'mp4':'webm'}`;}
     else if(this.video.hasAttribute('src')){this.video.removeAttribute('src');this.video.load();}
-    this.provenance.textContent=clip.source==='phone-recording'?'In-game phone recording · game character data':clip.source==='game-recording'?`${clip.kind==='opponent'?'Opponent’s':'Your'} recorded game motion · not a technique score`:'Simulated movement demo · game character data';
+    this.provenance.textContent=(clip.frames[0]?.actorName?`${clip.frames[0].actorName} · `:'')+(clip.source==='phone-recording'?'In-game phone recording · game character data':clip.source==='game-recording'?`${clip.kind==='opponent'?'Opponent’s':'Your'} recorded game motion · not a technique score`:'Simulated movement demo · game character data');
     const s=summary(clip);
     this.stats.textContent=`Whole recording · ${format(s.distance,1)} club units travelled · ${s.contacts} ${clip.kind==='opponent'?'opponent':'player'} racket contacts${s.cadence===null?'':` · ${format(s.cadence)} steps/min · ${format(s.stride,2)} u stride · stance L ${format(s.stance[0])}% / R ${format(s.stance[1])}% · footsteps: L mint / R gold`}`;
-    this.invalidate();this.frameCamera();this.syncControls();this.refresh();
+    this.invalidate();this.syncControls();this.frameCamera();this.refresh();
   }
   private buildSnapshots(clip:MotionClip,contactTime?:number){
-    this.review=strokeReview(clip,contactTime);this.snapshots.replaceChildren();this.buildComparison(clip,contactTime);
+    this.review=strokeReview(clip,contactTime);this.buildShotPath(clip,contactTime);this.snapshots.replaceChildren();this.buildComparison(clip,contactTime);
     this.snapshotCards=(this.review?.snapshots??[]).map(moment=>{
       const button=document.createElement('button'),title=document.createElement('strong'),caption=document.createElement('small');
       title.textContent=moment.title;button.type='button';button.title=moment.caption;button.dataset.strokePhase=moment.phase;button.append(title,caption);
@@ -234,6 +241,27 @@ export class PerformanceLab {
       };
       this.snapshots.append(button);return {moment,button,caption};
     });this.snapshots.hidden=!this.snapshotCards.length;
+  }
+  private buildShotPath(clip:MotionClip,contactTime?:number){
+    const trace=this.trace=shotTrace(clip,contactTime);this.pathMeshes=[];this.shotOverview.replaceChildren();if(!trace)return;
+    const {review,flight,facing,direction}=trace,contact=review.contact,point=contact.pose.racketCenter;
+    const angle=(v:number|null)=>v===null?'Not recorded':Math.abs(v)<.5?'Straight toward the net':`${Math.abs(v).toFixed(0)}° ${v>0?'right':'left'} of straight`;
+    const title=document.createElement('h3'),legend=document.createElement('p'),observations=document.createElement('dl'),note=document.createElement('p');
+    title.textContent='Read the contact';legend.className='lab-shot-legend';
+    for(const [name,color] of [['Racket travel','#9edfcc'],['String facing','#ffffff'],['Ball flight','#f0cf82']]){const label=document.createElement('span');label.textContent=name;label.style.setProperty('--trace-color',color);legend.append(label);}
+    const bounce=trace.ending==='bounce'?flight.at(-1)!.ball:null;
+    const landing=bounce?Math.abs(bounce.z)>COURT.halfLength?'Beyond the baseline':Math.abs(bounce.x-COURT.centerX)>COURT.singlesHalfWidth?'Outside the singles sideline':bounce.z*contact.root.z>0?'Hitter’s side of the net':'Inside the opposite singles lines':trace.ending==='return'?'Returned before a bounce':'Not recorded';
+    const rows=[['Ball exit · top view',angle(trace.exitAngle)],['Strings · top view',angle(trace.faceAngle)],['Racket through contact',trace.rise===null?'Not recorded':Math.abs(trace.rise)<.1?'Nearly level':trace.rise>0?'Moving upward':'Moving downward'],['First bounce',landing]];
+    for(const [label,result] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=result;observations.append(dt,dd);}
+    note.textContent=`Left/right is viewed from behind the hitter. Full recorded paths are shown. ${clip.source==='authored-demo'?'Simulated example.':'Captured game motion.'} Racket facing and ball exit are separate observations, not a real-life technique diagnosis.`;
+    this.shotOverview.append(title,legend,observations,note);
+    const line=(a:Vec3,b:Vec3,color:string,width=.025)=>this.pathMeshes.push({...rod(a,b,color,width,.85),overlay:true});
+    for(let i=1;i<review.frames.length;i++)line(review.frames[i-1].pose.racketCenter,review.frames[i].pose.racketCenter,'#9edfcc');
+    for(let i=1;i<flight.length;i++)line(flight[i-1].ball!,flight[i].ball!,'#f0cf82',.022);
+    const arrow=(dir:Vec3,color:string)=>{const end=point.clone().add(dir.clone().scale(.8)),side=Vec3.cross(dir,new Vec3(0,1,0)).normalize().scale(.10),back=end.clone().sub(dir.clone().scale(.18));line(point,end,color,.035);line(end,back.clone().add(side),color,.035);line(end,back.clone().sub(side),color,.035);};
+    arrow(facing,'#ffffff');if(direction)arrow(direction,'#f0cf82');
+    this.pathMeshes.push({kind:'sphere',position:point,scale:new Vec3(.11,.11,.11),color:'#f0cf82',unlit:true,noShadow:true,overlay:true});
+    if(trace.ending==='bounce'){const b=flight.at(-1)!.ball!;this.pathMeshes.push({kind:'torus',position:new Vec3(b.x,.025,b.z),rotation:new Vec3(Math.PI/2,0,0),scale:new Vec3(.35,.35,.15),color:'#f0cf82',unlit:true,noShadow:true});}
   }
   private buildComparison(clip:MotionClip,contactTime?:number){
     this.comparison.replaceChildren();
@@ -256,7 +284,7 @@ export class PerformanceLab {
     if(t.clip.kind==='phone'&&this.phone?.url){this.video.pause();this.video.currentTime=t.time;}
     this.invalidate();this.refresh();this.frameCamera();
   }
-  focus(j:Joint){if(!this.timeline)return;this.timeline.focus=j;this.invalidate();this.syncControls();this.refresh();}
+  focus(j:Joint){if(!this.timeline)return;this.showPath=false;this.timeline.focus=j;this.invalidate();this.syncControls();this.frameCamera();this.refresh();}
   private get viewFrames():MotionFrame[]{
     const t=this.timeline!;
     return (t.mode==='body'||t.mode==='combined')&&!(t.clip.kind==='phone'&&this.phone?.url)&&this.review?this.review.frames:t.clip.frames;
@@ -293,10 +321,11 @@ export class PerformanceLab {
   }
   private invalidate(){this.renderKey='';}
   private syncControls(){
+    const path=this.showPath&&!!this.trace;this.layer.classList.toggle('lab-shot-view',path);this.shotOverview.hidden=!path;this.panel.querySelector<HTMLButtonElement>('[data-lab-action=path]')!.setAttribute('aria-pressed',String(path));this.panel.querySelector<HTMLButtonElement>('[data-lab-action=path]')!.disabled=!this.trace;
     const ride=this.timeline?.mode==='ball',court=this.timeline?.mode==='court';this.layer.classList.toggle('lab-ball-ride',ride);this.layer.classList.toggle('lab-court-view',court);this.journey.hidden=!ride;this.courtGuide.hidden=!court&&this.timeline?.mode!=='combined';
-    text(this.heading,court?'Footwork review':ride?'Ball replay':'Swing review');
+    text(this.heading,court?'Footwork review':ride?'Ball replay':path?'Shot review':'Joint detail');
     for(const b of this.panel.querySelectorAll<HTMLButtonElement>('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===this.timeline?.mode));
-    for(const b of this.panel.querySelectorAll<HTMLButtonElement>('[data-joint]'))b.setAttribute('aria-pressed',String(b.dataset.joint===this.timeline?.focus));
+    for(const b of this.panel.querySelectorAll<HTMLButtonElement>('[data-joint]'))b.setAttribute('aria-pressed',String(!path&&b.dataset.joint===this.timeline?.focus));
     this.lens.disabled=this.timeline?.clip.kind==='phone';
     this.lens.setAttribute('aria-pressed',String(this.contactLens));
     this.separation.setAttribute('aria-pressed',String(this.separateRig));
@@ -306,17 +335,19 @@ export class PerformanceLab {
     const t=this.timeline;if(!t)return;const f=t.frame??t.clip.frames[0],portrait=this.camera.aspect<.9,tall=(this.cameraBodyLift??0)>.2;
     if(t.mode==='ball'){
       this.rideFov??=this.camera.fov;
-      this.camera.autoFrame=false;this.bodyViewport=null;
+      this.camera.autoFrame=false;this.camera.projectionOffset.set(0,0,0);this.bodyViewport=null;
       this.lastAspect=this.camera.aspect;this.lastWidth=this.canvas.clientWidth;this.lastHeight=this.canvas.clientHeight;
       return;
     }
     if(this.rideFov!=null){this.camera.fov=this.rideFov;this.rideFov=null;}
-    this.camera.autoFrame=false;
-    const bodyAzimuth=t.clip.kind==='phone'?1.85:2.55;
+    this.camera.autoFrame=false;this.camera.projectionOffset.set(0,0,0);
+    this.camera.fov=this.showPath&&this.trace&&t.mode!=='court'?50*Math.PI/180:this.prior?.fov??this.camera.fov;
+    const bodyAzimuth=this.showPath&&this.trace?2.95:t.clip.kind==='phone'?1.85:2.55;
     // View either baseline from inside the court, rather than through the perimeter wall.
-    this.camera.desiredAzimuth=t.mode==='court'?Math.PI/2:f.root.z<0?Math.PI-bodyAzimuth:bodyAzimuth;this.camera.desiredElevation=t.mode==='court'?1.1:.36;
+    this.camera.desiredAzimuth=t.mode==='court'?Math.PI/2:f.root.z<0?Math.PI-bodyAzimuth:bodyAzimuth;this.camera.desiredElevation=t.mode==='court'?1.1:this.showPath&&this.trace?.12:.36;
     this.camera.desiredDistance=t.mode==='court'?(portrait?48:35):t.clip.kind==='phone'?(t.mode==='body'?(portrait?(tall?11:12):8):(portrait?(tall?13:14):10)):t.mode==='body'?(portrait?(tall?10:14):9):(portrait?(tall?14:18):13);
     if(t.mode==='body'&&(t.clip.kind==='championship'||t.clip.kind==='opponent'))this.camera.desiredDistance=portrait?9.5:8.5;
+    if(this.showPath&&this.trace&&t.mode!=='court')this.camera.desiredDistance=5.5;
     this.bodyViewport=null;
     const frames=this.review?.frames??t.clip.frames,serve=frames.some(f=>f.contact&&f.state==='serve');
     if(t.mode==='court'&&this.canvas.clientHeight>0){
@@ -350,12 +381,9 @@ export class PerformanceLab {
     const shift=wide&&!court?1.25:0;
     this.camera.desiredTarget.set(court?1:f.root.x+Math.cos(this.camera.desiredAzimuth)*shift,court?0:f.root.y+(portrait?-.05:1.15)+(this.cameraBodyLift??0)*(portrait?.5:.7)-(review?(portrait?.3:.7):0),court?0:f.root.z-Math.sin(this.camera.desiredAzimuth)*shift);
     if(this.bodyViewport){
-      const {top,bottom,height,center,shift}=this.bodyViewport,angle=this.camera.desiredAzimuth,elevation=this.camera.desiredElevation;
-      const offset=(1-(top+bottom)/height)*this.camera.desiredDistance*Math.tan(this.camera.fov/2);
-      const horizontal=shift*this.camera.desiredDistance*Math.tan(this.camera.fov/2)*this.camera.aspect;
-      this.camera.desiredTarget.set(court?COURT.centerX:f.root.x, (court?0:f.root.y)+center, court?0:f.root.z)
-        .add(new Vec3(Math.sin(angle)*Math.sin(elevation),-Math.cos(elevation),Math.cos(angle)*Math.sin(elevation)).scale(offset))
-        .add(new Vec3(Math.cos(angle),0,-Math.sin(angle)).scale(horizontal));
+      const {top,bottom,height,center,shift}=this.bodyViewport;
+      this.camera.projectionOffset.set(-shift,1-(top+bottom)/height,0);
+      this.camera.desiredTarget.set(court?COURT.centerX:f.root.x,(court?0:f.root.y)+center,court?0:f.root.z);
     }
   }
   update(dt:number,reducedMotion:boolean){
@@ -392,7 +420,7 @@ export class PerformanceLab {
     const withinShot=this.review&&t.time>=this.review.frames[0].time&&t.time<=this.review.frames.at(-1)!.time;
     if(nearest<0||!withinShot)for(let i=0;i<this.contacts.length;i++){const d=Math.abs(this.contacts[i].time-t.time);if(d<distance){distance=d;nearest=i;}}
     const selectionChanged=nearest!==this.selectedContact;
-    if(selectionChanged){this.selectedContact=nearest;this.buildSnapshots(t.clip,this.contacts[nearest]?.time);this.invalidate();this.frameCamera();}
+    if(selectionChanged){this.selectedContact=nearest;this.buildSnapshots(t.clip,this.contacts[nearest]?.time);this.invalidate();this.syncControls();this.frameCamera();}
     const contact=this.contacts[nearest],frames=this.viewFrames,start=frames[0].time,end=frames.at(-1)!.time,shot=frames!==t.clip.frames;
     text(this.play,t.playing?'Pause':shot?'Replay':'Play');this.play.disabled=end<=start;
     this.play.setAttribute('aria-label',t.playing?'Pause replay':shot?'Replay selected shot':'Play recording');
@@ -408,7 +436,7 @@ export class PerformanceLab {
     for(const card of this.snapshotCards){
       card.button.setAttribute('aria-pressed',String(!t.playing&&Math.abs(t.time-card.moment.frame.time)<.015));
       const offset=card.moment.frame.time-(contact?.time??0);
-      text(card.caption,`${format(value(card.moment.frame,j),j==='ankle'?2:0)}${unit} · ${offset>0?'+':''}${offset.toFixed(2)}s`);
+      text(card.caption,`${this.showPath?'':`${format(value(card.moment.frame,j),j==='ankle'?2:0)}${unit} · `}${offset>0?'+':''}${offset.toFixed(2)}s`);
     }
     text(this.phase,!f?'No recorded sample at this time.':contact&&this.snapshotCards.length<3?'Part of this shot was not recorded. Missing phases are not filled in.':t.clip.kind==='gait'?`Left foot: ${f.planted[0]?'planted':'moving'} · Right foot: ${f.planted[1]?'planted':'moving'}`:f.contact?'At ball–racket contact':f.state==='serve'?'Serve motion':f.state.startsWith('swing')?'Stroke motion':f.state==='ready'?'Ready / recovery':'');
     if(selectionChanged||this.plotFrames!==frames||this.plotFocus!==j)text(this.usefulness,t.clip.kind==='gait'?'Follow changes through the walking cycle. Choose another joint to inspect a different part of the movement.':strokeChange(this.review,j)??info.use);
@@ -433,7 +461,7 @@ export class PerformanceLab {
     const x=String(40+288*(t.time-start)/Math.max(.001,end-start));this.plotMarker.setAttribute('x1',x);this.plotMarker.setAttribute('x2',x);
     this.plotNow.style.display=v===null?'none':'';this.plotNow.setAttribute('cx',x);this.plotNow.setAttribute('cy',String(84-72*(v??0)/this.plotMax));
     this.plot.setAttribute('aria-label',`${info.name}, horizontal axis ${this.plotStart.textContent} to ${this.plotEnd.textContent}${shot?' relative to contact':''}, vertical axis 0 to ${format(this.plotMax,1)} ${unit}, current ${format(v,1)}`);
-    this.annotation.hidden=!f||t.mode==='court'||t.mode==='ball';
+    this.annotation.hidden=this.showPath&&!!this.trace||!f||t.mode==='court'||t.mode==='ball';
     if(f&&!this.annotation.hidden){
       const point=this.camera.project((f.pose[focusKey(f.pose,j)] as Vec3).clone().add(this.rigOffset(this.reducedMotion)));
       this.annotation.hidden=!point.visible;
@@ -444,13 +472,14 @@ export class PerformanceLab {
   }
   meshes(reducedMotion:boolean):RenderItem[]{
     const t=this.timeline,f=t?.frame;if(!this.active||!t||!f)return [];
-    const offset=this.rigOffset(reducedMotion),key=`${f.time}/${t.mode}/${t.focus}/${offset.x.toFixed(4)}/${this.contactLens}/${reducedMotion}`;
+    const offset=this.rigOffset(reducedMotion),key=`${f.time}/${t.mode}/${t.focus}/${this.showPath}/${this.selectedContact}/${offset.x.toFixed(4)}/${this.contactLens}/${reducedMotion}`;
     if(this.renderKey===key)return this.cached;
     this.renderKey=key;
     const m:RenderItem[]=[...f.body],frames=t.clip.frames.slice(0,t.historyIndex()+1);
     if(t.mode==='ball'){if(f.opponent)m.push(...f.opponent.body);return this.cached=m;}
     const trailFrames=f.interpolated?[...frames,f]:frames;
     if(f.ball)m.push({kind:'sphere',position:f.ball,scale:new Vec3(CHAMPIONSHIP_TUNING.ballVisualDiameter,CHAMPIONSHIP_TUNING.ballVisualDiameter,CHAMPIONSHIP_TUNING.ballVisualDiameter),color:'#fff078',unlit:true,noShadow:true});
+    if(this.showPath&&this.trace&&t.mode!=='court')m.push(...this.pathMeshes);
     if(t.mode!=='body'){
       const index=t.historyIndex();
       if(this.courtClip!==t.clip||this.courtIndex!==index){
@@ -475,7 +504,7 @@ export class PerformanceLab {
     }
     // Opaque surfaces preserve the silhouette. An annotation pass makes the
     // captured joint centres visible through clothing without displacing them.
-    if(t.mode!=='court'){
+    if(t.mode!=='court'&&(!this.showPath||!this.trace)){
       const p={...f.pose,handL:f.pose.wristL??f.pose.handL,handR:f.pose.wristR??f.pose.handR};
       if(this.separateRig)for(const [a,b] of LIMBS)m.push({...rod(p[a].clone().add(offset),p[b].clone().add(offset),'#a4ded0',.014,.4),overlay:true});
       const segments=jointTriplet(p,t.focus);

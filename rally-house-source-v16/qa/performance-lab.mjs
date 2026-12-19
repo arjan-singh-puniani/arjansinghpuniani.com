@@ -23,8 +23,8 @@ for(const [width,height] of [[1920,1080],[1728,1117],[1440,900],[1280,800],[1024
   await p.selectOption('#labSource',mode==='court'?'gait':'forehand');
   await p.evaluate(()=>{const g=window.__rh.game,t=g.performanceLab.timeline;t.playing=false;t.seek(t.clip.frames.find(f=>f.contact)?.time??3);g.performanceLab.update(0,g.settings.reducedMotion);g.camera.target=g.camera.desiredTarget.clone();g.camera.distance=g.camera.desiredDistance;g.camera.azimuth=g.camera.desiredAzimuth;g.camera.elevation=g.camera.desiredElevation;g.camera.pin();g.camera.update(0);});
   await p.waitForTimeout(80);
-  const bounds=await p.evaluate(()=>{const layer=document.querySelector('.performance-lab'),buttons=[...layer.querySelectorAll('button,input,select')].map(n=>{const r=n.getBoundingClientRect();return {label:n.textContent||n.getAttribute('aria-label'),width:r.width,height:r.height};});return {overflow:document.documentElement.scrollWidth-innerWidth,buttons,report:window.__rh.lab()};});
-  assert.equal(bounds.overflow,0);assert(bounds.buttons.every(n=>n.height>=43.9&&n.width>=43.9),`Touch targets at ${width}×${height}`);
+  const bounds=await p.evaluate(()=>{const layer=document.querySelector('.performance-lab'),buttons=[...layer.querySelectorAll('button,input,select')].filter(n=>n.getClientRects().length).map(n=>{const r=n.getBoundingClientRect();return {label:n.textContent||n.getAttribute('aria-label'),width:r.width,height:r.height};});return {overflow:document.documentElement.scrollWidth-innerWidth,buttons,report:window.__rh.lab()};});
+  assert.equal(bounds.overflow,0);assert(bounds.buttons.every(n=>n.height>=43.9&&n.width>=43.9),`Touch targets at ${width}×${height}: ${JSON.stringify(bounds.buttons.filter(n=>n.height<43.9||n.width<43.9))}`);
   await p.screenshot({path:`${out}/${width}x${height}-${mode}.png`});views.push({width,height,mode,...bounds});
  }
 }

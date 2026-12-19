@@ -82,7 +82,7 @@ export class MotionRecorder {
     this.due=0;
     const frame=captureFrame(c,this.time,ball,this.contact,this.bounce);
     // Capture the other athlete at the same instant; never substitute a live actor into a past rally.
-    if(opponent)frame.opponent=captureFrame(opponent,this.time,null,this.opponentContact);
+    if(opponent)frame.opponent=captureFrame(opponent,this.time,ball,this.opponentContact,this.bounce);
     this.clip.frames.push(frame);
     this.contact=this.opponentContact=this.bounce=false;
     if(this.clip.frames.length>this.capacity)this.clip.frames.shift();

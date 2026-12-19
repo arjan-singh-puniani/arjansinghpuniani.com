@@ -1,4 +1,4 @@
-import {Vec3} from '../rendering/Math3D.js';
+import {Vec3,compose} from '../rendering/Math3D.js';
 import {metric,value,MEASUREMENTS,type Joint,type MotionClip,type MotionFrame} from './MotionCapture.js';
 
 export interface StrokeSnapshot {phase:'load'|'contact'|'finish';title:string;caption:string;frame:MotionFrame;}
@@ -14,8 +14,9 @@ export function strokeReview(clip:MotionClip,contactTime?:number):{frames:Motion
   while(end+1<frames.length&&frames[end+1].state===state&&frames[end+1].time-frames[end].time<=.15&&frames[end+1].pose.sp>=frames[end].pose.sp)end++;
   const moments:StrokeSnapshot[]=[];
   if(start<contact&&frames[start].pose.sp<=.12){
-   const load=frames.slice(start,contact).reduce((a,b)=>(metric(b,'knee')??-Infinity)>(metric(a,'knee')??-Infinity)?b:a);
-   if(metric(load,'knee')!==null)moments.push({phase:'load',title:'Set up',caption:'Most recorded knee bend before contact',frame:load});
+   const serve=state==='serve',setback=(f:MotionFrame)=>Vec3.dot(Vec3.sub(f.pose.racketCenter,Vec3.lerp(f.pose.shoulderL,f.pose.shoulderR,.5)),frames[contact].pose.forward);
+   const load=frames.slice(start,contact).reduce((a,b)=>serve?(metric(b,'knee')??-Infinity)>(metric(a,'knee')??-Infinity)?b:a:setback(b)<setback(a)?b:a);
+   if(!serve||metric(load,'knee')!==null)moments.push({phase:'load',title:serve?'Load':'Takeback',caption:serve?'Most recorded knee bend before contact':'Farthest recorded racket takeback before contact',frame:load});
   }
   moments.push({phase:'contact',title:'Contact',caption:'The recorded ball–racket contact',frame:frames[contact]});
   if(end>contact&&frames[end].pose.sp>=.85){
@@ -71,4 +72,28 @@ export function compareStroke(clip:MotionClip,contactTime?:number){
  const opponentName=opponentFrames[0]?.actorName??'Opponent';
  const insight=!reference?`No matching ${shot.contact.state==='serve'?'serve':shot.contact.state==='swingBackhand'?'backhand':shot.contact.state==='volley'?'volley':'forehand'} from ${opponentName} is recorded yet. You can still watch their recorded contacts, or play another point.`:!comparable?'These contacts were at different heights. Look at ball height first; the arm-reach difference is not a technique score.':own.preparation!==null&&other!.preparation!==null?`${shot.contact.actorName??'This player'}’s recorded setup lasted ${own.preparation.toFixed(2)} s; ${reference.contact.actorName??'the opponent'} used ${other!.preparation.toFixed(2)} s. Replay the takebacks and compare when the turn begins.`:'Setup is incomplete in this recording. Compare contact and finish; preparation time remains unavailable.';
  return {shot,reference,opponentName,opponentContact:opponentFrames.filter(f=>f.contact).at(-1),own,other,rows,comparable,insight};
+}
+
+/** Captured racket orientation and outbound ball samples, not an inferred technique diagnosis. */
+export function shotTrace(clip:MotionClip,contactTime?:number){
+ const review=strokeReview(clip,contactTime);if(!review)return null;
+ const contact=review.contact,index=clip.frames.indexOf(contact),flight:MotionFrame[]=[];
+ let ending:'bounce'|'return'|'missing'='missing';
+ if(contact.ball){
+  flight.push(contact);
+  for(let i=index+1;i<clip.frames.length;i++){
+   const f=clip.frames[i];if(!f.ball||f.time-clip.frames[i-1].time>.15)break;
+   flight.push(f);
+   if(f.contact||f.opponent?.contact){ending='return';break;}
+   if(f.bounce){ending='bounce';break;}
+  }
+ }
+ const forward=new Vec3(0,0,contact.root.z<0?1:-1),right=Vec3.cross(forward,new Vec3(0,1,0));
+ const rotation=compose(new Vec3(),contact.pose.racketRot),facing=new Vec3(rotation[8],rotation[9],rotation[10]);
+ if(Vec3.dot(facing,forward)<0)facing.scale(-1);
+ const next=flight.slice(1).find(f=>Vec3.sub(f.ball!,contact.ball!).len()>.02),direction=next?Vec3.sub(next.ball!,contact.ball!).normalize():null;
+ const angle=(v:Vec3)=>Math.hypot(v.x,v.z)>1e-6?Math.atan2(Vec3.dot(v,right),Vec3.dot(v,forward))*180/Math.PI:null;
+ const before=review.frames.filter(f=>f.time<contact.time).at(-1),after=review.frames.find(f=>f.time>contact.time);
+ const rise=before&&after?(after.pose.racketCenter.y-before.pose.racketCenter.y)/(after.time-before.time):null;
+ return {review,flight,ending,direction,facing,exitAngle:direction?angle(direction):null,faceAngle:angle(facing),rise};
 }

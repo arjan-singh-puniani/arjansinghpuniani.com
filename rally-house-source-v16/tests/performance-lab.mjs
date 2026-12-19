@@ -124,3 +124,16 @@ console.log('Performance Lab PASS: synchronized poses/metrics/events, three real
  assert(trails.length>0,'The selected stroke retains its recorded racket path');
  assert(trails.every(m=>m.position.x<50&&m.position.y<50),'An unrelated earlier racket position cannot spill into the selected shot’s trail');
 }
+
+// Off-axis panel framing preserves a court-height eye and geometry-aligned picking.
+{
+ const {CameraController}=await import('../dist/rendering/CameraController.js');
+ const canvas={getBoundingClientRect:()=>({left:0,top:0,width:390,height:844})},camera=new CameraController(canvas);
+ camera.target.set(1,1.2,4);camera.distance=8;camera.azimuth=2.95;camera.elevation=.12;camera.update(0);
+ const prior=camera.captureState(),eye=camera.position.clone();camera.projectionOffset.set(-.3,.5,0);
+ const screen=camera.project(camera.target),ray=camera.rayFromScreen(screen.x,screen.y),toward=camera.target.clone().sub(ray.origin).normalize();
+ assert.deepEqual(camera.position,eye,'Making room for controls cannot lower the camera into furniture');
+ assert(Math.abs(screen.x-390*.35)<.001&&Math.abs(screen.y-844*.25)<.001);
+ assert(Vec3.dot(ray.dir,toward)>.999999,'Picking follows the off-axis projection');
+ camera.restoreState(prior);assert.deepEqual(camera.captureState(),prior,'Lens framing restores with the complete camera state');
+}
