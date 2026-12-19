@@ -70,12 +70,12 @@ export const projects: Project[] = [
   },
   {
     slug: "bci-calibration", title: "Gamified BCI calibration", shortDescription: "An arcade-style intracortical stimulation task compared with standard calibration in three BCI participants at Pitt RNEL.",
-    category: ["Neurotechnology", "Software and Simulation"], status: "Completed research", yearStart: 2022, yearEnd: 2024, role: "R&D neural engineer",
+    category: ["Neurotechnology", "Software and Simulation"], status: "Completed research", yearStart: 2022, yearEnd: 2024, role: "BCI researcher",
     problem: "Brain-computer interface calibration can be repetitive, cognitively demanding, and vulnerable to disengagement.",
     approach: ["Redesigned psychophysical tasks as game-like experimental paradigms.", "Built real-time interfaces for neural recording and behavioral response.", "Compared engagement ratings and detection thresholds across the standard and gamified conditions."],
     results: ["Built the tablet response interface and compared engagement and detection thresholds in a three-participant study. Findings are preliminary.", "Examined longitudinal signal changes; their cause remains unresolved."],
     limitations: ["The working manuscript reports preliminary results from three participants. A nonsignificant aggregate threshold difference does not establish equivalence."], featured: true,
-    media: [{ src: "/images/research/rnel-gamified-bci-task.jpg", alt: "A research participant using a tablet beside a robotic arm while a gamified calibration task runs on a monitor", caption: "Gamified psychophysical calibration task in the Rehab Neural Engineering Labs." }],
+    media: [{ src: "/images/research/rnel-gamified-task-timing.webp", alt: "Timing of the two intervals in the standard and gamified detection tasks" }],
     evidence: [{ label: "Portfolio résumé", verified: true }]
   },
   {
