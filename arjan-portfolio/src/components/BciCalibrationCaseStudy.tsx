@@ -33,8 +33,7 @@ export function BciCalibrationCaseStudy() {
               An arcade-style task for measuring intracortical stimulation detection thresholds.
             </p>
             <p className={styles.heroBody}>
-              In the Rehab Neural Engineering Labs, I worked on a research redesign of an intracortical
-              microstimulation detection-threshold task. We retained the two-alternative forced-choice trial structure and compared engagement and detection thresholds in three implanted BCI participants. The results are preliminary and described in a working manuscript.
+              At Pitt, I redesigned the cues and tablet responses for a repeated sensory test. Three participants with implanted interfaces identified which of two intervals contained the stimulation. Our working manuscript compares engagement and detection thresholds across both versions.
             </p>
             <div className={styles.heroMeta} role="group" aria-label="Project details">
               <div><span>Role</span><strong>R&amp;D neural engineer</strong></div>
@@ -277,7 +276,7 @@ export function BciCalibrationCaseStudy() {
             <strong>Result summary</strong>
             <p>
               Working analyses showed stronger engagement across participants while aggregate detection
-              thresholds did not shift significantly. The manuscript contains the full statistical treatment.
+              thresholds did not shift significantly. The comparison involved three participants. My résumé also reports analysis of more than 940 calibration sessions across my broader lab work. That count describes a separate scope of work.
             </p>
           </div>
         </div>
@@ -361,7 +360,7 @@ export function BciCalibrationCaseStudy() {
               </article>
               <article>
                 <span>WORKING MANUSCRIPT</span>
-                <h3>Gamified BCI calibration preprint</h3>
+                <h3>Gamified BCI calibration manuscript</h3>
                 <p>The supplied manuscript, “Making routine psychophysical calibration tasks for bidirectional brain-computer interfaces more fun,” contains the methods and preliminary analyses. A public manuscript link is not available here.</p>
               </article>
               <article>

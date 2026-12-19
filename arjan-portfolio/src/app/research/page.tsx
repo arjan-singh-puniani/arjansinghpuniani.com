@@ -41,7 +41,7 @@ export default function Research() {
     "@type": "ItemList",
     "@id": `${siteUrl}/research#publications`,
     name: "Research publications by Arjan Singh Puniani",
-    itemListElement: publications.map((publication, index) => ({
+    itemListElement: publications.filter(({ doi }) => doi).map((publication, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
@@ -61,6 +61,8 @@ export default function Research() {
         isPartOf: publication.venue.startsWith("Computational and Structural Biotechnology Journal")
           ? { "@type": "Periodical", name: "Computational and Structural Biotechnology Journal" }
           : undefined,
+        genre: publication.type,
+        datePublished: String(publication.year),
         description: publication.summary,
       },
     })),
@@ -94,6 +96,7 @@ export default function Research() {
         <h1>Research</h1>
         <p>I worked on theoretical neuroscience at Wellesley, implanted brain–computer interfaces and neural data analysis at Pitt, and digital clinical trials at UCSF.</p>
         <div className="cv-actions">
+          <a className="button-secondary" href="#publications">Publications and manuscripts</a>
           <Link className="button" href="/cv">View CV</Link>
           <a className="button-secondary" href={links.resume} download data-analytics-event="download_resume">Download résumé (PDF)</a>
         </div>
@@ -121,8 +124,8 @@ export default function Research() {
       </section>
     ))}
 
-    <section className="section"><div className="shell"><div className="section-head"><h2>Publications and manuscripts</h2></div>{publications.map((publication) => {
-      const citation = `${publication.authors} (${publication.year}). ${publication.title}. ${publication.venue}.`;
+    <section className="section"><div className="shell"><div className="section-head"><h2 id="publications">Publications and manuscripts</h2></div>{publications.map((publication) => {
+      const citation = `${publication.authors} (${publication.year}). ${publication.title}. ${publication.venue}.${publication.href ? ` ${publication.href}` : ""}`;
       const relatedHref = publication.title.includes("active inference")
         ? "/work/quantum-active-inference"
         : publication.title.includes("psychophysical calibration")
@@ -132,6 +135,7 @@ export default function Research() {
         <p className="publication-meta">{publication.type} · {publication.year}</p>
         <h3>{publication.title}</h3>
         <p><strong>{publication.authors}</strong></p>
+        {publication.doi && <p><cite>{publication.venue}</cite></p>}
         <p>{publication.summary}</p>
         <p><strong>Role:</strong> {publication.role}</p>
         {(publication.href || publication.pubmed || publication.pmc || publication.correction) && <p>

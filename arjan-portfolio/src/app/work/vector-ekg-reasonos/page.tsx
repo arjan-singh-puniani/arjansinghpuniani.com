@@ -20,6 +20,7 @@ export const metadata: Metadata = {
       "An educational ECG prototype that records measurements, calculations, rejected claims, and revisions.",
     url: `${siteUrl}/work/vector-ekg-reasonos`,
     type: "article",
+    images: ["/og.png"],
   },
 };
 
@@ -294,7 +295,7 @@ export default function VectorEkgReasonOSPage() {
         <div className="shell">
           <p className="eyebrow">Vector EKG / ReasonOS</p>
           <h1>Trace an ECG observation to its source</h1>
-          <p className="vector-deck">ReasonOS links saved observations to specific measurements and marks them for review when their evidence changes.</p>
+          <p className="vector-deck">Move one endpoint of an ECG interval. ReasonOS flags observations that depend on that measurement and preserves the original reasoning for review. This educational prototype has no clinical validation.</p>
           <div className="rosx-study-links"><Link href="/work/vector-ekg-reasonos/demo">Open the engineering demo ↗</Link></div>
         </div>
       </header>

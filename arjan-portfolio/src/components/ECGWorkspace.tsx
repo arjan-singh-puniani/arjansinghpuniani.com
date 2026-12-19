@@ -483,13 +483,14 @@ export function ECGWorkspace({ fullScreen = false, engineeringDemo = false }: { 
     : "Place A before B. Drag a caliper to adjust it.";
   const exampleReady = engineeringDemo && !revisedMeasurement && reviewedMeasurement?.payload.entryOrigin === "prepared-example";
   const canRestartExample = engineeringDemo && Boolean(revisedMeasurement) && saved.every(state => state.payload.entryOrigin === "prepared-example");
+  const Heading = fullScreen ? "h1" : "h2";
   return <section className={`${s.workspace} ${fullScreen ? s.fullScreen : ""} ${engineeringDemo ? s.engineering : ""}`} aria-labelledby="workspace-title" data-ecg-workspace data-ecg-fullscreen={fullScreen || undefined}>
     <header className={s.masthead}>
       {engineeringDemo ? <>
-        <div><span className={s.productName}>ReasonOS</span><h2 id="workspace-title">Evidence change review</h2><p>Change one ECG sample endpoint and see which saved observation needs review.</p></div>
+        <div><span className={s.productName}>ReasonOS</span><Heading id="workspace-title">Evidence change review</Heading><p>Change one ECG sample endpoint and see which saved observation needs review.</p></div>
         <Link href="/work/vector-ekg-reasonos/workspace">Open ECG workspace ↗</Link>
       </> : <>
-        <div><h2 id="workspace-title">ECG workspace</h2><p>Choose a case, mark two points, and check what the interval tells you.</p></div>
+        <div><Heading id="workspace-title">ECG workspace</Heading><p>Choose a case, mark two points, and check what the interval tells you.</p></div>
         <nav className={s.workspaceLinks} aria-label="Workspace links">
           <Link href={evidenceDemoPath}>Engineering demo ↗</Link>
           {fullScreen ? <Link href="/work/vector-ekg-reasonos">← Case study</Link> : <Link href="/work/vector-ekg-reasonos/workspace">Open full screen ↗</Link>}
