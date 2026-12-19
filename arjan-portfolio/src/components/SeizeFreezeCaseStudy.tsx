@@ -47,7 +47,7 @@ export function SeizeFreezeCaseStudy(){return <article className="sf-case">
         </nav>
       </div>
       <figure>
-        <Image src="/images/neurotechnology/seizefreeze-homepage-hero-v2.webp" alt="Concept rendering of thermoelectric device layers above an illustrated cortical surface" width={941} height={1672} unoptimized priority />
+        <Image src="/images/neurotechnology/seizefreeze-homepage-hero-v2.webp" alt="Concept rendering of thermoelectric device layers above an illustrated cortical surface" width={941} height={1672} sizes="(max-width: 900px) 100vw, (max-width: 1440px) 42vw, 600px" priority fetchPriority="high" decoding="sync" />
         <figcaption>Concept illustration. Device geometry and scale are schematic.</figcaption>
       </figure>
     </div>

@@ -113,6 +113,10 @@ test("thermal comparison exposes the complete sampled traces", async ({page, req
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/work/seizefreeze");
   await expect(page.getByRole("img", {name:/Hot-side temperature over 120 seconds/})).toBeVisible();
+  const hero = page.locator(".sf-experience-intro img");
+  await expect(hero).toHaveAttribute("srcset", /640w/);
+  await expect(hero).toHaveAttribute("fetchpriority", "high");
+  await expect.poll(() => hero.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator(".thermal-comparison tbody tr")).toHaveCount(4);
   const href = await page.getByRole("link", {name:/Download all four runs/}).getAttribute("href");
   const csv = await request.get(href!);
