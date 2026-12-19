@@ -12,8 +12,17 @@ try{
   for(const [name,angle] of [['front',0],['three-quarter',.65],['profile',1.57]]){
    const data=await page.evaluate(({angle,mobile})=>{const g=window.__rh.game,c=window.smileActor,k=g.camera;k.projectionOffset.set(0,0,0);k.autoFrame=false;k.fov=26*Math.PI/180;k.target.set(c.position.x,c.analysisPose().head.y+.025,c.position.z);k.distance=mobile?2.8:1.75;k.azimuth=angle;k.elevation=.01;k.pin();k.update(0);g.render(performance.now());const parts=c.meshes(),skin=parts.find(m=>m.rig&&m.material==='humanSkin');return {emotion:c.emotion,expression:skin.expression,geometry:skin.skin.id,worldUnchanged:g.world===window.smileWorld,gl:g.renderer.gl.getError()};},{angle,mobile});
    assert.equal(data.gl,0);assert(data.worldUnchanged);if(emotion==='neutral')assert(data.expression[0]<.02);if(emotion==='proud')assert(data.expression[0]>.99&&data.expression[1]<.1);if(emotion==='friendly')assert(data.expression[0]>.3&&data.expression[0]<.9,JSON.stringify(data));
+   if(emotion==='proud'&&name==='front'){
+    const surface=await page.evaluate(async()=>{const {transformPoint,compose,Vec3,multiply}=await import('./dist/rendering/Math3D.js'),g=window.__rh.game,m=window.smileActor.meshes().find(m=>m.rig&&m.material==='humanSkin'),s=m.skin,model=compose(m.position,m.rotation,m.scale),screens=[],posed=[];
+     for(let i=0;i<s.positions.length/3;i++){const point=new Vec3(...s.positions.subarray(i*3,i*3+3));for(let k=0;k<4;k++)point.add(new Vec3(...s.morphs[k].subarray(i*3,i*3+3)).scale(m.expression[k]));posed.push(point.x,point.y,point.z);const p=new Vec3();for(let j=0;j<4;j++){const w=s.boneWeights[i*4+j];if(!w)continue;const a=transformPoint(m.boneMatrices.subarray(s.boneIndices[i*4+j]*16,s.boneIndices[i*4+j]*16+16),point);p.add(new Vec3(a.x*w,a.y*w,a.z*w));}const world=transformPoint(model,p),q=g.camera.project(world);screens.push(q.x,q.y,Math.hypot(world.x-g.camera.position.x,world.y-g.camera.position.y,world.z-g.camera.position.z));}
+     return {positions:Array.from(s.positions),posed,screens,projection:Array.from(multiply(g.camera.viewProjection(),multiply(model,m.boneMatrices.subarray(4*16,5*16)))),expression:m.expression,size:[innerWidth,innerHeight]};});fs.writeFileSync(out+'/proud-front-surface.json',JSON.stringify(surface));
+   }
    await page.waitForTimeout(100);await page.screenshot({path:out+'/'+emotion+'-'+name+'.png'});report.views.push({name,...data});
   }
+ }
+ for(const [name,angle] of [['body-front',0],['body-three-quarter',.65],['body-profile',1.57]]){
+  await page.evaluate(({angle})=>{const g=window.__rh.game,c=window.smileActor,k=g.camera;k.fov=35*Math.PI/180;k.target.set(c.position.x,c.analysisPose().head.y*.53,c.position.z);k.distance=5.2;k.azimuth=angle;k.elevation=.02;k.pin();k.update(0);g.render(performance.now());},{angle});
+  await page.waitForTimeout(100);await page.screenshot({path:out+'/'+name+'.png'});
  }
  assert.equal(new Set(report.views.map(v=>v.geometry)).size,1,'The neutral/smile transition cannot replace the head');assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{fs.writeFileSync(out+'/report.json',JSON.stringify(report,null,2));const video=page.video();await context.close();await video.saveAs(out+'/expression-transition.webm');await browser.close();}

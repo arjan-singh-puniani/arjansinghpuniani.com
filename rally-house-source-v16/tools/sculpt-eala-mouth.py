@@ -1,4 +1,4 @@
-"""Author a lip loop at the painted mouth boundary on the private likeness study."""
+"""Author Eala's smile on the protected neutral head and existing expression channels."""
 import json,struct,sys
 from pathlib import Path
 import numpy as np
@@ -62,7 +62,7 @@ def smooth(a,b,x):
  t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def smile_delta(points):
  x,y,z=points.T;front=smooth(.10,.17,z);cheek=np.exp(-((abs(x)-.057)/.032)**2-((y-2.222)/.035)**2)*front;corners=np.exp(-((abs(x)-.034)/.027)**2-((y-centre)/.027)**2)*front;lid=np.exp(-((abs(x)-.046)/.020)**2-((y-2.252)/.008)**2)*front
- return np.c_[np.sign(x)*.007*corners,.0075*corners+.0045*cheek+.0017*lid,.0015*cheek]
+ return np.c_[np.sign(x)*.007*corners,.0075*corners+.0045*cheek+.0017*lid,.0035*cheek]
 targets[0]['POSITION']=smile_delta(original)*head[:,None]
 # Rings converge on a new closed lip seam. Morphs open that same seam into the smile.
 outer=ids.tolist();rows=[];newfaces=kept.tolist();count=len(ids)
@@ -97,6 +97,18 @@ for k in range(count):
  j=(k+1)%count;newfaces.extend([[outer[k],back[k],back[j]],[outer[k],back[j],outer[j]]])
 # Close the back of the cavity with a fan; upper teeth fit in front during the Blender pass.
 for k in range(1,count-1):newfaces.append([back[0],back[k],back[k+1]])
+correction=controls['smileCorrective'];origin=np.array([0,2.22,.13]);anchors=correction['controls']
+centres=(np.array([a['source'] for a in anchors])-origin)/.1;offsets=np.array([np.array(a['target'])-a['source'] for a in anchors]);affine=np.c_[np.ones(len(centres)),centres]
+distance=np.linalg.norm(centres[:,None]-centres[None,:],axis=2)
+system=np.block([[distance-np.eye(len(centres))*correction['regularization'],affine],[affine.T,np.zeros((4,4))]])
+coeff=np.linalg.solve(system,np.vstack([offsets,np.zeros((4,3))]))
+# Evaluate on the same full-smile pose used for the reference correspondences.
+posed=arrays['POSITION']+sum(targets[i]['POSITION']*weight for i,weight in enumerate(correction['pose']))+targets[2]['POSITION']*.08
+for start in range(0,len(posed),1500):
+ points=(posed[start:start+1500]-origin)/.1;radius=np.linalg.norm(points[:,None]-centres,axis=2);delta=radius@coeff[:-4]+np.c_[np.ones(len(points)),points]@coeff[-4:]
+ delta*=smooth(.10,.17,posed[start:start+1500,2])[:,None]
+ assert np.isfinite(delta).all() and np.linalg.norm(delta,axis=1).max()<correction['limit'],'Smile corrective exceeds the protected head envelope'
+ targets[0]['POSITION'][start:start+1500]+=delta
 newfaces=np.array(newfaces);used_vertices=np.unique(newfaces);vertex_map=np.full(len(arrays['POSITION']),-1);vertex_map[used_vertices]=np.arange(len(used_vertices));newfaces=vertex_map[newfaces]
 arrays={k:v[used_vertices] for k,v in arrays.items()};targets=[{k:v[used_vertices] for k,v in target.items()} for target in targets]
 for key,arr in arrays.items():m['attributes'][key]=put(arr,{'POSITION':'VEC3','NORMAL':'VEC3','TEXCOORD_0':'VEC2','JOINTS_0':'VEC4','WEIGHTS_0':'VEC4'}[key],5123 if key=='JOINTS_0' else 5126)

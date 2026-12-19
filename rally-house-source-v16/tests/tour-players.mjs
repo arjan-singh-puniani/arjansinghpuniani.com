@@ -57,6 +57,9 @@ assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/sculp
 assert.equal(headMetadata.skinTextureSha256,sourceMetadata.textures['eala-skin.webp'],'Facial artwork must match the head that registered its painted features');
 assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/sculpt-eala-mouth.py',import.meta.url))).digest('hex'),headMetadata.mouthSculptSha256);
 assert.equal(headMetadata.neutralSurfaceSha256,'f57a4a26a251be9d7b15069b429f1f5f3b90e8aea8b59c7a3a9979ed881e5b80','The mouth authoring starts from the protected neutral checkpoint');
+const headHeader=JSON.parse(headBytes.subarray(20,20+headBytes.readUInt32LE(12))),headBinary=headBytes.subarray(28+headBytes.readUInt32LE(12)),skinAttributes=headHeader.meshes.find(m=>m.name==='skin').primitives[0].attributes,neutralHash=createHash('sha256');
+for(const name of ['POSITION','NORMAL','TEXCOORD_0']){const a=headHeader.accessors[skinAttributes[name]],v=headHeader.bufferViews[a.bufferView];neutralHash.update(headBinary.subarray(v.byteOffset,v.byteOffset+v.byteLength));}
+assert.equal(neutralHash.digest('hex'),'d28bf2b2868accdacb4c8d2662ef302e8359943de95a4d1a849a5046269bf4c0','Smile refinements must preserve the reviewed neutral geometry, normals and UVs exactly');
 assert(fitted.id.startsWith('asset-'+headMetadata.sha256),'Live play consumes the dedicated sculpted asset');
 const headAsset=inspectCharacterAsset(headBytes.buffer.slice(headBytes.byteOffset,headBytes.byteOffset+headBytes.byteLength),[],headMetadata),authored=headAsset.primitives.find(p=>p.materialSlot==='skin').geometry;
 assert.equal(fitted.positions.length,authored.positions.length);
