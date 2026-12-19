@@ -185,6 +185,7 @@
 }
 
 @media (max-width: 520px) {
+  .heroCopy h1 { font-size: clamp(38px, 13vw, 54px); }
   .modelRail,
   .chainGrid { grid-template-columns: 1fr; }
   .modelRail span,

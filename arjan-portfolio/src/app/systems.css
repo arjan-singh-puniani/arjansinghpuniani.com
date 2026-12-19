@@ -539,7 +539,7 @@ body { overflow-x: clip; }
 .endless-footer strong { color: #17262b; }
 
 @media (max-width: 800px) {
-  .endless-topbar { grid-template-columns: minmax(96px,1fr) minmax(82px,auto) auto; }
+  .endless-topbar { grid-template-columns: minmax(90px,1fr) minmax(74px,auto) auto; }
   .endless-best { min-width: 0; }
   .endless-actions { padding: 4px; }
   .endless-actions button { padding-inline: 6px; font-size: 8px; }
