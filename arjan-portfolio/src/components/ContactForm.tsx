@@ -27,5 +27,28 @@ export function ContactForm() {
       setState({ status: "error", message: "Delivery could not be confirmed. You can email me directly." });
     }
   }
-  return <form className="contact-form" onSubmit={submit} noValidate><div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div><div className="field-row"><label>Name<input name="name" required minLength={2} autoComplete="name" /></label><label>Email<input name="email" type="email" required autoComplete="email" /></label></div><label>Purpose<select name="category" required defaultValue=""><option value="" disabled>Select one</option>{categories.map((item)=><option key={item}>{item}</option>)}</select></label><label>Message<textarea name="message" required minLength={20} rows={8} /></label><button className="button" type="submit" disabled={state.status === "sending"}>{state.status === "sending" ? "Sending…" : "Send message"}</button><div className={`form-status ${state.status}`} role="status" aria-live="polite">{state.message}</div></form>;
+  const sending = state.status === "sending";
+  return (
+    <form className="contact-form" onSubmit={submit}>
+      <div className="honeypot" aria-hidden="true">
+        <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+      </div>
+      <div className="field-row">
+        <label>Name<input name="name" required minLength={2} maxLength={100} autoComplete="name" readOnly={sending} /></label>
+        <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" readOnly={sending} /></label>
+      </div>
+      <label>Purpose
+        <select name="category" required defaultValue="" disabled={sending}>
+          <option value="" disabled>Select one</option>
+          {categories.map(item => <option key={item}>{item}</option>)}
+        </select>
+      </label>
+      <label>Message
+        <textarea name="message" required minLength={20} maxLength={4000} rows={8} aria-describedby="message-help" readOnly={sending} />
+      </label>
+      <small id="message-help">20 to 4,000 characters. Please omit personal health information.</small>
+      <button className="button" type="submit" disabled={sending}>{sending ? "Sending…" : "Send message"}</button>
+      <div className={`form-status ${state.status}`} role="status">{state.message}</div>
+    </form>
+  );
 }
