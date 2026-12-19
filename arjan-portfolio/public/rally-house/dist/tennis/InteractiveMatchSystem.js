@@ -315,7 +315,7 @@ export class InteractiveMatchSystem {
         }
         else {
             this.positionOpponent(dt);
-            this.tryOpponentReturn(dt);
+            this.tryOpponentReturn();
         }
         // BallPhysics also deactivates balls that leave its broad simulation bounds.
         // If that occurs before a return, score the point instead of leaving the
@@ -367,7 +367,7 @@ export class InteractiveMatchSystem {
         this.input.consumeSwing();
         this.prepareShot('player', stroke, quality, aim, shot, shape);
     }
-    tryOpponentReturn(dt) {
+    tryOpponentReturn() {
         if (this.pending)
             return;
         const landing = this.landingTarget ?? this.ball.firstLanding();
