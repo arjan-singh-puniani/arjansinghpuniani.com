@@ -113,6 +113,10 @@ test("thermal comparison exposes the complete sampled traces", async ({page, req
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/work/seizefreeze");
   await expect(page.getByRole("img", {name:/Hot-side temperature over 120 seconds/})).toBeVisible();
+  const hero = page.locator(".sf-experience-intro img");
+  await expect(hero).toHaveAttribute("srcset", /640w/);
+  await expect(hero).toHaveAttribute("fetchpriority", "high");
+  await expect.poll(() => hero.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator(".thermal-comparison tbody tr")).toHaveCount(4);
   const href = await page.getByRole("link", {name:/Download all four runs/}).getAttribute("href");
   const csv = await request.get(href!);
@@ -122,4 +126,18 @@ test("thermal comparison exposes the complete sampled traces", async ({page, req
   expect(rows).toHaveLength(9605);
   expect(rows[1]).toMatch(/^8,0\.00,37\.000000/);
   expect(rows.at(-1)).toMatch(/^64,120\.00,/);
+});
+
+test("film poster loads on approach while native controls stay available", async ({page}) => {
+  const posters: number[] = [];
+  page.on("response", response => {
+    if (response.url().endsWith("/concept-film-poster.webp")) posters.push(response.status());
+  });
+  await page.goto("/work/seizefreeze");
+  const video = page.locator(".sf-video");
+  await expect(video).toHaveJSProperty("controls", true);
+  expect(posters).toEqual([]);
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveAttribute("poster", /concept-film-poster/);
+  await expect.poll(() => posters).toContain(200);
 });
