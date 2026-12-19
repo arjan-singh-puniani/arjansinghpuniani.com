@@ -46,3 +46,27 @@ test("ECG revisions retain the original observation for review", async ({page}) 
   await page.getByRole("button", { name: "Apply example revision" }).click();
   await expect(page.getByRole("heading", {name: "Observation needs review", level: 2})).toBeVisible();
 });
+
+for (const allowed of [true, false]) {
+  test(`citations remain available when clipboard access is ${allowed ? "allowed" : "denied"}`, async ({page}) => {
+    await page.addInitScript(granted => {
+      Object.defineProperty(navigator, "clipboard", { value: {
+        async writeText(text: string) {
+          if (!granted) throw new DOMException("Denied", "NotAllowedError");
+          document.body.dataset.copied = text;
+        }
+      } });
+    }, allowed);
+    await page.goto("/research");
+    const paper = page.locator("article").filter({hasText: "Conscious active inference I:"}).first();
+    await paper.getByRole("button", {name: /Copy citation/}).press("Enter");
+    if (allowed) {
+      await expect(paper.getByRole("status")).toHaveText("Copied");
+      await expect(page.locator("body")).toHaveAttribute("data-copied", /Conscious active inference I:/);
+    } else {
+      await page.keyboard.press("Tab");
+      await expect(paper.getByRole("textbox")).toBeFocused();
+      await expect(paper.getByRole("textbox")).toHaveValue(/Conscious active inference I:/);
+    }
+  });
+}

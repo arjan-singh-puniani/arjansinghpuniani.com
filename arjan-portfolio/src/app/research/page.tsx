@@ -146,7 +146,7 @@ export default function Research() {
         </p>}
         {publication.correction && <p className="publication-meta">{publication.correction.label}.</p>}
         {relatedHref && <p><Link className="text-link" href={relatedHref}>Read the related case study</Link></p>}
-        <CitationButton citation={citation}/>
+        <CitationButton citation={citation} title={publication.title}/>
       </article>;
     })}</div></section>
 
