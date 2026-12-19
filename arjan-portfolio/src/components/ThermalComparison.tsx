@@ -12,7 +12,7 @@ export function ThermalComparison() {
     <figure className={styles.figure}>
       <figcaption>Simulated hot-side temperature (°C)</figcaption>
       <svg viewBox="0 0 600 270" role="img" aria-labelledby="heat-plot-title heat-plot-desc">
-        <title id="heat-plot-title">Hot-side temperature over {reference.duration} seconds</title>
+        <title id="heat-plot-title">{`Hot-side temperature over ${reference.duration} seconds`}</title>
         <desc id="heat-plot-desc">Both curves start at 37 °C. With higher resistance the peak rises and the hot side cools more slowly. The table gives the extrema for all four runs.</desc>
         {[37, 37.25, 37.5, 37.75, 38].map(temp => <g key={temp}>
           <text x="45" y={y(temp) + 6} textAnchor="end">{temp}</text>

@@ -102,18 +102,23 @@ test("mobile navigation keeps the current section and dismisses on focus exit", 
   await nav.getByRole("link", {name: "Contact"}).focus();
   await page.keyboard.press("Tab");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#main")).toBeFocused();
   await menu.click();
   await page.mouse.click(15, 200);
   await expect(nav).toHaveCount(0);
 });
 
 test("thermal comparison exposes the complete sampled traces", async ({page, request}) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
   await page.goto("/work/seizefreeze");
+  await expect(page.getByRole("img", {name:/Hot-side temperature over 120 seconds/})).toBeVisible();
   await expect(page.locator(".thermal-comparison tbody tr")).toHaveCount(4);
   const href = await page.getByRole("link", {name:/Download all four runs/}).getAttribute("href");
   const csv = await request.get(href!);
   expect(csv.ok()).toBe(true);
   const rows = (await csv.text()).trim().split("\n");
+  expect(errors).toEqual([]);
   expect(rows).toHaveLength(9605);
   expect(rows[1]).toMatch(/^8,0\.00,37\.000000/);
   expect(rows.at(-1)).toMatch(/^64,120\.00,/);

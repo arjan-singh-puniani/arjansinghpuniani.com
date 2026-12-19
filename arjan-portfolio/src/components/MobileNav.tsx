@@ -16,7 +16,16 @@ export function MobileNav() {
   useEffect(() => {
     if (!open) return;
     menuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
-    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
+    const handleKeys = (event: KeyboardEvent) => {
+      // WebKit can move straight to browser chrome after the last link.
+      if (event.key === "Tab" && !event.shiftKey && event.target === menuRef.current?.lastElementChild) {
+        const main = document.getElementById("main");
+        if (main) {
+          event.preventDefault();
+          setOpen(false);
+          main.focus();
+        }
+      }
       if (event.key === "Escape") {
         setOpen(false);
         buttonRef.current?.focus();
@@ -33,12 +42,12 @@ export function MobileNav() {
     wide.addEventListener("change", resize);
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
-    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("keydown", handleKeys);
     return () => {
       wide.removeEventListener("change", resize);
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("focusin", dismiss);
-      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("keydown", handleKeys);
     };
   }, [open]);
 
