@@ -103,7 +103,7 @@ it.each([
 });
 
 it("distinguishes lead I from II and III and preserves explicit negation", () => {
-  for (const label of ["Lead II", "Lead III"]) {
+  for (const label of ["Lead II", "Lead III", "I measured QRS duration in lead II."]) {
     expect(evidenceConcepts(label, "", [])).not.toContain("lead-i-polarity");
   }
   expect(
@@ -112,6 +112,7 @@ it("distinguishes lead I from II and III and preserves explicit negation", () =>
     conceptId: "lead-i-polarity",
     polarity: "absent",
   });
+  expect(evidenceConcepts("Lead I positive", "", [])).toContain("lead-i-polarity");
   expect(evidenceConcepts("", "", ["I"])).toContain("lead-i-polarity");
 });
 

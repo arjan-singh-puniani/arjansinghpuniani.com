@@ -400,7 +400,7 @@
 }
 @media (max-width: 620px) {
   .chapterBody { gap: 19px; }
-  .experimentSplit, .controls, .comparison > div, .roadmap, .publications { grid-template-columns: 1fr; }
+  .experimentSplit, .controls, .comparison > div, .roadmap, .publications { grid-template-columns: minmax(0, 1fr); }
   .comparison > div { gap: 4px; }
   .claims, .evidenceRow dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .loop ol { grid-template-columns: minmax(0, 1fr); gap: 12px; }

@@ -411,7 +411,8 @@ function conceptPolarity(source: string, positive: RegExp, negative: RegExp): Co
 }
 
 export function evidenceConceptAssertions(textValue: string, location: string, leads: readonly string[]): ConceptAssertion[] {
-  const source = `${textValue} ${location} ${leads.join(' ')}`.toLowerCase();
+  const labels = leads.map(lead => lead.trim().toUpperCase() === 'I' ? 'Lead I' : lead);
+  const source = `${textValue} ${location} ${labels.join(' ')}`.toLowerCase();
   const rules: readonly [string, RegExp, RegExp][] = [
     ['p-wave-morphology', /\bp[- ]?waves?\b|upright p/, /\b(no|absent|without)\s+p[- ]?waves?\b/],
     ['regularity', /\bregular\b/, /\birregular\b/],
@@ -420,7 +421,7 @@ export function evidenceConceptAssertions(textValue: string, location: string, l
     ['pr-interval', /\bpr\b/, /pr not measured|unknown pr/],
     ['qrs-duration', /qrs duration|narrow qrs|wide qrs/, /qrs not measured|unknown qrs/],
     ['qt-interval', /\bqt\b/, /qt not measured|unknown qt/],
-    ['lead-i-polarity', /\blead i\b|\bi\b/, /lead i not assessed/],
+    ['lead-i-polarity', /\blead\s+i\b/, /lead i not assessed/],
     ['avf-polarity', /avf/, /avf not assessed/],
     ['axis-angle', /axis/, /axis not measured|unknown axis/],
     ['st-elevation', /st elevation|st-elevation/, /no st elevation/],

@@ -13,7 +13,7 @@ it("keeps playback, download and captions available without observation", () => 
   expect(film.controls).toBe(true);
   expect(film.preload).toBe("none");
   expect(film.poster).toMatch(/concept-film-poster.webp$/);
-  expect(film.querySelector("a")!.href).toEqual(film.querySelector("source")!.src);
+  expect(container.querySelector<HTMLAnchorElement>("video + a[download]")!.href).toEqual(film.querySelector("source")!.src);
   expect(film.querySelector("track[default][kind=captions][srclang=en]")!)
     .toHaveAttribute("src", "/video/seizefreeze-architecture.en.vtt");
 });

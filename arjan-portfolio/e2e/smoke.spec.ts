@@ -153,6 +153,9 @@ test("the concept excerpt includes captions and a matching transcript", async ({
   await page.getByText("Read the transcript", {exact:true}).click();
   await expect(page.locator(".sf-transcript p")).toHaveText(captions);
   const source = await page.locator("video.sf-video source").getAttribute("src");
+  const download = page.getByRole("link", { name: "Download the excerpt (MP4)" });
+  await expect(download).toBeVisible();
+  await expect(download).toHaveAttribute("href", source!);
   const media = await request.get(source!, {headers:{Range:"bytes=0-63"}});
   expect([200,206]).toContain(media.status());
   expect(media.headers()["content-type"]).toContain("video/mp4");

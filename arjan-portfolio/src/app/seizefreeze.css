@@ -48,5 +48,6 @@
 .sf-opening-grid h2 + p, .sf-opening-grid p + p { margin-top: 1em; }
 .sf-opening-grid p + .text-link { display: inline-block; margin-top: 1em; }
 
+.sf-download { display: inline-block; padding-block: .85rem; color: #bce9e8; text-decoration: underline; }
 .sf-transcript { margin-top: 1rem; max-width: 68ch; }
 .sf-transcript summary { cursor: pointer; padding: .85rem 0; font-weight: 650; }
