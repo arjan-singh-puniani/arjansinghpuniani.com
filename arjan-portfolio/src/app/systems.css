@@ -489,7 +489,7 @@ body { overflow-x: clip; }
 .endless-topbar span { color: #6d6b65; }
 .endless-topbar strong { color: #17262b; }
 .endless-best { min-width: 190px; border-inline-color: #d2cabd; }
-.endless-best strong { color: #c84e3b; }
+.endless-best strong { color: #a13c2d; }
 .endless-best b { color: #17262b; background: #f4c84a; }
 .endless-actions button { border-color: #bdb5a8; color: #313a3d; background: #ebe5da; }
 .endless-stage { height: clamp(500px,55vw,650px); background: #e9e4d8; cursor: crosshair; }
@@ -506,11 +506,11 @@ body { overflow-x: clip; }
 .feedback-defensive { color: #ffd09a; }
 .feedback-scramble { color: #d9c8f1; }
 .endless-overlay { color: #17262b; background: #e9e4d8; }
-.endless-overlay .eyebrow { color: #c84e3b; }
+.endless-overlay .eyebrow { color: #a13c2d; }
 .endless-overlay h1 { color: #17262b; text-shadow: none; letter-spacing: -.055em; }
 .endless-overlay h2 { color: #17262b; }
-.endless-best-line { color: #6d6b65; }
-.endless-best-line strong { color: #c84e3b; }
+.endless-best-line { color: #514f49; }
+.endless-best-line strong { color: #a13c2d; }
 .endless-overlay > button:not(.share-result),.result-panel > button:not(.share-result) { border: 0; color: #17262b; background: #f4c84a; box-shadow: 0 8px 30px rgba(127,98,22,.18); }
 .endless-title > p:nth-last-of-type(1) { color: #5c6465; }
 .endless-title nav button,.endless-title nav a,.share-result { border-color: #bdb5a8; color: #313a3d; background: #f0ebe2; }
@@ -522,10 +522,10 @@ body { overflow-x: clip; }
 .endless-results.is-compact .result-cause { margin: 0 0 5px; }
 .endless-results.is-compact .result-panel > button { min-height: 50px; }
 .endless-results .result-cause { color: #596366; }
-.endless-results .result-cause strong { color: #c84e3b; }
+.endless-results .result-cause strong { color: #a13c2d; }
 .quick-retry-note { margin: 0 0 8px; color: #596366; font-size: 12px; }
 .coach-brain { color: #3f4d50; background: rgba(23,44,52,.07); }
-.coach-brain span { color: #c84e3b; }
+.coach-brain span { color: #a13c2d; }
 .endless-footer { border-top-color: #d2cabd; background: #f4f0e7; }
 .endless-footer p { border-right-color: #d2cabd; color: #606a6c; }
 .endless-footer strong { color: #17262b; }
@@ -589,3 +589,5 @@ body { overflow-x: clip; }
   .endless-results.is-full .failure-inspection { margin: 0 0 5px; }
   .endless-results.is-full .result-panel > button { min-height: 44px; font-size: 18px; }
 }
+
+.vector-tennis-page .clinical-boundary .case-intro h2 {color:#192941;}
