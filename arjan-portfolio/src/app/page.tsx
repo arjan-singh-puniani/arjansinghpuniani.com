@@ -63,7 +63,7 @@ export default function Home() {
 
         <article className={styles.study} aria-labelledby="study-title">
           <Link href="/work/bci-calibration" aria-label="View the BCI calibration experiment">
-            <Image src="/images/home/bci-calibration.webp" alt="Calibration game running on a monitor in the Pitt research lab" width={1200} height={676} priority sizes="(max-width: 760px) 100vw, 48vw" />
+            <Image src="/images/home/bci-calibration.webp" alt="Calibration game running on a monitor in the Pitt research lab" width={1200} height={676} decoding="sync" priority sizes="(max-width: 760px) 100vw, 48vw" />
           </Link>
           <div>
             <p className={styles.eyebrow}>Pitt RNEL · Working manuscript</p>
