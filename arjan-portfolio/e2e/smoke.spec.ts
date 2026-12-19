@@ -141,3 +141,19 @@ test("film poster loads on approach while native controls stay available", async
   await expect(video).toHaveAttribute("poster", /concept-film-poster/);
   await expect.poll(() => posters).toContain(200);
 });
+
+test("the concept excerpt includes captions and a matching transcript", async ({page, request}) => {
+  await page.goto("/work/seizefreeze");
+  const track = page.locator('video.sf-video track[kind="captions"]');
+  await expect(track).toHaveAttribute("srclang", "en");
+  const response = await request.get((await track.getAttribute("src"))!);
+  expect(response.headers()["content-type"]).toMatch(/^text\/vtt/);
+  const captions = (await response.text()).split("\n").filter(line =>
+    line && line !== "WEBVTT" && !line.includes("-->")).join(" ");
+  await page.getByText("Read the transcript", {exact:true}).click();
+  await expect(page.locator(".sf-transcript p")).toHaveText(captions);
+  const source = await page.locator("video.sf-video source").getAttribute("src");
+  const media = await request.get(source!, {headers:{Range:"bytes=0-63"}});
+  expect([200,206]).toContain(media.status());
+  expect(media.headers()["content-type"]).toContain("video/mp4");
+});

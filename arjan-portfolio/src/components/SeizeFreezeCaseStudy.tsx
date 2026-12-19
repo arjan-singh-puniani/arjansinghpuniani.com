@@ -68,7 +68,20 @@ export function SeizeFreezeCaseStudy(){return <article className="sf-case">
       </div>
     </div>
   </section>
-  <section className="sf-film sf-section" aria-labelledby="sf-film-title"><div className="shell"><div className="sf-section-head"><div><p className="sf-index">Concept film / 02:17</p><h2 id="sf-film-title">Early concept film</h2></div><p>An early pitch film describing the proposed device and its intended application.</p></div><ConceptFilm /><p id="sf-film-context" className="sf-film-note">Film context: drug-resistant focal epilepsy, the proposed closed-loop cooling concept, early device imagery, and the intended application. Audio is optional; the case study below contains the substantive engineering narrative.</p></div></section>
+  <section className="sf-film sf-section" aria-labelledby="sf-film-title">
+    <div className="shell">
+      <div className="sf-section-head">
+        <div><p className="sf-index">Pitch excerpt · 10 seconds</p><h2 id="sf-film-title">The original concept</h2></div>
+        <p>Our early pitch proposed closed-loop cooling. Testing that idea requires measuring heat at both sides of the device.</p>
+      </div>
+      <ConceptFilm />
+      <p id="sf-film-context" className="sf-film-note">An animated chip and brain illustrate the proposal. The animation shows no patient results or hardware measurements.</p>
+      <details className="sf-transcript">
+        <summary>Read the transcript</summary>
+        <p>Our company, Cyberpunk Reality, is dedicated to developing a seizure management neuro-implant that utilizes a closed-loop cooling system.</p>
+      </details>
+    </div>
+  </section>
   {chapters.map((chapter, index) => <section className="sf-chapter sf-section" key={chapter.number}>
     <div className="shell">
       <div className="sf-chapter-intro"><p className="sf-index">{chapter.number} / {chapter.eyebrow}</p><div><h2>{chapter.title}</h2><p>{chapter.body}</p></div></div>
