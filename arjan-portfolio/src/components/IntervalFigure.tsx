@@ -23,8 +23,8 @@ export function IntervalFigure() {
       <g fill="#ffd199">
         <path d={`M${x(DEMO_REVISED_B)} 94V288`} stroke="currentColor" color="#ffd199" strokeWidth="2" />
         <circle cx={x(DEMO_REVISED_B)} cy={y(DEMO_REVISED_B)} r="7" />
-        <text x="320" y="38" textAnchor="middle" fontSize="26" fill="#edfff5">Peak to peak · {elapsed(last)} ms</text>
-        <text x={x(DEMO_REVISED_B)} y="315" textAnchor="end" fontSize="26">Revised · {elapsed(DEMO_REVISED_B)} ms</text>
+        <text x="320" y="38" textAnchor="middle" fontSize="29" fill="#edfff5">Peak to peak · {elapsed(last)} ms</text>
+        <text x={x(DEMO_REVISED_B)} y="315" textAnchor="end" fontSize="29">Revised · {elapsed(DEMO_REVISED_B)} ms</text>
       </g>
     </svg>
     <figcaption>Lead II · Adapted from Wagner et al., <a href="https://physionet.org/content/ptb-xl/1.0.3/">PTB-XL 1.0.3</a>, record {DEMO_RECORD} (<a href="/ecg-reference/ptb-xl-1.0.3/LICENSE.txt">CC BY 4.0</a>).</figcaption>

@@ -11,20 +11,24 @@ export function ThermalComparison() {
   return <>
     <figure className={styles.figure}>
       <figcaption>Simulated hot-side temperature (°C)</figcaption>
-      <svg viewBox="-22 0 648 270" role="img" aria-labelledby="heat-plot-title heat-plot-desc">
+      <svg viewBox="-30 0 656 270" role="img" aria-labelledby="heat-plot-title heat-plot-desc">
         <title id="heat-plot-title">{`Hot-side temperature over ${reference.duration} seconds`}</title>
         <desc id="heat-plot-desc">Both curves start at 37 °C. With higher resistance the peak rises and the hot side cools more slowly. The table gives the extrema for all four runs.</desc>
         {[37, 37.25, 37.5, 37.75, 38].map(temp => <g key={temp}>
-          <text x="45" y={y(temp) + 6} textAnchor="end">{temp}</text>
+          <text className={temp % .5 ? styles.minor : undefined} x="45" y={y(temp) + 6} textAnchor="end">{temp}</text>
           <line x1="54" x2="502" y1={y(temp)} y2={y(temp)} stroke="#bacacf" />
         </g>)}
-        {[0, 30, 60, 90, 120].map(t => <text key={t} x={x(t)} y="249" textAnchor="middle">{t} s</text>)}
+        {[0, 30, 60, 90, 120].map(t => <text className={t % 60 ? styles.minor : undefined} key={t} x={x(t)} y="249" textAnchor="middle">{t} s</text>)}
         {[reference, restricted].map((run, index) => <g key={run.resistance} color={index ? "#934325" : "#094c75"}>
           <polyline points={run.trace.map((v, t) => `${x(t)},${y(v).toFixed(2)}`).join(" ")}
             fill="none" stroke="currentColor" strokeWidth="3.5" strokeDasharray={index ? "9 4" : undefined}/>
-          <text x="512" y={y(run.trace[run.duration]) + 5} fill="currentColor" fontWeight="700">{run.resistance} K/W</text>
+          <text className={styles.endLabel} x="512" y={y(run.trace[run.duration]) + 5} fill="currentColor" fontWeight="700">{run.resistance} K/W</text>
         </g>)}
       </svg>
+      <div className={styles.legend}>
+        <span>{reference.resistance} K/W</span>
+        <span>{restricted.resistance} K/W</span>
+      </div>
       <p>One point per second. The table uses the full simulation at 0.01-second steps.</p>
     </figure>
     <table className="thermal-comparison">

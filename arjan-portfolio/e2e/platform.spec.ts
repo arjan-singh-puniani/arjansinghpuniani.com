@@ -19,3 +19,13 @@ test("narrow screens keep research downloads and simulation controls in view", a
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
 });
+
+test("case studies reflow at 320px with doubled root text", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of ["/work/seizefreeze", "/work/hospitalsim", "/modern-preventive-medicine", "/work/quantum-active-inference"]) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    await page.addStyleTag({ content: "html { font-size: 200% !important }" });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+});
