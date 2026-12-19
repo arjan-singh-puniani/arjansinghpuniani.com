@@ -21,19 +21,6 @@ def fit(points,normals):
 def read(index):
  a=source['accessors'][index];v=source['bufferViews'][a['bufferView']];count={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}[a['type']];dtype={5126:'<f4',5123:'<u2',5125:'<u4',5121:'u1'}[a['componentType']]
  assert not v.get('byteStride');return np.frombuffer(binary,dtype=dtype,count=a['count']*count,offset=v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(a['count'],count).copy()
-eyes=next(m for m in source['meshes'] if m['name']=='eyes')['primitives'][0]['attributes'];eye_points,_=fit(read(eyes['POSITION']),read(eyes['NORMAL']));eye_points[:,1]+=.025
-eye_centres=np.array([(eye_points[eye_points[:,0]*side>0].min(0)+eye_points[eye_points[:,0]*side>0].max(0))/2 for side in [-1,1]])
-def facial_surface(points,normals):
- def shape(p):
-  q=p.copy();smooth=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-  for eye in eye_centres:
-   x=p[:,0]-eye[0];y=p[:,1]-eye[1];front=smooth(.15,.18,p[:,2]);lid=smooth(.002,.009,y)*(1-smooth(.024,.037,y))*(1-smooth(.022,.038,np.abs(x)))*front
-   q[:,1]-=.0008*lid;q[:,2]-=.0012*np.exp(-(x/.035)**2-((y-.025)/.016)**2)*front
-   cheek_x=eye[0]+np.sign(eye[0])*.025;q[:,2]+=.0022*np.exp(-((p[:,0]-cheek_x)/.032)**2-((y+.045)/.035)**2)*smooth(.11,.16,p[:,2])
-  return q
- result=shape(points);h=1e-5;j=np.stack([(shape(points+np.eye(3)[axis]*h)-shape(points-np.eye(3)[axis]*h))/(2*h) for axis in range(3)],axis=2)
- assert np.linalg.det(j).min()>.3,'Lid sculpt folds the source surface'
- n=np.linalg.solve(np.swapaxes(j,1,2),normals[...,None])[...,0];n/=np.linalg.norm(n,axis=1)[:,None];return result,n
 doc={k:copy.deepcopy(source[k]) for k in ['asset','nodes','skins','materials','images','textures']};doc.update(meshes=[],accessors=[],bufferViews=[],buffers=[]);payload=bytearray()
 def write(values,kind,component=5126):
  values=np.asarray(values,dtype={5126:'<f4',5123:'<u2',5125:'<u4'}[component]);payload.extend(bytes((-len(payload))%4));offset=len(payload);payload.extend(values.tobytes());view=len(doc['bufferViews']);doc['bufferViews'].append({'buffer':0,'byteOffset':offset,'byteLength':values.nbytes});a={'bufferView':view,'componentType':component,'count':len(values),'type':kind}
@@ -55,10 +42,6 @@ for mesh in source['meshes']:
  for t in targets:
   moved,normal=fit((old+t['POSITION'])[sculpted],(original_normals+t['NORMAL'])[sculpted]);t['POSITION'][sculpted]=moved-positions[sculpted];t['NORMAL'][sculpted]=normal-normals[sculpted]
  positions[head,1]+=.025
- if mesh['name']=='skin':
-  before=positions.copy();before_normals=normals.copy();positions[sculpted],normals[sculpted]=facial_surface(before[sculpted],before_normals[sculpted])
-  for t in targets:
-   point,normal=facial_surface((before+t['POSITION'])[sculpted],(before_normals+t['NORMAL'])[sculpted]);t['POSITION'][sculpted]=point-positions[sculpted];t['NORMAL'][sculpted]=normal-normals[sculpted]
  top=meta['bind']['head'][1]+.055;short=tail&(positions[:,1]<top);positions[short,1]=top+(positions[short,1]-top)*.45;normals[short,1]/=.45;normals[short]/=np.linalg.norm(normals[short],axis=1)[:,None]
  if mesh['name']=='hair':indices=indices[~np.all((old[indices,1]<2.30)&(old[indices,2]>.10),axis=1)]
  if mesh['name']=='skin':
@@ -120,6 +103,7 @@ doc['nodes']=doc['nodes'][:len(doc['skins'][0]['joints'])]+[{'mesh':i,'skin':0} 
 (root/'eala-head.glb').write_bytes(glb)
 blender=shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
 blender_script=Path(__file__).with_name('sculpt-eala-blender.py')
+subprocess.run([sys.executable,str(Path(__file__).with_name('sculpt-eala-mouth.py')),str(root/'eala-head.glb')],check=True)
 subprocess.run([blender,'--background','--factory-startup','--python-exit-code','1','--python',str(blender_script),'--',str(root)],check=True)
 glb=(root/'eala-head.glb').read_bytes()
 final_doc=json.loads(glb[20:20+struct.unpack_from('<I',glb,12)[0]])
@@ -128,4 +112,4 @@ record={k:meta[k] for k in ['author','license','source','boneMap']};record.updat
 (root/'eala-head.json').write_text(json.dumps(record,indent=2)+'\n')
 # Pack against this neck's samples, then bind the final paint checksum to the sculpt.
 subprocess.run([sys.executable,str(Path(__file__).with_name('pack-cast-textures.py')),str(root),'eala'],check=True)
-record['skinTextureSha256']=json.loads((root/'provenance.json').read_text())['textures']['eala-skin.webp'];(root/'eala-head.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps({'bytes':len(glb),'parts':parts}))
+record['mouthSculptSha256']=hashlib.sha256(Path(__file__).with_name('sculpt-eala-mouth.py').read_bytes()).hexdigest();record['neutralSurfaceSha256']=sculpt['neutralSurfaceSha256'];record['skinTextureSha256']=json.loads((root/'provenance.json').read_text())['textures']['eala-skin.webp'];(root/'eala-head.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps({'bytes':len(glb),'parts':parts}))

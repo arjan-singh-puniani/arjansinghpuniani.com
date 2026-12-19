@@ -281,8 +281,9 @@ export function authoredAthleteMeshes(p, position, yaw, feet, time, identity = '
         rig[`footUp${side}`] = new Vec3(Math.sin(angle) * Math.sin(f.pitch), Math.cos(f.pitch), Math.cos(angle) * Math.sin(f.pitch));
     }
     const bones = skinMatrices(rig, athlete.bind, smoothstep(0, .15, p.sp)), phase = (time + .47) % 3.75, blink = phase < .05 ? smoothstep(0, .05, phase) : 1 - smoothstep(.05, .18, phase);
-    // The source smile target lifts corners but keeps the lips sealed; allow a restrained natural parting.
-    const expression = [p.face.smile, Math.min(1, p.face.mouthOpen + Math.max(0, p.face.smile - .2) * (identity === 'eala' ? .75 : .4)), Math.min(1, blink + p.face.squint * .35), p.face.browRaise];
+    // Eala's authored smile includes lip parting; adding the old jaw boost opens it twice.
+    const smile = identity === 'eala' ? Math.max(0, Math.min(1, (p.face.smile - .14) / .64)) : p.face.smile;
+    const expression = [smile, Math.min(1, p.face.mouthOpen + (identity === 'eala' ? 0 : Math.max(0, p.face.smile - .2) * .4)), Math.min(1, blink + p.face.squint * .35), p.face.browRaise];
     // Thigh pitch alone also occurs during a serve; retain the seated transition gate.
     // shortcut: seated/crouched correctives; use cloth simulation for unrestricted contact folds.
     const thighPitch = (side) => { const axis = Vec3.sub(rig[`shin${side}`], rig[`thigh${side}`]); return axis.z / Math.max(axis.len(), .00001); };
