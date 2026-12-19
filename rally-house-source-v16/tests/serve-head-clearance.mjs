@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 const root=process.env.QA_RUNTIME?pathToFileURL(process.env.QA_RUNTIME+'/'):new URL('../',import.meta.url);
 const [{Character},{playerSpec},{Navigation},{Vec3,compose,transformPoint},{loadAuthoredAthlete},{BONE}]=await Promise.all(['entities/Character','content/PlayerAvatars','world/Navigation','rendering/Math3D','animation/AuthoredAthlete','animation/CharacterSkin'].map(p=>import(new URL('dist/'+p+'.js',root))));
 const {ARJAN_HEAD_GEOMETRY,HUMAN_FACE_VARIANTS}=await import(new URL('dist/animation/TaylorHuman.js',root));
+const {memberData}=await import(new URL('dist/content/content.js',root));
 const arjanHead=new Set([...Object.values(ARJAN_HEAD_GEOMETRY),HUMAN_FACE_VARIANTS.arjanFace]);
 const {racketHoop}=await import(new URL('dist/animation/RacketGeometry.js',root));
 globalThis.fetch=async u=>new Response(fs.readFileSync(new URL(u)));globalThis.Image=class{naturalWidth=1024;naturalHeight=1024;async decode(){}};await loadAuthoredAthlete();
@@ -18,8 +19,8 @@ function crosses(a,b,[p,q,r]){
 assert(crosses(new Vec3(.2,.2,-1),new Vec3(.2,.2,1),[new Vec3(),new Vec3(1,0,0),new Vec3(0,1,0)]));
 assert(!crosses(new Vec3(2,2,-1),new Vec3(2,2,1),[new Vec3(),new Vec3(1,0,0),new Vec3(0,1,0)]));
 let samples=0,headFaces=0,lineTests=0,arjanFaceSamples=0;
-for(const avatar of ['taylor','arjan'])for(const hz of [30,60,120])for(const yaw of [0,Math.PI]){
- const c=new Character(playerSpec(avatar),new Vec3(),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.matchCompetitor=true;c.setAnimation('ready');
+for(const avatar of ['taylor','arjan','coach','mika','nia'])for(const hz of [30,60,120])for(const yaw of [0,Math.PI]){
+ const c=new Character(memberData.find(s=>s.id===avatar)??playerSpec(avatar),new Vec3(),new Navigation([]),{});c.yaw=c.targetYaw=yaw;c.matchCompetitor=true;c.setAnimation('ready');
  for(let i=0;i<120;i++)c.update(1/120);c.triggerShot('serve',new Vec3(0,.1,5*Math.cos(yaw)));
  for(let pre=.25;pre<=.98001;pre+=.025){
   const time=c.shotContactTime()*pre;while(c.animTime<time-1e-9)c.update(Math.min(1/hz,time-c.animTime));
