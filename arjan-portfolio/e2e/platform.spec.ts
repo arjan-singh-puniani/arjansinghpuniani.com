@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-for (const path of ["/", "/work", "/contact", "/research", "/work/seizefreeze", "/work/vector-ekg-reasonos", "/playground/rally-house", "/playground/vector-tennis"]) {
+for (const path of ["/", "/work", "/contact", "/research", "/work/seizefreeze", "/work/belmont-motorsport-systems", "/work/vector-ekg-reasonos", "/playground/rally-house", "/playground/vector-tennis"]) {
   test(`accessibility and horizontal layout on ${path}`, async ({page}) => {
     await page.goto(path, {waitUntil:"domcontentloaded"});
     await expect(page.locator("h1")).toBeVisible();
