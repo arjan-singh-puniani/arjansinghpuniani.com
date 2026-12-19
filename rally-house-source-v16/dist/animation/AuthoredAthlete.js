@@ -173,8 +173,10 @@ export async function loadAuthoredAthlete() {
                     const ny = p.y - center.y + .055, t = Math.max(0, Math.min(1, (p.z - center.z - .04) / .06)), front = t * t * (3 - 2 * t), field = head && noseProjection !== 1 ? (noseProjection - 1) * .08 * Math.exp(-((p.x / .035) ** 2) - ((ny / .036) ** 2)) : 0;
                     const nose = field * front, noseX = -2 * p.x / (.035 * .035) * nose, noseY = -2 * ny / (.036 * .036) * nose, noseZ = field * 6 * t * (1 - t) / .06;
                     // Shape the fictional adult cast and their clothing through one continuous field.
-                    const [chest, chestSlope] = gauss(1.78, .14), left = Math.exp(-(((p.x - .115) / .15) ** 2)), right = Math.exp(-(((p.x + .115) / .15) ** 2)), frontT = Math.max(0, Math.min(1, (p.z - .015) / .10)), frontWeight = frontT * frontT * (3 - 2 * frontT), amount = !head && fuller ? .62 * core : 0, targetDepth = .12 + .14 * (left + right), gap = targetDepth - p.z;
-                    const chestDepth = amount * chest * gap * frontWeight, chestX = -2 * amount * chest * .14 * ((p.x - .115) * left + (p.x + .115) * right) / (.15 * .15) * frontWeight, chestY = amount * chestSlope * gap * frontWeight, chestZ = amount * chest * (gap * 6 * frontT * (1 - frontT) / .10 - frontWeight);
+                    // Fade the fit before the armholes so the sleeve can slide past the torso.
+                    const edge = Math.max(0, Math.min(1, (Math.abs(p.x) - .10) / .10)), blend = 1 - edge * edge * (3 - 2 * edge), slope = -Math.sign(p.x) * 6 * edge * (1 - edge) / .10;
+                    const [chest, chestSlope] = gauss(1.78, .14), left = Math.exp(-(((p.x - .115) / .15) ** 2)), right = Math.exp(-(((p.x + .115) / .15) ** 2)), frontT = Math.max(0, Math.min(1, (p.z - .015) / .10)), frontWeight = frontT * frontT * (3 - 2 * frontT), gain = !head && fuller ? .62 * core : 0, amount = gain * blend, targetDepth = .12 + .14 * (left + right), gap = targetDepth - p.z;
+                    const chestDepth = amount * chest * gap * frontWeight, chestX = gain * slope * chest * gap * frontWeight - 2 * amount * chest * .14 * ((p.x - .115) * left + (p.x + .115) * right) / (.15 * .15) * frontWeight, chestY = amount * chestSlope * gap * frontWeight, chestZ = amount * chest * (gap * 6 * frontT * (1 - frontT) / .10 - frontWeight);
                     const depthScale = sz + noseZ + chestZ;
                     if (depthScale < .25)
                         throw Error('Cast body fit folds the authored surface');
