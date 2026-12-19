@@ -69,7 +69,7 @@ export const projects: Project[] = [
     evidence: [{ label: "Pitt 2023 Randall winner record", url: "https://www.bigidea.pitt.edu/wp-content/uploads/2023/04/Meet-the-Randall-2023-Winners-PDF.pdf", verified: true }, { label: "Pitt 2022–23 research report: competition winners", url: "https://www.research.pitt.edu/sites/default/files/pitt-research-annual-report-2022-23.pdf", verified: true }, { label: "Portfolio résumé and application essays", verified: true }]
   },
   {
-    slug: "bci-calibration", title: "Gamified BCI calibration", shortDescription: "An arcade-style intracortical stimulation task compared with standard calibration in three BCI participants at Pitt RNEL.",
+    slug: "bci-calibration", title: "Gamified BCI calibration", shortDescription: "At Pitt, three participants compared an arcade-style sensory test with standard BCI calibration.",
     category: ["Neurotechnology", "Software and Simulation"], status: "Completed research", yearStart: 2022, yearEnd: 2024, role: "BCI researcher",
     problem: "Brain-computer interface calibration can be repetitive, cognitively demanding, and vulnerable to disengagement.",
     approach: ["Redesigned psychophysical tasks as game-like experimental paradigms.", "Built real-time interfaces for neural recording and behavioral response.", "Compared engagement ratings and detection thresholds across the standard and gamified conditions."],
@@ -79,7 +79,7 @@ export const projects: Project[] = [
     evidence: [{ label: "Portfolio résumé", verified: true }]
   },
   {
-    slug: "clutchlab-vr", title: "ClutchLab VR", shortDescription: "A standalone Meta Quest training laboratory that makes manual-transmission clutch control visible through deterministic simulation, live diagnostics, and repeatable practice scenarios.",
+    slug: "clutchlab-vr", title: "ClutchLab VR", shortDescription: "A Quest app that shows how clutch position changes engine speed and torque. The APK is built. Headset testing is pending.",
     category: ["Software and Simulation", "Education"], status: "APK built", yearStart: 2026, yearEnd: "Present", role: "Product designer and Unity/C# developer",
     problem: "Learning clutch control is difficult because torque transfer between the engine and driveline is mostly invisible. Real-vehicle practice adds risk and variability, while simplified interfaces can show inputs without explaining the mechanism underneath them.",
     approach: ["Separated a plain-C# drivetrain simulation from Unity composition, XR input, instruction, diagnostics, telemetry, and haptics.", "Advanced the model on an explicit 0.010-second step and exposed clutch position, engine speed, torque transfer, vehicle motion, warnings, presets, and bounded telemetry.", "Built deterministic scenario runners, Unity Test Framework coverage, and a repeatable Android batch-build and package-audit pipeline."],
@@ -97,7 +97,7 @@ export const projects: Project[] = [
     evidence: [{ label: "Android build and independent APK audit", verified: true }, { label: "Automated test and deterministic scenario results", verified: true }, { label: "Headset-validation boundary", verified: true }]
   },
   {
-    slug: "rigetti-quantum-operations", title: "Quantum systems operations", shortDescription: "A retrospective Rigetti operating case study paired with an independent interactive model of a superconducting quantum-computing control chain.",
+    slug: "rigetti-quantum-operations", title: "Quantum systems operations", shortDescription: "My work on early operations at Rigetti, alongside an independent model of how control signals reach a qubit.",
     category: ["Software and Simulation"], status: "Tested educational prototype", yearStart: 2026, yearEnd: 2026, role: "Independent model designer; former Rigetti Chief of Staff",
     problem: "Superconducting quantum computers depend on a tightly coordinated stack of room-temperature control, cryogenics, processor interfaces, signal delivery, and readout. The surrounding system is difficult to understand from isolated component diagrams.",
     approach: ["Built a procedural Three.js model of a superconducting quantum-computing control chain.", "Connected room-temperature control hardware, five cryogenic stages, a simplified transmon-like processor, microwave drive, and readout paths.", "Connected a twelve-stage assembly to a one-to-three-qubit complex state-vector simulator, mathematical lessons, compiled pulse diagrams, and seeded readout statistics.", "Separated the documented 2013–2015 Rigetti operating role from the independently built 2026 educational artifact."],
@@ -136,7 +136,7 @@ export const projects: Project[] = [
     evidence: [{ label: "Portfolio résumé", verified: true }]
   },
   {
-    slug: "motorsport-neurotrauma-toolkit", title: "Mechanism-to-Medical Center", shortDescription: "An F1-focused incident explorer and annotated handoff demonstration, extending an independent pilot documentation toolkit.",
+    slug: "motorsport-neurotrauma-toolkit", title: "Mechanism-to-Medical Center", shortDescription: "A Formula 1 incident explorer that shows how a trackside team could document and hand off crash observations.",
     category: ["Motorsport Medicine", "Education"], status: "Exploratory", yearStart: 2026, yearEnd: "Present", role: "Designer and technical writer",
     problem: "Concussion tools document symptoms and medical warning signs, while motorsport safety records document the crash and occupant-protection system. Those records often remain disconnected during the handoff from trackside response to medical care.",
     approach: ["Designed a four-domain intake structure covering crash mechanism, occupant protection, acute neurological observations, and initial disposition.", "Built a companion pilot disposition algorithm for four-wheeled racing, separating clinical decisions from Race Control authority.", "Mapped fields and terminology against cited concussion and motorsport-safety references while preserving local-protocol constraints.", "Revised crash and extrication criteria after review by physicians and safety professionals through the International Council of Motorsport Sciences."],
@@ -145,7 +145,7 @@ export const projects: Project[] = [
     evidence: [{ label: "Version 0.2 pilot documentation toolkit", verified: true }, { label: "Version 0.2 pilot disposition algorithm", verified: true }, { label: "March 2026 expert-review correspondence", verified: true }]
   },
   {
-    slug: "belmont-motorsport-systems", title: "Belmont motorsport systems", shortDescription: "Belmont Abbey College coursework: a 16-item risk register, mitigation plan, and proposed emergency and medical operations annex.",
+    slug: "belmont-motorsport-systems", title: "Belmont motorsport systems", shortDescription: "A 16-item motorsport risk register and proposed emergency response plan for Belmont Abbey College coursework.",
     category: ["Motorsport Medicine", "Public Health"], status: "Academic systems study", yearStart: 2026, yearEnd: 2026, role: "Risk analyst and plan author",
     problem: "A major road-racing weekend combines high-energy crashes, heat exposure, hillside crowds, restricted competition areas, temporary systems, and limited emergency-access routes. A useful plan must coordinate those risks without obstructing Race Control or public-safety authority.",
     approach: ["Built and ranked a 16-item event risk register using consistent likelihood and impact criteria.", "Developed controls for heat illness, medical surge, high-energy crashes, fire, hazardous materials, severe weather, security threats, and technology failure.", "Assigned decision roles across Race Control, fire-rescue, medical leadership, security, operations, and public information.", "Defined recovery gates for track condition, containment, communications, medical coverage, responder access, security, and required records."],
