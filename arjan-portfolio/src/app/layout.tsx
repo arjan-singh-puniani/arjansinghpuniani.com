@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: "Arjan Singh Puniani",
   title: {
-    default: "Arjan Singh Puniani | Neural Engineer Pursuing Medicine",
+    default: "Arjan Singh Puniani | Neural Engineering & Research Software",
     template: "%s | Arjan Singh Puniani",
   },
   description: profile.intro,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: "Arjan Singh Puniani | Neural Engineer Pursuing Medicine",
+    title: "Arjan Singh Puniani | Neural Engineering & Research Software",
     description: profile.intro,
     siteName: "Arjan Singh Puniani",
     images: [
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arjan Singh Puniani | Neural Engineer Pursuing Medicine",
+    title: "Arjan Singh Puniani | Neural Engineering & Research Software",
     description: profile.intro,
     images: ["/images/hero/arjan-headshot.webp"],
   },

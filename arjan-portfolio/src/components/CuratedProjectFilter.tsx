@@ -5,10 +5,10 @@ import { categories, projects } from "@/content/projects";
 import { ProjectCard } from "./ProjectCard";
 
 const flagshipSlugs = [
-  "vector-ekg-reasonos",
+  "bci-calibration",
   "seizefreeze",
   "body-atlas",
-  "bci-calibration",
+  "vector-ekg-reasonos",
   "rigetti-quantum-operations",
 ] as const;
 
@@ -43,6 +43,9 @@ export function CuratedProjectFilter() {
         ))}
       </div>
 
+      <p role="status" className={active === "All" ? "sr-only" : "results-count"}>
+        {filtered.length} project{filtered.length === 1 ? "" : "s"}
+      </p>
       {active === "All" ? (
         <>
           <section className="work-tier" aria-labelledby="flagship-work-heading">
@@ -68,9 +71,7 @@ export function CuratedProjectFilter() {
         </>
       ) : (
         <>
-          <p className="results-count" aria-live="polite">
-            {filtered.length} project{filtered.length === 1 ? "" : "s"}
-          </p>
+          <h2 className="sr-only">{active} projects</h2>
           <div className="project-grid">
             {filtered.map((project) => (
               <ProjectCard key={project.slug} project={project} />

@@ -24,6 +24,7 @@ export type Project = {
   drivetrainVisualization?: ProjectMedia;
 };
 export type Publication = {
+  status: "published" | "working";
   title: string;
   authors: string;
   authorNames?: string[];

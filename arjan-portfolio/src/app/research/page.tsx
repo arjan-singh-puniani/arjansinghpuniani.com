@@ -41,7 +41,7 @@ export default function Research() {
     "@type": "ItemList",
     "@id": `${siteUrl}/research#publications`,
     name: "Research publications by Arjan Singh Puniani",
-    itemListElement: publications.filter(({ doi }) => doi).map((publication, index) => ({
+    itemListElement: publications.filter(({ status }) => status === "published").map((publication, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {

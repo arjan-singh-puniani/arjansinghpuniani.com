@@ -33,7 +33,7 @@ export function BciCalibrationCaseStudy() {
               An arcade-style task for measuring intracortical stimulation detection thresholds.
             </p>
             <p className={styles.heroBody}>
-              At Pitt, I redesigned the cues and tablet responses for a repeated sensory test. Three participants with implanted interfaces identified which of two intervals contained the stimulation. Our working manuscript compares engagement and detection thresholds across both versions.
+              At Pitt, I redesigned the cues and tablet responses for a repeated sensory test. Three participants with implanted interfaces reported which of two intervals they thought contained the stimulation. Our working manuscript compares engagement and detection thresholds across both versions.
             </p>
             <div className={styles.heroMeta} role="group" aria-label="Project details">
               <div><span>Role</span><strong>R&amp;D neural engineer</strong></div>

@@ -6,7 +6,7 @@ it("features real work with working destinations and preserves the focused selec
   const { container } = render(<Home />);
   const work = screen.getByRole("region", { name: "Selected work" });
   expect(within(work).getAllByRole("heading", { level: 3 }).map((h) => h.textContent))
-    .toEqual(["SeizeFreeze", "ORTHO Lab", "BODY//ATLAS", "Gamified BCI calibration"]);
+    .toEqual(["Gamified BCI calibration", "SeizeFreeze", "BODY//ATLAS", "Conscious active inference", "ORTHO Lab"]);
   expect(screen.getByLabelText("Cyberpunk Reality")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Try the fracture case" }))
     .toHaveAttribute("href", "/hospitalsim/ortho/index.html");
