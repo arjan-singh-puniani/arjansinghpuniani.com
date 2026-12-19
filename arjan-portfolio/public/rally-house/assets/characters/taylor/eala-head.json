@@ -23,7 +23,7 @@
     "foreArmTwistL": "foreArmTwistL",
     "foreArmTwistR": "foreArmTwistR"
   },
-  "sha256": "6d7e9d33e1da8f43f93cba3bcf59553d6a4960bea18a15f6d9c8fa6011579c4e",
+  "sha256": "d58f7bbcac227ddba5093da86e2256f8fbf7dd65b3ab140f75931387218943ee",
   "rigSha256": "2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604",
   "kitSha256": "54747d1f7ae93bef3fe64cf151874d384d7edd4d7cd824a28e4476b0d5ee22b5",
   "registrationSha256": "30aa320bf41cb0880219c050125fa6666630cc05ebd77ba3fc4883b59d986885",
@@ -75,8 +75,8 @@
         0.7915259599685669
       ],
       "bodyUV": [
-        0.34931546449661255,
-        0.04544718191027641
+        0.34916195273399353,
+        0.045464105904102325
       ]
     },
     {
@@ -215,8 +215,8 @@
         0.7915259599685669
       ],
       "bodyUV": [
-        0.41174453496932983,
-        0.04544718191027641
+        0.41189804673194885,
+        0.045464105904102325
       ]
     },
     {
@@ -273,8 +273,8 @@
   "parts": [
     {
       "name": "skin",
-      "vertices": 14758,
-      "triangles": 12940
+      "vertices": 13788,
+      "triangles": 14236
     },
     {
       "name": "eyes",
@@ -283,8 +283,8 @@
     },
     {
       "name": "hair",
-      "vertices": 1446,
-      "triangles": 482
+      "vertices": 1452,
+      "triangles": 484
     },
     {
       "name": "visorBand",
@@ -302,8 +302,10 @@
       "triangles": 864
     }
   ],
-  "sculptSha256": "d94f5ede8b9acc666d226f473569ad3626c9e5089459263e250cca4b46c1cf64",
-  "scriptSha256": "572887a7d6764b89071520b75c1193505b8029954fc8d6f9fdac41da9708b8c9",
-  "blenderScriptSha256": "4acdd76df57bf251bded37bf3d3982f302dbda34fb867a60f56bc76b828f4790",
-  "limit": "Reference-guided authored Eala head; not a scan. Likeness requires visual review."
+  "sculptSha256": "fc1ace41dcdc93930a425cb72ff7fa15ad9b4a1fa5a53fdcb986f862939ff185",
+  "scriptSha256": "821b0f83d2f8b8337c7130bde6db5c3d780bb797c2fbb3d602f1d8806bdb6eb7",
+  "blenderScriptSha256": "e412ad1b09bf2e88bafe708b9842429443d4698087debf9234978ebf78019784",
+  "limit": "Reference-guided authored Eala head; not a scan. Likeness requires visual review.",
+  "mouthSculptSha256": "75baee85d62dcac8c0763711cab4eb40055bc191002102130ef24edb04d5a43c",
+  "neutralSurfaceSha256": "f57a4a26a251be9d7b15069b429f1f5f3b90e8aea8b59c7a3a9979ed881e5b80"
 }

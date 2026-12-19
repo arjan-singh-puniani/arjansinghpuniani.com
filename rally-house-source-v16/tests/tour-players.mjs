@@ -17,10 +17,11 @@ const design=CAST_DESIGN.eala;await loadAuthoredAthlete();
 const expressionActor=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{});
 expressionActor.matchCompetitor=true;expressionActor.emotion='proud';for(let i=0;i<180;i++)expressionActor.update(1/60);
 let expression=expressionActor.meshes().find(m=>m.rig&&m.material==='humanSkin').expression;
-assert(expression[0]>.6&&expression[1]>.4&&expression[1]<.7,'Eala’s broad smile reveals teeth while retaining a bounded jaw opening');
+assert(expression[0]>.99&&Math.abs(expression[1]-expressionActor.analysisPose().face.mouthOpen)<1e-6,'The authored smile opens its own lips without a second jaw boost');
 expressionActor.emotion='frustrated';for(let i=0;i<180;i++)expressionActor.update(1/60);
 expression=expressionActor.meshes().find(m=>m.rig&&m.material==='humanSkin').expression;
-assert(expression[0]<0&&expression[1]<.1,'Negative expressions cannot invert the smile into a forced jaw opening');
+assert.equal(expression[0],0,'Negative emotions cannot invert the authored open-lip smile');assert(expression[1]<.1);
+expressionActor.emotion='neutral';for(let i=0;i<180;i++)expressionActor.update(1/60);assert(expressionActor.meshes().find(m=>m.rig&&m.material==='humanSkin').expression[0]<.02,'Resting returns to the protected neutral face');
 const eala=new Character(tourPlayers.find(s=>s.id==='eala'),new Vec3(),new Navigation([]),{}),mika=new Character(memberData.find(s=>s.id==='mika'),new Vec3(),new Navigation([]),{});
 for(const actor of [eala,mika])actor.update(1/60);
 for(const select of [m=>m.rig&&m.material==='humanSkin',m=>m.rig&&m.material==='performanceKnit'&&!m.skirt,m=>m.skirt]){
@@ -54,9 +55,31 @@ assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/eala-
 assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/sculpt-eala-head.py',import.meta.url))).digest('hex'),headMetadata.scriptSha256,'The bake recipe must match the dedicated head');
 assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/sculpt-eala-blender.py',import.meta.url))).digest('hex'),headMetadata.blenderScriptSha256,'The Blender recipe must match the baked head');
 assert.equal(headMetadata.skinTextureSha256,sourceMetadata.textures['eala-skin.webp'],'Facial artwork must match the head that registered its painted features');
+assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/sculpt-eala-mouth.py',import.meta.url))).digest('hex'),headMetadata.mouthSculptSha256);
+assert.equal(headMetadata.neutralSurfaceSha256,'f57a4a26a251be9d7b15069b429f1f5f3b90e8aea8b59c7a3a9979ed881e5b80','The mouth authoring starts from the protected neutral checkpoint');
 assert(fitted.id.startsWith('asset-'+headMetadata.sha256),'Live play consumes the dedicated sculpted asset');
 const headAsset=inspectCharacterAsset(headBytes.buffer.slice(headBytes.byteOffset,headBytes.byteOffset+headBytes.byteLength),[],headMetadata),authored=headAsset.primitives.find(p=>p.materialSlot==='skin').geometry;
 assert.equal(fitted.positions.length,authored.positions.length);
+// Inspect visibility against the actual lip surface, not a jaw-opening scalar.
+const frontDepth=(g,x,y,weight)=>{
+ let depth=-Infinity;
+ for(let i=0;i<g.positions.length;i+=9){
+  const p=[];for(let j=0;j<9;j++)p.push(g.positions[i+j]+g.morphs[0][i+j]*weight);
+  const abx=p[3]-p[0],aby=p[4]-p[1],acx=p[6]-p[0],acy=p[7]-p[1],det=abx*acy-aby*acx;if(Math.abs(det)<1e-12)continue;
+  const dx=x-p[0],dy=y-p[1],v=(dx*acy-dy*acx)/det,w=(abx*dy-aby*dx)/det,u=1-v-w;
+  if(Math.min(u,v,w)>=-1e-5)depth=Math.max(depth,u*p[2]+v*p[5]+w*p[8]);
+ }
+ return depth;
+};
+const crown=headAsset.primitives.find(p=>p.materialSlot==='teeth').geometry,visible=[];
+for(const weight of [0,.5,1]){
+ let count=0;
+ for(let i=0;i<crown.positions.length;i+=3*19){const [x,y,z]=crown.positions.subarray(i,i+3);if(Math.abs(x)>.025||y<2.166||y>2.176)continue;if(z>frontDepth(authored,x,y,weight)+.0002)count++;}
+ visible.push(count);
+}
+assert.equal(visible[0],0,'Upper teeth stay behind the neutral lips');assert(visible[1]>0&&visible[2]>=visible[1],'The authored half/full smile reveals the upper arch without opening the jaw channel');
+console.log('Eala smile PASS: protected neutral input, independent lip parting, upper-tooth visibility and no inverted expression.',visible);
+
 for(let v=0;v<authored.positions.length/3;v++)if([0,1,2,3].some(j=>authored.boneIndices[v*4+j]===BONE.head&&authored.boneWeights[v*4+j]>.99)){
  for(let axis=0;axis<3;axis++)assert.equal(fitted.positions[v*3+axis],authored.positions[v*3+axis],'No generic head warp may modify the baked sculpt at load');
 }
