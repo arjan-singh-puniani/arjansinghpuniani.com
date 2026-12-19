@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  alternates: { canonical: "/privacy" },
+export const metadata = {
+  ...pageMetadata("/privacy", "Privacy", "How this portfolio handles analytics, hosting and messages sent through the contact form."),
   robots: { index: false, follow: true },
 };
 
