@@ -15,11 +15,11 @@ const experimentFacts = [
 
 const systemSteps = [
   ["Select channel", "Choose a spatially representative intracortical stimulation channel."],
-  ["Run 2AFC trial", "Deliver the same two-alternative forced-choice detection-threshold paradigm."],
-  ["Present game layer", "Replace sparse visual cues with an arcade-style stimulus and immediate feedback."],
-  ["Capture response", "The participant reports which interval contained the perceived stimulation."],
-  ["Estimate threshold", "Compare psychophysical detection-threshold data across task conditions."],
-  ["Measure experience", "Use a short post-task survey to compare engagement, fatigue, reward, and motivation."],
+  ["Run 2AFC trial", "Keep the same two choices in both versions of the test."],
+  ["Present game layer", "Give the game arcade cues and immediate feedback."],
+  ["Capture response", "Ask which interval contained the pulse."],
+  ["Estimate threshold", "Compare the faintest pulse each person could reliably detect in each version."],
+  ["Measure experience", "Ask about engagement, fatigue, reward and motivation after each task."],
 ] as const;
 
 export function BciCalibrationCaseStudy() {
@@ -31,12 +31,8 @@ export function BciCalibrationCaseStudy() {
             <Link className={styles.backLink} href="/work">← Back to work</Link>
             <p className={styles.eyebrow}>RNEL · HUMAN BCI RESEARCH · 2022–2024</p>
             <h1>Gamified BCI calibration</h1>
-            <p className={styles.heroThesis}>
-              An arcade-style task for measuring intracortical stimulation detection thresholds.
-            </p>
-            <p className={styles.heroBody}>
-              At Pitt, I redesigned the cues and tablet responses for a repeated sensory test. Three participants with implanted interfaces reported which of two intervals they thought contained the stimulation. Our working manuscript compares engagement and detection thresholds across both versions.
-            </p>
+            <p className={styles.heroThesis}>How faint an electrical pulse can somebody feel?</p>
+            <p className={styles.heroBody}>It takes a lot of guesses to get a good answer. At Pitt, I made an arcade game out of all that repetition. Three people with brain implants tried it and the original test. Our working manuscript compares what they felt and how they rated each version.</p>
             <div className={styles.heroMeta} role="group" aria-label="Project details">
               <div><span>Role</span><strong>BCI researcher</strong></div>
               <div><span>Setting</span><strong>Rehab Neural Engineering Labs</strong></div>
@@ -46,7 +42,7 @@ export function BciCalibrationCaseStudy() {
 
           <figure className={styles.heroFigure}>
             <TrialDiagram />
-            <figcaption>Illustrative trial, timing simplified. The diagram shows the stimulus for the reader. The participant had to identify the interval by sensation.</figcaption>
+            <figcaption>I’ve simplified the timing and marked the pulse so you can see it. Participants had to go by feel.</figcaption>
           </figure>
         </div>
       </section>
@@ -58,17 +54,8 @@ export function BciCalibrationCaseStudy() {
             <h2>Problem: repetitive detection-threshold trials</h2>
           </div>
           <div className={styles.twoCol}>
-            <p className={styles.lede}>
-              Detection-threshold calibration asks a participant to repeat carefully controlled perceptual
-              judgments so the research system can estimate the minimum intracortical stimulation amplitude
-              that is reliably perceived.
-            </p>
-            <p>
-              The measurement is valuable precisely because the task is constrained and repetitive. But that
-              repetition can also create a human-factors problem: fatigue, disengagement, and frustration can
-              make necessary research sessions harder to sustain. The design challenge was therefore to improve
-              the experience without silently changing the experiment.
-            </p>
+            <p className={styles.lede}>On each trial we delivered a pulse in one of two intervals. The participant picked the interval they thought it was in. Repeating this at different amplitudes helped us estimate the faintest pulse they could reliably detect.</p>
+            <p>The repetition made the measurement possible. It also made the test tiring. I wanted to give people a reason to stay interested without giving away the answer.</p>
           </div>
         </div>
       </section>
@@ -80,10 +67,7 @@ export function BciCalibrationCaseStudy() {
             <h2>Method: retain the two-interval detection task</h2>
           </div>
           <div className={styles.questionCard}>
-            <p>
-              <strong>Design constraint:</strong> preserve the same two-alternative forced-choice detection
-              logic while changing the cues, response flow, feedback, and sense of agency around it.
-            </p>
+            <p>I kept the same two choices and changed how the game presented them and responded to a tap.</p>
           </div>
         </div>
       </section>
@@ -116,7 +100,7 @@ export function BciCalibrationCaseStudy() {
             <div className={styles.invariant}>
               <span>MEASUREMENT INVARIANT</span>
               <strong>Same underlying 2AFC detection-threshold question</strong>
-              <p>Which interval contained the perceived intracortical stimulation?</p>
+              <p>When did you feel the pulse?</p>
             </div>
 
             <article className={`${styles.conditionCard} ${styles.gameCard}`}>
@@ -158,10 +142,7 @@ export function BciCalibrationCaseStudy() {
             <span>04 / THE SYSTEM</span>
             <h2>Experimental workflow</h2>
           </div>
-          <p className={styles.systemNote}>
-            This diagram follows the experimental pipeline used in the study, from channel selection and
-            2AFC trials through response capture, threshold estimation, and participant experience.
-          </p>
+          <p className={styles.systemNote}>Here’s how we went from choosing a stimulation channel to comparing the two tests.</p>
           <DiagramSequence label="BCI experimental workflow" steps={systemSteps} />
         </div>
       </section>
@@ -185,15 +166,15 @@ export function BciCalibrationCaseStudy() {
           <div className={styles.protocolGrid}>
             <div>
               <span className={styles.smallLabel}>CONDITION ORDER</span>
-              <p>Gamified versus non-gamified task order was randomized by coin flip to reduce order effects.</p>
+              <p>We flipped a coin to decide which version each person tried first.</p>
             </div>
             <div>
               <span className={styles.smallLabel}>REPETITION</span>
-              <p>Channels were tested repeatedly across days so the two task conditions could be compared within the same research workflow.</p>
+              <p>We tested the same channels across several days to compare the two versions.</p>
             </div>
             <div>
               <span className={styles.smallLabel}>QUESTIONNAIRE</span>
-              <p>A six-item, five-point survey sampled fatigue, attractiveness, absorption, reward, frustration, and motivation.</p>
+              <p>Participants rated fatigue, appeal, absorption, reward, frustration and motivation on a five-point scale.</p>
             </div>
           </div>
         </div>
@@ -210,22 +191,22 @@ export function BciCalibrationCaseStudy() {
             <article>
               <span>01</span>
               <h3>Task redesign</h3>
-              <p>Reframed a repetitive ICMS detection task around an arcade-style interaction while preserving the psychophysical question.</p>
+              <p>I turned the detection test into a game while keeping the same two choices.</p>
             </article>
             <article>
               <span>02</span>
               <h3>Game layer</h3>
-              <p>Worked within a Pygame-based research interface using animated cues, progress, challenge, and feedback.</p>
+              <p>I used Pygame to animate the cues and show progress and feedback.</p>
             </article>
             <article>
               <span>03</span>
               <h3>Response flow</h3>
-              <p>Integrated a direct tablet response path so the participant could report the perceived interval inside the gamified workflow.</p>
+              <p>I built tablet controls so participants could answer directly in the game.</p>
             </article>
             <article>
               <span>04</span>
               <h3>Analysis</h3>
-              <p>Compared participant-reported engagement and psychophysical threshold behavior across gamified and traditional conditions.</p>
+              <p>I compared survey ratings and detection thresholds across the two versions.</p>
             </article>
           </div>
 

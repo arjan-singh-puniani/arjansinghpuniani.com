@@ -170,6 +170,7 @@ export default function About() {
           </div>
           <div className={styles.personalCopy}>
             <h2>Outside work</h2>
+            <p>I’ve struggled with my weight my whole life. Pittsburgh was where I finally got serious about it. I lost more than 65 pounds in two years.</p>
             <p>I play and teach tennis, cook, and sketch. I follow Formula 1 and the Buffalo Bills and spend a lot of time with interactive media and VR.</p>
           </div>
         </div>

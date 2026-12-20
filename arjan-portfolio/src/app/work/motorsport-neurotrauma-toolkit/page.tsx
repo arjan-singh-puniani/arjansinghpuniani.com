@@ -10,7 +10,7 @@ import styles from "./neurotrauma.module.css";
 
 export const metadata: Metadata = {
   title: "Motorsport Medicine · Mechanism to Medical Center",
-  description: "An independent motorsport medicine project by Arjan Singh Puniani: scene-to-handoff capture, a source-linked FIA medical evidence checklist and F1 reference research.",
+  description: "How I designed a draft handoff for trackside medical teams, with F1 crash examples and an FIA evidence checklist.",
   alternates: { canonical: "/work/motorsport-neurotrauma-toolkit" },
 };
 
@@ -20,7 +20,7 @@ export default function MotorsportNeurotraumaToolkit() {
       <div className={styles.wrap}>
         <div className={styles.studyOpening}>
           <h1>Mechanism to<br/><em>Medical Center.</em></h1>
-          <div><p>A motorsport-medicine project: connect scene observations to the evidence a medical reviewer needs.</p><p className={styles.studyPurpose}>Engineering background · preparing for medical school</p><div className={styles.studyLinks}><a href="#fia-review">Explore FIA checklist</a><a href="#contribution">Path into medicine</a></div></div>
+          <div><p>How do you get a clear account of a crash from the track to the receiving medical team?</p><p className={styles.studyPurpose}>Engineering background · preparing for medical school</p><div className={styles.studyLinks}><a href="#fia-review">Explore FIA checklist</a><a href="#contribution">Path into medicine</a></div></div>
         </div>
         <div className={styles.heroFooter}><span>Educational communication prototype · not clinically validated</span><a href="#contribution">My role & project history</a><a href="#methods">Evidence & limitations</a></div>
       </div>
@@ -33,7 +33,7 @@ export default function MotorsportNeurotraumaToolkit() {
     <section className={`${styles.section} ${styles.introduction}`} aria-labelledby="project-question">
       <div className={`${styles.wrap} ${styles.introGrid}`}>
         <div><h2 id="project-question">What survives<br/>the handoff?</h2></div>
-        <div><p className={styles.lead}>Between an impact and a receiving medical team, information changes hands. Its source, timing and uncertainty need to travel with it.</p><p>I designed a pilot intake card and draft disposition flow for grassroots and regional four-wheeled motorsport. The motorcycle study makes the source of an observation tangible. Its capture can travel into the medical evidence checklist, where history, examination and reports remain separate. Incident handoff and licence medical review are different workflows; neither simulation supplies a clinical finding. The reference sections below extend the original documentation question into an F1 research context, for medical teams, safety engineers and potential collaborators.</p><p className={styles.boundary}>Educational communication design. Not a diagnostic instrument, approved event form or tool for determining fitness to race.</p><a className={styles.secondaryButton} href="/motorcycle-mechanism-lab/index.html">Inspect the motorcycle assembly study <span aria-hidden="true">↗</span></a></div>
+        <div><p className={styles.lead}>By the time a driver reaches the medical team, several people may have described the crash. I wanted the team to know who saw what, when they saw it and what was still uncertain.</p><p>I designed a pilot intake card and draft disposition flow for grassroots and regional four-wheeled motorsport. The motorcycle study makes the source of an observation tangible. Its capture can travel into the medical evidence checklist, where history, examination and reports remain separate. Incident handoff and licence medical review are different workflows; neither simulation supplies a clinical finding. The reference sections below extend the original documentation question into an F1 research context, for medical teams, safety engineers and potential collaborators.</p><p className={styles.boundary}>Educational communication design. Not a diagnostic instrument, approved event form or tool for determining fitness to race.</p><a className={styles.secondaryButton} href="/motorcycle-mechanism-lab/index.html">Inspect the motorcycle assembly study <span aria-hidden="true">↗</span></a></div>
       </div>
     </section>
 
@@ -46,7 +46,7 @@ export default function MotorsportNeurotraumaToolkit() {
 
     <section id="protection" className={styles.section} aria-labelledby="protection-heading">
       <div className={styles.wrap}>
-        <div className={styles.sectionHeading}><div><h2 id="protection-heading">Layers of protection.<br/>Different jobs.</h2></div><p>Protection acts on specific hazards and loading paths. Its presence cannot establish the driver’s neurological state.</p></div>
+        <div className={styles.sectionHeading}><div><h2 id="protection-heading">Layers of protection.<br/>Different jobs.</h2></div><p>Each piece of equipment protects against specific hazards. You can’t tell how a driver is doing neurologically from the equipment alone.</p></div>
         <div className={styles.protectionGrid}>
           <figure className={styles.occupant}><div className={styles.figureTop}><span>Occupant protection</span><span>Illustrative cutaway</span></div><CockpitPlate/><figcaption>Helmet, tether, frontal head restraint and harness in context. Conceptual cutaway, not an equipment-installation guide. <Cite id="fhr"/></figcaption></figure>
           <div className={styles.protectionNotes}>
@@ -61,7 +61,7 @@ export default function MotorsportNeurotraumaToolkit() {
 
     <section id="information" className={`${styles.section} ${styles.information}`} aria-labelledby="information-heading">
       <div className={styles.wrap}>
-        <div className={styles.sectionHeading}><div><h2 id="information-heading">A signal is only useful<br/>with its context.</h2></div><p>My neural-engineering lens: preserve the measurement, its origin and its limits before interpreting it.</p></div>
+        <div className={styles.sectionHeading}><div><h2 id="information-heading">A signal is only useful<br/>with its context.</h2></div><p>I start with the same questions I ask in the lab. What did we measure, where did the reading come from and what can it tell us?</p></div>
         <div className={styles.measurementChain} aria-label="Distinct quantities, not an automatic diagnostic pipeline"><span>Vehicle motion</span><b aria-hidden="true">≠</b><span>Head motion</span><b aria-hidden="true">≠</b><span>Tissue response</span><b aria-hidden="true">≠</b><span>Clinical diagnosis</span></div>
         <div className={styles.motionGrid}>
           <figure className={styles.neuralFigure}><div className={styles.figureTop}><span>Neuroanatomical context</span><span>Midsagittal illustration</span></div><BrainPlate/><figcaption>Midsagittal anatomy: cortex, corpus callosum, cerebellum and brainstem. Boundaries are schematic; no injury or tissue strain is depicted. <Cite id="neuroanatomy"/> <Cite id="midline"/></figcaption></figure>

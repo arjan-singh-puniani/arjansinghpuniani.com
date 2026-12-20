@@ -6,19 +6,19 @@ import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact Arjan Singh Puniani about neural engineering, BCI research, research software, or clinical research.",
+  description: "Get in touch with Arjan Singh Puniani about his research or a project you’d like to work on together.",
   alternates: { canonical: "/contact" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/contact`,
     title: "Contact Arjan Singh Puniani",
-    description: "Neural engineering, BCI research, research software, and clinical research.",
+    description: "Have a question about my work or an idea for a project? Send me an email.",
     images: [{ url: "/og.png", alt: "Arjan Singh Puniani" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Contact Arjan Singh Puniani",
-    description: "Neural engineering, BCI research, research software, and clinical research.",
+    description: "Have a question about my work or an idea for a project? Send me an email.",
     images: ["/og.png"],
   },
 };

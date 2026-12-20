@@ -161,7 +161,7 @@ export default function Laboratory() {
       <header className={styles.hero}>
         <div>
           <h1>Modern Preventive<br className={styles.heroBreak}/> Medicine</h1>
-          <p>Trace the mechanism. Read the evidence. Work through the clinical decision.</p>
+          <p>Pick a case, see how the treatment works and check the studies behind it.</p>
         </div>
         <nav className={styles.shortcuts} aria-label="Study sections">
           <a href="#labs">Laboratories</a>

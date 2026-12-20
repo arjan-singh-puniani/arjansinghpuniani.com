@@ -63,10 +63,10 @@ export function RallyHouseFeature() {
       <div className={styles.heading}>
         <div>
           <h2 id="rally-house-title">Rally <em>House.</em></h2>
-          <p className={styles.promise}>A little world. A game you can play.</p>
+          <p className={styles.promise}>A tennis club you can run.</p>
         </div>
         <div className={styles.invitation}>
-          <p>Walk into the club. Challenge a member.<br />Take your place on court.</p>
+          <p>Walk up to a member and challenge them.<br />Take your place on court.</p>
           <a ref={playLink} className={styles.play} href="/rally-house/index.html" onClick={enterClub}>Play Rally House <Arrow /></a>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function RallyHouseFeature() {
       {filmFailed && !playing && <p role="status">The film couldn’t load. You can still enter the club with Play Rally House.</p>}
 
       <div className={styles.bottom}>
-        <p id="rally-house-inputs">{playing ? <><strong>Club:</strong> click to walk. <strong>Court:</strong> arrows or WASD to move, Space to swing.</> : <>A miniature club, Championship tennis and a world to make your own. Built for the browser. <a href="/rally-house/assets/characters/CREDITS.html">Game art credits</a></>}</p>
+        <p id="rally-house-inputs">{playing ? <><strong>Club:</strong> click to walk. <strong>Court:</strong> arrows or WASD to move, Space to swing.</> : <>You can run the club and play Championship tennis in your browser. <a href="/rally-house/assets/characters/CREDITS.html">Game art credits</a></>}</p>
         <Link href="#more-experiments">More experiments <Arrow /></Link>
       </div>
     </div>

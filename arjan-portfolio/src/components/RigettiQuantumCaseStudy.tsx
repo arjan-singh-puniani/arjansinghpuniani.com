@@ -30,12 +30,7 @@ export function RigettiQuantumCaseStudy() {
         <div className="shell">
           <p className="rq-kicker">Rigetti Computing / 2013–2015</p>
           <h1>Quantum systems operations</h1>
-          <p className="rq-deck">
-            I worked in company operations at Rigetti Computing from 2013 to
-            2015. This independent educational model, built in 2026, connects
-            superconducting hardware, gate calculations, control pulses, and
-            measurement statistics.
-          </p>
+          <p className="rq-deck">At Rigetti, I used to go to tech conferences looking for people who could use a quantum computer. Years later I built this model so you can follow a signal from a room-temperature instrument all the way down to a qubit and back.</p>
           <dl className="rq-facts">
             <div>
               <dt>Documented role</dt>
@@ -56,11 +51,7 @@ export function RigettiQuantumCaseStudy() {
       <section className="rq-boundary">
         <div className="shell">
           <strong>Artifact context</strong>
-          <p>
-            The 2026 interactive model is an independent educational
-            reconstruction built to explain the superconducting stack around the
-            documented operating role.
-          </p>
+          <p>I worked at Rigetti from 2013 to 2015. I built this model independently in 2026.</p>
         </div>
       </section>
 
@@ -73,11 +64,7 @@ export function RigettiQuantumCaseStudy() {
                 Quantum computation laboratory
               </h2>
             </div>
-            <p>
-              Twelve assembly modules lead into a synchronized circuit,
-              state-vector, geometry, control, and hardware workspace. Run a
-              Bell experiment or build an inspectable circuit of your own.
-            </p>
+            <p>Assemble the system in twelve steps, then run a Bell experiment or build your own circuit. Watch the state and control pulses change with each gate.</p>
           </div>
           <div className="rq-frame-shell">
             <iframe
@@ -89,10 +76,7 @@ export function RigettiQuantumCaseStudy() {
             />
           </div>
           <div className="rq-lab-actions">
-            <p>
-              Keyboard, touch, reduced motion, and a complete HTML cutaway are
-              supported. Use the full-screen laboratory for the most room.
-            </p>
+            <p>You can use a keyboard or touchscreen, reduce motion or read the HTML cutaway. Full screen gives you more room.</p>
             <a
               href="/quantum-computer-lab/index.html"
               target="_blank"
@@ -109,17 +93,8 @@ export function RigettiQuantumCaseStudy() {
           <p className="rq-index">00 / The operating role</p>
           <div>
             <h2>My operations role at Rigetti</h2>
-            <p className="rq-lede">
-              At Rigetti Computing, my documented role centered on early-stage
-              company operations, investor communications, and strategic
-              execution. The résumé records this role; it does not establish
-              processor, cryostat, or control-hardware engineering.
-            </p>
-            <p>
-              The later model is a separate software project. It depicts generic
-              hardware and uses simulated telemetry; it is not a Rigetti product
-              or a reconstruction of confidential designs.
-            </p>
+            <p className="rq-lede">As chief of staff, I worked on company operations, investor communications and planning. I didn’t design Rigetti’s processors, cooling equipment or controls.</p>
+            <p>I built this simulation independently. It contains no confidential designs and isn’t a Rigetti product.</p>
           </div>
         </div>
       </section>
@@ -159,19 +134,12 @@ export function RigettiQuantumCaseStudy() {
             <article>
               <span>Implemented later</span>
               <h3>Interactive explainer</h3>
-              <p>
-                A tested Three.js educational model built independently in 2026
-                to make the surrounding control chain inspectable.
-              </p>
+              <p>In 2026 I built and tested this Three.js model so you can follow the signal path.</p>
             </article>
             <article>
               <span>Connection</span>
               <h3>Model scope</h3>
-              <p>
-                The model source and build records support the software
-                artifact. Its simulated operation does not demonstrate quantum
-                processor performance.
-              </p>
+              <p>The tests cover the software. The readings can’t tell you how a real quantum processor performs.</p>
             </article>
           </div>
         </div>

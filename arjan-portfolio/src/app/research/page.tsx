@@ -94,7 +94,7 @@ export default function Research() {
     <header className="page-hero">
       <div className="shell">
         <h1>Research</h1>
-        <p>I studied implanted brain–computer interfaces and neural signals at Pitt and worked on digital clinical trials at UCSF. Our two theoretical reviews list my affiliation as Pitt’s Rehab Neural Engineering Labs and Michael C. Wiest’s as Wellesley College.</p>
+        <p>At Pitt, I worked on getting people to feel a pulse through electrodes in the brain. In a pair of papers with Michael C. Wiest of Wellesley College, I got to ask a much bigger question. How do we think through things that haven’t happened yet?</p>
         <div className="cv-actions">
           <a className="button-secondary" href="#publications">Publications and manuscripts</a>
           <Link className="button" href="/cv">View CV</Link>
@@ -150,7 +150,7 @@ export default function Research() {
       </article>;
     })}</div></section>
 
-    <section className="section"><div className="shell"><div className="section-head"><div><p className="eyebrow">Science journalism</p><h2>Selected science writing</h2></div><p>Research features written by Arjan Singh Puniani for Physics World. These articles report on other researchers’ work.</p></div><p><a className="text-link" href={links.physicsWorldAuthor} target="_blank" rel="noreferrer">Physics World contributor archive <span aria-hidden="true">↗</span></a></p>{scienceWriting.map((article) => <article className="publication" key={article.href}><p className="publication-meta">By Arjan Singh Puniani · {article.venue} · {article.publishedAt}</p><h3>{article.title}</h3><p>{article.summary}</p><a className="text-link" href={article.href} target="_blank" rel="noreferrer">Read at Physics World <span aria-hidden="true">↗</span><span className="sr-only">: {article.title}</span></a></article>)}</div></section>
+    <section className="section"><div className="shell"><div className="section-head"><div><p className="eyebrow">Science journalism</p><h2>Selected science writing</h2></div><p>For Physics World, I wrote about other teams’ work on eye tracking and brain-controlled cursors.</p></div><p><a className="text-link" href={links.physicsWorldAuthor} target="_blank" rel="noreferrer">Physics World contributor archive <span aria-hidden="true">↗</span></a></p>{scienceWriting.map((article) => <article className="publication" key={article.href}><p className="publication-meta">By Arjan Singh Puniani · {article.venue} · {article.publishedAt}</p><h3>{article.title}</h3><p>{article.summary}</p><a className="text-link" href={article.href} target="_blank" rel="noreferrer">Read at Physics World <span aria-hidden="true">↗</span><span className="sr-only">: {article.title}</span></a></article>)}</div></section>
 
     <section className="section"><div className="shell"><h2>Medical education</h2><p>Explore incretin pharmacotherapy, clinical evidence, addiction neuroscience and pulmonary toxicology.</p><Link className="text-link" href="/modern-preventive-medicine">Open Modern Preventive Medicine</Link></div></section>
 
