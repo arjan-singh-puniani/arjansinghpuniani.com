@@ -11,15 +11,15 @@ export function AtlasResearchCaseStudy() {
       <li>The worksheet has its own search and draft recovery. Your answers stay on your device, out of shared links. You can download them separately.</li>
       <li>The Atlas application and portfolio use separate Next.js builds. A checked static export and explicit route rewrite integrate the learning route while preserving the standalone app and hosted source endpoints.</li>
     </ul></section>
-    <section><h2>Claims deliberately rejected</h2><ul>
+    <section><h2>What the sources tell us</h2><ul>
       <li>The model shows the thalamus. It doesn’t distinguish the VIM nucleus, so I left out the target marker and surgical path.</li>
       <li>The selected randomized ultrasound study used a sham comparator. It does not establish superiority to DBS.</li>
       <li>P150038/S037 concerns Parkinson’s disease and pallidothalamic tractotomy. Its later date does not turn it into an updated essential-tremor VIM indication.</li>
       <li>A correct answer here doesn’t establish clinical competence. The opening and closing questions differ, so a change in score can’t tell us how much someone learned.</li>
     </ul><p><a className="text-link" href="/atlas/learning/tremor-sources.json">Inspect the versioned primary-source ledger</a></p></section>
-    <section><h2>What remains to be measured</h2>
-      <p>Engineering checks exercise claim traceability, source identity, exports, draft preservation, keyboard access and geometry failure. They are not independent clinical adjudication or evidence of learning effectiveness. Development and test authoring use AI assistance; source inspection and automated review do not substitute for an independent specialist.</p>
-      <p>Next I’d like to watch a learner and an educator use the lab. Can they finish without help and verify the sources? I’ll track time, errors and accuracy. I also want to ask an R&amp;D team whether the export helps with a real review and whether they’d pay for a brief. I have no learning outcomes, paying customers or clinical results to report.</p>
+    <section><h2>What I’d test next</h2>
+      <p>I used AI to help build the atlas and write tests for source links, exports, saved drafts, keyboard navigation and missing anatomy models. Those checks cover the software. Clinical review and learner testing are separate steps.</p>
+      <p>I’d like to watch a student and an educator compare two treatments. Can they find the original evidence without help? Where do they get stuck?</p>
     </section>
   </>;
 }

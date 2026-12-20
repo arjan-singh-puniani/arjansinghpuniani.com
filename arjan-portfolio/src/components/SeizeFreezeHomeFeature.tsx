@@ -26,7 +26,7 @@ export function SeizeFreezeHomeFeature() {
       <dl className={styles.facts}>
         <div><dt>My role</dt><dd>Founder &amp; device lead</dd></div>
         <div><dt>Stage</dt><dd>Early prototypes</dd></div>
-        <div><dt>Scope</dt><dd>Not clinically validated</dd></div>
+        <div><dt>Model</dt><dd>Heat transfer</dd></div>
       </dl>
     </article>
   );

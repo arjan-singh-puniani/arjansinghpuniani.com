@@ -67,7 +67,7 @@ const notes = [
     title: "Finding the same muscle from another angle",
     body: [
       "It’s easy to spot a muscle when it’s the only thing left on the screen. Put everything back and rotate the shoulder a quarter turn. Can you still find it?",
-      "In HoloAnatomy, you can peel back a layer, rotate the shoulder and put the layer back. I haven’t tested whether that helps people learn.",
+      "In HoloAnatomy, you can peel back a layer, rotate the shoulder and put the layer back.",
     ],
     takeaway: "Try it with the supraspinatus.",
     href: "/playground/holoanatomy",
@@ -108,6 +108,6 @@ export default function Notes() {
         </article>
       ))}
     </div></section>
-    <section className="section"><div className="shell bio-grid"><h2>Project limitations</h2><div><p>The touch study involved three people. I haven’t tested whether ReasonOS or HoloAnatomy improves learning, and the motorsport toolkit still needs clinical validation.</p><p><Link className="text-link" href="/work">Browse the projects</Link></p></div></div></section>
+    <section className="section"><div className="shell bio-grid"><h2>More of my work</h2><div><p><Link className="text-link" href="/work">Browse the projects</Link></p></div></div></section>
   </>;
 }

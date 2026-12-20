@@ -295,7 +295,7 @@ export default function VectorEkgReasonOSPage() {
         <div className="shell">
           <p className="eyebrow">Vector EKG / ReasonOS</p>
           <h1>Trace an ECG observation to its source</h1>
-          <p className="vector-deck">Move one end of an interval on the ECG. ReasonOS flags the notes that depend on it and saves your original reasoning. This teaching prototype hasn’t been clinically validated.</p>
+          <p className="vector-deck">Move one end of an interval on the ECG. ReasonOS flags the notes that depend on it and saves your original reasoning. Use it for practice only.</p>
           <div className="rosx-study-links"><Link href="/work/vector-ekg-reasonos/demo">Open the engineering demo ↗</Link></div>
         </div>
       </header>
@@ -523,7 +523,7 @@ export default function VectorEkgReasonOSPage() {
             ))}
           </div>
           <details className="rosx-technical-detail">
-            <summary>Scope and clinical-use status</summary>
+            <summary>What you can use this for</summary>
             <p>
               This is educational research software with synthetic calculations
               and an independently contributed source case. Clinical validity,
@@ -533,7 +533,7 @@ export default function VectorEkgReasonOSPage() {
               calculations retain distinct provenance.
             </p>
             <Link className="text-link" href="/research">
-              Documented research record
+              See my research
             </Link>
           </details>
         </div>
