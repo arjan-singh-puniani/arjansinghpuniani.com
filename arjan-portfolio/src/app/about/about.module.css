@@ -133,3 +133,7 @@
 .biography p + p {
   margin-top: 1.25rem;
 }
+
+.story > p + p {
+  margin-block-start: 1em;
+}

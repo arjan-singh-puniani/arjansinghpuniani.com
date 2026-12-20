@@ -87,7 +87,7 @@ export default function About() {
       <section className="section">
         <div className="shell bio-grid">
           <h2>How I got here</h2>
-          <div>
+          <div className={styles.story}>
             {profile.biography.map((paragraph) =>
               typeof paragraph === "string" ? (
                 <p key={paragraph}>{paragraph}</p>
