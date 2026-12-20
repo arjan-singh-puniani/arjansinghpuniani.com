@@ -42,8 +42,8 @@ export default function Home() {
         <div className={styles.introGrid}>
           <div>
             <h1 id="intro-title">Arjan Singh<br />Puniani</h1>
-            <p className={styles.introLead}>I’m a neural engineer from Fresno. I used to work in quantum computing.</p>
-            <p className={styles.introBody}>I went to a tech conference looking for customers and saw a woman feed herself chocolate with a robotic arm. I ended up <Link href="/work/bci-calibration">working in the lab behind that video</Link>. These days I’m trying to figure out <Link href="/work/seizefreeze">how to cool a tiny patch of the brain</Link>.</p>
+            <p className={styles.introLead}>I’m a neural engineer building tools for research and medical education.</p>
+            <p className={styles.introBody}>At the University of Pittsburgh, I redesigned a <Link href="/work/bci-calibration">calibration task</Link> for implanted brain–computer interfaces. In <Link prefetch={false} href="/work/vector-ekg-reasonos/demo">ReasonOS</Link>, I built a way to trace an ECG interpretation back to the measurements behind it.</p>
             <nav className={styles.introLinks} aria-label="Introduction">
               <a className={styles.primaryLink} href="#selected-work" data-analytics-event="hero_project_click">Selected work</a>
               <Link href="/research#publications">Publications</Link>
@@ -70,8 +70,8 @@ export default function Home() {
           <div>
             <p className={styles.eyebrow}>Pitt RNEL · Working manuscript</p>
             <h3 id="study-title"><Link href="/work/bci-calibration">Gamified BCI calibration</Link></h3>
-            <p>We kept asking people the same question. Did you feel the pulse the first time or the second? I figured we could at least make a game out of it.</p>
-            <p>Each of the three participants rated the game higher on at least two survey items. Which ones depended on who you asked. We found no significant overall change in the faintest pulse they could feel. With three people, we couldn’t establish that the tests were equivalent.</p>
+            <p>Could we make a repetitive sensory test more engaging without changing what it measures?</p>
+            <p>Three participants tried both versions. Each rated the game higher on at least two survey items. Those items varied by person. We found no significant overall change in detection thresholds, but the study could not establish equivalence.</p>
             <Link className={styles.textLink} href="/work/bci-calibration">Inspect the experiment and findings</Link>
           </div>
         </article>
@@ -82,8 +82,8 @@ export default function Home() {
           <div>
             <p className={styles.eyebrow}>Research software · ECG measurement</p>
             <h3 id="interval-title"><Link href="/work/vector-ekg-reasonos">ReasonOS</Link></h3>
-            <p>I moved a marker on this ECG by 60 milliseconds. Now the interval misses the second peak.</p>
-            <p>It’s easy to fix the measurement and forget about the note you wrote using it. I built ReasonOS to flag that note and keep both measurements around.</p>
+            <p>What happens to a note when someone edits the measurement behind it?</p>
+            <p>Move one marker 60 milliseconds earlier and it misses the second peak. I built ReasonOS to keep both measurements and flag the original note for review. You can follow each change back to the recorded signal.</p>
             <Link prefetch={false} className={styles.textLink} href="/work/vector-ekg-reasonos/demo">Try the revision on this ECG</Link>
           </div>
         </article>
@@ -95,14 +95,14 @@ export default function Home() {
             </a>
             <p className={styles.eyebrow}>Research software · Design &amp; development</p>
             <h3 id="atlas-home-title"><a href="/atlas">BODY//ATLAS</a></h3>
-            <p>Pick a device, see where it fits in the body and check what the FDA and the published research say about it.</p>
+            <p>Explore medical interventions through anatomy, original FDA records, and linked research. Open an entry to inspect its evidence and limitations.</p>
             <Link className={styles.textLink} href="/work/body-atlas">How I linked anatomy to source records</Link>
           </article>
           <article className={styles.supporting} aria-labelledby="reviews-title">
             <p className={styles.eyebrow}>Computational neuroscience · 2025</p>
             <h3 id="reviews-title">Conscious active inference</h3>
-            <p>How do we weigh possible futures? Do we perceive the world in a series of snapshots? Michael C. Wiest and I explored those questions in two theoretical reviews.</p>
-            <p>We proposed ways quantum processes might play a role. Neither paper shows that neurons use them.</p>
+            <p>Michael C. Wiest and I co-authored two theoretical reviews. We asked how a physical system might evaluate possible futures and how perception might unfold in discrete cycles.</p>
+            <p>The papers propose quantum mechanisms. Neither demonstrates that neurons use them.</p>
             <Link className={styles.textLink} href="/research#publications">Read the papers and correction</Link>
           </article>
         </div>
@@ -118,8 +118,8 @@ export default function Home() {
             <figcaption>Aligning a displaced femur fracture in ORTHO Lab</figcaption>
           </figure>
           <div className={styles.projectDetails}>
-            <p className={styles.projectSummary}>A broken femur can look lined up from the front and still be way off from the side.</p>
-            <div><p>Try it with the clamp. Rotate the bone, check both views and see how the nail fits.</p><p className={styles.scopeNote}>Educational simulation. Gestures and thresholds are game rules, not operative guidance.</p></div>
+            <p className={styles.projectSummary}>An interactive 3D case for exploring fracture alignment, fixation, and imaging in two views.</p>
+            <div><p>I built the case around a displaced femur fracture. Move and rotate the clamp, compare projections, seat the nail, and review the result.</p><p className={styles.scopeNote}>Educational simulation. Gestures and thresholds are game rules, not operative guidance.</p></div>
             <dl className={styles.facts}><div><dt>My work</dt><dd>Design &amp; development</dd></div><div><dt>Stage</dt><dd>Playable prototype</dd></div></dl>
           </div>
         </article>
