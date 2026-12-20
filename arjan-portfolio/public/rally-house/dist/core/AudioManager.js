@@ -24,10 +24,12 @@ export class AudioManager {
     async prepare() {
         if (this.ctx)
             return;
+        // WebKit can leave a redundant suspension pending until a user gesture.
         try {
             const c = new AudioContext();
             try {
-                await c.suspend();
+                if (c.state === 'running')
+                    await c.suspend();
                 this.ctx = c;
             }
             catch {
