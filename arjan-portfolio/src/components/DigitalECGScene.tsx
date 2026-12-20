@@ -107,7 +107,7 @@ export function DigitalECGScene() {
         setTime((t) =>
           t >= Math.min(800, record.points.at(-1)![0])
             ? Math.max(-220, record.points[0][0])
-            : t + 6,
+            : Math.min(t + 6, 800, record.points.at(-1)![0]),
         ),
       30,
     );

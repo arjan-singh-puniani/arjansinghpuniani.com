@@ -18,5 +18,21 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <AtlasExperience />;
+  const application = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "BODY//ATLAS",
+    url: atlasUrl,
+    description,
+    image: image.url,
+    applicationCategory: "EducationalApplication",
+    inLanguage: "en",
+  };
+  return <>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(application).replace(/</g, "\\u003c") }}
+    />
+    <AtlasExperience />
+  </>;
 }

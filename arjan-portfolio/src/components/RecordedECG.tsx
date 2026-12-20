@@ -222,6 +222,9 @@ export function RecordedECG() {
     );
   }
   function switchRecording(id: string) {
+    if (id === recordingId) return;
+    setPlace(0);
+    dragging.current = null;
     const next = RECORDINGS.find((item) => item.id === id)!;
     setRecordingId(id);
     setMarkers(copy(next.initialMarkers));
@@ -268,6 +271,7 @@ export function RecordedECG() {
     return matrix ? point.matrixTransform(matrix.inverse()) : null;
   }
   function selectMode(next: "interval" | "grid") {
+    if (next !== mode) setPlace(0);
     setMode(next);
     const points = next === "grid" ? grid : markers;
     setFocus({
@@ -416,7 +420,7 @@ export function RecordedECG() {
           </div>
           <div className={s.viewTools}>
             <button
-              aria-pressed={!full}
+              aria-pressed={!full && selectedLead === "II-rhythm"}
               onClick={() => {
                 focusLead("II-rhythm");
               }}

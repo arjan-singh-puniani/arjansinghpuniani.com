@@ -42,6 +42,7 @@ function ClinicalCase({ item }: { item: typeof cases[number] }) {
     }}>{choice.next === undefined ? "Complete case" : "Next decision"}</button>}
     {complete && <button type="button" className={styles.action} onClick={() => {
       setStep(0);
+      requestAnimationFrame(() => decisionHeading.current?.focus());
       setResponse(undefined);
       setComplete(false);
     }}>Restart case</button>}
@@ -64,6 +65,7 @@ export function CaseLibrary() {
 }
 
 function AssessmentForm({ form }: { form: typeof forms[number] }) {
+  const firstQuestion = useRef<HTMLLegendElement>(null);
   const score = useRef<HTMLDivElement>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -73,7 +75,7 @@ function AssessmentForm({ form }: { form: typeof forms[number] }) {
     <ol className={styles.questions}>
       {form.items.map((item, index) => <li key={item.prompt}>
         <fieldset disabled={submitted} className={styles.fieldset}>
-          <legend>{item.prompt}</legend>
+          <legend ref={index === 0 ? firstQuestion : undefined} tabIndex={-1}>{item.prompt}</legend>
           {item.choices.map((option, i) => <label className={styles.answer} key={option.label}>
             <input type="radio" name={`item-${index}`} checked={answers[index] === i} required onChange={() => setAnswers(current => ({ ...current, [index]: i }))}/>{option.label}
           </label>)}
@@ -88,7 +90,7 @@ function AssessmentForm({ form }: { form: typeof forms[number] }) {
     </ol>
     <div role="status" ref={score} tabIndex={-1}>{submitted && <p className={styles.response}><strong>{correct} of {form.items.length} correct.</strong> Use the feedback above to review your reasoning.</p>}</div>
     {submitted
-      ? <button className={styles.action} type="button" onClick={() => { setAnswers({}); setSubmitted(false); }}>Restart assessment</button>
+      ? <button className={styles.action} type="button" onClick={() => { setAnswers({}); setSubmitted(false); requestAnimationFrame(() => firstQuestion.current?.focus()); }}>Restart assessment</button>
       : <button className={styles.action} type="submit">Submit assessment</button>}
   </form>;
 }

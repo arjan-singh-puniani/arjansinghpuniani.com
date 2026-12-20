@@ -392,6 +392,7 @@ body { overflow-x: clip; }
 .endless-title nav a { display: inline-flex; align-items: center; }
 .endless-title nav button[aria-pressed=true] { color: #071017; border-color: var(--tennis-yellow); background: var(--tennis-yellow); }
 .endless-results { place-content: center; }
+.result-panel [role="status"] { cursor: text; -webkit-user-select: text; user-select: text; overflow-wrap: anywhere; }
 .result-panel { display: grid; justify-items: center; width: min(760px,100%); }
 .endless-results.is-compact { place-content: end center; padding: 20px; background: linear-gradient(180deg,rgba(7,6,23,.05) 0%,rgba(7,6,23,.32) 42%,rgba(7,6,23,.92) 100%); }
 .endless-results.is-compact .result-panel { width: min(520px,100%); margin-bottom: 4px; padding: 16px; border: 1px solid #4a4f7c; background: rgba(9,9,31,.94); box-shadow: 0 0 30px rgba(53,236,255,.12); }

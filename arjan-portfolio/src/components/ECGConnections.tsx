@@ -150,6 +150,7 @@ export function ECGConnections({ embedded = false }: { embedded?: boolean }) {
   function switchRecording(id: "A" | "B") {
     if (id === recordingId) return;
     setPlaying(false);
+    drag.current = null;
     setRecordingId(id);
     setIntervalKind("QRS");
     setPhaseIndex(2);
@@ -162,6 +163,8 @@ export function ECGConnections({ embedded = false }: { embedded?: boolean }) {
     setMessage("");
   }
   function selectInterval(kind: ConnectedInterval) {
+    setMessage("");
+    drag.current = null;
     setIntervalKind(kind);
     const locations = { PR: beat.pr, QRS: beat.qrs, QT: beat.qt, RR: beat.rr };
     setPoints(copy(locations[kind]));
@@ -173,6 +176,7 @@ export function ECGConnections({ embedded = false }: { embedded?: boolean }) {
     index: number,
     point: ImagePoint,
   ) {
+    setMessage("");
     const next = {
       x: n(Math.max(0, Math.min(recording.width, point.x)), 1),
       y: n(Math.max(0, Math.min(recording.height, point.y)), 1),
@@ -1054,6 +1058,7 @@ export function ECGConnections({ embedded = false }: { embedded?: boolean }) {
                     value={mm}
                     onChange={(e) => {
                       setMm(Math.max(1, Math.min(100, Number(e.target.value))));
+                      setMessage("");
                       setConfirmed(false);
                     }}
                   />
@@ -1071,6 +1076,7 @@ export function ECGConnections({ embedded = false }: { embedded?: boolean }) {
                       setErrorPx(
                         Math.max(0, Math.min(20, Number(e.target.value))),
                       );
+                      setMessage("");
                       setConfirmed(false);
                     }}
                   />
@@ -1105,7 +1111,10 @@ export function ECGConnections({ embedded = false }: { embedded?: boolean }) {
           <input
             type="checkbox"
             checked={confirmed}
-            onChange={(e) => setConfirmed(e.target.checked)}
+            onChange={(e) => {
+              setConfirmed(e.target.checked);
+              setMessage("");
+            }}
           />{" "}
           I checked the grid span and {intervalKind} boundaries.
         </label>

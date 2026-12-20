@@ -12,8 +12,14 @@ type LabId = typeof labs[number]["id"];
 const labIds: readonly LabId[] = labs.map(lab => lab.id);
 
 function readProgress() {
+  let raw: string | null;
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(progressKey) ?? "[]");
+    raw = localStorage.getItem(progressKey);
+  } catch {
+    return null;
+  }
+  try {
+    const value: unknown = JSON.parse(raw ?? "[]");
     return Array.isArray(value) ? labIds.filter(id => value.includes(id)) : [];
   } catch {
     return [];
@@ -135,7 +141,9 @@ export default function Laboratory() {
   const next = labs[labs.indexOf(lab) + 1];
 
   useEffect(() => {
-    setCompleted(readProgress());
+    const saved = readProgress();
+    if (saved === null) setStorageIssue(true);
+    else setCompleted(saved);
   }, []);
 
   function saveProgress(list: LabId[]) {
@@ -173,7 +181,7 @@ export default function Laboratory() {
               <Arrow/>
             </button>)}
           </div>
-          <p className={styles.local}>Lab progress is saved on this browser.</p>
+          {!storageIssue && <p className={styles.local}>Lab progress is saved on this browser.</p>}
           {completed.length > 0 && <button type="button" className={styles.reset} onClick={() => saveProgress([])}>Reset lab progress</button>}
         </aside>
         <article className={styles.lab} id="active-lab">

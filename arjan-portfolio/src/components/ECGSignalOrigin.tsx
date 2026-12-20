@@ -30,6 +30,10 @@ function TissueBoundary() {
     if (!view) return;
     const center = () => { view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2; };
     center();
+    if (typeof ResizeObserver !== "function") {
+      window.addEventListener("resize", center);
+      return () => window.removeEventListener("resize", center);
+    }
     const observer = new ResizeObserver(center);
     observer.observe(view);
     return () => observer.disconnect();
@@ -128,6 +132,10 @@ export function ECGSignalOrigin({ standalone = false }: { standalone?: boolean }
     };
     follow();
     if (playing) return;
+    if (typeof ResizeObserver !== "function") {
+      window.addEventListener("resize", follow);
+      return () => window.removeEventListener("resize", follow);
+    }
     const observer = new ResizeObserver(follow);
     observer.observe(view);
     return () => observer.disconnect();
