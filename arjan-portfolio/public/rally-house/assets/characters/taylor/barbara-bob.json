@@ -23,9 +23,9 @@
     "foreArmTwistL": "foreArmTwistL",
     "foreArmTwistR": "foreArmTwistR"
   },
-  "sha256": "b6f47abb56c92f1f08a8cd531a30245d161b65d53186aa13b8cf0e8d8f566b76",
+  "sha256": "2c8d1060308cc181c6871198b70705b726ea48af798efcaf336ca947bee71824",
   "rigSha256": "2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604",
-  "authoringScriptSha256": "e0d7a87598803fd9955078b684d99b6d538479034eb7fd89c0d8172032e973c9",
+  "authoringScriptSha256": "4f3d91ec592fa3f716926bf37280eebaa5cec3596d2551016e31393feb214f80",
   "triangles": 2304,
   "adaptation": "Chin-length card guides; existing licensed strand atlas and exact athlete bind."
 }

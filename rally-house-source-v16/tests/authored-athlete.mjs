@@ -16,6 +16,12 @@ assert.equal(hash(bytes),meta.sha256);for(const [name,sha] of Object.entries(met
 for(const [name,sha] of Object.entries(meta.authoringScripts))assert.equal(hash(fs.readFileSync(new URL('../tools/'+name,import.meta.url))),sha,'baked asset must match its authoring scripts');
 for(const [name,sha] of Object.entries(meta.sourceHashes).filter(([name])=>name.startsWith('tools/')))assert.equal(hash(fs.readFileSync(new URL('../'+name,import.meta.url))),sha,'checked-in authoring source must match the bake');
 const asset=inspectCharacterAsset(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),[],meta);
+{
+ const data=fs.readFileSync(new URL('barbara-bob.glb',dir)),provenance=JSON.parse(fs.readFileSync(new URL('barbara-bob.json',dir))),doc=JSON.parse(data.subarray(20,20+data.readUInt32LE(12))),bounds=doc.accessors[doc.meshes[0].primitives[0].attributes.POSITION];
+ assert.equal(hash(data),provenance.sha256);assert.equal(hash(fs.readFileSync(new URL('../tools/author-barbara-bob.py',import.meta.url))),provenance.authoringScriptSha256);
+ const groom=inspectCharacterAsset(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),[],provenance).primitives[0].geometry;
+ for(const [key,op] of [['min',Math.min],['max',Math.max]])assert.deepEqual(bounds[key],[0,1,2].map(axis=>op(...Array.from(groom.positions).filter((_,i)=>i%3===axis))),'Exported glTF position bounds must match the actual float32 groom');
+}
 // Inspect the emitted jersey, including UV-split vertices: only collar, hem and two cuffs stay open.
 {
  const jersey=asset.primitives.find(p=>p.materialSlot==='kit');assert(jersey.doubleSided,'thin jersey must render inside the collar and cuffs');
