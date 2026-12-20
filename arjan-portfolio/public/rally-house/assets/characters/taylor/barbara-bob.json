@@ -1,0 +1,31 @@
+{
+  "author": "MakeHuman Community; MargaretToigo; Bobby_03; punkduck; Microsoft Rocketbox; Rally House fit and runtime adaptation; Rally House authored Barbara bob",
+  "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "license": "CC0-1.0 AND CC-BY-4.0 AND MIT",
+  "boneMap": {
+    "pelvis": "pelvis",
+    "spine": "spine",
+    "chest": "chest",
+    "neck": "neck",
+    "head": "head",
+    "upperArmL": "upperArmL",
+    "foreArmL": "foreArmL",
+    "handL": "handL",
+    "upperArmR": "upperArmR",
+    "foreArmR": "foreArmR",
+    "handR": "handR",
+    "thighL": "thighL",
+    "shinL": "shinL",
+    "thighR": "thighR",
+    "shinR": "shinR",
+    "footL": "footL",
+    "footR": "footR",
+    "foreArmTwistL": "foreArmTwistL",
+    "foreArmTwistR": "foreArmTwistR"
+  },
+  "sha256": "b6f47abb56c92f1f08a8cd531a30245d161b65d53186aa13b8cf0e8d8f566b76",
+  "rigSha256": "2fbe4a9887e367978ae2fcf054c7ae0ba8a6325c7b3cc7cb64598b3c0ffde604",
+  "authoringScriptSha256": "e0d7a87598803fd9955078b684d99b6d538479034eb7fd89c0d8172032e973c9",
+  "triangles": 2304,
+  "adaptation": "Chin-length card guides; existing licensed strand atlas and exact athlete bind."
+}
