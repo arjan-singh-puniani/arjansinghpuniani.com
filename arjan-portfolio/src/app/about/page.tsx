@@ -86,9 +86,15 @@ export default function About() {
 
       <section className="section">
         <div className="shell bio-grid">
-          <h2>What I build</h2>
+          <h2>How I got here</h2>
           <div>
-            {profile.biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {profile.biography.map((paragraph) =>
+              typeof paragraph === "string" ? (
+                <p key={paragraph}>{paragraph}</p>
+              ) : (
+                <p key={paragraph.thought}>{paragraph.lead} <em>{paragraph.thought}</em></p>
+              )
+            )}
             <div className="cv-actions">
               <Link className="text-link" href="/work/seizefreeze">Explore SeizeFreeze</Link>
               <Link className="text-link" href="/work/bci-calibration">See the calibration study</Link>
