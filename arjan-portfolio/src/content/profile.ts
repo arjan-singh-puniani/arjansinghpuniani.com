@@ -8,10 +8,12 @@ export const profile = {
   domain: "https://arjansinghpuniani.com",
   linkedin: "",
   biography: [
-    "Could an implant detect a seizure as it begins and cool a small region of the brain quickly enough to interrupt it? I founded Cyberpunk Reality to explore that possibility for people with drug-resistant epilepsy.",
-    "One of the first problems I faced with SeizeFreeze was what to do with the heat. A thermoelectric cooler draws heat away from the tissue on one side and releases it on the other. Inside the skull, there’s very little room for a heat sink. I built early prototypes and modeled both sides of the device. You can run those simulations here and see how a change in the design affects the surrounding tissue.",
-    "At the University of Pittsburgh’s Rehab Neural Engineering Labs, I studied how people with implanted brain-computer interfaces perceive touch. I built a tablet interface and turned a repetitive sensory test into an arcade game. Three participants tried both versions so we could study a subtle problem in experimental design. If you make a task more engaging, do you change what it measures?",
-    "My path to that lab ran through chemical engineering at UC Berkeley, quantum computing as chief of staff at Rigetti, and clinical research at UCSF. I earned my M.S. in Bioengineering at Pitt. In 2025, Michael C. Wiest and I published two theoretical reviews on active inference, exploring how the brain might weigh possible futures when deciding what to do next.",
-    "I build the software I wish I’d had as a student. In ReasonOS, you can move a single marker on an ECG and see which conclusions need another look. In BODY//ATLAS, you can start with a medical device, see where it fits in the body, and follow a claim about it back to the original source.",
+    "I grew up in Fresno and went to Berkeley to study physics. I figured that was where you went to ask questions like “Where did we come from?” and “Why are we here?” I ended up in chemical engineering because chemistry kept turning up in everything I was curious about.",
+    "A few years later, I was chief of staff at Rigetti Computing, looking for customers for a quantum computer. At a tech conference, I stopped to watch a video of Jan Scheuermann, a woman with quadriplegia, using signals from her brain to guide a robotic arm. She fed herself a piece of chocolate.",
+    { lead: "I remember thinking,", thought: "that’s what I want to do with engineering." },
+    "I moved back to Fresno, took premed classes at Clovis Community College and worked as an ER scribe at Saint Agnes, the hospital where I was born.",
+    "Years later, I joined the lab behind that video at the University of Pittsburgh. I built an arcade game to help us study how people with brain implants experience touch. We wanted to know how faint an electrical pulse could get before someone stopped feeling it.",
+    "Working with brain stimulation got me interested in seizures. My first idea was a baseball cap that could keep a seizure diary. Then I learned that surgeons can sometimes stop a seizure during brain surgery by cooling the brain’s surface. Could a small implant do that at home?",
+    "I founded Cyberpunk Reality to find out. The chip I chose for SeizeFreeze cools on one side and heats up on the other. So here I am, back in chemical engineering, trying to figure out where to put the heat.",
   ],
 } as const;
