@@ -1,16 +1,17 @@
 export const profile = {
   name: "Arjan Singh Puniani",
   descriptor: "Neural engineer building research software.",
-  headline: "Neural engineering, clinical experience, and medical education.",
-  intro: "Arjan Singh Puniani is a neural engineer who redesigned a calibration task for implanted brain-computer interfaces at Pitt and builds interactive tools for medical education.",
+  headline: "Neural engineer and founder of Cyberpunk Reality.",
+  intro: "Arjan Singh Puniani is a neural engineer and founder of Cyberpunk Reality. Explore his work on cortical cooling, brain-computer interfaces, and research software.",
   location: "American Canyon, California",
   email: "arjan.singh.puniani.main@gmail.com",
   domain: "https://arjansinghpuniani.com",
   linkedin: "",
   biography: [
-    "At Pitt’s Rehab Neural Engineering Labs, I turned a repetitive tactile detection task into a game. The challenge was to give participants a reason to stay engaged while preserving the same two choices on every trial. That question still shapes how I build software for research and teaching.",
-    "I studied chemical engineering at UC Berkeley and worked on operations and product planning at Rigetti Computing. Later, as an emergency department scribe at Saint Agnes and a volunteer at the Fresno VA, I saw how much information changes hands during care. At UCSF, I worked with engineers to turn study protocols and consent forms into steps participants could follow.",
-    "I earned my M.S. in Bioengineering at the University of Pittsburgh. In 2025, I co-authored two theoretical reviews on active inference with Michael C. Wiest of Wellesley College, shadowed interventional cardiologists at UPMC Presbyterian and VA Pittsburgh, and received the CEHS Mosaic Scholarship at Touro University California.",
-    "I taught and mentored students at Altius and co-founded a nonprofit for low-income premedical students. Today I build tools that let learners revisit decisions, from placing a marker on an ECG to aligning a fracture in Ortho Lab.",
+    "Could an implant detect a seizure as it begins and cool a small region of the brain quickly enough to interrupt it? I founded Cyberpunk Reality to explore that possibility for people with drug-resistant epilepsy.",
+    "One of the first problems I faced with SeizeFreeze was what to do with the heat. A thermoelectric cooler draws heat away from the tissue on one side and releases it on the other. Inside the skull, there’s very little room for a heat sink. I built early prototypes and modeled both sides of the device. You can run those simulations here and see how a change in the design affects the surrounding tissue.",
+    "At the University of Pittsburgh’s Rehab Neural Engineering Labs, I studied how people with implanted brain-computer interfaces perceive touch. I built a tablet interface and turned a repetitive sensory test into an arcade game. Three participants tried both versions so we could study a subtle problem in experimental design. If you make a task more engaging, do you change what it measures?",
+    "My path to that lab ran through chemical engineering at UC Berkeley, quantum computing as chief of staff at Rigetti, and clinical research at UCSF. I earned my M.S. in Bioengineering at Pitt. In 2025, Michael C. Wiest and I published two theoretical reviews on active inference, exploring how the brain might weigh possible futures when deciding what to do next.",
+    "I build the software I wish I’d had as a student. In ReasonOS, you can move a single marker on an ECG and see which conclusions need another look. In BODY//ATLAS, you can start with a medical device, see where it fits in the body, and follow a claim about it back to the original source.",
   ],
 } as const;

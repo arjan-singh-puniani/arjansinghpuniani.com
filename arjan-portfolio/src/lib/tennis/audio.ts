@@ -81,8 +81,10 @@ export class TennisAudio {
       }
       if (this.context.state === "suspended") void this.context.resume().catch(() => undefined);
     } catch {
+      const failed = this.context;
       this.context = null;
       this.clearGraph();
+      if (failed && failed.state !== "closed") void failed.close().catch(() => undefined);
     }
   }
 

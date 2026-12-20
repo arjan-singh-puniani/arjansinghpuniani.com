@@ -1,3 +1,4 @@
+import { Blob as NodeBlob } from "node:buffer";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MathText, ReasonOSLab } from "@/components/ReasonOSLab";
@@ -233,4 +234,79 @@ it("links a QRS claim to its last accepted QRS even after recording another inte
     accepted: true,
     inputStateIds: [qrs.outputStateId],
   });
+});
+
+it("edits the two calipers by pointer only when practice is open and stops on cancellation", () => {
+  const { lab } = mount();
+  vi.stubGlobal("PointerEvent", MouseEvent);
+  const svg = screen.getByLabelText(/^Synthetic lead/);
+  const practice = lab.querySelector<HTMLDetailsElement>("#reasonos-measurement")!;
+  expect(svg.querySelector("[data-endpoint]")).toBeNull();
+  practice.open = true;
+  fireEvent(practice, new Event("toggle"));
+  Object.assign(svg, {
+    setPointerCapture: vi.fn(),
+    createSVGPoint: () => ({ x: 0, y: 0, matrixTransform() { return this; } }),
+    getScreenCTM: () => ({ inverse: () => ({}) }),
+  });
+  const a = screen.getByLabelText<HTMLInputElement>(/Caliper 1/);
+  const b = screen.getByLabelText<HTMLInputElement>(/Caliper 2/);
+  fireEvent.pointerDown(svg, { clientX: 0 });
+  expect(a.valueAsNumber).toBe(200);
+  vi.spyOn(svg.closest("svg")!, "getScreenCTM").mockReturnValueOnce(null);
+  fireEvent.pointerDown(svg.querySelector('[data-endpoint="0"]')!, { clientX: 130 });
+  expect(a.valueAsNumber).toBe(200);
+  fireEvent.pointerCancel(svg);
+  fireEvent.pointerDown(svg.querySelector('[data-endpoint="0"]')!, { clientX: -25 });
+  expect(a.valueAsNumber).toBe(0);
+  fireEvent.pointerMove(svg, { clientX: 150 });
+  const last = a.valueAsNumber;
+  expect(last).toBeGreaterThan(0);
+  fireEvent.pointerCancel(svg);
+  fireEvent.pointerMove(svg, { clientX: 400 });
+  expect(a.valueAsNumber).toBe(last);
+  fireEvent.pointerDown(svg.querySelector('[data-endpoint="1"]')!, { clientX: 5000 });
+  fireEvent.pointerUp(svg);
+  expect(b.valueAsNumber).toBe(Number(b.max));
+  change(/Caliper 2/, "");
+  expect(b.valueAsNumber).toBe(Number(b.max));
+});
+
+it("exports a replayable trace and releases the download URL", async () => {
+  mount();
+  vi.useFakeTimers();
+  try {
+    vi.stubGlobal("Blob", NodeBlob);
+    let captured: Blob;
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL(blob: Blob) { captured = blob; return "blob:trace"; }
+      static revokeObjectURL = revoke;
+    });
+    let filename = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      filename = this.download;
+    });
+    click("Record calibration");
+    click("Record QRS measurement");
+    click("Export JSON");
+    expect(filename).toBe("reasonos-trace.json");
+    expect(captured!.type).toBe("application/json");
+    const saved = JSON.parse(await captured!.text());
+    expect(saved.modelVersion).toBe("ECG-FRONTAL-1");
+    expect(saved.snapshot.trace).toEqual(trace());
+    expect(revoke).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(revoke).toHaveBeenCalledWith("blob:trace");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("pauses the synthetic cycle when the tab becomes hidden", () => {
+  mount();
+  click("Play cycle");
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  fireEvent(document, new Event("visibilitychange"));
+  expect(screen.getByText("Play cycle")).toBeEnabled();
 });

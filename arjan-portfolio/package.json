@@ -12,7 +12,7 @@
     "test": "vitest run tests",
     "test:watch": "vitest",
     "test:coverage": "vitest run tests --coverage",
-    "coverage:src": "vitest run tests --coverage --coverage.include='src/**/*.{ts,tsx}' --coverage.reportsDirectory=coverage/src-report --coverage.thresholds.statements=91 --coverage.thresholds.branches=85 --coverage.thresholds.functions=89 --coverage.thresholds.lines=93",
+    "coverage:src": "vitest run tests --coverage --coverage.include='src/**/*.{ts,tsx}' --coverage.reportsDirectory=coverage/src-report --coverage.thresholds.statements=94 --coverage.thresholds.branches=90 --coverage.thresholds.functions=93 --coverage.thresholds.lines=96",
     "test:e2e": "playwright test",
     "test:e2e:deployed": "playwright test e2e/smoke.spec.ts e2e/metadata.spec.ts e2e/platform.spec.ts --project=desktop-chromium",
     "test:e2e:headed": "playwright test --headed",

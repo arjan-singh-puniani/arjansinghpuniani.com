@@ -72,6 +72,7 @@ export function stepBallInPlace(ball: BallState, dt: number): BallState {
 export function resolveRacketContact(ball: BallState, racket: RacketState): ContactResult | null {
   if (!ball.active || !isFiniteBall(ball) || !Number.isFinite(racket.headSpeed) || racket.headSpeed < 0.12) return null;
 
+  if (!Number.isFinite(racket.x) || !Number.isFinite(racket.y) || !Number.isFinite(racket.angle)) return null;
   const tangentX = -Math.sin(racket.angle);
   const tangentY = Math.cos(racket.angle);
   const relativeX = ball.x - racket.x;

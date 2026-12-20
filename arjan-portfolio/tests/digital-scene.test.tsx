@@ -119,6 +119,12 @@ it.each([false, true])("maps pointer movement to the trace and calipers, compact
   });
   const point = (x: number) => ({ clientX: x - (compact ? 440 : 0), clientY: compact ? 995 : 180, pointerId: 1 });
   const time = screen.getByLabelText<HTMLInputElement>("Digital ECG time");
+  const peak = time.valueAsNumber;
+  vi.spyOn(plot, "getScreenCTM").mockReturnValueOnce(null);
+  fireEvent.pointerDown(plot, point(835));
+  fireEvent.pointerDown(plot, point(250));
+  fireEvent.pointerMove(plot, point(700));
+  expect(time.valueAsNumber).toBe(peak);
   fireEvent.pointerDown(plot, point(835));
   expect(time.valueAsNumber).toBeCloseTo(310);
   fireEvent.pointerUp(plot);

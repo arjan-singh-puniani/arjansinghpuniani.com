@@ -83,7 +83,7 @@ it("links an observation to saved samples and preserves its original evidence af
   click("Try the evidence demo");
   fireEvent.click(save());
   expect(save()).toBeDisabled();
-  click("Notes");
+  click(/Add a note/);
   expect(button("Save note")).toBeDisabled();
   click("Use the interval in my note");
   expect(screen.getByLabelText<HTMLTextAreaElement>("Observation and reasoning").value).toContain("838");
@@ -98,6 +98,7 @@ it("links an observation to saved samples and preserves its original evidence af
   expect(review()).toHaveAttribute("data-review-needed", "true");
   fireEvent.click(screen.getByLabelText("Overlays"));
   click("Show saved interval");
+  click("View worksheet history");
   click("Write a note on revised interval");
   change("Observation and reasoning", "The new endpoints are 778 ms apart.");
   click("Save note");
@@ -185,6 +186,19 @@ it("requires calibrated pixels and a confirmed lead before saving a local image 
   change("Source image zoom", "2");
   click(/Check calibration/);
   click("Place grid A, then B");
+  const surface = screen.getByLabelText(/^Imported original ECG page pixels/);
+  vi.stubGlobal("PointerEvent", MouseEvent);
+  vi.stubGlobal("DOMPoint", class {
+    constructor(public x: number, public y: number) {}
+    matrixTransform() { return this; }
+  });
+  Object.assign(surface, { getScreenCTM: () => ({ inverse: () => ({}) }) });
+  fireEvent.pointerDown(surface, { clientX: 40, clientY: 25 });
+  fireEvent.pointerUp(surface);
+  fireEvent.pointerDown(surface, { clientX: 200, clientY: 25 });
+  fireEvent.pointerUp(surface);
+  expect(screen.getByLabelText("Grid A x")).toHaveValue(40);
+  expect(screen.getByLabelText("Grid B x")).toHaveValue(200);
   change("Calibration span mm", "20");
   change("Paper speed mm per second", "50");
   change("Pixel endpoint bound", "2");
@@ -247,7 +261,9 @@ it("focuses overview leads by keyboard and clears the previous window's marks", 
   click("Try the evidence demo");
   change("Recording time window", "1");
   expect(save()).toBeDisabled();
-  fireEvent.click(screen.getByText(/12-lead overview/));
+  const overview = screen.getByText(/12-lead overview/).closest("details")!;
+  overview.open = true;
+  fireEvent(overview, new Event("toggle"));
   fireEvent.keyDown(screen.getByLabelText("Focus lead V1"), { key: "Enter" });
   expect(screen.getByLabelText("Focused lead")).toHaveValue("V1");
   fireEvent.click(screen.getByLabelText("Focus lead II"));
@@ -270,6 +286,8 @@ it("converts pointer placement and dragging into measured time and stops after c
     constructor(public x: number, public y: number) {}
     matrixTransform() { return this; }
   });
+  vi.spyOn(strip.closest("svg")!, "getScreenCTM").mockReturnValueOnce(null);
+  fireEvent.pointerDown(strip, { clientX: 850 });
   fireEvent.pointerDown(strip, { clientX: 100, clientY: 80 });
   fireEvent.pointerDown(strip, { clientX: 500, clientY: 120 });
   expect(screen.getByLabelText("Endpoint A seconds")).toHaveValue(.25);
@@ -300,6 +318,10 @@ it("reuses only the shared peak between consecutive intervals", async () => {
   expect(button("Review 2")).toBeEnabled();
   click("Choose another case");
   expect(screen.getByLabelText("Reference recording")).toHaveFocus();
+  click(/Add a note/);
+  const selector = screen.getByLabelText<HTMLSelectElement>("Supporting measurement");
+  change("Supporting measurement", selector.options[1].value);
+  expect(selector.value).toBe(selector.options[1].value);
 });
 
 it("disposes failed PDF loading tasks and leaves the existing measurement intact", async () => {
@@ -314,4 +336,79 @@ it("disposes failed PDF loading tasks and leaves the existing measurement intact
   expect(destroy).toHaveBeenCalledOnce();
   expect(save()).toBeEnabled();
   expect(screen.getByLabelText("Endpoint B seconds")).toHaveValue(1.704);
+});
+
+it("keeps the previous source when the browser cannot render image and PDF imports", async () => {
+  await workspace();
+  const open = vi.spyOn(HTMLInputElement.prototype, "click");
+  click(/Open local/);
+  expect(open).toHaveBeenCalledOnce();
+  upload();
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  const close = vi.fn();
+  vi.stubGlobal("createImageBitmap", vi.fn().mockResolvedValue({ width: 500, height: 500, close }));
+  upload(file("page.png"));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/Image rendering unavailable/);
+  expect(close).toHaveBeenCalledOnce();
+  const destroy = vi.fn();
+  const getPage = async () => ({ getViewport: () => ({ width: 500, height: 500 }) });
+  getDocument.mockReturnValueOnce({ promise: Promise.resolve({ numPages: 1, getPage, loadingTask: { destroy } }) });
+  upload(file("page.pdf"));
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/Canvas rendering is unavailable/));
+  expect(destroy).toHaveBeenCalledOnce();
+  expect(screen.getByLabelText("Reference recording")).toHaveValue("00010");
+});
+
+it("warns about clipped peaks and allows inspecting source metadata before measurements", async () => {
+  await workspace();
+  upload(file("peaks.csv", new TextEncoder().encode("time_ms,Test_mV\n0,0\n2,10\n4,0.1")));
+  await screen.findByText(/Some recorded peaks exceed/);
+  change("Display gain", "20");
+  for (const value of ["10", "5", "1"]) {
+    click("Lower display gain");
+    expect(screen.getByLabelText("Display gain")).toHaveValue(value);
+  }
+  click(/Source & calibration/);
+  expect(screen.getByText("Local import · no upload")).toBeInTheDocument();
+  click("Review");
+  click(/Start with a measurement/);
+  expect(save()).toBeDisabled();
+});
+
+it("exports an empty worksheet as text or JSON without raw recording data", async () => {
+  await workspace();
+  vi.stubGlobal("Blob", NodeBlob);
+  const blobs: Blob[] = [];
+  vi.stubGlobal("URL", class extends URL {
+    static createObjectURL(blob: Blob) { blobs.push(blob); return "blob:worksheet"; }
+    static revokeObjectURL = vi.fn();
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  click("Review");
+  click("Export summary");
+  click("Export full trace");
+  expect(await blobs[0].text()).toContain("No measurements saved.");
+  expect(await blobs[0].text()).toContain("Original recording excluded.");
+  expect(JSON.parse(await blobs[1].text()).rawRecordingIncluded).toBe(false);
+});
+
+it.each(["loading", "rendering"])("releases a PDF on unmount while %s", async phase => {
+  const { unmount } = render(<ECGWorkspace />);
+  await screen.findByText("Try the evidence demo");
+  canvas();
+  const destroy = vi.fn();
+  let finish!: () => void;
+  const pending = new Promise<void>(resolve => { finish = resolve; });
+  const renderPage = vi.fn(() => ({ promise: pending }));
+  const pdf = {
+    numPages: 1, loadingTask: { destroy },
+    getPage: async () => ({ getViewport: () => ({ width: 500, height: 500 }), render: renderPage }),
+  };
+  const load = vi.fn(() => ({ promise: phase === "loading" ? pending.then(() => pdf) : Promise.resolve(pdf) }));
+  getDocument.mockImplementationOnce(load);
+  upload(file("pending.pdf"));
+  await waitFor(() => expect(phase === "loading" ? load : renderPage).toHaveBeenCalledOnce());
+  unmount();
+  finish();
+  await waitFor(() => expect(destroy).toHaveBeenCalledOnce());
 });
