@@ -262,6 +262,15 @@ console.log(JSON.stringify({assetTriangles:asset.primitives.reduce((n,p)=>n+p.ge
   assert(groom.diffuse&&groom.alphaCutoff>0&&groom.doubleSided,'The cast must retain the authored strand texture and cutout geometry');
   assert(!parts.some(m=>m.skin?.id.startsWith('taylor-human-groomed-hair')),'A procedural scalp cannot overlap the authored groom');
   assert(parts.filter(m=>m.rig).every(m=>m.boneMatrices===groom.boneMatrices),'Hair cannot use an independent drifting head transform');
+  const hairY=Array.from(groom.skin.positions).filter((_,i)=>i%3===1);
+  if(spec.id==='coach')assert(Math.min(...hairY)>2.17&&Math.max(...hairY)-Math.min(...hairY)<.20,'The coach wears a compact bun, not the source ponytail');
+  if(spec.id==='mika')assert(Math.min(...hairY)<1.95,'Lucresia retains her long tied-back groom');
+  if(spec.id==='nia')assert(Math.min(...hairY)>2.04&&groom.skin.id.includes(JSON.parse(fs.readFileSync(new URL('barbara-bob.json',dir))).sha256),'Barbara must use her verified chin-length groom');
+  actor.acting.setRole('none');actor.setEmotion('neutral',60);for(let i=0;i<180;i++)actor.update(1/60);
+  assert(actor.meshes().find(m=>m.rig&&m.material==='humanSkin').expression[1]<.01,'A neutral fictional cast face must not be forced into an open-jaw smile');
+  actor.setEmotion('proud',60);for(let i=0;i<120;i++)actor.update(1/60);
+  const proud=actor.meshes().find(m=>m.rig&&m.material==='humanSkin').expression;
+  assert(proud[0]>.7&&proud[1]<.1,'An expressive smile must not add an unrelated open-jaw pose');
   for(let v=0;v<skin.skin.normals.length;v+=3*29)for(const delta of skin.skin.morphNormals){const n=skin.skin.normals;assert(Math.abs(Math.hypot(n[v]+delta[v],n[v+1]+delta[v+1],n[v+2]+delta[v+2])-1)<1e-5,'shaped expression normals must remain unit length');}
   const eg=eyes.skin;for(const side of [0,1])for(let axis=0;axis<3;axis++){const values=[];for(let v=0;v<eg.positions.length/3;v++)if((eg.positions[v*3]<0?0:1)===side)values.push(eg.positions[v*3+axis]);assert(Math.abs(eyes.eyeCenters[side*3+axis]-(Math.min(...values)+Math.max(...values))/2)<1e-6,'shaped eyes must retain their actual rotation centers');}
   let fittedCore=0,fullerThigh=0;
