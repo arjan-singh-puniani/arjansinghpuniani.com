@@ -12,12 +12,12 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Vector EKG and ReasonOS",
   description:
-    "Practice R–R, PR, and QRS measurement on public PTB-XL recordings and see what your saved intervals support.",
+    "Measure R–R, PR and QRS intervals on public PTB-XL recordings, then check which conclusions the measurements support.",
   alternates: { canonical: "/work/vector-ekg-reasonos" },
   openGraph: {
     title: "Vector EKG and ReasonOS",
     description:
-      "An educational ECG prototype that records measurements, calculations, rejected claims, and revisions.",
+      "Practice reading an ECG and retrace each measurement, calculation and explanation you ruled out.",
     url: `${siteUrl}/work/vector-ekg-reasonos`,
     type: "article",
     images: ["/og.png"],
@@ -295,7 +295,7 @@ export default function VectorEkgReasonOSPage() {
         <div className="shell">
           <p className="eyebrow">Vector EKG / ReasonOS</p>
           <h1>Trace an ECG observation to its source</h1>
-          <p className="vector-deck">Move one endpoint of an ECG interval. ReasonOS flags observations that depend on that measurement and preserves the original reasoning for review. This educational prototype has no clinical validation.</p>
+          <p className="vector-deck">Move one end of an interval on the ECG. ReasonOS flags the notes that depend on it and saves your original reasoning. This teaching prototype hasn’t been clinically validated.</p>
           <div className="rosx-study-links"><Link href="/work/vector-ekg-reasonos/demo">Open the engineering demo ↗</Link></div>
         </div>
       </header>
@@ -337,11 +337,7 @@ export default function VectorEkgReasonOSPage() {
               <p className="eyebrow">Source comparison</p>
               <h2>Paired 12-lead recordings</h2>
             </div>
-            <p>
-              The original waveform images and transcribed device values are
-              paired below. Measurements made above retain their own image
-              coordinates, calibration, and source identity.
-            </p>
+            <p>Compare the ECG images with the values printed by the device. Each measurement you make keeps its own image coordinates, calibration and source.</p>
           </div>
           <PairedSourceCase />
         </div>
@@ -358,12 +354,7 @@ export default function VectorEkgReasonOSPage() {
               </p>
               <h2>What ReasonOS can establish</h2>
             </div>
-            <p>
-              The source-connected example tests a bounded QRS-duration
-              statement. It preserves the pixels and assumptions behind a
-              finding and rejects the unsupported jump from a short QRS to a
-              normal ECG.
-            </p>
+            <p>You can trace a QRS measurement back to the pixels and assumptions behind it. Try using a short QRS alone to call the whole ECG normal and the software will reject that conclusion.</p>
           </div>
           <div className="table-wrap">
             <table>

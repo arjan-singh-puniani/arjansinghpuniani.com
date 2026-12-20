@@ -6,8 +6,8 @@ import { DiagramSequence } from "./DiagramSequence";
 import { SeizeFreezeLabEmbed } from "./SeizeFreezeLabEmbed";
 
 const coolingSteps = [
-  ["Sense activity", "The concept uses electrocorticography to monitor activity at the cortical target."],
-  ["Evaluate the signal", "The proposed controller would determine when to trigger a cooling response."],
+  ["Sense activity", "Electrodes would record electrical activity on the brain’s surface."],
+  ["Evaluate the signal", "A controller would use those signals to decide when to start cooling."],
   ["Apply focal cooling", "A thermoelectric element would cool a localized cortical target."],
   ["Check temperature", "Temperature sensing, independent limits and rapid shutdown are proposed safeguards."],
 ] as const;
@@ -17,7 +17,7 @@ const chapters = [
     {src:"/images/neurotechnology/seizefreeze/biological-effects.webp",alt:"Concept diagram showing a proposed SeizeFreeze implant above the cortex with sensing, thermoelectric, and cooling layers",caption:"1. Proposed implant architecture and superficial cortical interface."},
     {src:"/images/neurotechnology/seizefreeze/safety-design.webp",alt:"Block diagram of the proposed SeizeFreeze closed-loop sensing and cortical cooling control system",caption:"2. Conceptual event-triggered sensing and control loop."},
   ]},
-  { number:"Figures 3–4", eyebrow:"Thermal model", title:"Heat transfer and thermal modeling", body:"A Peltier element can create a temperature gradient when current flows. Device feasibility depends on heat rejection, perfusion, tissue conduction, contact geometry, and control limits. Simulation and bench testing must resolve those variables.", panels:[
+  { number:"Figures 3–4", eyebrow:"Thermal model", title:"Heat transfer and thermal modeling", body:"Current through a Peltier chip makes one side colder and the other hotter. I need to test how blood flow, tissue, the contact surface and the controller affect where the heat goes.", panels:[
     {src:"/images/neurotechnology/seizefreeze/closed-loop-control.webp",alt:"Historical concept diagram of thermoelectric cooling with hot and cold sides of a Peltier element; P denotes p-type despite an incorrect label in the original",caption:"3. Historical thermoelectric concept. Correction: P denotes p-type semiconductor. The interactive laboratory contains the implemented energy balance."},
     {src:"/images/neurotechnology/seizefreeze/implant-architecture.webp",alt:"Conceptual cortical temperature field and bioheat-transfer equation beneath a localized cooling surface",caption:"4. Conceptual temperature field used to define candidate parameters and boundary conditions."},
   ]},
@@ -37,7 +37,7 @@ export function SeizeFreezeCaseStudy(){return <article className="sf-case">
       <div>
         <p className="sf-kicker">Cyberpunk Reality · Investigational concept</p>
         <h1>SeizeFreeze</h1>
-        <p>Proposed closed-loop focal cortical cooling for drug-resistant focal epilepsy.</p>
+        <p>I started out wanting to put electrodes in a baseball cap to keep a seizure diary. Then I learned about cooling the brain during surgery and got interested in whether an implant could do something similar for people with drug-resistant focal epilepsy.</p>
         <dl className="sf-intro-facts">
           <div><dt>My role</dt><dd>Founder and device lead</dd></div>
           <div><dt>Development stage</dt><dd>Early prototypes</dd></div>
@@ -53,8 +53,8 @@ export function SeizeFreezeCaseStudy(){return <article className="sf-case">
       </figure>
     </div>
   </header>
-  <div className="sf-boundary"><div className="shell"><strong>Evidence status</strong><p>The interactive lab uses synthetic signals and assumed thermal parameters. The project record does not establish human testing, clinical effectiveness, or regulatory clearance.</p></div></div>
-  <section className="sf-opening sf-section"><div className="shell sf-opening-grid"><p className="sf-index">00 / Problem and role</p><div><h2>A focal-cooling approach to seizure control</h2><p className="sf-lede">The concept pairs seizure sensing with controlled cooling at a focal cortical target. The aim is to suppress pathological activity without removing tissue. I developed the proposed thermoelectric architecture, modeled heat transfer and candidate materials, built early prototypes and submitted a provisional patent application. I also explored power, packaging, and safety requirements. Competition awards were received by the Cyberpunk Reality team; the available record does not separate each collaborator’s engineering contribution.</p><p>The interactive laboratory is a new educational implementation with explicitly assumed parameters. It separates established physics, external animal experiments, project concepts, and future validation. <a href="/seizefreeze-lab/EVIDENCE.md">Inspect the claim-to-source map ↗</a></p></div></div></section>
+  <div className="sf-boundary"><div className="shell"><strong>Evidence status</strong><p>The lab uses simulated signals and assumed thermal values. I have no human testing, clinical effectiveness data or regulatory clearance to report.</p></div></div>
+  <section className="sf-opening sf-section"><div className="shell sf-opening-grid"><p className="sf-index">00 / Problem and role</p><div><h2>A focal-cooling approach to seizure control</h2><p className="sf-lede">I wanted to know whether we could interrupt a seizure by cooling a small patch of the brain without removing tissue. I designed a thermoelectric system, modeled heat flow through different materials, built early prototypes and submitted a provisional patent application. I also looked at power, packaging and safety. Our Cyberpunk Reality team won the awards below. The records don’t break down each person’s engineering contributions.</p><p>I built the lab so you can try different assumptions yourself. The sources distinguish established physics and animal studies from my design and the tests it still needs. <a href="/seizefreeze-lab/EVIDENCE.md">Check the sources ↗</a></p></div></div></section>
   <SeizeFreezeLabEmbed />
   <section className="sf-opening sf-section" aria-labelledby="thermal-check">
     <div className="shell sf-opening-grid">

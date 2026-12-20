@@ -6,17 +6,17 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "HoloAnatomy | Rotator Cuff Studio",
   description:
-    "Explore the right rotator cuff in 3D. Inspect source anatomy, peel layers, follow a spatial lesson, and practice identification in HoloAnatomy.",
+    "Rotate a 3D shoulder, peel back muscles and see how many parts of the right rotator cuff you can name.",
   alternates: { canonical: "/playground/holoanatomy" },
   openGraph: {
     type: "website", url: `${siteUrl}/playground/holoanatomy`,
     title: "HoloAnatomy | Arjan Singh Puniani",
-    description: "An interactive right rotator cuff prototype using BodyParts3D geometry, with layer controls, guided lessons, and identification exercises.",
+    description: "Explore the right rotator cuff with 3D models from BodyParts3D, then try identifying each structure.",
     images: ["/images/playground/anatomy-learner.webp"],
   },
   twitter: {
     card: "summary_large_image", title: "HoloAnatomy | Arjan Singh Puniani",
-    description: "An interactive rotator cuff prototype using BodyParts3D geometry. Learning outcomes have not been tested.",
+    description: "I used BodyParts3D to build this rotator cuff lesson. I haven’t tested whether it improves learning.",
     images: ["/images/playground/anatomy-learner.webp"],
   },
 };

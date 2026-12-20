@@ -6,14 +6,14 @@ import styles from "./hemodynamic-observatory.module.css";
 export const metadata: Metadata = {
   title: "Hemodynamic Observatory — Carotid Flow",
   description:
-    "Interactive cardiovascular mechanics study of a synthetic stenosed carotid artery with explicit model provenance and reduced-order hemodynamics.",
+    "See how a narrowing changes blood flow in a simulated carotid artery. The model uses synthetic anatomy and simplified flow equations.",
   alternates: { canonical: "/playground/hemodynamic-observatory" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/playground/hemodynamic-observatory`,
     title: "Hemodynamic Observatory | Arjan Singh Puniani",
     description:
-      "Explore flow acceleration, a post-stenotic jet, recirculation, vorticity, modeled pressure, and wall shear in an explicitly synthetic carotid model.",
+      "Follow blood through a simulated narrowing in the carotid artery. Compare speed, pressure and shear along the vessel wall.",
     images: [
       {
         url: "/hemodynamic-observatory/preview.png",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Hemodynamic Observatory | Arjan Singh Puniani",
-    description: "Interactive synthetic carotid-flow observatory with explicit scientific provenance.",
+    description: "See where blood speeds up and circles back in a simplified model of a narrowed carotid artery.",
     images: ["/hemodynamic-observatory/preview.png"],
   },
 };
@@ -40,7 +40,7 @@ export default function HemodynamicObservatoryPage() {
     operatingSystem: "Web",
     url: `${siteUrl}/playground/hemodynamic-observatory`,
     description:
-      "Interactive educational visualization of a deterministic reduced-order velocity field through synthetic stenosed carotid geometry.",
+      "This simplified model shows how blood moves through a narrowed carotid artery. The artery and flow data are synthetic.",
     author: {
       "@type": "Person",
       "@id": `${siteUrl}/#arjan-singh-puniani`,
@@ -65,11 +65,7 @@ export default function HemodynamicObservatoryPage() {
             </Link>
             <p className="eyebrow">Hemodynamic Observatory · Cardiovascular mechanics</p>
             <h1>Hemodynamic Observatory</h1>
-            <p className={styles.deck}>
-              An interactive study of how an idealized carotid stenosis reshapes flow. Rotate the
-              vessel, scrub the cardiac cycle, expose the longitudinal section, and trace every
-              displayed quantity back to its model assumption.
-            </p>
+            <p className={styles.deck}>What happens to blood as it squeezes through a narrow stretch of artery? Rotate the model, pause the heartbeat and look inside.</p>
             <div className={styles.actions}>
               <a
                 className="button"
@@ -139,15 +135,8 @@ export default function HemodynamicObservatoryPage() {
             <h2>Model assumptions and limitations</h2>
           </div>
           <div className={styles.explainCopy}>
-            <p>
-              The model uses synthetic geometry and a deterministic reduced-order field so every
-              displayed quantity remains traceable to an explicit assumption. It is an educational approximation, not a full Navier–Stokes solution or a patient-specific model. It has not been clinically validated.
-            </p>
-            <p>
-              Switch between the three-dimensional vessel, longitudinal section, and cross-sectional
-              views to inspect what the model actually supports: throat acceleration, post-stenotic
-              flow structure, wall shear, and the axial pressure trend.
-            </p>
+            <p>I used a synthetic artery and a simplified model so you can trace each value back to an assumption. This isn’t a full Navier–Stokes solution or a model of a particular patient. It hasn’t been clinically validated.</p>
+            <p>Slice the artery lengthwise or across it. Follow the flow as it speeds up through the narrowing, then check the pressure and shear along the wall.</p>
           </div>
         </div>
       </section>
@@ -156,10 +145,10 @@ export default function HemodynamicObservatoryPage() {
         <div className="shell">
           <p className={styles.index}>03 / MODEL CHAIN</p>
           <div className={styles.chainGrid}>
-            <div><span>01</span><b>Geometry</b><p>Smooth procedural lumen with explicit diameter reduction.</p></div>
-            <div><span>02</span><b>Field</b><p>Flux-conserving axial flow with continuity-derived radial motion.</p></div>
+            <div><span>01</span><b>Geometry</b><p>The model narrows the artery by a specified percentage.</p></div>
+            <div><span>02</span><b>Field</b><p>The model conserves flow and calculates radial motion from changes in axial flow.</p></div>
             <div><span>03</span><b>Derive</b><p>Reynolds, Womersley, vorticity, wall shear, and modeled pressure.</p></div>
-            <div><span>04</span><b>Render</b><p>Every visual encoding inherits a quantity, unit, and provenance state.</p></div>
+            <div><span>04</span><b>Render</b><p>See what each color means, the units it uses and where the numbers came from.</p></div>
           </div>
         </div>
       </section>

@@ -94,9 +94,9 @@ export function QuantumActiveInferenceCaseStudy() {
       <div className={`shell ${styles.heroGrid}`}>
         <div>
           <h1>Conscious <span>active inference</span></h1>
-          <p className={styles.question}>How does the brain compute possible futures before they become reality?</p>
+          <p className={styles.question}>How does the brain weigh possible futures before we act?</p>
           <p className={styles.byline}>Arjan Singh Puniani · Research with Michael C. Wiest</p>
-          <p className={styles.abstract}>Perception and action require the nervous system to infer hidden causes and evaluate alternative futures under physiological constraints. In two 2025 reviews, we examined whether quantum dynamics could implement temporally deep active inference and whether orchestrated objective reduction could account for discrete perceptual cycles.</p>
+          <p className={styles.abstract}>Before you cross a street, you can picture what might happen if you step off the curb now or wait. How does the brain compare those futures quickly enough to act? In two 2025 reviews, we explored whether quantum dynamics could help explain that calculation and whether a theory called Orch OR could explain why perception might come in discrete cycles. Both ideas remain theoretical.</p>
           <div className={styles.heroActions}>
             <a className={styles.primaryLink} href="#qai-evidence-to-belief">Explore the exhibits <span aria-hidden="true">↓</span></a>
             <a href="#qai-publications">Papers and corrigendum</a>

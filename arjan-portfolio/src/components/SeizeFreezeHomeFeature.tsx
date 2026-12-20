@@ -12,8 +12,8 @@ export function SeizeFreezeHomeFeature() {
         </div>
         <p className={styles.eyebrow}>Neurotechnology · Device concept</p>
         <h3 id="seizefreeze-home-title"><Link href="/work/seizefreeze">SeizeFreeze</Link></h3>
-        <p className={styles.lead}>Can a compact implant cool a seizure focus without overheating nearby tissue?</p>
-        <p className={styles.description}>For drug-resistant focal epilepsy, I designed a thermoelectric cooling system, modeled heat transfer and built early prototypes. Change the assumptions in the lab to see how heat rejection limits the proposed design.</p>
+        <p className={styles.lead}>One side of a Peltier chip gets cold. The other gets hot. Where does that heat go inside somebody’s skull?</p>
+        <p className={styles.description}>I’m working on a cooling implant for drug-resistant focal epilepsy. I built early prototypes and modeled the heat flow. Try changing how fast the chip sheds heat.</p>
         <nav className={styles.actions} aria-label="Explore SeizeFreeze">
           <a href="/seizefreeze-lab/index.html" data-analytics-event="view_project">Explore the interactive lab</a>
           <Link href="/work/seizefreeze">Read the project record</Link>

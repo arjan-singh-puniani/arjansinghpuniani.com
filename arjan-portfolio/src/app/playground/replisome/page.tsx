@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/site";
 import ReplisomePlayer from "./ReplisomePlayer";
 import styles from "./replisome.module.css";
 
-const description = "Watch, explore, and build the molecular machinery that copies DNA in an interactive, structure-informed educational experience.";
+const description = "Follow the enzymes that copy DNA, then try assembling a fragment yourself.";
 
 export const metadata: Metadata = {
   title: "REPLISOME — DNA Replication",
@@ -27,8 +27,8 @@ export default function ReplisomePage() {
         <Link className={styles.back} href="/playground">← Playground</Link>
         <p className="eyebrow">DNA replication · An interactive molecular experience</p>
         <h1>REPLISOME</h1>
-        <p className={styles.deck}>One fork. Two strands. A living molecular machine.</p>
-        <p className={styles.intro}>Start with a guided tour of one replication fork. Watch a single handoff, inspect the result, then continue when you’re ready. Explore lets you move enzymes off the DNA; Play lets you build a fragment yourself.</p>
+        <p className={styles.deck}>How does a cell copy both strands of DNA?</p>
+        <p className={styles.intro}>Watch one enzyme hand off its work to the next. In Explore, try removing an enzyme. In Play, build a fragment of DNA yourself.</p>
       </div>
     </header>
 
@@ -42,8 +42,8 @@ export default function ReplisomePage() {
 
     <section className={`shell ${styles.modes}`} aria-label="Three ways to explore">
       {[
-        ["01", "Watch", "Follow one fragment through seven guided checkpoints. Each reaction pauses before the next explanation."],
-        ["02", "Explore", "Orbit the machine in motion, follow an enzyme, and remove or restore it. Watch copying stall or unsealed nicks accumulate."],
+        ["01", "Watch", "Follow one fragment through seven steps. Pause at each reaction to see what changed."],
+        ["02", "Explore", "Follow an enzyme, then take it away. Does copying stall? Do gaps in the backbone stay open?"],
         ["03", "Play", "Place a primer, load the clamp, choose a polymerase, pair nucleotides, and process and seal a fragment."],
       ].map(([number, title, text]) => <article key={title}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}
     </section>

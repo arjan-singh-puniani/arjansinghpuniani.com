@@ -33,7 +33,7 @@ export default function BelmontSystems() {
       <div className="shell">
         <p className="eyebrow">Belmont Abbey College coursework · 2026</p>
         <h1>Belmont motorsport systems</h1>
-        <p>For Belmont Abbey College coursework, I wrote a 16-item risk analysis, mitigation plan, and proposed emergency and medical operations annex for a road-racing weekend at Sonoma Raceway.</p>
+        <p>For a class at Belmont Abbey College, I planned for a race weekend at Sonoma Raceway. I ranked 16 risks and drafted a plan for preventing and responding to emergencies.</p>
         <div className="status-row" aria-label="Project status"><span className="status">ACADEMIC SYSTEMS STUDY</span><span className="status">RISK-MANAGEMENT ANALYSIS</span><span className="status">COURSE-USE PROPOSAL</span></div>
       </div>
     </header>
@@ -51,7 +51,7 @@ export default function BelmontSystems() {
     <section className="section" aria-labelledby="problem-heading">
       <div className="shell case-intro">
         <p className="eyebrow">Operational problem</p>
-        <div><h2 id="problem-heading">Problem: coordinating event risks and response roles</h2><p>The coursework treated a major road-racing weekend as a coupled operating environment: competition, medical response, public safety, crowd movement, temporary systems, restricted access, and recovery all affect one another. The work connected ranked risks to controls, responsible roles, communication, and return-to-operations gates.</p></div>
+        <div><h2 id="problem-heading">Problem: coordinating event risks and response roles</h2><p>A crash can bring the race to a stop while spectators are still moving through the grounds. Can an ambulance get through? Who tells the crews what’s happening? I worked through those questions for each risk, including what would have to change before racing could resume.</p></div>
       </div>
     </section>
 
@@ -62,14 +62,14 @@ export default function BelmontSystems() {
         <ol className="system-sequence system-sequence-dark" aria-label="Hazard leads to trigger, owner, response, communication, recovery condition, and record">
           {["Hazard", "Trigger", "Owner", "Response", "Communication", "Recovery condition", "Record"].map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, "0")}</span><strong>{item}</strong></li>)}
         </ol>
-        <p className="diagram-caption">Text equivalent: identify a hazard, define what changes its state, assign the responsible role, execute the response, close the communication loop, verify recovery conditions, and retain the decision record.</p>
+        <p className="diagram-caption">For each hazard, I listed what would trigger a response, who would act, how they’d confirm the message got through and what they’d record before restarting.</p>
       </div>
     </section>
 
     <section className="section" aria-labelledby="risk-register-heading">
       <div className="shell">
         <p className="eyebrow">Risk register</p>
-        <div className="section-split-heading"><h2 id="risk-register-heading">Six risk domains in the 16-item register</h2><p>The underlying coursework ranked 16 event risks with consistent likelihood and impact criteria. The table groups those risks into six domains.</p></div>
+        <div className="section-split-heading"><h2 id="risk-register-heading">Six risk domains in the 16-item register</h2><p>I scored each risk by likelihood and impact, then grouped the 16 risks into six categories.</p></div>
         <div className="risk-register" role="table" aria-label="Risk domains, control posture, and system connection">
           <div role="row" className="risk-head"><span role="columnheader">Risk domain</span><span role="columnheader">Control posture</span><span role="columnheader">System connection</span></div>
           {riskDomains.map(([risk, posture, connection]) => <div role="row" key={risk}><strong role="cell">{risk}</strong><span role="cell">{posture}</span><span role="cell">{connection}</span></div>)}
@@ -83,9 +83,9 @@ export default function BelmontSystems() {
         <p className="eyebrow">Escalation ladder</p>
         <h2 id="escalation-heading">Proposed incident classifications</h2>
         <div className="escalation-ladder">
-          <article><span>01</span><h3>Minor</h3><p>Managed within a routine functional response, with the event recorded.</p></article>
-          <article><span>02</span><h3>Serious</h3><p>Requires cross-functional coordination and a shared operating picture.</p></article>
-          <article><span>03</span><h3>Major</h3><p>Requires broader command coordination and defers to lawful public-agency authority.</p></article>
+          <article><span>01</span><h3>Minor</h3><p>One team handles the incident and records what happened.</p></article>
+          <article><span>02</span><h3>Serious</h3><p>Several teams need to coordinate and share updates.</p></article>
+          <article><span>03</span><h3>Major</h3><p>Command teams coordinate the response under the authority of the relevant public agencies.</p></article>
         </div>
         <p className="diagram-caption dark-caption">These incident levels belong to the coursework proposal.</p>
       </div>
@@ -111,7 +111,7 @@ export default function BelmontSystems() {
           {["Incident recognition", "Scene stabilization", "Medical access", "Triage", "Structured handoff", "Transport decision", "Recovery + reporting"].map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, "0")}</span><strong>{item}</strong></li>)}
         </ol>
         <div className="communication-loop"><div><span>Send</span><strong>Plain-language message</strong></div><i aria-hidden="true">→</i><div><span>Receive</span><strong>Read-back</strong></div><i aria-hidden="true">→</i><div><span>Confirm</span><strong>Time log + shared state</strong></div></div>
-        <p className="diagram-caption">The public abstraction omits frequencies, call signs, private contacts, treatment criteria, and proposed numeric thresholds.</p>
+        <p className="diagram-caption">I’ve left out radio frequencies, call signs, private contacts, treatment criteria and proposed thresholds.</p>
       </div>
     </section>
 

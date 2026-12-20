@@ -8,19 +8,19 @@ import styles from "./playground.module.css";
 
 export const metadata: Metadata = {
   title: "Playground",
-  description: "Small interactive experiments by Arjan Singh Puniani in hospital systems, anatomy, DNA replication, tennis, cozy games, motorsport, and cardiovascular flow.",
+  description: "Play a point of tennis, run a hospital or follow blood through an artery in Arjan Singh Puniani’s interactive projects.",
   alternates: { canonical: "/playground" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/playground`,
     title: "Playground | Arjan Singh Puniani",
-    description: "Small interactive experiments in hospital systems, anatomy, DNA replication, tennis, cozy games, motorsport, and cardiovascular flow.",
+    description: "Play a point of tennis, run a hospital or follow blood through an artery. These are a few of the things I’ve built for fun.",
     images: [orthoPreview],
   },
   twitter: {
     card: "summary_large_image",
     title: "Playground | Arjan Singh Puniani",
-    description: "Small interactive experiments in hospital systems, anatomy, DNA replication, tennis, cozy games, motorsport, and cardiovascular flow.",
+    description: "Play a point of tennis, run a hospital or follow blood through an artery. These are a few of the things I’ve built for fun.",
     images: [orthoPreview],
   },
 };
@@ -52,7 +52,7 @@ const cards = [
   },
   {
     title: "Carotid Flow Visualizer",
-    description: "Explore simulated blood flow through the carotid artery with a reduced-order model.",
+    description: "See how blood speeds up as a simulated carotid artery narrows.",
     href: "/playground/hemodynamic-observatory",
     button: "Open Carotid Flow Visualizer",
     image: "/images/playground/cardio-visualizer.webp",

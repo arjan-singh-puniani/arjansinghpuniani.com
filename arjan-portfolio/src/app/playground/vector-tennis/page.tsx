@@ -6,21 +6,21 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Vector Tennis — Endless Rally Physics Arcade",
   description:
-    "Vector Tennis is a deterministic one-input arcade tennis experiment with racket contact, spin, trajectory, Magnus-like curve, and bounce.",
+    "Play tennis with one button. See how the timing of your swing changes the spin, curve and bounce of the ball.",
   alternates: { canonical: "/playground/vector-tennis" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/playground/vector-tennis`,
     title: "Vector Tennis — Endless Rally | Arjan Singh Puniani",
     description:
-      "A deterministic one-input arcade tennis experiment with racket contact, spin, trajectory, and bounce.",
+      "Time your swing with one button and see how spin changes the ball’s flight and bounce.",
     images: ["/video/tennis-racket-background-poster.jpg"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Vector Tennis — Endless Rally | Arjan Singh Puniani",
     description:
-      "A deterministic one-input arcade tennis experiment with racket contact, spin, trajectory, and bounce.",
+      "Time your swing with one button and see how spin changes the ball’s flight and bounce.",
     images: ["/video/tennis-racket-background-poster.jpg"],
   },
 };
@@ -44,7 +44,7 @@ export default function VectorTennisPage() {
     url: `${siteUrl}/playground/vector-tennis`,
     author: { "@type": "Person", "@id": `${siteUrl}/#arjan-singh-puniani`, name: "Arjan Singh Puniani" },
     description:
-      "Deterministic one-input arcade tennis experiment with racket contact, spin, trajectory, and bounce.",
+      "A one-button tennis game that lets you experiment with spin and bounce.",
     isAccessibleForFree: true,
   };
 
@@ -56,6 +56,6 @@ export default function VectorTennisPage() {
 
     <section className="section tennis-model" aria-labelledby="causal-model-heading"><div className="shell"><p className="eyebrow">Shot mechanics</p><h2 id="causal-model-heading">Shot type, position, and timing</h2><div className="relationship-grid">{relationships.map(([input, output]) => <article key={input}><strong>{input}</strong><span aria-hidden="true">→</span><p>{output}</p></article>)}</div></div></section>
 
-    <section className="section clinical-boundary"><div className="shell case-intro"><p className="eyebrow">Model boundary</p><div><h2>Arcade physics and limitations</h2><p>The game deliberately exaggerates Magnus-like curve, topspin dip, and spin-sensitive bounce so the physics reads at arcade speed. Telemetry is game-relative rather than a sports-science claim.</p><Link className="text-link" href="/playground">More playground experiments →</Link></div></div></section>
+    <section className="section clinical-boundary"><div className="shell case-intro"><p className="eyebrow">Model boundary</p><div><h2>Arcade physics and limitations</h2><p>I exaggerated the curve, dip and bounce so you can see the effect of spin during a rally. The numbers describe the game, not a real tennis ball.</p><Link className="text-link" href="/playground">More playground experiments →</Link></div></div></section>
   </div>;
 }

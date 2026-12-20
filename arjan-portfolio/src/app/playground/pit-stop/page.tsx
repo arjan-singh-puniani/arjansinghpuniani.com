@@ -6,14 +6,14 @@ import styles from "./pit-stop.module.css";
 export const metadata: Metadata = {
   title: "Pit Stop Lab — Formula Racing Engineering Laboratory",
   description:
-    "Watch recorded racing telemetry drive a cinematic 3D lap and event-driven pit operation, then inspect the pace model, strategy simulations and evidence.",
+    "Replay a lap with recorded racing data, slow down a simulated pit stop and compare strategies.",
   alternates: { canonical: "/playground/pit-stop" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/playground/pit-stop`,
     title: "Pit Stop Lab | Arjan Singh Puniani",
     description:
-      "A directed 3D lap, slow-motion pit service and recorded telemetry, connected to traceable machine learning and strategy experiments.",
+      "Follow a lap in 3D, watch a simulated pit stop and see how the model estimates race pace.",
     images: [
       {
         url: "/pit-stop-lab/show-preview.webp",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Pit Stop Lab | Arjan Singh Puniani",
     description:
-      "Watch the lap, slow down the pit operation, and inspect the evidence behind each strategy.",
+      "Replay a lap, slow down the pit stop and see what each strategy depends on.",
     images: ["/pit-stop-lab/show-preview.webp"],
   },
 };
@@ -41,7 +41,7 @@ export default function PitStopLabPage() {
     operatingSystem: "Web",
     url: `${siteUrl}/playground/pit-stop`,
     description:
-      "Directed 3D historical telemetry replay and modeled pit service with timestamp-gated pace learning, paired Monte Carlo action comparison, a 36-scenario assumption sweep, reproducible engineering briefs, and a deterministic pit-stop simulation.",
+      "The lap uses recorded telemetry. Pit stops and strategy comparisons are simulations. You can test 36 scenarios and review how the pace model uses data available at each point in the race.",
     author: {
       "@type": "Person",
       "@id": `${siteUrl}/#arjan-singh-puniani`,

@@ -85,9 +85,9 @@ export default function CV() {
       <section className="section">
         <div className="shell">
           <div className="section-head"><h2>Publications and recognition</h2></div>
-          <p>I co-authored two peer-reviewed reviews on conscious active inference and reported on brain-computer interfaces and neuroimaging for <em>Physics World</em>.</p>
+          <p>Michael C. Wiest and I wrote two peer-reviewed articles on conscious active inference. I also covered brain–computer interfaces and neuroimaging for <em>Physics World</em>.</p>
           <p><Link className="text-link" href="/research">View publications and science writing →</Link></p>
-          <p>I received the CEHS Mosaic Scholarship in 2025. Our Cyberpunk Reality team won $7,500 in the 2022 Kuzneski Innovation Cup and $5,000 for third place in the 2023 Randall Family Big Idea Competition. <Link className="text-link" href="/work/seizefreeze#project-record">View award records</Link></p>
+          <p>I received the CEHS Mosaic Scholarship in 2025. With Cyberpunk Reality, we won $7,500 in the 2022 Kuzneski Innovation Cup and took third place ($5,000) in the 2023 Randall Family Big Idea Competition. <Link className="text-link" href="/work/seizefreeze#project-record">View award records</Link></p>
         </div>
       </section>
     </>

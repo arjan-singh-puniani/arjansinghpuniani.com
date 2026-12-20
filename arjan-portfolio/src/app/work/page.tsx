@@ -7,21 +7,21 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Engineering & Research Projects",
   description:
-    "Selected projects by Arjan Singh Puniani across neural engineering, brain-computer interfaces, neurotechnology, clinical research, medical education, motorsport safety, and software.",
+    "Arjan Singh Puniani’s projects in neural engineering, research software, medical education and motorsport safety.",
   alternates: { canonical: "/work" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/work`,
     title: "Engineering & Research Projects | Arjan Singh Puniani",
     description:
-      "Neural engineering, brain-computer interfaces, neurotechnology, clinical research, medical education, motorsport safety, and software.",
+      "See what I built, how I tested it and what I still want to know.",
     images: ["/og.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Engineering & Research Projects | Arjan Singh Puniani",
     description:
-      "Neural engineering, brain-computer interfaces, neurotechnology, clinical research, medical education, motorsport safety, and software.",
+      "See what I built, how I tested it and what I still want to know.",
     images: ["/og.png"],
   },
 };
@@ -31,7 +31,7 @@ export default function Work() {
     <header className="page-hero work-hero">
       <div className="shell">
         <h1>Work</h1>
-        <p>Compare the research question, my role and the evidence each project produced.</p>
+        <p>Some of these started in a lab. Others started with me wondering if I could build the thing myself.</p>
         <p><Link className="text-link" href="/notes">Read project notes</Link></p>
       </div>
     </header>
