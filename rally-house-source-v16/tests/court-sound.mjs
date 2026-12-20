@@ -57,6 +57,9 @@ console.log('Court sound PASS: real player/opponent footfalls, floor-specific ma
  const old=globalThis.AudioContext;let created=0,suspended=0,resumed=0,closed=0;
  globalThis.AudioContext=class{state='running';constructor(){created++;}async suspend(){suspended++;this.state='suspended';}async resume(){resumed++;this.state='running';}async close(){closed++;}};
  try{const audio=new AudioManager();assert.equal(created,0);await audio.prepare();await audio.prepare();assert.equal(created,1);assert.equal(suspended,1);assert.equal(audio.ctx.state,'suspended');audio.updateClubAmbience(1,1040,'clear');assert.equal(resumed,0,'Loading cannot start ambient audio');audio.unlock();assert.equal(audio.playbackContext(),audio.ctx);assert.equal(created,1);assert.equal(resumed,1);audio.dispose();assert.equal(closed,1);
+ // WebKit can leave suspend() pending until a gesture when autoplay already suspended the device.
+ let blockedSuspends=0;globalThis.AudioContext=class{state='suspended';suspend(){blockedSuspends++;return new Promise(()=>{});}resume(){resumed++;this.state='running';return Promise.resolve();}close(){closed++;return Promise.resolve();}};
+ const blocked=new AudioManager(),preparing=blocked.prepare();assert.equal(blockedSuspends,0,'Already-suspended audio must not wait for a second suspension');await preparing;assert(blocked.ctx,'Autoplay-blocked audio must not prevent club startup');blocked.unlock();assert.equal(blocked.ctx.state,'running');blocked.dispose();assert.equal(closed,2);
  globalThis.AudioContext=class{constructor(){throw Error('Device unavailable');}};await new AudioManager().prepare();
  }finally{globalThis.AudioContext=old;}
 }
