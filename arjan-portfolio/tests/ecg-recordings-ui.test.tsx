@@ -162,6 +162,10 @@ it("preserves source edits on reselect and clears placement mode on recording ch
   set("ECG image zoom", 2);
   const image = screen.getByLabelText(/Actual recording A/);
   identityViewport(image);
+  const initial = field("Marker 1 x").value;
+  vi.spyOn(image.closest("svg")!, "getScreenCTM").mockReturnValueOnce(null);
+  fireEvent.pointerDown(image, { clientX: 130 });
+  expect(field("Marker 1 x").value).toBe(initial);
   fireEvent.pointerDown(image, { clientX: 205, clientY: 110 });
   fireEvent.pointerMove(image, { clientX: 215, clientY: 110 });
   fireEvent.pointerUp(image);
@@ -172,6 +176,10 @@ it("preserves source edits on reselect and clears placement mode on recording ch
   expect(screen.getByText(/Next image click places grid point 1/)).toBeVisible();
   fireEvent.pointerDown(image, { clientX: 250, clientY: 100 });
   fireEvent.pointerCancel(image);
+  expect(field("Grid 1 x")).toHaveValue(250);
+  click("Place interval markers");
+  set("Marker 1 x", 220);
+  expect(field("Marker 1 x")).toHaveValue(220);
   expect(field("Grid 1 x")).toHaveValue(250);
   click("Recording B");
   expect(screen.getByText(/Next image click places marker 1/)).toBeVisible();
@@ -189,6 +197,8 @@ it("requires pinned evidence, records feedback and restores the learner's draft"
   fireEvent.click(screen.getByLabelText("Remove pin A II-rhythm"));
   expect(button(commit)).toBeDisabled();
   click("Inspect lead II rhythm");
+  click("Confirm grid span and record calibration");
+  click("Record image measurement");
   click("Pin this source view");
   click(commit);
   expect(screen.getByText("Method check matched")).toBeVisible();
@@ -283,4 +293,21 @@ it.each([
   fireEvent.pointerMove(svg, { clientX: 0, clientY: 1 });
   fireEvent.pointerUp(svg);
   expect(field(coordinate)).toHaveValue(x);
+});
+
+it("returns from calculations to the guided calibration panel without animation", () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  render(<RecordedECG />);
+  const tabs = screen.getByRole("tablist");
+  fireEvent.keyDown(tabs, { key: "Tab" });
+  click("Calculations");
+  expect(button("Calculations")).toHaveAttribute("aria-selected", "true");
+  click("Guided interpretation");
+  const panel = screen.getByText("Calibrate the grid and record a measurement").closest("details")!;
+  panel.scrollIntoView = vi.fn();
+  set("Recorded interval kind", "QT");
+  click("Measure RR");
+  expect(panel.open).toBe(true);
+  expect(field("Recorded interval kind")).toHaveValue("RR");
+  expect(panel.scrollIntoView).toHaveBeenCalledWith({ block: "nearest", behavior: "instant" });
 });

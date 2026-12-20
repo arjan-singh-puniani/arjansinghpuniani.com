@@ -131,6 +131,6 @@ rtk env REASONOS_BASE_URL=http://127.0.0.1:3772 REASONOS_QA_OUT=test-results/mea
 Run `npm run verify` for the solver checks, strict lint, type checks, both coverage runs and a production build. The two Vitest runs answer different questions.
 
 - `npm run test:coverage` measures modules loaded by the tests, including bundled graphics and physics dependencies. Open `coverage/index.html` for the breakdown.
-- `npm run coverage:src` includes every TypeScript and TSX module in `src`, including files the tests never import. It enforces minimum percentages for statements (91), branches (85), functions (89) and lines (93). Open `coverage/src-report/index.html` to find untested code.
+- `npm run coverage:src` includes every TypeScript and TSX module in `src`, including files the tests never import. It enforces minimum percentages for statements (94), branches (90), functions (93) and lines (96). Open `coverage/src-report/index.html` to find untested code.
 
 Run `npm run test:e2e` after the build for browser behavior. Browser tests contribute to neither Vitest report.

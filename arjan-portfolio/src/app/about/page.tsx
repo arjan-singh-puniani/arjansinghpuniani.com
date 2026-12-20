@@ -86,9 +86,13 @@ export default function About() {
 
       <section className="section">
         <div className="shell bio-grid">
-          <h2>Background</h2>
+          <h2>What I build</h2>
           <div>
             {profile.biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <div className="cv-actions">
+              <Link className="text-link" href="/work/seizefreeze">Explore SeizeFreeze</Link>
+              <Link className="text-link" href="/work/bci-calibration">See the calibration study</Link>
+            </div>
           </div>
         </div>
       </section>

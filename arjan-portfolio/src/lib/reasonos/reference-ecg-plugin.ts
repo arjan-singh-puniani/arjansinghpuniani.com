@@ -338,7 +338,7 @@ const constraints: readonly DomainConstraint[] = [
       const recordingId = text(draft.payload.recordingId);
       if (currentPathId.length === 0 || patternId.length === 0) return result(this.code, true, 'No classifiable pathway is declared.', { currentPathId, patternId }, 'warning');
       const prior = [...trace.acceptedTransformations].reverse().find((item) =>
-        ['Compress', 'Expand'].includes(item.operator) && item.payload.patternId === patternId &&
+        ['Compress', 'Expand'].includes(item.operator) && text(item.payload.patternId).toLowerCase() === patternId &&
         item.payload.recordingId === recordingId && typeof item.payload.matchedPathId === 'string'
       );
       const priorPathId = prior === undefined ? '' : text(prior.payload.matchedPathId);
@@ -347,7 +347,9 @@ const constraints: readonly DomainConstraint[] = [
       }
       const graph = ECG_PLUGIN.expansionReferenceGraphs[patternId];
       const transitionRule = graph?.transitions.find((item) => item.fromPathId === priorPathId && item.toPathId === currentPathId);
-      const subsequent = trace.acceptedTransformations.filter((item) => item.sequence > prior.sequence);
+      const subsequent = trace.acceptedTransformations.filter((item) =>
+        item.sequence > prior.sequence && text(item.payload.recordingId) === recordingId
+      );
       const explanationOperator = transitionRule?.explanationOperators.find((operator) => subsequent.some((item) => item.operator === operator)) ?? null;
       const explained = transitionRule?.requiresExplanation !== true || explanationOperator !== null;
       return result(
