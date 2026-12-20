@@ -26,7 +26,7 @@ export function validateProvenance(provenance: Provenance): void {
   requireText(provenance.method, 'provenance.method'); requireText(provenance.actorId, 'provenance.actorId');
   requireText(provenance.domainId, 'provenance.domainId'); requireText(provenance.domainVersion, 'provenance.domainVersion');
   requireIso(provenance.observedAt, 'provenance.observedAt'); requireIso(provenance.recordedAt, 'provenance.recordedAt');
-  if (provenance.confidence !== null && (provenance.confidence < 0 || provenance.confidence > 1)) throw new ValidationError('provenance.confidence must be null or within [0,1].');
+  if (provenance.confidence !== null && (!Number.isFinite(provenance.confidence) || provenance.confidence < 0 || provenance.confidence > 1)) throw new ValidationError('provenance.confidence must be null or within [0,1].');
   if (provenance.confidence !== null && (provenance.confidenceBasis === null || provenance.confidenceBasis.trim() === '')) throw new ValidationError('A confidence value requires confidenceBasis describing the observed behavior or method.');
 }
 export function validateState(state: State): void {
@@ -52,7 +52,10 @@ export function validateDraft(draft: TransformationDraft): void {
     requireText(e.referenceGraph.version, 'expansionEvaluation.referenceGraph.version');
     if (!Number.isFinite(e.minimumScore) || e.minimumScore < 0 || e.minimumScore > 1) throw new ValidationError('expansionEvaluation.minimumScore must be within [0,1].');
     if (e.referenceGraph.paths.length === 0) throw new ValidationError('expansionEvaluation.referenceGraph.paths must not be empty.');
+    const pathIds = new Set<string>();
     for (const path of e.referenceGraph.paths) {
+      if (pathIds.has(path.id)) throw new ValidationError('Expansion path IDs must be unique.');
+      pathIds.add(path.id);
       requireText(path.id, 'expansionEvaluation.referenceGraph.paths[].id');
       requireText(path.label, 'expansionEvaluation.referenceGraph.paths[].label');
       if (!['authored-equivalence-class', 'weighted-expert-consensus', 'latent-corpus-cluster'].includes(path.kind)) throw new ValidationError('Expansion path kind is invalid.');
@@ -70,6 +73,9 @@ export function validateDraft(draft: TransformationDraft): void {
     for (const transition of e.referenceGraph.transitions) {
       requireText(transition.fromPathId, 'expansionEvaluation.referenceGraph.transitions[].fromPathId');
       requireText(transition.toPathId, 'expansionEvaluation.referenceGraph.transitions[].toPathId');
+      if (!pathIds.has(transition.fromPathId) || !pathIds.has(transition.toPathId)) {
+        throw new ValidationError('Expansion transitions must reference existing paths.');
+      }
       transition.explanationOperators.forEach((operator) => requireText(operator, 'expansionEvaluation.referenceGraph.transitions[].explanationOperators[]'));
     }
   }

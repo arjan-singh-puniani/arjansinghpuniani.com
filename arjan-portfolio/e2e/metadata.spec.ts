@@ -20,6 +20,14 @@ test("every indexed page has a unique canonical, heading and readable initial HT
     expect(html, path).toContain(`property="og:url" content="${url}"`);
     expect(html, path).toContain('property="og:image"');
     expect(html, path).toContain('name="twitter:image"');
+    const schemas = Array.from(html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+      match => JSON.parse(match[1]));
+    expect(schemas.length, path).toBeGreaterThan(0);
+    if (path === "/atlas") {
+      expect(schemas).toContainEqual(expect.objectContaining({
+        "@type": "WebApplication", name: "BODY//ATLAS", url,
+      }));
+    }
   }
 });
 

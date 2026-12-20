@@ -9,7 +9,7 @@ export default function ViewportBackgroundVideo() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || typeof IntersectionObserver !== "function") return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -27,11 +27,14 @@ export default function ViewportBackgroundVideo() {
     const video = videoRef.current;
     if (!video || !shouldLoad) return;
 
-    if (isActive && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      void video.play().catch(() => undefined);
-    } else {
-      video.pause();
-    }
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      if (isActive && !motion.matches) void video.play().catch(() => undefined);
+      else video.pause();
+    };
+    update();
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
   }, [isActive, shouldLoad]);
 
   return (

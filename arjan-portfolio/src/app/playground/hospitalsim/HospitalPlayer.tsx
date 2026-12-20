@@ -24,9 +24,13 @@ export default function HospitalPlayer() {
     const body = frame.current?.contentDocument?.body;
     if (!playing || !loaded || !body) return;
     const resize = () => setFrameHeight(Math.max(700, Math.ceil(body.getBoundingClientRect().height) + 2));
+    resize();
+    if (typeof ResizeObserver !== "function") {
+      window.addEventListener("resize", resize);
+      return () => window.removeEventListener("resize", resize);
+    }
     const observer = new ResizeObserver(resize);
     observer.observe(body);
-    resize();
     return () => observer.disconnect();
   }, [playing, loaded]);
 

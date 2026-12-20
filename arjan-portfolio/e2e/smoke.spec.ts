@@ -160,3 +160,28 @@ test("the concept excerpt includes captions and a matching transcript", async ({
   expect([200,206]).toContain(media.status());
   expect(media.headers()["content-type"]).toContain("video/mp4");
 });
+
+test("Space activates a rally menu button without starting the game", async ({page}) => {
+  await page.goto("/playground/vector-tennis");
+  const daily = page.getByRole("button", { name: "Daily Rally" });
+  await daily.press("Space");
+  await expect(daily).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeDisabled();
+  await page.getByRole("application", { name: /Vector Tennis Endless Rally/ }).press("Space");
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeEnabled();
+  await expect(page.locator("h1")).toHaveCount(1);
+});
+
+test("the digitized ECG changes leads and exposes the trace without a frontal vector", async ({page}) => {
+  await page.goto("/work/vector-ekg-reasonos");
+  await page.getByText("Project background, other exercises and sources", { exact: true }).click();
+  await page.locator("#heart-leads > summary").click();
+  const scene = page.locator("#ecg-connections");
+  const leads = scene.getByRole("navigation", { name: "Digitized ECG lead" });
+  await leads.getByRole("button", { name: "V1", exact: true }).click();
+  await expect(scene).toHaveAttribute("data-digital-lead", "V1");
+  await expect(scene.getByLabel("Unobserved perpendicular vector component")).toHaveCount(0);
+  await leads.getByRole("button", { name: "II", exact: true }).click();
+  await scene.getByRole("button", { name: "Align with lead" }).click();
+  await expect(scene).toHaveAttribute("data-sideways", "0");
+});

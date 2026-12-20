@@ -17,7 +17,8 @@ export function SiteAnalytics({ enabled }: { enabled: boolean }) {
     if (!enabled) return;
 
     const handler = (event: MouseEvent) => {
-      const target = (event.target as HTMLElement).closest<HTMLElement>("[data-analytics-event]");
+      if (!(event.target instanceof Element)) return;
+      const target = event.target.closest<HTMLElement>("[data-analytics-event]");
       if (!target) return;
 
       const name = target.dataset.analyticsEvent;

@@ -145,6 +145,7 @@ export function ReferenceECGs() {
     setWindowStart(0);
     setPins([]);
     setChoice("");
+    setConfidence(60);
     setReason("");
     setRevealed(false);
   }

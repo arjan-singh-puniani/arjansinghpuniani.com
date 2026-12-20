@@ -87,6 +87,11 @@ const INITIAL_VIEW: RallyView = {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
+function rallyStorage() {
+  // Some privacy settings deny access to the storage property itself.
+  try { return window.localStorage; } catch { return null; }
+}
+
 export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -101,10 +106,12 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
   const [view, setView] = useState<RallyView>(INITIAL_VIEW);
   const [stats, setStats] = useState<EndlessRallyStats>(DEFAULT_ENDLESS_RALLY_STATS);
   const [muted, setMuted] = useState(false);
+  const [shareStatus, setShareStatus] = useState("");
+  const [canvasUnavailable, setCanvasUnavailable] = useState(false);
   const [daily, setDaily] = useState(false);
 
   useEffect(() => {
-    const loaded = loadEndlessRallyStats(window.localStorage);
+    const loaded = loadEndlessRallyStats(rallyStorage());
     statsRef.current = loaded;
     mutedRef.current = loaded.muted;
     setStats(loaded);
@@ -127,7 +134,7 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
     const next = { ...statsRef.current, muted };
     statsRef.current = next;
     setStats(next);
-    saveEndlessRallyStats(window.localStorage, next);
+    saveEndlessRallyStats(rallyStorage(), next);
   }, [muted]);
 
   useEffect(() => {
@@ -135,7 +142,10 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
     const stage = stageRef.current;
     if (!canvas || !stage) return;
     const context = canvas.getContext("2d");
-    if (!context) return;
+    if (!context) {
+      setCanvasUnavailable(true);
+      return;
+    }
     const audio = new TennisAudio();
     audio.setMuted(mutedRef.current);
     audioRef.current = audio;
@@ -241,6 +251,7 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
     };
 
     const startRun = (inputType: InputType, restarted: boolean) => {
+      setShareStatus("");
       runCounter += 1;
       simTimeMs = 0;
       score = { ...createRunScore(), rally: controlledStartRally };
@@ -262,7 +273,7 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
       configureIncomingBall(pattern);
       machine = "PLAYING";
       lastInputType = inputType;
-      audio.unlock();
+      audio.beginRun();
       analytics(restarted ? "tennis_run_restarted" : "tennis_run_started", { input_type: inputType, daily: dailyRef.current });
       publish(true);
       if (window.innerHeight <= 500) stage.parentElement?.scrollIntoView({ block: "start", behavior: "auto" });
@@ -278,7 +289,7 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
         const nextStats = mergeRunIntoStats(statsRef.current, score, dailyRef.current ? dailyKey : undefined);
         statsRef.current = nextStats;
         setStats(nextStats);
-        saveEndlessRallyStats(window.localStorage, nextStats);
+        saveEndlessRallyStats(rallyStorage(), nextStats);
       }
       machine = transitionEndlessRally(machine === "IMPACT" ? "IMPACT" : "PLAYING", "MISS");
       resultsAtSimMs = simTimeMs + ENDLESS_RALLY_CONFIG.feedback.resultsDelayMs;
@@ -764,7 +775,7 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
     };
 
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat) return;
+      if (event.target !== stage || event.code !== "Space" || event.repeat) return;
       event.preventDefault();
       primaryAction("keyboard");
     };
@@ -773,18 +784,20 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
     stage.addEventListener("keydown", onKeyDown);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("blur", onWindowBlur);
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas);
-    const intersectionObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previousRealMs = performance.now(); }, { rootMargin: "80px" });
-    intersectionObserver.observe(stage);
+    const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
+    if (resizeObserver) resizeObserver.observe(canvas);
+    else window.addEventListener("resize", resize);
+    const intersectionObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previousRealMs = performance.now(); }, { rootMargin: "80px" }) : null;
+    intersectionObserver?.observe(stage);
     resize();
     analytics("tennis_mode_opened", { mode: "endless_rally" });
     publish(true);
     animationFrame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(animationFrame);
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", resize);
+      intersectionObserver?.disconnect();
       stage.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("blur", onWindowBlur);
@@ -809,7 +822,12 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
   const shareDaily = async () => {
     if (!view.result || !view.daily) return;
     const text = `VECTOR TENNIS — Daily Rally\nRally ${view.result.rally} · Perfect streak ${view.result.bestPerfectStreak}\n${view.dailyKey}`;
-    try { await navigator.clipboard.writeText(text); } catch { /* Clipboard is optional. */ }
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareStatus("Daily result copied.");
+    } catch {
+      setShareStatus("Copy manually: " + text);
+    }
   };
 
   const todayKey = dailyRallySeed(new Date()).key;
@@ -819,7 +837,13 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
   const immersive = active || view.state === "RUN_END" || view.state === "RESULTS" || view.state === "PAUSED";
   const resultLayout = view.result ? resultsPresentation(view.result.rally) : null;
 
+  if (canvasUnavailable) return <section className="endless-rally">
+    <h1>Endless Rally</h1>
+    <p role="status">This game needs a browser with 2D canvas support.</p>
+  </section>;
+
   return <section className={`endless-rally ${active ? "is-active" : ""} ${immersive ? "is-immersive" : ""}`} aria-labelledby="endless-rally-title">
+    {immersive && <h1 id="endless-rally-title" className="sr-only">Endless Rally</h1>}
     <div className="endless-topbar">
       <div><span>{daily ? "Daily Rally" : "Endless Rally"}</span><strong>RALLY {view.rally}</strong></div>
       <div className="endless-best"><span>{daily ? "Daily best" : "All-time best"}</span><strong>{best}</strong>{bestStatus && active ? <b>{bestStatus}</b> : null}</div>
@@ -857,7 +881,7 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
       {view.state === "PAUSED" && <div className="endless-overlay endless-paused"><p className="eyebrow">Paused</p><h2>Rally held.</h2><button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => primaryAction("pointer")}>Resume</button></div>}
 
       {(view.state === "RUN_END" || view.state === "RESULTS") && view.result && <div className={`endless-overlay endless-results ${resultLayout === "COMPACT" ? "is-compact" : "is-full"}`} role="dialog" aria-modal="false" aria-labelledby="rally-results-heading">
-        <div className="result-panel">
+        <div className="result-panel" onPointerDown={event => event.stopPropagation()}>
           <p className="eyebrow">{view.personalBest ? "New personal best" : resultLayout === "COMPACT" ? "One more" : "Run complete"}</p>
           <h2 id="rally-results-heading">Rally {view.result.rally}</h2>
           <p className="result-cause"><strong>{view.result.timingLabel}</strong>{` · ${FAILURE_LABELS[view.result.failureCause]}`}</p>
@@ -866,11 +890,12 @@ export function EndlessRally({ onOpenRacketLab }: { onOpenRacketLab: () => void 
           {resultLayout === "FULL" && view.result.telemetry ? <details className="failure-inspection"><summary>Inspect contact</summary><dl><div><dt>Ball / racket X</dt><dd>{view.result.telemetry.ballX.toFixed(2)} / {view.result.telemetry.racketX.toFixed(2)}</dd></div><div><dt>String offset</dt><dd>{Math.round(view.result.telemetry.stringBedOffset * 100)}%</dd></div><div><dt>Incoming pace</dt><dd>{view.result.telemetry.incomingSpeed.toFixed(2)}</dd></div><div><dt>Incoming spin</dt><dd>{view.result.telemetry.incomingSpin.toFixed(2)}</dd></div></dl></details> : null}
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => primaryAction("pointer")}><span>Space / click / tap</span>Play again</button>
           {view.daily ? <button className="share-result" type="button" onPointerDown={(event) => event.stopPropagation()} onClick={shareDaily}>Copy Daily Rally result</button> : null}
+          {view.daily && shareStatus && <p role="status">{shareStatus}</p>}
         </div>
       </div>}
     </div>
 
-    <p className="sr-only" aria-live="polite">{active ? `Rally ${view.rally}. ${view.feedback}` : view.result ? `Run ended at rally ${view.result.rally}. ${view.result.failureCause}.` : "Ready to play."}</p>
+    <p className="sr-only" aria-live="polite">{active ? `Rally ${view.rally}. ${view.feedback}` : view.result ? `Run ended at rally ${view.result.rally}. ${view.result.failureCause}.` : view.state === "PAUSED" ? "Rally paused." : "Ready to play."}</p>
     <div className="endless-footer" id="endless-how"><p><strong>Read.</strong> Automatic footwork brings the racket to a physically reachable intercept.</p><p><strong>Hit.</strong> Space, click, or tap once as the ring meets the ball.</p><p><strong>Get better.</strong> Pace, placement, depth, and spin rise; the underlying contact physics stays causal.</p></div>
   </section>;
 }
