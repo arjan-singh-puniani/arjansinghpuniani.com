@@ -135,7 +135,7 @@ export default function HemodynamicObservatoryPage() {
             <h2>Model assumptions and limitations</h2>
           </div>
           <div className={styles.explainCopy}>
-            <p>I used a synthetic artery and a simplified model so you can trace each value back to an assumption. This isn’t a full Navier–Stokes solution or a model of a particular patient. It hasn’t been clinically validated.</p>
+            <p>I used a synthetic artery and simplified flow equations so you can trace each number back to an assumption. This teaching model skips the full Navier–Stokes calculation and can’t predict blood flow in an individual patient.</p>
             <p>Slice the artery lengthwise or across it. Follow the flow as it speeds up through the narrowing, then check the pressure and shear along the wall.</p>
           </div>
         </div>

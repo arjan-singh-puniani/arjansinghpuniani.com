@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image", title: "HoloAnatomy | Arjan Singh Puniani",
-    description: "I used BodyParts3D to build this rotator cuff lesson. I haven’t tested whether it improves learning.",
+    description: "Rotate a shoulder from BodyParts3D, peel back layers and practice naming the four rotator cuff muscles.",
     images: ["/images/playground/anatomy-learner.webp"],
   },
 };
@@ -89,7 +89,7 @@ export default function HoloAnatomyPage() {
               muscles can be explored in context, but separate tendons,
               insertion footprints, cartilage and shoulder nerves are not
               supplied. Curriculum text is distinguished from source geometry
-              throughout the studio. Learning outcomes have not been tested.
+              throughout the studio.
             </p>
             <p>
               BodyParts3D, © The Database Center for Life Science licensed
