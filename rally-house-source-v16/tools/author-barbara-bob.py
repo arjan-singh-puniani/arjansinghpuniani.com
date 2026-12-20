@@ -27,6 +27,10 @@ def accessor(values, kind, width, component=5126):
     doc['bufferViews'].append({'buffer': 0, 'byteOffset': offset, 'byteLength': len(data) - offset})
     doc['accessors'].append({'bufferView': len(doc['bufferViews']) - 1, 'componentType': component,
                              'count': len(values), 'type': kind})
+    if kind == 'VEC3':
+        bounds = [op(row[i] for row in values) for op in [min, max] for i in range(3)]
+        bounds = struct.unpack('<6f', struct.pack('<6f', *bounds))
+        doc['accessors'][-1].update(min=bounds[:3], max=bounds[3:])
     assert all(math.isfinite(x) for x in flat) and all(len(row) == width for row in values)
     return len(doc['accessors']) - 1
 
