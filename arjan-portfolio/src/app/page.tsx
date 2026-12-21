@@ -98,7 +98,7 @@ export default function Home() {
             <p>Explore medical interventions through anatomy, original FDA records, and linked research. Open an entry to inspect its evidence and limitations.</p>
             <Link className={styles.textLink} href="/work/body-atlas">How I linked anatomy to source records</Link>
           </article>
-          <article className={styles.supporting} aria-labelledby="reviews-title">
+          <article className={`${styles.supporting} project-tile`} aria-labelledby="reviews-title">
             <p className={styles.eyebrow}>Computational neuroscience · 2025</p>
             <h3 id="reviews-title">Conscious active inference</h3>
             <p>Michael C. Wiest and I co-authored two theoretical reviews. We asked how a physical system might evaluate possible futures and how perception might unfold in discrete cycles.</p>
