@@ -75,6 +75,7 @@ for(const hz of [30,60,120])for(const aim of [-1,1]){
 console.log('Arcade movement, reversal, release, early/late contact at 3 rates, shot aiming and club restoration PASS',distances);
 
 assert.equal(ChampionshipHUD.prototype.messageFor({phase:'serving',server:'player'},'serving','Leo'),'SERVING','A consumed serve press acknowledges the ongoing motion');
+assert.equal(ChampionshipHUD.prototype.messageFor({phase:'rally'},'saved','Leo'),'SAVED · RECOVER','A stretched return explains the recovery opportunity');
 
 // Match outcomes use real ball/contact simulation; tracking only supplies normal stick/swing inputs.
 let stationaryContacts=0,trackingContacts=0;

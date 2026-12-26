@@ -308,9 +308,9 @@ export class InteractiveMatchSystem {
   }
 
   /** An edge HUD cue shares the physical return window with the input consumer. */
-  playerCue():'none'|'swing'|'queued'|'sweet'|'nice'|'serving' {
+  playerCue():'none'|'swing'|'queued'|'sweet'|'nice'|'saved'|'serving' {
     if(this.pending?.side==='player'&&this.pending.stroke==='serve'&&!this.pending.released)return 'serving';
-    if(this.playerHitPraise>0)return this.lastPlayerQuality==='perfect'?'sweet':'nice';
+    if(this.playerHitPraise>0)return this.lastPlayerQuality==='perfect'?'sweet':this.lastPlayerQuality==='clean'?'nice':'saved';
     if(this.enabled&&!this.pending&&this.ball.active&&this.receiver==='player'&&this.input.hasBufferedSwing())return 'queued';
     if(!this.enabled||this.pending||!this.ball.active||this.receiver!=='player')return 'none';
     const t=this.timeToStrikePlane(this.player);
@@ -564,6 +564,7 @@ export class InteractiveMatchSystem {
   private updatePendingContact(dt: number) {
     const pending = this.pending;
     if (!pending) return;
+    const groundstroke=pending.stroke==='swingForehand'||pending.stroke==='swingBackhand';
     if(pending.stroke==='serve'&&!pending.impactStarted&&pending.hitter.state!=='serve'){
       this.resolvePoint(this.otherSide(pending.side),'miss');return;
     }
@@ -585,6 +586,16 @@ export class InteractiveMatchSystem {
 
         // The serve toss must reach the strings, rather than triggering on the wider return-assist radius.
         if (pending.captured && contactWindow && gap <= (pending.stroke==='serve'?.055:.12)) {
+          if(pending.side==='player'&&groundstroke&&(pending.quality==='perfect'||pending.quality==='clean')){
+            // Judge arrival at the actual strike, so running into position can still earn the drive.
+            const reach=Math.hypot(frame.center.x-pending.hitter.position.x,frame.center.z-pending.hitter.position.z);
+            const quality=reach>1.25?'defensive':pending.quality==='perfect'&&(reach>1.05||reach<.5)?'clean':pending.quality;
+            if(quality!==pending.quality){
+              pending.flightTime+=this.flightTimeFor('player',quality,pending.shot)-this.flightTimeFor('player',pending.quality,pending.shot);
+              pending.target.z=this.targetFor('player',quality,pending.aim,pending.shot).z+.35*pending.topspin;
+              pending.quality=quality;
+            }
+          }
           pending.impactStarted = true;
           const feel=CHAMPIONSHIP_CONTACT_FEEL[pending.quality];
           pending.latchRemaining = pending.stroke==='serve'?0:feel.dwell;
@@ -642,7 +653,6 @@ export class InteractiveMatchSystem {
     }
 
     // Keep the contact extension planted, then recover through the finish with the existing foot solver.
-    const groundstroke=pending.stroke==='swingForehand'||pending.stroke==='swingBackhand';
     if(pending.side==='opponent'&&pending.released&&!pending.recoveryStarted&&pending.hitter.state===pending.stroke&&pending.hitter.animTime>=(groundstroke?pending.contactAt+.12:pending.duration)){
       pending.recoveryStarted=true;
       pending.hitter.steerOnCourt(new Vec3(pending.hitter.position.x+(COURT_CENTER_X+this.playerLaneMemory*.35-pending.hitter.position.x)*this.opponentProfile.recovery,0,-this.recoveryDepth()),pending.receiver.position);
@@ -798,6 +808,8 @@ export class InteractiveMatchSystem {
       const margin=this.rallyLength===0||shot==='lob'?.6:.3;
       if(Math.abs(aim)>.18)x=clamp(COURT_CENTER_X+aim*(COURT.singlesHalfWidth-margin)+variation*.2,SINGLES_MIN_X+margin,SINGLES_MAX_X-margin);
       if(shot==='lob')depth=quality==='defensive'?3.6:4.4;
+      // A balanced rally drive passes the service box and pushes the receiver back.
+      else if(this.rallyLength>0)depth=quality==='perfect'?4.6:quality==='clean'?4.15:depth;
     }
     if(quality==='frame'){
       x+=(hash(seed+18.4)-.5)*2.1;

@@ -30,7 +30,8 @@ for(const hz of [30,60,120])for(const quality of ['perfect','clean','defensive']
   for(let n=0;n<hz*3;n++){const e=ball.update(1/hz);time+=1/hz;peak=Math.max(peak,ball.position.y);assert(!e.net,`${shot} must clear net`);if(e.bounced){land=ball.position.clone();break;}}
   assert(land&&m.inSinglesCourt(land),'First bounce stays in bounds');row[shot]={peak,time,x:land.x,z:land.z};
  }
- assert(row.lob.peak>row.drive.peak+.8);assert(row.lob.time>row.drive.time+.2);assert(row.lob.z<row.drive.z-.5);flights.push(row);
+ // Drives can take depth too; the lob buys recovery through height and time.
+ assert(row.lob.peak>row.drive.peak+.8);assert(row.lob.time>row.drive.time+.2);assert(row.lob.z<-COURT.serviceDistance&&row.lob.z>-COURT.halfLength+.8);flights.push(row);
 }
 for(const hz of [30,60,120]){
  const {m,input,hits,tick}=setup();m.receiver='player';m.flightHitter='opponent';m.rallyLength=8;m.firstBounceSeen=true;

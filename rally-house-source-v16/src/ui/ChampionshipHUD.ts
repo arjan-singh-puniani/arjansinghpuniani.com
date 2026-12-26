@@ -276,7 +276,7 @@ export class ChampionshipHUD {
     const scoreContext=snapshot.phase==='matchResult'?call||'Match complete':call?call+(matchPoint?'\n'+matchPoint:''):matchPoint||`First to ${pointsToWin} · Win by ${winBy}`;
     text(this.scoreContext,scoreContext+(serveGuide?'\n'+serveGuide:''));
     const message=paused||snapshot.phase==='pointResult'||serveGuide?'':this.messageFor(snapshot,cue,opponentName);
-    text(this.message,!paused&&(cue==='sweet'||cue==='nice')&&lesson.lastShot==='lob'?'LOB · RECOVER':message);
+    text(this.message,!paused&&(cue==='sweet'||cue==='nice'||cue==='saved')&&lesson.lastShot==='lob'?'LOB · RECOVER':message);
 
     const showResults = snapshot.phase === 'matchResult';
     this.results.hidden = !showResults;
@@ -339,6 +339,7 @@ export class ChampionshipHUD {
       if (cue === 'queued') return 'READY TO RETURN';
       if (cue === 'sweet') return 'SWEET SPOT!';
       if (cue === 'nice') return 'NICE RETURN';
+      if (cue === 'saved') return 'SAVED · RECOVER';
       if (cue === 'swing') return 'SWING · EARLY IS OK';
       return '';
     }

@@ -164,13 +164,14 @@ export function adultTaylorPose(source:CharacterPose,root:Vec3,yaw:number,constr
   if(weight<.001)continue;const hand=armEnd(side,p[`hand${side}`]),start=p[`shoulder${side}`],reach=arms.upperArm+forearm-.003,delta=Vec3.sub(hand,start);
   if(delta.len()<=reach)continue;
   const horizontalLength=Math.hypot(delta.x,delta.z),vertical=Math.sqrt(Math.max(.04,reach*reach-horizontalLength*horizontalLength));
-  const drop=clamp(start.y-hand.y-vertical,0,.76);lower(drop);
+  const drop=clamp(start.y-hand.y-vertical,0,.76);lower(drop*weight);
   const remaining=Vec3.sub(hand,p[`shoulder${side}`]),distance=remaining.len();
-  if(distance>reach){const hinge=remaining.scale(Math.min(.65,(distance-reach+.008))/distance);if(groundstroke&&constraints.rigidReach){
+  // Release reach correction with contact ownership instead of snapping it off at the cutoff.
+  if(distance>reach){const hinge=remaining.scale(Math.min(.65,(distance-reach+.008))*weight/distance);if(groundstroke&&constraints.rigidReach){
     hingeTorso(hinge);
     // Move the body with any remaining reach; stretching just the shoulders changes torso length.
     const gap=Vec3.sub(hand,p[`shoulder${side}`]),excess=Math.max(0,gap.len()-reach);
-    const shift=gap.normalize().scale(excess);for(const key of bodyKeys)p[key].add(shift);p.chest?.add(shift);
+    const shift=gap.normalize().scale(excess*weight);for(const key of bodyKeys)p[key].add(shift);p.chest?.add(shift);
    }else{p.shoulderL.add(hinge);p.shoulderR.add(hinge);p.head.add(hinge);p.chest?.add(hinge);p.torsoCenter.add(hinge.clone().scale(.6));}}
  }
  const heelRise=constraints.squareRest&&constraints.restWeight?Math.min(p.footPitchL??0,p.footPitchR??0):0;
