@@ -264,15 +264,16 @@ export function adultTaylorPose(source, root, yaw, constraints) {
             continue;
         const horizontalLength = Math.hypot(delta.x, delta.z), vertical = Math.sqrt(Math.max(.04, reach * reach - horizontalLength * horizontalLength));
         const drop = clamp(start.y - hand.y - vertical, 0, .76);
-        lower(drop);
+        lower(drop * weight);
         const remaining = Vec3.sub(hand, p[`shoulder${side}`]), distance = remaining.len();
+        // Release reach correction with contact ownership instead of snapping it off at the cutoff.
         if (distance > reach) {
-            const hinge = remaining.scale(Math.min(.65, (distance - reach + .008)) / distance);
+            const hinge = remaining.scale(Math.min(.65, (distance - reach + .008)) * weight / distance);
             if (groundstroke && constraints.rigidReach) {
                 hingeTorso(hinge);
                 // Move the body with any remaining reach; stretching just the shoulders changes torso length.
                 const gap = Vec3.sub(hand, p[`shoulder${side}`]), excess = Math.max(0, gap.len() - reach);
-                const shift = gap.normalize().scale(excess);
+                const shift = gap.normalize().scale(excess * weight);
                 for (const key of bodyKeys)
                     p[key].add(shift);
                 p.chest?.add(shift);

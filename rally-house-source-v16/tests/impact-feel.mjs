@@ -15,6 +15,26 @@ import {RallySystem} from '../dist/tennis/RallySystem.js';
 import {Game} from '../dist/Game.js';
 const actor=(id,z)=>new Character({id,name:id,role:'member',shirt:'#888888',skin:'#c99977',hair:'#333333',playStyle:'test',goal:'test'},new Vec3(1,0,z),new Navigation(),{});
 
+// The same button timing earns a drive only if the body arrives behind the strings.
+for(const hz of [30,60,120]){
+ const hit=moving=>{
+  const p=actor('player',6.65),o=actor('leo',-6.65),input=new MatchInput();let result=null;
+  const m=new InteractiveMatchSystem(p,o,CHAMPIONSHIP_OPPONENTS.leo,input,{onHit:(quality,side,d,speed)=>result={quality,speed,target:m.pending.target.clone(),aim:m.pending.aim,gap:Math.hypot(p.position.x-m.lastContact.x,p.position.z-m.lastContact.z)}});
+  m.startPoint('player');input.setEnabled(true);m.rallyLength=8;m.firstBounceSeen=true;if(moving>0)p.position.x=.5;
+  m.ball.active=true;m.ball.position.set(1.6,1.1,5.9);m.ball.velocity.set(0,-m.ball.gravity*(p.shotContactTime('swingForehand')+1/60)/2,0);
+  m.prepareShot('player','swingForehand','perfect',1,'drive',.5);const aim=m.pending.target.x;
+  input.setTouchMovement(moving,0);
+  for(let i=0;i<hz&&!result;i++){p.update(1/hz);o.update(1/hz);m.update(1/hz);}
+  assert(result,'A stretched reachable ball remains a playable save');assert.equal(result.target.x,aim,'Recovery cannot redirect the captured aim');result.cue=m.playerCue();m.stop();return result;
+ };
+ const balanced=hit(0),stretched=hit(-1),approach=hit(1);
+ assert.equal(balanced.quality,'perfect');assert.equal(stretched.quality,'defensive','Running away from contact cannot earn a perfect drive');
+ assert.equal(approach.quality,'perfect','Arriving behind the ball during the wind-up can still earn a perfect drive');
+ assert.equal(stretched.cue,'saved','A stretched save cannot display clean-contact praise');assert.equal(balanced.cue,'sweet');
+ assert(balanced.speed>stretched.speed*1.15,'A balanced drive must leave distinctly faster than a stretched save');
+ assert(balanced.target.z<stretched.target.z-1,'The stretched save gives the opponent a shorter ball');
+}
+
 for(const hz of [30,60,120])for(const quality of Object.keys(CHAMPIONSHIP_CONTACT_FEEL)){
  const player=actor('player',5),opponent=actor('leo',-5),input=new MatchInput();let hits=0;
  const match=new InteractiveMatchSystem(player,opponent,CHAMPIONSHIP_OPPONENTS.leo,input,{onHit:(q,side,direction,speed)=>{

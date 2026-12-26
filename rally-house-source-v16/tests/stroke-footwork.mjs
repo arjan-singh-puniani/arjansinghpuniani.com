@@ -86,3 +86,16 @@ for(const spec of [...memberData,playerSpec('taylor'),playerSpec('arjan')])for(c
  plantedFrames+=anchors;movingStrokes++;
 }
 console.log(JSON.stringify({movingStrokes,plantedFrames,maxMovingShoeDrift}));
+
+// A low running return must release its upper-body reach continuously while recovering.
+for(const stroke of ['swingForehand','swingBackhand'])for(const hz of [30,60,120]){
+ const c=new Character(playerSpec('arjan'),new Vec3(3,0,6.2),new Navigation([]),{});c.yaw=c.targetYaw=Math.PI;c.matchCompetitor=true;c.setAnimation('ready');c.update(.5);
+ c.setIncomingContact(new Vec3(stroke==='swingForehand'?3.8:2.2,.70,5.3));c.triggerShot(stroke,new Vec3(1,0,-3));c.setCourtSpeedScale(1.8);
+ const contact=c.shotContactTime(stroke);let previous=c.analysisPose(),peak=0;
+ for(let n=0;n<hz*.75;n++){
+  c.steerOnCourt(new Vec3(c.animTime>contact+.03?-1:3,0,6.65),new Vec3(1,0,-6));c.update(1/hz);const pose=c.analysisPose();
+  if(c.animTime>contact+.04)peak=Math.max(peak,Vec3.sub(pose.head,previous.head).len()*hz);previous=pose;
+ }
+ assert(peak<12,`${stroke}/${hz}: recovery cannot snap the head when contact ownership fades (${peak})`);
+}
+console.log('Recovery reach PASS: low running returns release the torso without a frame-rate-dependent head snap.');
