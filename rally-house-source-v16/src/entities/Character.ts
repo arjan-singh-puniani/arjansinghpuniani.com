@@ -248,7 +248,7 @@ export class Character {
   consumeStepEvent(){const v=this.stepEvent;this.stepEvent=false;return v;}
   face(target:Vec3){const d=Vec3.sub(target,this.position);this.targetYaw=Math.atan2(d.x,d.z);}
   private reactionRacket=false;
-  trigger(state:AnimState){if(state==='celebrate'||state==='reactMiss')this.reactionRacket=this.holdsRacket();this.changeState(state,true);if(isShot(state))this.clearCourtMove();}
+  trigger(state:AnimState){if(state==='celebrate'||state==='reactMiss')this.reactionRacket=this.holdsRacket();this.changeState(state,true);if(isShot(state)&&(!this.matchCompetitor||state==='serve'))this.clearCourtMove();}
   setAnimation(state:AnimState){this.changeState(state,false);}
   setIncomingContact(point:Vec3){this.incomingContact=point.clone();}
   triggerShot(state:ShotState,outgoingTarget:Vec3,leadSeconds=this.shotContactTime(state)){
@@ -339,7 +339,14 @@ export class Character {
       if(this.courtFacing&&!stroking){const fd=Vec3.sub(this.courtFacing,this.position);this.targetYaw=Math.atan2(fd.x,fd.z);if(this.matchCompetitor){const netYaw=fd.z<0?Math.PI:0;this.targetYaw=netYaw+angleDelta(netYaw,this.targetYaw)*.22;}}
       if(this.courtMoveDelay>0){this.courtMoveDelay=Math.max(0,this.courtMoveDelay-dt);this.courtPhase='split';}
       else if(dist<.055){this.position.x=this.courtTarget.x;this.position.z=this.courtTarget.z;this.courtTarget=undefined;if(!stroking){this.courtPhase='load';this.courtPhaseAge=0;this.changeState('ready',false);}}
-      else{const plant=stroking&&!this.matchCompetitor&&Math.abs(this.animTime-this.shotContactTime())<.07;const strokeScale=plant?0:stroking?(this.matchCompetitor?.92:.6):1;const step=Math.min(dist,(this.courtSpeed+this.recoveryBonus+(this.practiceCue==='recovery'?.6:0))*this.courtSpeedScale*strokeScale*dt);this.position.x+=d.x/dist*step;this.position.z+=d.z/dist*step;moved=step;if(!stroking){this.courtPhase='adjust';this.changeState('shuffle',false);}}
+      else{
+        const contact=this.shotContactTime(),groundstroke=this.state==='swingForehand'||this.state==='swingBackhand';
+        const load=this.matchCompetitor&&groundstroke?smoothstep(contact-.12,contact-.025,this.animTime)*(1-smoothstep(contact+.035,contact+.17,this.animTime)):0;
+        const plant=stroking&&!this.matchCompetitor&&Math.abs(this.animTime-contact)<.07;
+        // Load the running support step, then carry through; the racket and animation clock stay live.
+        const strokeScale=plant?0:stroking?(this.matchCompetitor?.92*(1-.70*load):.6):1;
+        const step=Math.min(dist,(this.courtSpeed+this.recoveryBonus+(this.practiceCue==='recovery'?.6:0))*this.courtSpeedScale*strokeScale*dt);this.position.x+=d.x/dist*step;this.position.z+=d.z/dist*step;moved=step;if(!stroking){this.courtPhase='adjust';this.changeState('shuffle',false);}
+      }
     }else {this.travelSpeed=expDamp(this.travelSpeed,0,7.5,dt);if(this.courtPhase==='recover'&&this.courtPhaseAge>.28){this.courtPhase='neutral';this.courtPhaseAge=0;}}
     const locomotionStyle=locomotionStyleFor(this.spec.avatar??this.spec.id);this.yaw=dampAngle(this.yaw,this.targetYaw,isShot(this.state)?12:this.acting.role==='speak'||this.acting.role==='listen'?2.8:locomotionStyle.turnSharpness,dt);
     const worldVel=Vec3.sub(this.position,before).scale(dt>0?1/dt:0);const s=Math.sin(this.yaw),c=Math.cos(this.yaw),lateral=(-c*worldVel.x+s*worldVel.z)*this.handednessSign,forward=s*worldVel.x+c*worldVel.z;

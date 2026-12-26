@@ -436,8 +436,9 @@ export class InteractiveMatchSystem {
         const target = this.targetFor(side, quality, placedAim, shot);
         if (topspin)
             target.z += .35 * topspin;
-        // A loaded waist-high drive takes time away; low contacts retain their safer arc.
-        const flightTime = this.flightTimeFor(side, quality, shot) - (shaped ? .12 * topspin * smoothstep(.75, 1.1, predictedContact.y) : 0);
+        // Clean drives leave with intent; low or stretched contacts retain their safer recovery arc.
+        const drivePace = shaped ? (.12 * topspin + (quality === 'perfect' ? .06 : quality === 'clean' ? .05 : 0)) * smoothstep(.75, 1.1, predictedContact.y) : 0;
+        const flightTime = this.flightTimeFor(side, quality, shot) - drivePace;
         if (stroke !== 'serve') {
             hitter.setIncomingContact(predictedContact);
         }

@@ -19,11 +19,20 @@ for(const hz of [30,60,120]){
  const {p,input,match,tick}=setup();input.setTouchMovement(1,0);const start=p.position.x;
  for(let i=0;i<Math.round(hz*.35);i++)tick(1/hz);
  distances.push(p.position.x-start);assert(p.position.x-start>COURT.singlesHalfWidth*.65,'Steering crosses at least a third of the court in 350 ms without outrunning the feet');assert(p.position.x-start<COURT.singlesHalfWidth*.9,'A short directional press cannot leap across half the court');
- input.setTouchMovement(-1,0);for(let i=0;i<Math.round(hz*.08);i++)tick(1/hz);assert(match.movementX<-.85,'Reversal responds within 80 ms');
- input.setTouchMovement(0,0);for(let i=0;i<Math.ceil(hz*.13);i++)tick(1/hz);const x=p.position.x;for(let i=0;i<hz/2;i++)tick(1/hz);assert(Math.abs(p.position.x-x)<.02,'Release does not leave drift');
+ input.setTouchMovement(-1,0);tick(1/hz);assert(match.movementX>0,'Reversing must first brake the existing run');
+ for(let i=1;i<Math.ceil(hz*.25);i++)tick(1/hz);assert(match.movementX<-.85,'A committed recovery turn must respond within a quarter second');
+ input.setTouchMovement(0,0);const released=p.position.x;for(let i=0;i<Math.ceil(hz*.65);i++)tick(1/hz);const x=p.position.x;
+ assert(released-x>.35&&released-x<.85,'Release carries one bounded recovery step instead of stopping dead or skating');
+ for(let i=0;i<hz/2;i++)tick(1/hz);assert(Math.abs(p.position.x-x)<.02,'Braking must settle completely');
  match.stop();assert.equal(p.getCourtSpeedScale(),1);assert.equal(p.matchCompetitor,false);
 }
 assert(Math.max(...distances)-Math.min(...distances)<.2,'Steering is frame-rate independent');
+for(const hz of [30,60,120]){
+ const {p,input,match,tick}=setup();p.position.x=COURT.centerX+1.25;input.setTouchMovement(-.7,0);for(let i=0;i<hz*.15;i++)tick(1/hz);
+ match.rallyLength=8;match.prepareShot('player','swingForehand','clean');const contact=p.shotContactTime('swingForehand');let approach=0,plant=Infinity,finish=0;
+ for(let i=0;i<hz*(contact+.24);i++){const x=p.position.x;tick(1/hz);const speed=Math.abs(p.position.x-x)*hz,t=p.animTime;if(i===0)assert(speed>2,'Starting a running stroke cannot discard its live court movement');if(t>contact-.17&&t<contact-.12)approach=Math.max(approach,speed);if(Math.abs(t-contact)<.035)plant=Math.min(plant,speed);if(t>contact+.19)finish=Math.max(finish,speed);}
+ assert(approach>2&&plant>0&&plant<approach*.5,'A running drive must load its support step without freezing contact');assert(finish>plant*2,'The finish must release back into the existing recovery movement');match.stop();assert.equal(match.movementX,0);
+}
 for(const hz of [30,60,120])for(const timing of [-.04,.08,.3,.68,.92]){
  const {p,input,match,hits,tick}=setup();match.receiver='player';match.flightHitter='opponent';match.rallyLength=1;match.firstBounceSeen=true;
  // The longest early lead needs enough rebound to remain airborne until arrival.
