@@ -366,7 +366,7 @@ export class Character {
     face(target) { const d = Vec3.sub(target, this.position); this.targetYaw = Math.atan2(d.x, d.z); }
     reactionRacket = false;
     trigger(state) { if (state === 'celebrate' || state === 'reactMiss')
-        this.reactionRacket = this.holdsRacket(); this.changeState(state, true); if (isShot(state))
+        this.reactionRacket = this.holdsRacket(); this.changeState(state, true); if (isShot(state) && (!this.matchCompetitor || state === 'serve'))
         this.clearCourtMove(); }
     setAnimation(state) { this.changeState(state, false); }
     setIncomingContact(point) { this.incomingContact = point.clone(); }
@@ -557,8 +557,11 @@ export class Character {
                 }
             }
             else {
-                const plant = stroking && !this.matchCompetitor && Math.abs(this.animTime - this.shotContactTime()) < .07;
-                const strokeScale = plant ? 0 : stroking ? (this.matchCompetitor ? .92 : .6) : 1;
+                const contact = this.shotContactTime(), groundstroke = this.state === 'swingForehand' || this.state === 'swingBackhand';
+                const load = this.matchCompetitor && groundstroke ? smoothstep(contact - .12, contact - .025, this.animTime) * (1 - smoothstep(contact + .035, contact + .17, this.animTime)) : 0;
+                const plant = stroking && !this.matchCompetitor && Math.abs(this.animTime - contact) < .07;
+                // Load the running support step, then carry through; the racket and animation clock stay live.
+                const strokeScale = plant ? 0 : stroking ? (this.matchCompetitor ? .92 * (1 - .70 * load) : .6) : 1;
                 const step = Math.min(dist, (this.courtSpeed + this.recoveryBonus + (this.practiceCue === 'recovery' ? .6 : 0)) * this.courtSpeedScale * strokeScale * dt);
                 this.position.x += d.x / dist * step;
                 this.position.z += d.z / dist * step;

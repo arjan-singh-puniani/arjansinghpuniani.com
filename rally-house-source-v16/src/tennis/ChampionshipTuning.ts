@@ -35,12 +35,12 @@ export const CHAMPIONSHIP_TUNING = {
 
   /**
    * Court steering is filtered before it reaches Character.moveOnCourt.
-   * Acceleration stays quick enough for arcade tennis, while release and
-   * direction changes have very little inertia; an arcade player can chase a ball immediately.
+   * Start quickly, then brake through a recovery step. Reversing direction
+   * carries the existing run briefly before committing to the opposite side.
    */
-  movementAcceleration: 26,
-  movementDeceleration: 36,
-  movementReverseSharpness: 62,
+  movementAcceleration: 22,
+  movementDeceleration: 9,
+  movementReverseSharpness: 12,
   playerMinCourtSpeedScale: 0.08,
   playerMaxCourtSpeedScale: 1.8,
 
