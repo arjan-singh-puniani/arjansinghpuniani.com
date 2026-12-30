@@ -174,6 +174,19 @@ for i,(z,ch,h) in enumerate([(1.90,.43,.90),(2.03,.34,1.00),(2.17,.22,1.08)]):fo
 for side in [-1,1]:
  plate(f'Rear_endplate_{side}',[(side*.62,.88,1.86),(side*.62,1.12,1.95),(side*.62,1.14,2.4),(side*.62,.90,2.4)],.014,carbon,bevel=.006)
  tube(f'Rear_swan_neck_{side}',[(side*.16,.39,1.57),(side*.19,.57,1.90),(side*.20,.89,2.10)],.016,carbon)
+# Rear structure takes the inboard wishbone pivots and supports the rain light.
+loft('Suspension_transaxle',[(1.23,0,.138,.23,.30),(1.43,0,.189,.208,.35),(1.63,0,.194,.208,.35),(1.83,0,.146,.221,.32),(1.98,0,.121,.243,.265),(2.05,0,.069,.26,.166),(2.112,0,.064,.268,.144)],rim)
+for side in [-1,1]:
+ for z in [1.42,1.88]:
+  for y in [.274,.486]:
+   tube('Suspension_anchor',[(side*.042,y,z),(side*.171,y,z)],.035,rim)
+   tube('Suspension_collar',[(side*.147,y,z),(side*.159,y,z)],.036,metal)
+ tube('Suspension_spine',[(side*.109,.311,1.67),(side*.095,.395,1.86),(side*.045,.398,2.096)],.011,carbon)
+ for x in [.365,.714]:
+  tube('Front_wing_link',[(side*x,.12,-2.39+.09*x*x),(side*x,.176,-2.32+.09*x*x),(side*x,.216,-2.215+.09*x*x)],.006,rim)
+ tube('Rear_wing_link',[(side*.395,.949,2.161),(side*.395,1.042,2.218),(side*.395,1.104,2.272)],.007,metal)
+# Fair the roll hoop into the airbox behind the intake lip.
+loft('Airbox_inlet',[(.306,0,.119,.772,.266),(.333,0,.124,.761,.275),(.446,0,.13,.732,.29),(.547,0,.129,.704,.271)],white,open_front=True)
 ellipsoid('Rain_light',(0,.34,2.12),(.045,.045,.018),light)
 
 # Revolved wheel profiles around the actual axle; captive nuts are children of each wheel.
@@ -197,10 +210,18 @@ for corner,x,z,width in [('FL',.8,-1.65,.28),('FR',-.8,-1.65,.28),('RL',.7625,1.
   lathe(f'Hub_{corner}_{outer}',[(outer*(half-.042),.034),(outer*(half-.008),.05),(outer*(half-.019),.083)],rim,w)
   for a in [1,-1]:
    lettering(f'Compound_{corner}_{outer}_{a}','A P E X',(outer*(half+.004),0,a*.30),.032,stripe,right=(0,a*outer,0),up=(0,0,a),parent=w)
-  for i in range(14):
-   a=i*2*math.pi/14
-   points=[(outer*(half-.02),math.cos(a)*.06,math.sin(a)*.06),(outer*(half-.03),math.cos(a+.18)*.223,math.sin(a+.18)*.223)]
-   tube(f'Spoke_{corner}_{outer}_{i}',points,.014,rim,w)
+  # Recessed aero dish, rolled rim, annular vent and radial vanes.
+  def dish(label,profile,finish):
+   path=[(outer*(half+d),r) for d,r in profile]
+   lathe(label+'_'+corner,path[::outer],finish,w,72)
+  dish('Wheel_shroud',[(-.008,.047),(-.017,.059),(-.014,.078),(.001,.129),(.005,.167),(.004,.18),(-.009,.183)],white)
+  dish('Wheel_band',[(.004,.164),(.006,.167),(.006,.172),(.004,.173)],red)
+  dish('Wheel_throat',[(-.009,.182),(-.016,.185),(-.016,.207),(.001,.211),(.002,.216)],black)
+  dish('Lock_ring',[(-.006,.044),(.002,.047),(.003,.055),(-.01,.059)],red)
+  for i in range(30):
+   a=i*2*math.pi/30
+   points=[(outer*(half-.002),math.cos(a)*.181,math.sin(a)*.181),(outer*half,math.cos(a+.073)*.212,math.sin(a+.073)*.212)]
+   tube(f'Vent_{corner}_{outer}_{i}',points,.003,metal,w)
  lathe('Captive_nut_'+corner,[(-half-.013,.023),(-half-.013,.043),(half+.013,.043),(half+.013,.023)],metal,w,segments=6)
  # Brake assemblies stay on the body when the wheel is removed.
  brake=empty('Brake_'+corner,body,(x-(.13 if x>0 else -.13),.355,z))
@@ -243,7 +264,9 @@ for parent in [body]+[o for o in scene.objects if o.name.startswith(('Wheel_','B
  candidates=[o for o in scene.objects if o.type=='MESH' and o.parent==parent and not o.modifiers]
  groups={}
  for o in candidates:
-  functional='Engine_panel' if o.name.startswith(('Engine_wordmark','Engine_stripe','Fastener')) else 'Front_wing' if o.name.startswith(('Front_wing','Front_endplate')) else 'Rear_wing' if o.name.startswith(('Rear_wing','Rear_endplate','Rear_swan')) else 'Halo' if o.name.startswith('Halo') else 'Suspension' if o.name.startswith(('F_upper','F_lower','R_upper','R_lower','F_pushrod','R_pushrod','F_steering','R_steering')) else 'Floor' if o.name.startswith(('Floor','Diffuser')) else 'Cockpit' if o.name.startswith(('Steering','Seat','Harness','Cockpit_inner')) else 'Intake' if o.name.startswith(('Intake','Airbox','Cooling')) else 'Trim'
+  functional='Engine_panel' if o.name.startswith(('Engine_wordmark','Engine_stripe','Fastener')) else 'Front_wing' if o.name.startswith(('Front_wing','Front_endplate')) else 'Rear_wing' if o.name.startswith(('Rear_wing','Rear_endplate','Rear_swan')) else 'Halo' if o.name.startswith('Halo') else 'Suspension' if o.name.startswith(('Suspension_','F_upper','F_lower','R_upper','R_lower','F_pushrod','R_pushrod','F_steering','R_steering')) else 'Floor' if o.name.startswith(('Floor','Diffuser')) else 'Cockpit' if o.name.startswith(('Steering','Seat','Harness','Cockpit_inner')) else 'Intake' if o.name.startswith(('Intake','Airbox','Cooling')) else 'Trim'
+  if o.name.startswith(('Intake_','Mirror','Cooling_')):functional='PodTrim_'+o.name.split('_')[-2 if o.name.startswith(('Intake_vane','Cooling_')) else -1]
+  if o.name.startswith('Airbox'):functional='Airbox'
   key=(functional,o.data.materials[0].name);groups.setdefault(key,[]).append(o)
  for key,group in groups.items():
   if len(group)<2:continue
@@ -259,9 +282,37 @@ def export(name):
   if o.type=='MESH':
    o.modifiers.new('Export_triangles','TRIANGULATE')
  bpy.ops.object.select_all(action='SELECT')
- bpy.ops.export_scene.gltf(filepath=str(OUT/name),export_format='GLB',use_selection=True,export_apply=True,export_yup=True,export_texcoords=True,export_normals=True,export_tangents=True,export_materials='EXPORT',export_extras=True,export_cameras=False,export_lights=False)
+ bpy.ops.export_scene.gltf(filepath=str(OUT/name),export_format='GLB',use_selection=True,export_apply=True,export_yup=True,export_texcoords=True,export_normals=True,export_tangents=False,export_materials='EXPORT',export_extras=True,export_cameras=False,export_lights=False)
 
 for o in scene.objects:
  for mod in o.modifiers:
   if mod.type=='SUBSURF':mod.levels=2 if o.name=='Cockpit_survival_cell' else 1;mod.render_levels=mod.levels
 export('apex-01.glb')
+
+# Share identical binary streams across mirrored stations. Keep separate nodes
+# for wheel service. Standard GLB, including the embedded texture views.
+import json,struct,hashlib
+path=OUT/'apex-01.glb'
+data=path.read_bytes()
+n=struct.unpack_from('<I',data,12)[0]
+doc=json.loads(data[20:20+n])
+blob=data[28+n:]
+packed=bytearray()
+seen={}
+for view in doc['bufferViews']:
+ start=view.get('byteOffset',0)
+ chunk=blob[start:start+view['byteLength']]
+ if chunk not in seen:
+  seen[chunk]=len(packed)
+  packed.extend(chunk)
+  packed.extend(bytes(-len(packed)%4))
+ view['byteOffset']=seen[chunk]
+doc['buffers'][0]['byteLength']=len(packed)
+header=json.dumps(doc,separators=(',',':')).encode()
+header+=b' '*(-len(header)%4)
+result=struct.pack('<4sIII4s',b'glTF',2,28+len(header)+len(packed),len(header),b'JSON')+header+struct.pack('<II',len(packed),0x004e4942)+packed
+path.write_bytes(result)
+manifest=OUT/'provenance.json'
+info=json.loads(manifest.read_text())
+info['files'][path.name].update(bytes=len(result),sha256=hashlib.sha256(result).hexdigest())
+manifest.write_text(json.dumps(info,indent=2,ensure_ascii=False)+'\n')

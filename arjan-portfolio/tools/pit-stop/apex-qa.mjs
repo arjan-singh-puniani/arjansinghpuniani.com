@@ -1,3 +1,4 @@
+import { systems } from "../../public/pit-stop-lab/systems.js";
 import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs/promises";
@@ -78,9 +79,10 @@ try {
         fullPage: true,
       });
       // Compare rendered content as well as layout. Keep reference files read-only.
+      if (process.env.APEX_RECORD === "1") return;
       const file = device + "-" + name + ".jpg";
       const ground = new URL(
-        "../../Documentation/Validation/APEX/after/" + file,
+        "../../Documentation/Validation/APEX-5/after/" + file,
         import.meta.url,
       );
       const reference = sharp(await fs.readFile(ground));
@@ -141,7 +143,22 @@ try {
           await p.selectOption("#quality", { label });
         await p.click("#cut");
         await capture("exploded");
-        await p.selectOption("#part", { label: "Brakes" });
+        for (const [name] of systems) {
+          // Exercise native inputs. Synthetic selectOption changes have no
+          // recent input timestamp and count intentional panel changes as CLS.
+          if (name === "Fastener index") await p.click("#allJoints");
+          else {
+            await p.click("#allSystems");
+            await p
+              .locator("#systemMenu")
+              .getByRole("button", { name, exact: true })
+              .click();
+          }
+          assert.equal(await p.inputValue("#part"), name);
+          await audit(name);
+        }
+        await p.locator("#part").press("b");
+        assert.equal(await p.inputValue("#part"), "Brakes");
         await p.click("#solo");
         await capture("brake");
         for (const corner of ["FR", "RR", "RL", "FL"])
@@ -218,6 +235,17 @@ try {
   await fallback.click("#start");
   await fallback.selectOption("#part", { label: "Brakes" });
   assert.match(await fallback.locator("#note").innerText(), /caliper/);
+  await fallback.click("#enterStudy");
+  await fallback.selectOption("#piece", { index: 8 });
+  assert.match(await fallback.innerText("#functionText"), /48 radial/);
+  await fallback.selectOption("#part", { label: "Gearbox and clutch" });
+  await fallback.fill("#turnGear", "180");
+  assert.match(await fallback.innerText("#ratio"), /-75.5°/);
+  for (const [name] of systems) {
+    await fallback.selectOption("#part", { label: name });
+    assert((await fallback.innerText("#systemNote")).length > 40);
+    assert(await fallback.locator("#systemSpread").isDisabled());
+  }
   await fallback.close();
   assert.deepEqual(report.errors, []);
   assert(report.axe.every((a) => !a.violations.length));

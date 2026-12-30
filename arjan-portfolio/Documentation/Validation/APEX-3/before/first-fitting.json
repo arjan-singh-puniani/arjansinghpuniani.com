@@ -1,0 +1,98 @@
+{
+  "checks": [
+    "Outgoing tires remain in the handler grips through retreat",
+    "Rendered legs clear tire surfaces within the 5 mm conservative capsule tolerance",
+    "All rendered upper arms and forearms keep their fixed lengths",
+    "Rendered soles match requested world contacts",
+    "Planted support feet stay fixed across the full stop and supply-cart movement",
+    "Backward seeking restores identical body and foot poses",
+    "Approach, service and retreat render without application errors"
+  ],
+  "errors": [],
+  "contacts": {
+    "maxRenderError": 1.1102230246251565e-15,
+    "maxPlantedDrift": 9.930136612989092e-16,
+    "samples": 14505,
+    "armLengths": {
+      "gun": 0.3100000000000003,
+      "wheel off": 0.3100000000000002,
+      "wheel on": 0.3100000000000002,
+      "supply": 0.31000000000000016,
+      "jack": 0.31000000000000016
+    },
+    "armFrames": {
+      "gun": {
+        "t": 3.8916666666666555,
+        "person": 0,
+        "arms": [
+          0.31,
+          0.29999999999999993,
+          0.3100000000000003,
+          0.3000000000000002
+        ]
+      },
+      "wheel off": {
+        "t": 4.6250000000000195,
+        "person": 7,
+        "arms": [
+          0.31,
+          0.3,
+          0.3100000000000002,
+          0.30000000000000016
+        ]
+      },
+      "wheel on": {
+        "t": 4.49166666666668,
+        "person": 11,
+        "arms": [
+          0.3100000000000002,
+          0.29999999999999993,
+          0.31000000000000016,
+          0.3
+        ]
+      },
+      "supply": {
+        "t": 0.10833333333333334,
+        "person": 12,
+        "arms": [
+          0.31,
+          0.29999999999999993,
+          0.31000000000000016,
+          0.3
+        ]
+      },
+      "jack": {
+        "t": 0.9833333333333323,
+        "person": 14,
+        "arms": [
+          0.31000000000000016,
+          0.3,
+          0.3100000000000001,
+          0.30000000000000004
+        ]
+      }
+    },
+    "legCollisions": {},
+    "helmetCollision": null,
+    "maxHelmetPenetration": 0,
+    "maxLegPenetration": 0,
+    "collision": null,
+    "seekExact": true
+  },
+  "incoming": {
+    "worst": 0.03866417128629668,
+    "samples": 1096,
+    "frame": {
+      "t": 2.91666666666666,
+      "corner": "RR",
+      "x": -0.1376980860768633,
+      "y": 0.20796048383460575,
+      "z": 0.33425127810945376
+    }
+  },
+  "carry": {
+    "maxGripDistance": 0.3932289409491631,
+    "maxSurfaceDistance": 0.008017856325025257,
+    "samples": 2592
+  }
+}

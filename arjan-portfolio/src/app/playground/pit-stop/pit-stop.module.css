@@ -30,18 +30,18 @@
 .simFrame {
   display: block;
   width: 100%;
-  height: calc(100svh - 118px);
+  height: calc(100svh - 74px);
   min-height: 500px;
   border: 0;
 }
 @media (max-width: 800px) {
   .simFrame {
-    height: calc(100svh - 110px);
+    height: calc(100svh - 66px);
   }
 }
 @media (orientation: landscape) and (max-height: 550px) {
   .simFrame {
-    height: calc(100svh - 118px);
+    height: calc(100svh - 74px);
     min-height: 258px;
   }
 }

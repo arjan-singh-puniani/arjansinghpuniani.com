@@ -77,3 +77,76 @@ export function acceleration(driver, time) {
     return null;
   return (b.speed - a.speed) / 3.6 / (hi - lo);
 }
+
+// Illustrative front corner. Dimensions in mm, +Z outboard until installation.
+// Each row is a removable group with a local exploded displacement, not a service order.
+export const catalog = [
+  [
+    "Upright",
+    [-32, 0, -400],
+    "The upright locates the bearing housing between the suspension pickups. The carrier takes radial load and the reaction from the fixed caliper.",
+  ],
+  [
+    "Outer race",
+    [0, 0, -295],
+    "The stationary ring seats in the upright. Local rolling contact concentrates stress into a small patch.",
+  ],
+  [
+    "Balls and cage",
+    [0, 0, -196],
+    "The separator spaces the rolling elements around the pitch circle. This single row illustrates rolling contact and omits raceway curvature and preload.",
+  ],
+  [
+    "Inner race",
+    [0, 0, -123],
+    "This ring turns with the hub. The rolling elements transmit load to the stationary outer ring.",
+  ],
+  [
+    "Drive flange",
+    [0, 0, -48],
+    "Six drive pins transmit torque through the wheel centre. The hollow stub projects through the bell and wheel.",
+  ],
+  [
+    "Disc bell",
+    [0, 0, 140],
+    "The bell carries torque from the friction ring to the hub. A relieved web reduces rotating mass.",
+  ],
+  [
+    "Floating bobbins",
+    [0, 0, 212],
+    "Twelve shouldered fasteners couple the bell and ring. A floating attachment allows differential thermal expansion. Joint clearance is schematic.",
+  ],
+  [
+    "Vented rotor",
+    [0, 0, 314],
+    "Two carbon faces bound 48 radial passages. Air can move from the inner edge outwards. This is illustrative cooling geometry, without a flow or temperature prediction.",
+  ],
+  [
+    "Friction pads",
+    [0, 144, 314],
+    "The pair bears on opposite faces. Friction torque is approximately μ × total normal force × effective rubbing radius. Lining and backing plate separate the hot face from the pistons.",
+  ],
+  [
+    "Opposed pistons",
+    [0, 258, 314],
+    "Three pistons per side press on the backing plates. In the ideal static model each piston delivers hydraulic pressure times its face area.",
+  ],
+  [
+    "Caliper bridge",
+    [0, 376, 314],
+    "The fixed bridge spans the rotor and resists spreading. Stiffness competes with mass and wheel clearance. Hydraulic galleries and seals are simplified.",
+  ],
+  [
+    "Retention hardware",
+    [0, 490, 314],
+    "Two cross pins locate the pads in the bridge. The spring limits rattle when clamping force falls.",
+  ],
+];
+
+// The inspection model retains the same crank geometry as the moving study.
+// Ideal external spur ratio. The upper wheels freewheel independently.
+export function gearPair(index) {
+  const input = 13 + index * 2,
+    output = 44 - input;
+  return { input, output, ratio: -input / output };
+}

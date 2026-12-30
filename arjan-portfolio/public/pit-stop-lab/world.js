@@ -1,3 +1,5 @@
+import {powertrain,frontStructure} from "./assembly.js";
+import {uniformFactory} from "./uniforms.js";
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { createMechanics } from './mechanics.js';
@@ -119,7 +121,7 @@ export function createWorld(canvas, onSelect, onStatus) {
     scene.environment=garage.environment;
     const lightMat = facility.lightMat;
     let experience='explore', legacy=false, heroLoaded=false, heroError=null, hiddenBody=false, isolation=false;
-    const panelNames=/Nose|Cockpit_survival|Engine_cover|Engine_panel|White_engine|Sidepod|Floor|shark_fin/;
+    const panelNames=/Nose|Engine_cover|Engine_panel|White_engine|Sidepod|Airbox|PodTrim|Intake|Mirror|Floor|shark_fin/;
     function wheel(compound = M.yellow) {
         const group = new THREE.Group();
         if (!geometries.has('slick-profile'))
@@ -267,15 +269,36 @@ export function createWorld(canvas, onSelect, onStatus) {
     referenceCar.visible = false;
     world.add(referenceCar);
     let reference = null, ghostEnabled = true;
-    const suit=mat('#981627',.03,.8),crewBlack=mat('#242930',.03,.9),visor=mat('#121b23',.7,.13);
-    const trimSole=mat('#72777c',.05,.8);
-    const crewTorsoGeometry=new THREE.LatheGeometry([new THREE.Vector2(.11,0),new THREE.Vector2(.14,.04),new THREE.Vector2(.145,.15),new THREE.Vector2(.19,.30),new THREE.Vector2(.17,.36),new THREE.Vector2(.065,.40)],24);
-    const crewLimbGeometry=new THREE.CapsuleGeometry(.055,.89,4,12);
+    const crewBlack=mat('#242930',.03,.9);
+    const fitted=uniformFactory(),team=[];
+    function person(role,color=M.red){
+        const p=fitted(role,color===M.red?0xd74010:color===M.carbon?0x292f39:0x247775);
+        team.push(p);
+        return p;
+    }
     const crewVisorGeometry=new THREE.SphereGeometry(1,32,12,Math.PI+.07,Math.PI-.14,Math.PI*.36,Math.PI*.27);
-    const jointPose=new THREE.Object3D(),crewBadges=new Map(),crewBadgeGeometry=new THREE.PlaneGeometry(1,1);
     const driver=new THREE.Group();driver.name='Driver';car.add(driver);sphere(driver,0,.565,.12,.17,.09,.15,M.red);sphere(driver,0,.727,.07,.108,.125,.13,M.white);const driverShield=make(crewVisorGeometry,crewBlack);driverShield.position.set(0,.727,.07);driverShield.scale.set(.111,.128,.133);driver.add(driverShield);batchStatic(driver);
-    function crewBadge(role){
-        if(!crewBadges.has(role)){const c=document.createElement('canvas');c.width=256;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#e5e6df';ctx.fillRect(0,0,256,128);ctx.fillStyle='#b41c31';ctx.fillRect(0,0,12,128);ctx.fillStyle='#17202a';ctx.font='700 45px monospace';ctx.textAlign='center';ctx.fillText(({gun:'GUN','wheel off':'OFF','wheel on':'ON',jack:'JACK',supply:'SUPPLY',inspection:'GUN'})[role],134,58);ctx.font='500 23px monospace';ctx.fillText('PIT STOP LAB',134,100);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;crewBadges.set(role,new THREE.MeshStandardMaterial({map,roughness:.8}));}return crewBadges.get(role);
+    const soleShadows=new THREE.InstancedMesh(new THREE.PlaneGeometry(.31,.52),new THREE.MeshBasicMaterial({transparent:true,opacity:.62,map:garage.contact.material.map,depthWrite:false,color:0x000000}),48);
+    soleShadows.frustumCulled=false;
+    const shade=new THREE.Object3D();
+    world.add(soleShadows);
+    function drawTeam(){
+        let count=0;
+        for(const member of team){
+            if(!member.visible||!member.parent.visible)continue;
+            member.userData.skeleton.update();
+            member.updateMatrixWorld(true);
+            for(const foot of member.userData.feet){
+                shade.position.set(0,0,-.035);foot.children[0].localToWorld(shade.position);
+                shade.scale.setScalar(1+Math.max(0,shade.position.y-.06)*1.6);
+                shade.position.y=.012;
+                shade.rotation.set(-Math.PI/2,member.rotation.y+foot.children[0].rotation.y,0,'YXZ');
+                shade.updateMatrix();
+                soleShadows.setMatrixAt(count++,shade.matrix);
+            }
+        }
+        soleShadows.count=count;
+        soleShadows.instanceMatrix.needsUpdate=true;
     }
     const footPlans=new WeakMap();
     function contactPlan(key,id,poseAt,start,end,heading){
@@ -286,40 +309,16 @@ export function createWorld(canvas, onSelect, onStatus) {
     const supplyOperator = person('supply', M.teal);
     world.add(supplyOperator);
     const stations = {};
-    function person(role, color = M.red) {
-        const group = new THREE.Group(),upper=new THREE.Group();group.add(upper);
-        const fabric=color===M.red?suit:color===M.carbon?crewBlack:color;
-        const torso=make(crewTorsoGeometry,fabric);torso.position.set(0,.45,.02);torso.scale.z=.66;upper.add(torso);
-        sphere(upper,0,.48,.01,.13,.075,.085,fabric);
-        sphere(upper,0,.87,-.015,.063,.065,.060,crewBlack);
-        const head=new THREE.Group();head.position.set(0,.49,-.04);
-        sphere(head,0,0,0,.108,.132,.125,color);
-        const shield=make(crewVisorGeometry,visor);shield.scale.set(.111,.135,.129);head.add(shield);
-        sphere(head,0,-.086,-.013,.085,.045,.088,color);
-        box(head,0,.122,-.008,.022,.006,.13,M.white);
-        for(const side of [-1,1]){sphere(head,side*.107,-.002,.022,.008,.031,.030,crewBlack);box(upper,side*.12,.79,-.085,.075,.014,.012,M.white);}
-        for(const side of [-1,1]){const badge=make(crewBadgeGeometry,crewBadge(role));badge.position.set(0,.72,side*.108);badge.rotation.y=side<0?Math.PI:0;badge.scale.set(.155,.077,1);upper.add(badge);}
-        box(upper,0,.67,-.087,.007,.30,.008,crewBlack);
-        box(upper,0,.49,-.086,.24,.025,.022,crewBlack);
-        upper.children.forEach(o=>o.position.y-=.5);upper.scale.setScalar(1.2);batchStatic(upper);batchStatic(head);upper.add(head);
-        const bones = Array.from({ length: 8 }, () => new THREE.Object3D());
-        const skeleton = new THREE.InstancedMesh(crewLimbGeometry, fabric, 8);
-        skeleton.castShadow = true;
-        skeleton.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        group.add(skeleton);
-        const joints=new THREE.InstancedMesh(sphereGeometry,fabric,4);joints.castShadow=true;joints.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(joints);
-        const feet = [-1, 1].map(side => { const foot = sphere(group,side*.18,.06,.08,.065,.06,.14,crewBlack);const sole=make(boxGeometry,trimSole);sole.position.set(0,-.62,.05);sole.scale.set(1.55,.18,1.6);foot.add(sole);return foot; });
-        const hands = [sphere(group, 0, 0, 0, .043, .038, .068, crewBlack), sphere(group, 0, 0, 0, .043, .038, .068, crewBlack)];
-        const kneePads=new THREE.InstancedMesh(sphereGeometry,crewBlack,2);kneePads.castShadow=true;kneePads.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(kneePads);
-        group.userData = { role, upper, head, kneePads, bones, skeleton, joints, feet, hands };
-        return group;
-    }
     function pose(person, hand1, hand2, movement = {}) {
-        const { upper, bones, skeleton, joints, feet, hands } = person.userData;
+        const { upper, bones, skeleton, feet, hands } = person.userData;
         person.updateMatrixWorld(true);
         const feetLocal=movement.contacts?.map(f=>person.worldToLocal(new THREE.Vector3().fromArray(f.position)).toArray());
-        const posture=crewPosture({...movement,feet:feetLocal}),joint=jointPose;
-        upper.position.fromArray(posture.pelvis);upper.rotation.set(-posture.lean,0,posture.roll);person.updateMatrixWorld(true);
+        const posture=crewPosture({...movement,feet:feetLocal});
+        upper.position.fromArray(posture.pelvis);// Rotate the shoulder girdle toward the tool before the two-bone solve.
+        const reach=person.worldToLocal(hand1.clone().lerp(hand2,.5)).sub(upper.position);
+        const weight=movement.handGrip??movement.engagement??movement.ready??0;
+        const yaw=THREE.MathUtils.clamp(Math.atan2(-reach.x,Math.max(.22,-reach.z)),-.5,.5)*.52*weight;
+        upper.rotation.set(-posture.lean,yaw,posture.roll+yaw*.18,'YXZ');person.updateMatrixWorld(true);
         if(movement.handGrip!==undefined)[hand1,hand2].forEach((hand,i)=>{const rest=movement.handRest?new THREE.Vector3().fromArray(movement.handRest[i]):upper.localToWorld(new THREE.Vector3(i===0?-.16:.16,THREE.MathUtils.lerp(-.12,.05,movement.kneel),-.08));hand.lerp(rest,1-movement.handGrip);});
         const gaze=upper.worldToLocal(movement.lookAt?new THREE.Vector3().fromArray(movement.lookAt):hand1.clone().add(hand2).multiplyScalar(.5)).sub(person.userData.head.position);
         person.userData.head.rotation.set(THREE.MathUtils.clamp(Math.atan2(gaze.y,Math.hypot(gaze.x,gaze.z)),-.35,.12),THREE.MathUtils.clamp(Math.atan2(-gaze.x,Math.max(.2,-gaze.z)),-.55,.55),0);
@@ -331,19 +330,20 @@ export function createWorld(canvas, onSelect, onStatus) {
             const elbow=new THREE.Vector3().fromArray(armElbow(shoulder.toArray(),target.toArray(),side));
             align(bones[i * 2], shoulder, elbow,1.15);
             align(bones[i * 2 + 1], elbow, target);
-            joint.position.copy(elbow);joint.scale.setScalar(.061);joint.updateMatrix();joints.setMatrixAt(i,joint.matrix);
+            skeleton.set(i,shoulder,elbow,target);
             hands[i].position.copy(target);hands[i].quaternion.copy(bones[i*2+1].quaternion);hands[i].rotateX(-Math.PI/2);
             const leg=posture.legs[i],hip=new THREE.Vector3().fromArray(leg.hip),knee=new THREE.Vector3().fromArray(leg.knee),ankle=new THREE.Vector3().fromArray(leg.ankle);
             align(bones[4 + i * 2], hip, knee, 1.45);
             align(bones[5 + i * 2], knee, ankle, 1.2);
-            joint.position.copy(knee);joint.scale.set(.078,.078,.073);joint.updateMatrix();joints.setMatrixAt(i+2,joint.matrix);
-            joint.position.z-=.048;joint.scale.set(.066,.074,.04);joint.updateMatrix();person.userData.kneePads.setMatrixAt(i,joint.matrix);
+            skeleton.set(i+2,hip,knee,ankle);
+            // Fold the trailing shoe outward as the lower leg comes down.
+            const tuck=1-THREE.MathUtils.smoothstep(knee.y-ankle.y,.015,.23);
+            const shoe=feet[i].children[0];
+            shoe.rotation.y=-side*tuck*2.33;
+            shoe.scale.y=1-.36*tuck;
+            shoe.position.y=-.06*(1-shoe.scale.y);
             feet[i].position.fromArray(leg.foot);feet[i].rotation.x=leg.pitch+(movement.contacts?.[i].pitch??0);
         });
-        bones.forEach((bone, i) => { bone.updateMatrix(); skeleton.setMatrixAt(i, bone.matrix); });
-        skeleton.instanceMatrix.needsUpdate = true;
-        skeleton.computeBoundingSphere();
-        joints.instanceMatrix.needsUpdate=true;joints.computeBoundingSphere();person.userData.kneePads.instanceMatrix.needsUpdate=true;person.userData.kneePads.computeBoundingSphere();
     }
     CORNERS.forEach(corner => {
         const side = corner.endsWith('L') ? 1 : -1, z = corner.startsWith('F') ? -1.65 : 1.65;
@@ -379,6 +379,11 @@ export function createWorld(canvas, onSelect, onStatus) {
     const assetStorage=new THREE.Group();assetStorage.visible=false;scene.add(assetStorage);
     loadHero().then(asset=>{
         if(disposed){asset.scene.traverse(o=>{o.geometry?.dispose();if(o.material){for(const v of Object.values(o.material))if(v?.isTexture)v.dispose();o.material.dispose();}});return;}
+        powertrain(asset.body);frontStructure(asset.body);
+        asset.body.traverse(o=>{if(o.name.startsWith('Powertrain_')){
+            o.visible=false;o.castShadow=o.receiveShadow=true;
+            o.userData.part=['Powertrain','Conceptual engine, transmission and cooling pack. Inspect the V6 crankshaft in The machine.'];
+        }});
         assetStorage.add(asset.scene);car.userData.body.visible=false;car.add(asset.body);car.userData.body=asset.body;
         for(const corner of CORNERS){const s=stations[corner];for(const target of [s.old,s.incoming,carWheels[0][CORNERS.indexOf(corner)]]){target.clear();const w=asset.wheels[corner].clone(true);w.traverse(o=>{o.userData.corner=corner;});target.add(w);}s.disc.visible=false;s.caliper.visible=false;}
         heroLoaded=true;optionsRevision++;dirty=true;
@@ -387,7 +392,19 @@ export function createWorld(canvas, onSelect, onStatus) {
     for (const sign of [-1, 1]) {
         const group = new THREE.Group();
         world.add(group);
-        box(group, 0, .09, 0, .5, .08, .6, M.carbon);
+        box(group, 0, .09, 0, .46, .055, .56, M.carbon);
+        for(const side of [-1,1]){
+            box(group,side*.17,.13,0,.04,.087,.58,M.red);
+            for(const z of [-.21,.21]){
+                const roller=cylinder(.067,.073,M.rubber);
+                roller.rotation.z=Math.PI/2;roller.position.set(side*.23,.067,z);group.add(roller);
+                const pin=cylinder(.029,.08,M.metal,12);
+                pin.rotation.z=Math.PI/2;pin.position.copy(roller.position);group.add(pin);
+            }
+            rod(group,[side*.17,.125,0],[0,.51,sign*.36],M.metal,.32);
+        }
+        rod(group,[-.16,.9,sign*.7],[.16,.9,sign*.7],M.rubber,.5);
+        batchStatic(group);
         const arm = rod(group, [0, .12, 0], [0, .25, -sign * .55], M.red, 1.2);
         rod(group, [0, .1, 0], [0, .9, sign * .7], M.metal, .7);
         const operator = person('jack', M.carbon);
@@ -454,9 +471,9 @@ export function createWorld(canvas, onSelect, onStatus) {
     function applyLighting() {
         const studio=view==='mechanics', automotive=!legacy&&!studio,outdoor=isPitLane();sun.target.position.set(0,0,0);
         legacyFacility.visible=legacy;garage.room.visible=!legacy&&!outdoor;pitLane.group.visible=outdoor;scene.environment=outdoor?pitLane.environment:garage.environment;
-        ambient.intensity=outdoor?1.3:automotive?.65:lighting==='night'?.65:2.2;
-        sun.intensity=automotive?3.1:lighting==='night'?.5:3.4;sun.color.set(automotive?'#fff5e8':'#fff0d9');
-        sun.position.set(outdoor?8:automotive?-3:9,outdoor?14:automotive?8:18,outdoor?-7:automotive?-3:8);fill.intensity=outdoor?1:automotive?1.6:1.2;
+        ambient.intensity=outdoor?.95:automotive?.52:lighting==='night'?.65:2.2;
+        sun.intensity=outdoor?3.4:automotive?2.2:lighting==='night'?.5:3.4;sun.color.set(automotive?'#fff5e8':'#fff0d9');
+        sun.position.set(outdoor?8:automotive?1.5:9,outdoor?14:automotive?9:18,outdoor?-7:automotive?-2:8);fill.position.set(automotive?-6:-10,automotive?3:8,automotive?5:-10);fill.intensity=outdoor?1.32:automotive?1.85:1.2;
         Object.assign(sun.shadow.camera,automotive?{left:-6,right:6,top:7,bottom:-7}:{left:-15,right:15,top:17,bottom:-17});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=automotive?3:1;
         renderer.toneMappingExposure=automotive?1.02:1.15;
         for(const light of facility.workLights)light.visible=legacy&&lighting==='night';
@@ -476,7 +493,8 @@ export function createWorld(canvas, onSelect, onStatus) {
     }
     const pathLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#cf8937', dashSize: .3, gapSize: .15 }));
     world.add(pathLine);
-    let pathConfig = null,previousWidth=0,lastDraw=-Infinity,renderCount=0,pendingFrame=null;
+    let pathConfig = null,previousWidth=0,lastDraw=-Infinity,renderCount=0;
+    const pendingFrames = [];
     const laneOffset = car => isPitLane()?pitLaneFrame(car).x:car.phase === 'DEPARTURE' ? 4.8 * THREE.MathUtils.smoothstep(-car.position, 7, 15) : 0;
     function update(state, sim, corner = selectedCorner) {
         if (lastSnapshot?.time === state.time && lastSim === sim && selectedCorner === corner && lastOptions === optionsRevision)
@@ -580,7 +598,7 @@ export function createWorld(canvas, onSelect, onStatus) {
                 p.rotation.y = stationHeading(corner,i);
                 p.updateMatrixWorld(true);
                 const fore=i===1?-1:1,handSide=i===1?1:-1;
-                const hand1=target.clone().add(i===1?new THREE.Vector3(s.side*.215,.16,-.36):new THREE.Vector3(handSide*.12,.20,fore*.33)),hand2=target.clone().add(i===1?new THREE.Vector3(s.side*.215,.27,-.23):new THREE.Vector3(-handSide*.12,.20,fore*.33));
+                const hand1=target.clone().add(i===1?new THREE.Vector3(s.side*.168,.159,-.318):new THREE.Vector3(handSide*.104,.188,fore*.299)),hand2=target.clone().add(i===1?new THREE.Vector3(s.side*.168,.269,-.231):new THREE.Vector3(-handSide*.104,.188,fore*.299));
                 const installedAt=stop.corners[corner].events.find(e=>e.state==='WHEEL_INSTALLED').end;
                 const grip=i===1?easeMotion(progress(state.time,stop.stopAt,stop.stopAt+.25)):i===2?1-easeMotion(progress(state.time,installedAt,installedAt+.40)):work;
                 const rest1=i===1?new THREE.Vector3(s.side*(wheelTrack(corner)+.32)-.06,.555,s.z-stop.error-.33):p.localToWorld(new THREE.Vector3(-.18,.70,-.07)),rest2=i===1?new THREE.Vector3(s.side*(wheelTrack(corner)+.32)+.06,.555,s.z-stop.error-.33):p.localToWorld(new THREE.Vector3(.18,.70,-.07));
@@ -588,7 +606,7 @@ export function createWorld(canvas, onSelect, onStatus) {
                 const watching=(1-easeMotion(progress(state.time,stop.stopAt-.25,stop.stopAt+.20)))+(stop.releaseAt===null?0:easeMotion(progress(state.time,stop.releaseAt,stop.releaseAt+.35)));
                 const look=hand1.clone().add(hand2).multiplyScalar(.5).lerp(new THREE.Vector3(laneOffset(active),.7+active.lift,active.position),Math.min(1,watching));
                 const plan=contactPlan(stop,`${corner}/${i}`,poseAt,Math.max(0,stop.stopAt-.7),stop.corners[corner].events.at(-1).end+.9,p.rotation.y);
-                pose(p,hand1,hand2,{...motion,handGrip:i>0?grip:undefined,handRest:i===1?[rest1.toArray(),rest2.toArray()]:null,lookAt:look.toArray(),contacts:feetAt(plan,state.time)});
+                pose(p,hand1,hand2,{...motion,lean:motion.lean+(i===2?.115*grip:0),handGrip:i>0?grip:undefined,handRest:i===1?[rest1.toArray(),rest2.toArray()]:null,lookAt:look.toArray(),contacts:feetAt(plan,state.time)});
             });
             const start = s.gun.getWorldPosition(new THREE.Vector3());
             const end = new THREE.Vector3(legacy?-4:s.side*(isPitLane()?2.65:4.9),isPitLane()?3.14:2.7,s.z);
@@ -656,12 +674,17 @@ export function createWorld(canvas, onSelect, onStatus) {
         jacks.forEach(j=>{j.group.visible=!explore;j.operator.visible=!explore;});
         referenceCar.visible=referenceCar.visible&&!explore;
         pathLine.visible=trails&&!explore;
-        if(heroLoaded)car.userData.body.traverse(o=>{if(o.isMesh)o.visible=!(hiddenBody&&panelNames.test(o.name))&&(!isolation||/Brake|disc|Caliper|Suspension|upper|lower|pushrod|steering/.test(o.name));});
+        if(heroLoaded)car.userData.body.traverse(o=>{if(o.name.startsWith('Suspension_core_')){o.visible=explore&&(hiddenBody||isolation);return;}if(o.name.startsWith('Powertrain_')){o.visible=hiddenBody&&!isolation&&explore;return;}if(o.isMesh)o.visible=!(hiddenBody&&panelNames.test(o.name))&&(!isolation||/Brake|disc|Caliper|Suspension|upper|lower|pushrod|steering/.test(o.name));});
     }
     function render(now) {
         if (disposed || contextLost||(software&&now-lastDraw<1000/15))
             return;
-        if(pendingFrame){const status=gl.clientWaitSync(pendingFrame,0,0);if(status===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(pendingFrame);pendingFrame=null;}
+        // Permit one frame of overlap on hardware without building an unbounded GPU queue.
+        while (pendingFrames.length) {
+            if (gl.clientWaitSync(pendingFrames[0], 0, 0) === gl.TIMEOUT_EXPIRED) break;
+            gl.deleteSync(pendingFrames.shift());
+        }
+        if (pendingFrames.length >= (software ? 1 : 2)) return;
         if (tween) {
             const t = Math.min(1, (now - tween.start) / 650), u = t * t * (3 - 2 * t);
             camera.position.lerpVectors(tween.from, tween.to, u);
@@ -677,7 +700,12 @@ export function createWorld(canvas, onSelect, onStatus) {
         const changed = controls.update();
         if (dirty || changed || tween || cameraMode === 'follow') {
             for(const wall of [...garage.cameraWalls,...pitLane.cameraWalls])wall.object.visible=camera.position[wall.axis]*wall.sign<wall.threshold;
-            renderer.render(scene, camera);lastDraw=now;renderCount++;pendingFrame=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+            drawTeam();
+            if(!legacy&&view==='world'&&experience==='explore')garage.reflect(scene,camera,!software&&heroLoaded);
+            renderer.render(scene, camera);lastDraw=now;renderCount++;
+            const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+            if (fence) pendingFrames.push(fence);
+            gl.flush();
             dirty = false;
             labelLayer.hidden = view !== 'mechanics' || !labels;
             spatialLayer.hidden = view === 'mechanics' || !showSpatial || !labels;
@@ -751,7 +779,7 @@ export function createWorld(canvas, onSelect, onStatus) {
     canvas.addEventListener('pointermove',pointerMove);
     canvas.addEventListener('pointerdown', pointerDown);
     canvas.addEventListener('pointerup', pointerUp);
-    const lose = e => { e.preventDefault(); contextLost = true; onStatus('WebGL context lost. Timing and analysis remain available.'); };
+    const lose = e => { e.preventDefault(); contextLost = true; pendingFrames.length = 0; onStatus('WebGL context lost. Timing and analysis remain available.'); };
     const restore = () => { contextLost = false; dirty = true; onStatus('3D context restored.'); };
     canvas.addEventListener('webglcontextlost', lose);
     canvas.addEventListener('webglcontextrestored', restore);
@@ -810,7 +838,7 @@ export function createWorld(canvas, onSelect, onStatus) {
         stats() { return { calls: renderer.info.render.calls, renderCount, software, rendererName, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, camera: cameraMode, heroLoaded, heroError, shadows:renderer.shadowMap.enabled, pixelRatio:renderer.getPixelRatio(), asset:CAR_IDENTITY.name, experience, venue:isPitLane()?'pit-lane':legacy?'campus':view==='mechanics'?'studio':'garage', lighting, roof: facility.section.visible, spatial: showSpatial, reference: reference ? { visible: referenceCar.visible && world.visible, position: referenceCar.position.z } : null }; },
         dispose() {
             disposed = true;
-            if(pendingFrame)gl.deleteSync(pendingFrame);
+            for (const fence of pendingFrames.splice(0)) gl.deleteSync(fence);
             observer.disconnect();garage.dispose();pitLane.dispose();
             canvas.removeEventListener('pointermove',pointerMove);
             canvas.removeEventListener('pointerdown', pointerDown);

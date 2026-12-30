@@ -435,3 +435,377 @@ h2:focus {
 canvas:focus-visible {
   outline-offset: -4px;
 }
+
+/* Drafting surface */
+body:not(.active) #stage,
+.machine #stage {
+  background: #edeae4;
+}
+body:not(.active) header,
+.machine header {
+  background: #f7f5ed;
+  color: #202020;
+  border-color: #24211e35;
+}
+:is(body:not(.active), .machine) header span {
+  color: #44423d;
+  border-color: #24211e35;
+}
+:is(body:not(.active), .machine) .brand {
+  color: #d93b0c;
+}
+:is(body:not(.active), .machine) header button,
+#play {
+  background: transparent;
+  border-color: #24211e66;
+  border-radius: 0;
+}
+:is(body:not(.active), .machine) header button:hover,
+#play:hover {
+  background: #dedbd3;
+}
+:is(header, #stage) :focus-visible {
+  outline-color: #a93300;
+}
+#intro {
+  inset: 0;
+  padding: 3% 4%;
+  pointer-events: none;
+  color: #242320;
+  align-items: end;
+  flex-direction: row;
+}
+#intro button,
+#rail {
+  pointer-events: auto;
+}
+#plate,
+#spec {
+  position: absolute;
+  top: 6%;
+}
+#spec {
+  right: 4%;
+  font: 11px/1.9 monospace;
+  text-align: right;
+  letter-spacing: 0.06em;
+}
+#plate {
+  right: 4%;
+  text-align: right;
+}
+#plate small,
+#plate i,
+#percent {
+  color: #a92e04;
+}
+#plate h1 {
+  font-size: clamp(42px, 5vw, 88px);
+}
+#rail {
+  display: flex;
+  align-items: center;
+  width: min(57%, 650px);
+  gap: 20px;
+}
+body:not(.ready) #rail {
+  visibility: hidden;
+}
+#rail label {
+  flex: 1;
+  font: 11px monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+#percent {
+  float: right;
+  font-weight: bold;
+}
+#spread {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: #cb3e0a;
+  height: 36px;
+  outline-offset: -3px;
+  cursor: ew-resize;
+}
+#play {
+  min-width: 124px;
+}
+#start {
+  border-radius: 0;
+  background: #242320;
+  color: white;
+}
+#start:hover {
+  background: #a92e04;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #intro {
+    flex-direction: column;
+    justify-content: end;
+    align-items: stretch;
+    gap: 10px;
+    padding: 5%;
+  }
+  #plate {
+    top: 4%;
+    right: 5%;
+  }
+  #spec {
+    display: none;
+  }
+  #rail {
+    width: 100%;
+    gap: 12px;
+  }
+  #rail label {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  #play {
+    min-width: 106px;
+    padding: 0 6px;
+  }
+}
+@media (max-height: 500px) {
+  #spec,
+  #plate small {
+    display: none;
+  }
+  #plate h1 {
+    font-size: 30px;
+  }
+  #intro {
+    padding: 0 3% 5px;
+  }
+  #rail {
+    gap: 8px;
+  }
+  #play {
+    min-width: 0;
+  }
+}
+#spec {
+  top: calc(6% + clamp(42px, 5vw, 88px) + 48px);
+}
+.leader {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #fbf9f2f5;
+  color: #25231f;
+  border-radius: 0;
+  border: 1px solid #42322044;
+  font: 600 11px monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  width: 130px;
+  min-height: 34px;
+  padding: 0;
+}
+.leader:hover,
+.leader:focus-visible {
+  background: #26231f;
+  color: white;
+}
+.leader:before,
+.leader:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  background: #bb380a;
+}
+.leader:before {
+  width: 82px;
+  height: 1px;
+  transform-origin: left;
+  transform: scale(calc(-1 * var(--dx)), calc(-1 * var(--dy))) rotate(32deg)
+    translateX(31px);
+}
+.leader:after {
+  width: 7px;
+  height: 7px;
+  transform: translate(
+    calc(-50% - var(--dx) * 96px),
+    calc(-50% - var(--dy) * 60px)
+  );
+  border-radius: 50%;
+  outline: 1px solid white;
+}
+@media (max-width: 980px) {
+  #spec {
+    display: none;
+  }
+}
+#enterStudy,
+#inside {
+  width: 100%;
+  margin: 5px 0;
+}
+#serviceStudy label {
+  display: block;
+  margin: 16px 0;
+  font-size: 13px;
+}
+#serviceStudy input {
+  width: 100%;
+  height: 36px;
+}
+#serviceStudy output {
+  float: right;
+}
+#serviceStudy .row {
+  margin-top: 10px;
+}
+#serviceStudy #onePiece {
+  flex: 2;
+}
+#gears label {
+  display: block;
+  margin: 14px 0;
+}
+#gears output {
+  float: right;
+}
+#gears input {
+  width: 100%;
+  height: 36px;
+}
+#gears button {
+  width: 100%;
+  margin-top: 8px;
+}
+#systemStudy {
+  margin: 12px 0;
+}
+#systemStudy button,
+#systemStudy select {
+  margin: 4px 0;
+}
+#systemMenu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+#systemStudy button {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+#systemStudy #single {
+  flex: 3;
+}
+#systemBody label {
+  font: 12px monospace;
+  margin-top: 16px;
+}
+#systemBody p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+#connections button,
+#inventory {
+  width: 100%;
+  text-align: left;
+}
+#systemStudy #inventory {
+  background: none;
+  color: #ffc09c;
+}
+#systemStudy #connections button {
+  background: transparent;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+#systemStudy button:hover {
+  color: #ffb58b;
+}
+
+#connections button[aria-pressed="true"] {
+  color: #ffb58b;
+  box-shadow: inset 3px 0 #ff6b3e;
+}
+@media (max-width: 760px) {
+  aside:has(#systemBody:not([hidden])) h2,
+  aside:has(#systemBody:not([hidden])) #index {
+    display: none;
+  }
+  #systemStudy {
+    margin: 4px 0;
+  }
+  #systemStudy button,
+  #systemStudy select {
+    margin: 2px 0;
+    min-height: 40px;
+  }
+}
+#layers {
+  display: flex;
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  gap: 5px;
+}
+#layers button {
+  position: static;
+  padding: 9px 11px;
+  border-radius: 0;
+  font-size: 13px;
+  background: #272722;
+  color: white;
+  border: 0;
+}
+#layers button:hover,
+#layers button[aria-pressed="true"] {
+  background: #b33409;
+}
+@media (max-width: 980px) {
+  #layers {
+    flex-direction: column;
+  }
+}
+@media (max-width: 680px) {
+  #layers {
+    flex-direction: row;
+    gap: 4px;
+    left: 4%;
+    top: 3%;
+  }
+  #layers button {
+    padding: 6px 8px;
+    min-height: 40px;
+    font-size: 12px;
+  }
+  #intro:has(#layers:not([hidden])) #plate {
+    display: none;
+  }
+}
+.systemTag {
+  position: absolute;
+  pointer-events: none;
+  padding: 6px 9px;
+  background: #23231f;
+  color: #fff;
+  font: 11px/1.3 monospace;
+}
+.systemTag::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: var(--tipX);
+  top: var(--tipY);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #da410f;
+  outline: 2px solid #fff;
+}
+@media (max-width: 600px) {
+  .systemTag {
+    font-size: 10px;
+    padding: 5px;
+    max-width: 132px;
+  }
+}

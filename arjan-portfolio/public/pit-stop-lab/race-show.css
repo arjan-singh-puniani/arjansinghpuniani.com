@@ -39,3 +39,33 @@ body[data-experience=pitwall] .experience-nav button{padding-left:12px;padding-r
 .show-heading{background:linear-gradient(90deg,#07131e8c,#07131e00);padding:12px 22px 15px 15px;margin:-12px 0 0 -15px;border-left:1px solid #ffc59c66;border-radius:0 3px 3px 0}
 
 #raceShow[data-chapter=pit][data-safety=hold] .show-speed-line>strong{color:#ffbc8d}#raceShow[data-chapter=pit][data-safety=hold] #showPitBlocking{color:#ffd3aa}#raceShow[data-chapter=pit][data-safety=hold] .show-kicker i{background:#ff8c6a}
+
+/* Keep the operation between the instruments, above the transport. */
+@media (orientation:landscape) and (max-height:600px) {
+  #raceShow[data-chapter=pit] {background:#0d171f;overflow-y:auto}
+  #raceShow[data-chapter=pit] #showVisual {bottom:102px}
+  #raceShow[data-chapter=pit] .show-heading {top:19px;left:12px}
+  #raceShow[data-chapter=pit] .show-identity {display:none}
+  #raceShow[data-chapter=pit] .show-speed {top:64px;left:10px;bottom:auto;min-width:0;width:176px;background:#0b1823db;padding:10px}
+  #raceShow[data-chapter=pit] .show-speed-line {gap:10px;margin:4px 0 9px}
+  #raceShow[data-chapter=pit] .show-speed-line>strong {font-size:34px;letter-spacing:-2px}
+  #raceShow[data-chapter=pit] .show-speed-line>div>b {font-size:20px}
+  #raceShow[data-chapter=pit] .show-chapters {top:8px;right:10px;left:auto}
+  #raceShow[data-chapter=pit] .show-chapters button {padding:7px;font-size:10px}
+  #raceShow[data-chapter=pit] .show-chapters button :is(span,i) {display:none}
+  #raceShow[data-chapter=pit] .show-pit-experiments {top:55px;right:10px;padding:7px;width:220px}
+  #raceShow[data-chapter=pit] .show-pit-experiments>span:first-child {display:none}
+  #raceShow[data-chapter=pit] .show-pit-experiments>div {margin:0}
+  #raceShow[data-chapter=pit] .show-pit-experiments button {padding:6px 4px;min-height:30px}
+  #raceShow[data-chapter=pit] .show-map {bottom:98px;right:10px;width:220px;padding:5px}
+  #raceShow[data-chapter=pit] .show-footer {bottom:5px;left:10px;right:10px}
+  #raceShow[data-chapter=pit] .show-timeline {padding-bottom:3px}
+  #raceShow[data-chapter=pit] .show-transport {padding-top:5px}
+  #raceShow[data-chapter=pit] .show-footer>p {margin-top:4px}
+}
+@media (orientation:landscape) and (max-height:600px) and (max-width:760px), (orientation:landscape) and (max-height:389px) {
+  body[data-experience=show]:has(#raceShow[data-chapter=pit]) #app {overflow-y:auto}
+  #raceShow[data-chapter=pit] {flex:none;height:415px}
+  #raceShow[data-chapter=pit] #showVisual {bottom:150px}
+  #raceShow[data-chapter=pit] .show-map {bottom:155px}
+}
