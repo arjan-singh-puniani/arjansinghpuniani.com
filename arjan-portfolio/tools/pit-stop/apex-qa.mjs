@@ -81,7 +81,7 @@ try {
       if (process.env.APEX_RECORD === "1") return;
       const file = device + "-" + name + ".jpg";
       const ground = new URL(
-        "../../Documentation/Validation/APEX-3/after/" + file,
+        "../../Documentation/Validation/APEX-4/after/" + file,
         import.meta.url,
       );
       const reference = sharp(await fs.readFile(ground));
@@ -219,6 +219,12 @@ try {
   await fallback.click("#start");
   await fallback.selectOption("#part", { label: "Brakes" });
   assert.match(await fallback.locator("#note").innerText(), /caliper/);
+  await fallback.click("#enterStudy");
+  await fallback.selectOption("#piece", { index: 8 });
+  assert.match(await fallback.innerText("#functionText"), /48 radial/);
+  await fallback.selectOption("#part", { label: "Gearbox and clutch" });
+  await fallback.fill("#turnGear", "180");
+  assert.match(await fallback.innerText("#ratio"), /-75.5°/);
   await fallback.close();
   assert.deepEqual(report.errors, []);
   assert(report.axe.every((a) => !a.violations.length));

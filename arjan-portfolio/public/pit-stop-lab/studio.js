@@ -1,3 +1,5 @@
+import { gearPair } from "./apex-models.js";
+import { serviceStudy } from "./corner.js";
 import { buildEngine } from "./internals.js";
 import {
   frontStructure,
@@ -145,7 +147,7 @@ export async function studio(select) {
     camera = new T.PerspectiveCamera(29, 1, 0.025, 100);
   scene.background = new T.Color(0x121317);
   const controls = new OrbitControls(camera, canvas);
-  controls.minDistance = 0.66;
+  controls.minDistance = 0.18;
   controls.maxDistance = 42;
   controls.maxPolarAngle = 1.525;
   controls.screenSpacePanning = false;
@@ -157,7 +159,8 @@ export async function studio(select) {
   scene.environment = map.texture;
   const car = (await asset).scene;
   scene.add(car);
-  powertrain(car);
+  powertrain(car, true);
+  const service = serviceStudy(scene, car);
   frontStructure(car);
   const separate = explodedView(car, scene);
   const slider = document.querySelector("#spread"),
@@ -277,7 +280,74 @@ export async function studio(select) {
       span / 0.51,
     );
   }
+  let studyState;
+  function detail(t, id, only, index = 0, refit = true) {
+    if (focus !== 12) return;
+    const bounds = service.study(t, id, only),
+      size = bounds.getSize(V());
+    studyState = [t, id, only];
+    if (refit) {
+      const span =
+        Math.max(
+          size.y * 1.35,
+          (Math.hypot(size.x, size.z) * 1.15) / camera.aspect,
+          0.125,
+        ) +
+        size.z * 0.32;
+      move(
+        index ? V(...views[index]) : V(0.78, 0.33, -1),
+        bounds.getCenter(V()),
+        span / 0.51,
+        440,
+      );
+    }
+    renderer.shadowMap.needsUpdate = true;
+    schedule();
+  }
+  let selectedGear = -1;
+  function gear(id, angle, only, fit = true, index = 0) {
+    if (focus !== 13) return;
+    selectedGear = only ? id : -1;
+    const box = new T.Box3(),
+      rad = (angle * Math.PI) / 180;
+    for (const o of meshes) {
+      if (o.userData.study !== 13) continue;
+      const { pair, output } = o.userData;
+      const active = pair === id;
+      o.visible = !only || active;
+      o.material.emissive.setHex(active ? (output ? 0x002a40 : 0x711b00) : 0);
+      if (pair !== undefined)
+        o.rotation.z = rad * (output ? gearPair(pair).ratio : 1);
+      if (o.visible) box.expandByObject(o);
+    }
+    if (fit && only) {
+      mark.hidden = true;
+      anchor = null;
+      move(
+        index ? V(...views[index]) : V(0.37, 0.24, -1),
+        box.getCenter(V()),
+        (amount ? 0.53 : 0.3) / (0.51 * Math.min(1, camera.aspect)),
+      );
+    }
+    renderer.shadowMap.needsUpdate = true;
+    schedule();
+    return gearPair(id);
+  }
   function overview(index = 0, intro = false) {
+    if (focus === 13 && selectedGear >= 0) {
+      gear(
+        selectedGear,
+        Number(document.querySelector("#turnGear").value),
+        true,
+        true,
+        index,
+      );
+      return;
+    }
+    if (focus === 12 && studyState) {
+      detail(...studyState, index);
+      return;
+    }
     if (engine?.root.visible) {
       engineView(index);
       return;
@@ -351,7 +421,7 @@ export async function studio(select) {
       return;
     }
     resize();
-    if ((focus < 0 || engine?.root.visible) && current !== 6)
+    if ((focus < 0 || focus === 12 || engine?.root.visible) && current !== 6)
       overview(document.querySelector("#view").selectedIndex);
   });
   observer.observe(canvas);
@@ -392,18 +462,40 @@ export async function studio(select) {
       },
       camera,
     );
+    const detail = service.hit(ray);
+    if (focus === 12) {
+      if (detail)
+        document
+          .querySelector("#piece")
+          ?.dispatchEvent(
+            new CustomEvent("pick", { detail: detail.object.userData.item }),
+          );
+      return;
+    }
     const hit = ray.intersectObjects(
-      meshes.filter((o) => o.visible),
+      meshes.filter((o) => o.visible && o.parent.visible),
       false,
     )[0];
-    if (hit && car.visible && current <= 0) select(hit.object.userData.section);
+    if (
+      detail &&
+      (!hit || detail.distance < hit.distance) &&
+      car.visible &&
+      current <= 0
+    ) {
+      select(12);
+      return;
+    }
+    if (hit && car.visible && current <= 0)
+      select(hit.object.userData.study || hit.object.userData.section);
   });
   function spread(value) {
+    document.querySelector("#cornerLink").hidden = value < 0.98;
     amount = value;
     separate(value, focus === 5, isolated);
+    service.spread(value, focus < 0);
     const eased = T.MathUtils.smoothstep(value, 0, 1);
     uniforms.wheel.value =
-      1.04 * eased + (focus === 5 ? 0.56 * (1 - eased) : 0);
+      1.32 * eased + (focus === 5 ? 0.56 * (1 - eased) : 0);
     uniforms.isolated.value = +isolated;
     for (const o of meshes)
       if (o.userData.section === 9)
@@ -437,7 +529,20 @@ export async function studio(select) {
   play.onclick = () => animate(animation ? 1 - animation.to : +(amount <= 0.5));
   spread(0);
   function inspect(index, label, explode = false, solo = false, corner = "FL") {
+    service.close();
+    selectedGear = -1;
+    for (const o of meshes) if (o.userData.pair !== undefined) o.rotation.z = 0;
     if (engine) engine.root.visible = false;
+    if (index === 12) {
+      focus = index;
+      car.visible = false;
+      isolated = true;
+      animation = null;
+      anchor = null;
+      mark.hidden = true;
+      spread(0);
+      return;
+    }
     car.visible = index !== 10;
     if (index === 10) {
       focus = index;
@@ -465,6 +570,7 @@ export async function studio(select) {
     for (const o of meshes) {
       const selected =
         (index === o.userData.section ||
+          (index === o.userData.study && index >= 13) ||
           (index === 3 && o.userData.section === 11)) &&
         (!solo || ![4, 5].includes(index) || o.parent.name.endsWith(corner));
       o.visible =
@@ -473,7 +579,7 @@ export async function studio(select) {
           amount > 0 ||
           index === 3 ||
           index === 11) &&
-        (o.userData.section !== 9 || amount > 0 || index === 9);
+        (o.userData.section !== 9 || amount > 0 || index === 9 || index >= 13);
       o.material.emissive.setHex(
         selected && !solo ? 0x271002 : o.name === "Rain_light" ? 0xff3300 : 0,
       );
@@ -502,6 +608,8 @@ export async function studio(select) {
           : index >= 6
             ? [1, 0.6, 0.68]
             : [1, 0.54, -0.65];
+    if (index >= 13) direction.splice(0, 3, 1, 0.47, -0.6);
+    if (index === 9) direction.splice(0, 3, 1, 0.54, -0.55);
     if (index === 4 || index === 5) {
       if (corner.endsWith("R")) direction[0] *= -1;
       if (corner.startsWith("R")) direction[2] *= -1;
@@ -517,9 +625,12 @@ export async function studio(select) {
         4,
         1.9,
         2.8,
-        2.56,
+        2.94,
         0.585, // Crank mechanism uses engineView above.
         2.49,
+        0,
+        explode ? 1.12 : 0.86,
+        explode ? 1.13 : 0.75,
       ][index] ?? 3;
     move(V(...direction), center, span / (0.51 * Math.min(1, camera.aspect)));
     mark.textContent = label;
@@ -529,6 +640,8 @@ export async function studio(select) {
   }
   return {
     overview,
+    detail,
+    gear,
     inspect,
     crank(angle, separation) {
       if (!engine?.root.visible) return;

@@ -1,17 +1,24 @@
+import { driveline } from "./transmission.js";
 import * as T from "./vendor/three.module.js";
 import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
 const V = (...xyz) => new T.Vector3(...xyz);
 
 // Concept packaging in metres. +Z runs aft. Batch static parts by finish.
-export function powertrain(car) {
+export function powertrain(car, sectional = false) {
   const alloy = 0x99a1a8,
     hot = 0xbf9263,
     dark = 0x343a40,
     red = 0xe44a16;
   const batches = new Map();
+  let shift = [0, 0, 0],
+    detail = 0,
+    pair = -1;
   function add(g, color, x = 0, y = 0, z = 0, roll = 0) {
-    if (!batches.has(color)) batches.set(color, []);
-    batches.get(color).push(g.rotateZ(roll).translate(x, y, z));
+    const key = sectional
+      ? [color, detail, pair, ...shift].join(",")
+      : String(color);
+    if (!batches.has(key)) batches.set(key, []);
+    batches.get(key).push(g.rotateZ(roll).translate(x, y, z));
   }
   const block = (c, x, y, z, w, h, d, r) =>
     add(new T.BoxGeometry(w, h, d), c, x, y, z, r);
@@ -26,13 +33,26 @@ export function powertrain(car) {
       ),
       c,
     );
-  block(dark, 0, 0.29, 0.86, 0.32, 0.22, 0.73);
+  if (sectional)
+    driveline(car, add, (v, d = 0, i = -1) => {
+      shift = v;
+      detail = d;
+      pair = i;
+    });
+  else block(dark, 0, 0.29, 0.86, 0.32, 0.22, 0.73);
+  detail = 0;
+  pair = -1;
   for (const s of [-1, 1]) {
-    block(alloy, s * 0.123, 0.407, 0.84, 0.163, 0.21, 0.62, -s * 0.57);
-    block(dark, s * 0.19, 0.506, 0.84, 0.17, 0.065, 0.64, -s * 0.57);
-    block(red, s * 0.21, 0.538, 0.84, 0.065, 0.008, 0.6, -s * 0.57);
+    if (!sectional) {
+      shift = [s * 0.1, 0.12, 0];
+      block(alloy, s * 0.123, 0.407, 0.84, 0.163, 0.21, 0.62, -s * 0.57);
+      shift = [s * 0.21, 0.28, 0];
+      block(dark, s * 0.19, 0.506, 0.84, 0.17, 0.065, 0.64, -s * 0.57);
+      block(red, s * 0.21, 0.538, 0.84, 0.065, 0.008, 0.6, -s * 0.57);
+    }
     for (let i = 0; i < 3; i++) {
-      const z = 0.64 + i * 0.2;
+      const z = sectional ? 0.84 + (i - 1) * 0.108 + s * 0.011 : 0.64 + i * 0.2;
+      shift = [s * 0.36, 0.02, 0];
       pipe(
         hot,
         0.028,
@@ -41,6 +61,7 @@ export function powertrain(car) {
         [s * (0.31 + 0.03 * i), 0.28 + i * 0.052, 1.12],
         [s * 0.095, 0.37, 1.36],
       );
+      shift = [s * 0.06, 0.37, 0];
       pipe(
         alloy,
         0.044,
@@ -48,16 +69,19 @@ export function powertrain(car) {
         [s * 0.108, 0.585, z],
         [0, 0.59, z],
       );
-      for (const side of [-1, 1])
-        add(
-          new T.CylinderGeometry(0.012, 0.012, 0.017, 6),
-          alloy,
-          s * (0.21 + side * 0.054),
-          0.541 - side * 0.034,
-          z,
-          -s * 0.57,
-        );
+      shift = [s * 0.21, 0.36, 0];
+      if (!sectional)
+        for (const side of [-1, 1])
+          add(
+            new T.CylinderGeometry(0.012, 0.012, 0.017, 6),
+            alloy,
+            s * (0.21 + side * 0.054),
+            0.541 - side * 0.034,
+            z,
+            -s * 0.57,
+          );
     }
+    shift = [s * 0.36, -0.11, 0];
     pipe(
       dark,
       0.024,
@@ -79,6 +103,7 @@ export function powertrain(car) {
       );
     for (const h of [0.2, 0.424])
       block(dark, s * 0.495, h, 0.05, 0.07, 0.03, 0.68);
+    shift = [s * 0.12, -0.34, 0];
     pipe(
       alloy,
       0.024,
@@ -87,26 +112,32 @@ export function powertrain(car) {
       [s * 0.66, 0.355, 1.65],
     );
   }
+  shift = [0, 0.5, 0];
   block(dark, 0, 0.607, 0.84, 0.16, 0.11, 0.62);
   for (let i = 0; i < 9; i++)
     block(alloy, 0, 0.663, 0.6 + i * 0.06, 0.144, 0.008, 0.016);
-  add(
-    new T.CylinderGeometry(0.12, 0.155, 0.59, 12).rotateX(Math.PI / 2),
-    dark,
-    0,
-    0.28,
-    1.46,
-  );
-  for (let i = 0; i < 6; i++)
+  if (!sectional) {
+    shift = [0, 0, 0.36];
     add(
-      new T.TorusGeometry(0.147 - 0.005 * i, 0.009, 6, 24),
-      alloy,
+      new T.CylinderGeometry(0.12, 0.155, 0.59, 12).rotateX(Math.PI / 2),
+      dark,
       0,
       0.28,
-      1.23 + i * 0.085,
+      1.46,
     );
+    for (let i = 0; i < 6; i++)
+      add(
+        new T.TorusGeometry(0.147 - 0.005 * i, 0.009, 6, 24),
+        alloy,
+        0,
+        0.28,
+        1.23 + i * 0.085,
+      );
+  }
+  shift = [0, 0.18, 0.49];
   pipe(hot, 0.057, [0, 0.4, 1.32], [0, 0.486, 1.52], [0, 0.455, 1.94]);
-  for (const [color, geos] of batches) {
+  for (const [key, geos] of batches) {
+    const [color, group, gear, ...delta] = key.split(",").map(Number);
     const mesh = new T.Mesh(
       mergeGeometries(geos),
       new T.MeshStandardMaterial({
@@ -116,7 +147,24 @@ export function powertrain(car) {
         side: T.DoubleSide,
       }),
     );
-    mesh.name = "Powertrain_" + color;
+    mesh.name =
+      "Powertrain_" +
+      color +
+      (sectional && delta.some(Boolean) ? "_" + delta.join("_") : "");
+    if (sectional) {
+      mesh.userData.delta = delta;
+      mesh.userData.study = group;
+    }
+    if (gear >= 0) {
+      mesh.userData.pair = gear;
+      mesh.userData.output = delta[1] > 0;
+      mesh.position.set(
+        0,
+        mesh.userData.output ? 0.355 : 0.245,
+        1.262 + gear * 0.046,
+      );
+      mesh.geometry.translate(0, -mesh.position.y, -mesh.position.z);
+    }
     car.add(mesh);
     geos.forEach((g) => g.dispose());
   }
@@ -124,6 +172,14 @@ export function powertrain(car) {
 
 export function explodedView(car, scene) {
   const tracks = [];
+  const crank = car.getObjectByName("Slider crank study");
+  if (crank)
+    tracks.push({
+      o: crank,
+      offset: V(0, 0.34, 0),
+      delay: 0.37,
+      home: crank.position.clone(),
+    });
   function track(o, offset, delay = 0) {
     tracks.push({ o, offset, delay, home: o.position.clone() });
   }
@@ -133,20 +189,37 @@ export function explodedView(car, scene) {
       const wheel = n.startsWith("Wheel");
       track(
         o,
-        V(Math.sign(o.position.x) * (wheel ? 1.04 : 0.46), 0, 0),
+        V(Math.sign(o.position.x) * (wheel ? 1.32 : 0.46), 0, 0),
         wheel ? 0 : 0.25,
       );
     }
-    if (!o.isMesh || /^(Wheel|Brake)_/.test(o.parent.name)) return;
-    if (/Sidepod|PodTrim|^Intake|^Cooling|^Mirror/.test(n))
-      track(o, V(n.includes("-1") ? -0.86 : 0.86, 0.45, 0), 0.12);
+    if (o.isMesh && /^Wheel_[FR][LR]$/.test(o.parent.name) && !/Tire/.test(n))
+      track(o, V(-Math.sign(o.parent.position.x) * 0.47, 0, 0), 0.4);
+    if (
+      o.userData.internal ||
+      !o.isMesh ||
+      /^(Wheel|Brake)_/.test(o.parent.name)
+    )
+      return;
+    const sign = n.includes("-1") ? -1 : 1;
+    if (/^Front_endplate/.test(n)) track(o, V(sign * 0.36, 0.16, -1.12), 0.25);
+    else if (/^Rear_endplate/.test(n)) track(o, V(sign * 0.38, 0.48, 1), 0.25);
+    else if (n === "Front_wing_3") track(o, V(0, 0.45, -1.03), 0.12);
+    else if (n === "Rear_wing_2") track(o, V(0, 0.79, 1.08), 0.12);
+    else if (/^Mirror/.test(n)) track(o, V(sign * 1.05, 0.8, 0), 0.18);
+    else if (/^Radiator/.test(n)) track(o, V(sign * 0.19, 0.14, 0), 0.25);
+    else if (/^Floor_fence/.test(n)) track(o, V(sign * 0.32, 0, 0), 0.25);
+    else if (/^Diffuser/.test(n)) track(o, V(0, 0, 0.46), 0.28);
+    else if (/Sidepod|PodTrim|^Intake|^Cooling|^Mirror/.test(n))
+      track(o, V(n.includes("-1") ? -1.08 : 1.08, 0.59, 0), 0.12);
     else if (/Engine|Airbox/.test(n)) track(o, V(0, 1.29, 0.14));
     else if (/Halo/.test(n)) track(o, V(0, 0.92, -0.18), 0.15);
     else if (/Front_wing|Front_endplate/.test(n)) track(o, V(0, 0.04, -1.12));
     else if (/Rear_wing|Rear_endplate|swan/.test(n)) track(o, V(0, 0.33, 1));
     else if (/Nose/.test(n)) track(o, V(0, 0.72, -0.48), 0.2);
     else if (n === "Suspension_core_" + 0xdf4513) track(o, V(0, 0.21, 0), 0.55);
-    else if (/Powertrain/.test(n)) track(o, V(0, 0.34, 0), 0.43);
+    else if (/Powertrain/.test(n))
+      track(o, V(0, 0.34, 0).add(V(...(o.userData.delta || []))), 0.37);
   });
   const points = [];
   for (const { o, offset } of tracks) {
@@ -182,8 +255,9 @@ export function explodedView(car, scene) {
 export function callouts(car, canvas, meshes, select) {
   const ray = new T.Raycaster();
   const entries = [
-    ["Powertrain_" + 0xbf9263, 9, "Powertrain", 1, -1],
+    ["Powertrain_" + 0x343a40, 9, "Powertrain", 1, -1],
     ["Wheel_FL", 4, "Front wheel", -1, 1],
+    ["Brake_FL", 12, "Wheel corner", 1, 1],
     ["Engine_cover", 8, "Engine cover", 1, -1],
     ["Sidepod_1", 1, "Sidepod", -1, 1],
     ["Nose", 0, "Nose", 1, -1],
@@ -192,6 +266,7 @@ export function callouts(car, canvas, meshes, select) {
     const o = car.getObjectByName(name);
     const point = o.worldToLocal(new T.Box3().setFromObject(o).getCenter(V()));
     if (section === 7) point.y += 0.235;
+    if (section === 12) point.x += 0.106;
     const el = document.createElement("button");
     el.hidden = true;
     el.className = "leader";
@@ -226,7 +301,8 @@ export function callouts(car, canvas, meshes, select) {
         meshes.filter((m) => m.visible),
         false,
       )[0];
-      if (hit && hit.object.userData.section !== section) continue;
+      if (section !== 12 && hit && hit.object.userData.section !== section)
+        continue;
       occupied.push([x, y]);
       el.style.left = x + "px";
       el.style.top = y + "px";

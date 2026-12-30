@@ -4,6 +4,8 @@ import {
   occupant,
   acceleration,
   gravity,
+  catalog,
+  gearPair,
 } from "./apex-models.js";
 import {
   prepareTelemetry,
@@ -77,6 +79,18 @@ const components = [
     "Front dampers",
     "Pushrods transfer wheel motion to inboard rockers. A spring stores energy while a damper dissipates it. Isolate the front structure and use Explode to lift the springs off their damper bodies. This layout omits rocker geometry and actual motion ratios.",
   ],
+  [
+    "Wheel corner teardown",
+    "Illustrative front corner · choose a group or tap it in the drawing. The four corners share this concept geometry.",
+  ],
+  [
+    "Gearbox and clutch",
+    "Seven clutch plates sit ahead of two shafts with eight illustrative gear pairs. Separate the shafts to compare the tooth counts. The ratio of output to input speed magnitude is input teeth divided by output teeth for one engaged pair. The upper gears freewheel. Module 5 mm, pressure angle 25°, simplified roots. No team ratios, contact analysis or shifting simulation.",
+  ],
+  [
+    "Valve gear",
+    "Four camshafts act on 24 spring-loaded valves. Each cylinder has two intake and two exhaust valves in this concept. The springs close the valves as the lobes turn away. Explode to separate the banks and covers. Static illustration without valve timing or spring dynamics.",
+  ],
 ];
 let lastOverlay;
 function overlay(...args) {
@@ -148,7 +162,7 @@ const params = (spec, update) => {
 };
 function anatomy(id = -1) {
   content.innerHTML =
-    '<p>Select an assembly, or turn the V6 crankshaft to trace piston travel.</p><select aria-label="Component" id="part"><option>Whole car</option>' +
+    '<select aria-label="Component" id="part"><option>Whole car</option>' +
     components.map(([name]) => "<option>" + name + "</option>").join("") +
     '</select><select id="corner" aria-label="Corner" hidden><option value="FL">Front left</option><option value="FR">Front right</option><option value="RL">Rear left</option><option value="RR">Rear right</option></select><div class="row"><button id="cut" aria-pressed="false">Explode</button><button id="solo" aria-pressed="false">Isolate</button></div><p id="note" role="status"></p>' +
     '<button id="inside" hidden>Inspect crank mechanism ↗</button><div id="crankControls" hidden><label>Crank angle <output id="angleRead"></output><input id="angle" type="range" min="0" max="360" value="30"></label><label>Separate sleeves and pistons <output id="liftRead"></output><input id="lift" type="range" min="0" max="100" value="0"></label><p id="stroke"></p></div>' +
@@ -161,6 +175,112 @@ function anatomy(id = -1) {
       "Estimated dimensions",
       "3.30 m wheelbase · 1.60 / 1.525 m front / rear track · 0.355 m tire radius. Original illustrative geometry, no team CAD. Exploded offsets illustrate assembly relationships, not a service sequence.",
     );
+  const study = document.createElement("div");
+  study.id = "serviceStudy";
+  study.innerHTML =
+    '<label>Axial and radial separation <output id="amount"></output><input id="spacing" type="range" min="0" max="100" value="100"></label><select id="piece" aria-label="Wheel corner group"><option>Complete assembly</option></select><div class="row"><button id="backPiece" aria-label="Previous group">←</button><button id="onePiece" aria-pressed="false">Isolate</button><button id="nextPiece" aria-label="Next group">→</button></div><p id="functionText" role="status"></p>';
+  $("part").after(study);
+  const gears = document.createElement("div");
+  gears.id = "gears";
+  gears.innerHTML =
+    '<select aria-label="Gear pair" id="pair">' +
+    Array.from(
+      { length: 8 },
+      (_, i) => "<option>Pair " + (i + 1) + "</option>",
+    ).join("") +
+    '</select><button id="onlyPair" aria-pressed="false">Isolate pair</button><label>Input angle <output id="degrees"></output><input type="range" id="turnGear" min="0" max="360" value="0"></label><p id="ratio"></p>';
+  study.after(gears);
+  const turn = $("turnGear"),
+    pair = $("pair"),
+    only = $("onlyPair");
+  function meshGears(fit = true) {
+    const angle = turn.valueAsNumber;
+    const result =
+      scene?.gear(
+        pair.selectedIndex,
+        angle,
+        only.ariaPressed === "true",
+        fit,
+        $("view").selectedIndex,
+      ) ?? gearPair(pair.selectedIndex);
+    $("degrees").textContent = angle + "°";
+    if (result)
+      $("ratio").textContent =
+        "Input " +
+        result.input +
+        " teeth · Output " +
+        result.output +
+        " teeth · Output angle " +
+        (angle * result.ratio).toFixed(1) +
+        "° (meshed)";
+  }
+  only.onclick = () => {
+    only.ariaPressed = String(only.ariaPressed !== "true");
+    refresh();
+  };
+  turn.oninput = () => meshGears(false);
+  pair.onchange = () => meshGears();
+  const enter = document.createElement("button");
+  enter.textContent = "Wheel corner · 12 groups ↗";
+  enter.id = "enterStudy";
+  $("inside").before(enter);
+  const sub = document.createElement("div");
+  sub.className = "row";
+  for (const i of [13, 14]) {
+    const b = document.createElement("button");
+    b.textContent = i === 13 ? "Gearbox ↗" : "Valve gear ↗";
+    b.onclick = () => {
+      $("part").selectedIndex = i + 1;
+      $("part").onchange();
+    };
+    sub.append(b);
+  }
+  $("inside").after(sub);
+  enter.onclick = () => {
+    $("part").selectedIndex = 13;
+    $("part").onchange();
+  };
+
+  const piece = $("piece"),
+    spacing = $("spacing"),
+    one = $("onePiece");
+  catalog.forEach(([label], n) =>
+    piece.add(new Option(String(n + 1).padStart(2, "0") + "  /  " + label)),
+  );
+  function showPiece(fit = true) {
+    const i = piece.selectedIndex - 1;
+    if (i < 0) one.ariaPressed = "false";
+    one.disabled = i < 0 || !scene;
+    $("functionText").textContent = catalog[i]?.[2] ?? components[12][1];
+    $("amount").textContent = spacing.value + "%";
+    scene?.detail(
+      spacing.valueAsNumber / 100,
+      i,
+      one.ariaPressed === "true",
+      $("view").selectedIndex,
+      fit,
+    );
+  }
+  piece.onchange = () => showPiece();
+  piece.addEventListener("pick", (e) => {
+    piece.selectedIndex = e.detail + 1;
+    showPiece(false);
+  });
+  one.onclick = () => {
+    one.ariaPressed = String(one.ariaPressed !== "true");
+    showPiece();
+  };
+  for (const [btn, d] of [
+    ["backPiece", -1],
+    ["nextPiece", 1],
+  ])
+    $(btn).onclick = () => {
+      piece.selectedIndex =
+        (piece.selectedIndex + d + piece.length) % piece.length;
+      showPiece();
+    };
+  spacing.oninput = () => showPiece(one.ariaPressed === "true");
+  spacing.onchange = () => showPiece();
   $("part").selectedIndex = id + 1;
   if ($("spread").valueAsNumber > 0) $("cut").ariaPressed = "true";
   const assumptions = $("crankControls").nextElementSibling;
@@ -191,10 +311,18 @@ function anatomy(id = -1) {
       $("cut").ariaPressed === "true" ? "Reassemble" : "Explode";
     $("inside").hidden = i !== 9 && i !== -1;
     $("crankControls").hidden = assumptions.hidden = i !== 10;
-    $("cut").parentElement.hidden = i === 10;
+    $("cut").parentElement.hidden = i === 10 || i === 12;
+    sub.hidden = i !== 9;
+    enter.hidden = ![4, 5, -1].includes(i);
+    study.hidden = i !== 12;
+    spacing.disabled = only.disabled = !scene;
+    gears.hidden = i !== 13;
+    $("solo").hidden = i >= 13;
+    $("note").hidden = i === 12;
     $("angle").disabled = $("lift").disabled = !scene;
     $("corner").hidden = ![4, 5].includes(i);
-    $("solo").disabled = i < 0 || !scene;
+    $("solo").disabled = i < 0 || !scene || i >= 13;
+    if (i >= 13) $("solo").ariaPressed = "true";
     $("cut").disabled ||= !scene;
     if (i < 0) $("solo").ariaPressed = "false";
     $("note").textContent =
@@ -207,6 +335,10 @@ function anatomy(id = -1) {
       $("solo").ariaPressed === "true",
       $("corner").value,
     );
+    if (i === 13) meshGears();
+    if (i === 12) {
+      showPiece();
+    }
     if (i === 10) {
       $("view").selectedIndex = 0;
       crank();
@@ -215,8 +347,10 @@ function anatomy(id = -1) {
   $("corner").onchange = refresh;
   $("part").onchange = () => {
     $("view").selectedIndex = 0;
-    $("cut").ariaPressed = "false";
-    $("solo").ariaPressed = String($("part").selectedIndex === 12);
+    $("cut").ariaPressed = String($("part").selectedIndex >= 14);
+    $("solo").ariaPressed = String(
+      $("part").selectedIndex === 12 || $("part").selectedIndex >= 14,
+    );
     refresh();
   };
   for (const b of [$("cut"), $("solo")])
@@ -725,6 +859,7 @@ if (!document.fullscreenEnabled) {
 $("prev").onclick = () => (chapter ? open(chapter - 1) : location.reload());
 $("next").onclick = () => open((chapter + 1) % 8);
 $("start").disabled = false;
+$("cornerLink").onclick = () => open(0, 12);
 $("start").onclick = () => open(0);
 $("view").onchange = (e) => scene?.overview(e.target.selectedIndex);
 $("reset").onclick = () => {

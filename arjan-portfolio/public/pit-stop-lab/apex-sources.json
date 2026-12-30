@@ -90,6 +90,28 @@
       "transformations": "Resolve the crank pin along the cylinder axis. Apply the fixed rod length constraint and subtract the resulting position from the maximum reach.",
       "assumptions": "Illustrative dimensions. 90 degree V6, shared throws at 120 degree intervals, crank radius 24 mm, bore 80 mm, rod length 105 mm. The plus-X piston on throw zero defines angular origin.",
       "limitations": "Geometry only. Exploded offsets do not represent physical operating motion. No engine measurements, loads, gas exchange, valve timing, firing order or output claims."
+    },
+    {
+      "url": "./corner.js",
+      "organization": "APEX original engineering illustration",
+      "version": "Corner assembly 1",
+      "retrieved": null,
+      "license": "Original project code. Three.js MIT in vendor/LICENSE.",
+      "units": "mm converted to m",
+      "transformations": "Local outboard Z rotates to ±X. Absolute separation offsets are schematic.",
+      "assumptions": "181 mm rotor outer radius, 48 channels, 16 balls and 6 pistons. Same front corner concept at four mounts.",
+      "limitations": "No OEM data, tolerance stack, force, wear, thermal analysis or service instructions."
+    },
+    {
+      "url": "./transmission.js",
+      "organization": "APEX original engineering illustration",
+      "version": "Driveline section 1",
+      "retrieved": null,
+      "license": "Original project code. Three.js MIT in vendor/LICENSE.",
+      "units": "m, teeth, radians. User control and output in degrees.",
+      "transformations": "Sample involutes with half angle π × 0.98 / (2N) + inv(25°) − inv(local pressure angle), inv(a) = tan(a) − a in radians. Opposite rotation scales by input teeth / driven teeth.",
+      "assumptions": "Module 5 mm, 44 total teeth per pair, 110 mm centres, 13 to 27 odd input counts. Four cams and 24 valves are illustrative.",
+      "limitations": "No team ratios. Straight root transitions and approximate clearance, no tooth contact, clash, fatigue, oil flow, synchronisation, valve timing or power prediction."
     }
   ]
 }

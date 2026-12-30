@@ -27,6 +27,12 @@ try {
     await p.keyboard.press("End");
     await p.waitForTimeout(300);
     const after = await canvas.screenshot();
+    const link = await p.locator("#cornerLink").boundingBox();
+    const title = await p.locator("#plate").boundingBox();
+    assert(
+      link && link.x + link.width < title.x,
+      "corner shortcut must clear the model title",
+    );
     assert(!before.equals(after));
     await p.screenshot({
       path: out + "/" + width + "-teardown.jpg",

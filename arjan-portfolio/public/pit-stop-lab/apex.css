@@ -640,3 +640,18 @@ body:not(.ready) #rail {
     display: none;
   }
 }
+#enterStudy, #inside {width:100%;margin:5px 0}
+#serviceStudy label {display:block;margin:16px 0;font-size:13px}
+#serviceStudy input {width:100%;height:36px}
+#serviceStudy output {float:right}
+#serviceStudy .row {margin-top:10px}
+#serviceStudy #onePiece {flex:2}
+#cornerLink {position:absolute;left:4%;top:6%;background:#a53108;color:white;border:0;border-radius:0}
+@media(max-width:680px){#cornerLink {top:4%;padding:8px;font-size:12px}}
+#gears label {display:block;margin:14px 0}
+#gears output {float:right}
+#gears input {width:100%;height:36px}
+#gears button {width:100%;margin-top:8px}
+@media(max-width:375px){
+  #intro:has(#cornerLink:not([hidden])) #plate small {display:none}
+}
