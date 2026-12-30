@@ -99,7 +99,7 @@ export function createRaceScene(canvas,tracks,{onReady,onError,onOrbit}){
     const cars=[],wheelSets=[],trails=[];
     function trail(color){const count=100,g=new THREE.BufferGeometry(),positions=new Float32Array(count*6),indices=[];g.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));for(let i=0;i<count-1;i++){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}g.setIndex(indices);const m=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});materials.add(m);const o=mesh(g,m);o.frustumCulled=false;return {o,g,positions,count};}
     const assetTimeout=setTimeout(()=>{if(alive&&!ready)onError('The car asset is taking too long to load.');},25000);
-    new GLTFLoader().loadAsync(new URL('./assets/sf26-runtime.glb',import.meta.url).href).then(asset=>{
+    new GLTFLoader().loadAsync(new URL('./assets/apex-01.glb',import.meta.url).href).then(asset=>{
         clearTimeout(assetTimeout);
         if(!alive){asset.scene.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of [].concat(o.material))m.dispose();});return;}
         const driver=new THREE.Group(),helmetGeometry=new THREE.SphereGeometry(1,24,16),shieldGeometry=new THREE.SphereGeometry(1,24,8,Math.PI+.07,Math.PI-.14,Math.PI*.36,Math.PI*.27);

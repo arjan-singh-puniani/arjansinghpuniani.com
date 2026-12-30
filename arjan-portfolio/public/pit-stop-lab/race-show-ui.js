@@ -10,6 +10,7 @@ export function createRaceShow({listen,getSimulation,getWorld,ensureWorld,choose
     let miniature=()=>({x:0,y:0}),miniLength=1,onScreen=true;
     const visibility=new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;lastWall=performance.now();if(!onScreen)audio.engineFrame?.(null);});visibility.observe($('raceShow'));
     if(state.chapter==='pit')state.time=pitFilmStart(getSimulation());
+    else state.time=Math.max(0,Math.min(96.941,Number(new URLSearchParams(location.search).get('at'))||0));
     const duration=()=>state.chapter==='lap'?(tracks[0]?.driver.duration??96.941):pitFilmDuration(getSimulation());
     const clock=t=>`${Math.floor(t/60)}:${(t%60).toFixed(3).padStart(6,'0')}`;
     function debug(extra={}){window.__PIT_SHOW__={...state,active,ready:active&&sceneChapter===state.chapter&&!loading&&(state.chapter==='lap'?!!race?.ready:!!getWorld()?.stats().heroLoaded),loading,failed,stats:state.chapter==='lap'?(race?.stats??null):(getWorld()?.stats()??null),...extra};}

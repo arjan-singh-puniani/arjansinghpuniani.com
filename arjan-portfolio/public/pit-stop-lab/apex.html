@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>APEX • Formula Racing Engineering Lab</title>
+<link rel="stylesheet" href="apex.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+<a class="brand" href="./apex.html" aria-label="APEX home"><svg viewBox="0 0 157 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 29 28 1H39L46 29H35L31 10 12 29ZM45 29 55 1H84L88 5 83 18 78 21H58L55 29ZM60 14H74L76 8H62ZM85 29 95 1H124L121 8H102L101 12H118L116 18H99L98 22H118L115 29ZM118 29 135 14 127 1H139L143 8 151 1H157L157 5 147 15 155 29H144L140 21 131 29Z"/></svg></a>
+<span>Formula Racing<br>Engineering Lab</span>
+<button id="menu" aria-haspopup="dialog">Chapters　☰</button>
+<button id="full" aria-label="Toggle full screen">⛶</button>
+</header>
+<main>
+<section id="stage" aria-label="APEX 01 interactive concept car">
+<img id="poster" src="assets/studio.webp" alt="Vermilion and graphite APEX 01 with four exposed slick tires and multi-element wings">
+<canvas aria-label="APEX 01. Drag to orbit, pinch to zoom or use view controls and the component list."></canvas>
+<div id="mark" hidden></div>
+<div id="status" role="status">Preparing 3D view…</div>
+<div id="views" hidden>
+<select id="view" aria-label="Camera"><option>Three-quarter</option><option>Front</option><option>Side</option><option>Rear</option><option>Overhead</option></select>
+<button id="reset" aria-label="Reset view">↺</button>
+<select id="quality" aria-label="Render quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option></select>
+</div>
+<div id="intro">
+<div><small>01　/　08　　 THE MACHINE</small><h1>APEX <i>01</i></h1></div>
+<button class="go" id="start" disabled>Explore the car　↗</button>
+</div>
+</section>
+<aside hidden>
+<small id="index"></small><h2 tabindex="-1"></h2>
+<div id="content"></div>
+<footer><button id="prev" aria-label="Previous chapter">←</button><button id="next" class="go"></button></footer>
+</aside>
+</main>
+<dialog aria-label="Chapters"><form method="dialog"><button aria-label="Close chapters">×</button></form><h2>Chapters</h2><nav></nav></dialog>
+<noscript>Enable JavaScript for interaction.</noscript>
+<script>
+function unavailable(){
+ document.getElementById('status').innerHTML='Static view · <a href="apex.html">Retry</a>'
+}
+</script>
+<script type="module" src="apex.js" onerror="unavailable()"></script>
+<div id="backup"><a href="./index.html?experience=pitwall">Historical pit wall</a> · <a href="./MODEL.md">Model notes</a></div>
+</body></html>
