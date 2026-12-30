@@ -1,3 +1,5 @@
+import { installation } from "./installation.js";
+import { firstSystem, hardwareIndex, joints, parts as installedParts } from "./systems.js";
 import { gearPair } from "./apex-models.js";
 import { serviceStudy } from "./corner.js";
 import { buildEngine } from "./internals.js";
@@ -162,7 +164,20 @@ export async function studio(select) {
   powertrain(car, true);
   const service = serviceStudy(scene, car);
   frontStructure(car);
+  const install = installation(scene, car);
   const separate = explodedView(car, scene);
+  const layer = document.querySelector("#layers"),
+    bodyOff = document.querySelector("#bodyOff");
+  let bare = false;
+  function skin(on) {
+    bare = on;
+    bodyOff.ariaPressed = String(on);
+    bodyOff.textContent = on ? "Body on" : "Body off";
+  }
+  bodyOff.onclick = () => {
+    skin(!bare);
+    spread(amount);
+  };
   const slider = document.querySelector("#spread"),
     play = document.querySelector("#play");
   let amount = 0,
@@ -239,7 +254,11 @@ export async function studio(select) {
       }
       last = motion ? now : 0;
       renderer.render(scene, camera);
-      annotate(camera, focus < 0 && amount === 1 && current <= 0 && !motion);
+      projectSystems();
+      annotate(
+        camera,
+        !bare && focus < 0 && amount === 1 && current <= 0 && !motion,
+      );
       dirty = false;
     }
   }
@@ -333,7 +352,107 @@ export async function studio(select) {
     schedule();
     return gearPair(id);
   }
+  let activeSystem;
+  const pointers = [0, 1].map(() => {
+    const tag = document.createElement("span");
+    tag.hidden = true;
+    tag.className = "systemTag";
+    canvas.after(tag);
+    return tag;
+  });
+  function projectSystems() {
+    const { route, only, section, item } = activeSystem || {};
+    const labels = route
+      ? [
+          [route.points[0], route.from],
+          [route.points.at(-1), route.to],
+        ]
+      : section === hardwareIndex && !only
+        ? [[joints[item].p, joints[item].id]]
+        : [];
+    let last;
+    for (const [i, el] of pointers.entries()) {
+      el.hidden = true;
+      if (!labels[i]) continue;
+      const [point, name] = labels[i],
+        p = V(...point)
+          .multiplyScalar(0.001)
+          .project(camera);
+      if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue;
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      const x = (1 + p.x) * w * 0.5,
+        y = (1 - p.y) * h * 0.5;
+      el.textContent = name;
+      el.hidden = false;
+      const xx = Math.min(
+        w - el.offsetWidth - 5,
+        Math.max(5, x - el.offsetWidth / 2),
+      );
+      let yy = y > 48 ? y - 42 : y + 11;
+      if (last && Math.abs(xx - last.x) < 135 && Math.abs(yy - last.y) < 27)
+        yy = Math.min(h - 32, y + 14);
+      el.style.left = xx + "px";
+      el.style.top = yy + "px";
+      el.style.setProperty("--tipX", x - xx + "px");
+      el.style.setProperty("--tipY", y - yy + "px");
+      last = { x: xx, y: yy };
+    }
+  }
+  function system(state, fit = true, index = 0) {
+    if (focus < firstSystem) return;
+    activeSystem = state;
+    const box = install.show(state);
+    const { section, only } = state;
+    const macro = (section === hardwareIndex && only) || !!state.route;
+    camera.near = macro ? 0.0008 : 0.005;
+    controls.minDistance = macro ? 0.008 : 0.07;
+    camera.updateProjectionMatrix();
+    if (!box.isEmpty() && fit) {
+      const target = box.getCenter(V());
+      const directions = [
+        [1, 0.74, -0.48],
+        [0.69, 0.35, 1],
+        [1, 0.84, -0.29],
+        [1, 0.85, -0.21],
+        [0.64, 0.5, -1],
+        [-1, 0.62, -0.32],
+        [1, 0.87, -0.44],
+        macro ? [1, 0.5, 0.52] : [0.8, 1.52, -0.75],
+      ];
+      const closeUp = only && !macro && installedParts[state.item]?.inspectFrom;
+      const dir = V(
+        ...(index ? views[index] : closeUp || directions[section]),
+      ).normalize();
+      const right = V()
+          .crossVectors(V(0, 1, 0), dir)
+          .normalize(),
+        up = V().crossVectors(dir, right);
+      let distance = 0;
+      for (const x of [box.min.x, box.max.x])
+        for (const y of [box.min.y, box.max.y])
+          for (const z of [box.min.z, box.max.z]) {
+            const q = V(x, y, z).sub(target);
+            distance = Math.max(
+              distance,
+              q.dot(dir) +
+                Math.max(
+                  (Math.abs(q.dot(right)) * 1.1) / camera.aspect,
+                  Math.abs(q.dot(up)) * 1.25,
+                ) /
+                  Math.tan((camera.fov * Math.PI) / 360),
+            );
+          }
+      move(dir, target, distance, 480);
+    }
+    renderer.shadowMap.needsUpdate = true;
+    schedule();
+  }
   function overview(index = 0, intro = false) {
+    if (focus >= firstSystem && activeSystem) {
+      system(activeSystem, true, index);
+      return;
+    }
     if (focus === 13 && selectedGear >= 0) {
       gear(
         selectedGear,
@@ -421,7 +540,13 @@ export async function studio(select) {
       return;
     }
     resize();
-    if ((focus < 0 || focus === 12 || engine?.root.visible) && current !== 6)
+    if (
+      (focus < 0 ||
+        focus === 12 ||
+        focus >= firstSystem ||
+        engine?.root.visible) &&
+      current !== 6
+    )
       overview(document.querySelector("#view").selectedIndex);
   });
   observer.observe(canvas);
@@ -462,6 +587,14 @@ export async function studio(select) {
       },
       camera,
     );
+    const picked = install.hit(ray);
+    if (focus >= firstSystem) {
+      if (picked)
+        document
+          .querySelector("#systemStudy")
+          ?.dispatchEvent(new CustomEvent("pick", { detail: picked }));
+      return;
+    }
     const detail = service.hit(ray);
     if (focus === 12) {
       if (detail)
@@ -478,6 +611,7 @@ export async function studio(select) {
     )[0];
     if (
       detail &&
+      (!picked || detail.distance < picked.distance) &&
       (!hit || detail.distance < hit.distance) &&
       car.visible &&
       current <= 0
@@ -485,28 +619,48 @@ export async function studio(select) {
       select(12);
       return;
     }
+    if (picked && (!hit || picked.distance < hit.distance) && current <= 0) {
+      select(firstSystem + picked.section, picked.item);
+      return;
+    }
     if (hit && car.visible && current <= 0)
       select(hit.object.userData.study || hit.object.userData.section);
   });
   function spread(value) {
-    document.querySelector("#cornerLink").hidden = value < 0.98;
+    layer.hidden = value < 0.98 && !bare;
     amount = value;
-    separate(value, focus === 5, isolated);
-    service.spread(value, focus < 0);
+
+    separate(value, focus === 5, isolated || bare);
+    service.spread(value, focus < 0, bare);
+    install.whole(value, focus < 0 && current <= 0, bare);
+    if (focus < 0 && current <= 0)
+      for (const o of meshes)
+        o.visible =
+          !bare ||
+          [3, 5, 9, 11].includes(o.userData.section) ||
+          /^Wheel_/.test(o.parent.name);
+    if (focus < 0 && current <= 0)
+      for (const o of meshes)
+        if (/^(Bodywork_Cockpit_|Cockpit_inner)/.test(o.name))
+          o.visible = false;
     const eased = T.MathUtils.smoothstep(value, 0, 1);
     uniforms.wheel.value =
       1.32 * eased + (focus === 5 ? 0.56 * (1 - eased) : 0);
     uniforms.isolated.value = +isolated;
     for (const o of meshes)
       if (o.userData.section === 9)
-        o.visible = (value > 0 || focus === 9) && (!isolated || focus === 9);
-    for (const o of meshes)
-      if (o.name.startsWith("Suspension_core_"))
         o.visible =
-          (value > 0 || focus === 3 || focus === 11) &&
+          (bare || value > 0 || focus === 9) && (!isolated || focus === 9);
+    for (const o of meshes)
+      if (o.userData.cooler && focus < 0) o.visible = false;
+      else if (o.name.startsWith("Suspension_core_"))
+        o.visible =
+          (bare || value > 0 || focus === 3 || focus === 11) &&
           (!isolated || focus === 3 || focus === 11);
     camera.zoom =
-      focus < 0 ? 1 / (1 + eased * (camera.aspect < 1 ? 0.55 : 0.49)) : 1;
+      focus < 0
+        ? 1 / (1 + eased * (camera.aspect < 1 ? 0.55 : bare ? 0.31 : 0.49))
+        : 1;
     camera.updateProjectionMatrix();
     renderer.shadowMap.needsUpdate = true;
     slider.value = Math.round(value * 100);
@@ -529,11 +683,17 @@ export async function studio(select) {
   play.onclick = () => animate(animation ? 1 - animation.to : +(amount <= 0.5));
   spread(0);
   function inspect(index, label, explode = false, solo = false, corner = "FL") {
+    skin(false);
+    install.clear();
+    activeSystem = null;
+    camera.near = 0.025;
+    controls.minDistance = 0.18;
+    camera.updateProjectionMatrix();
     service.close();
     selectedGear = -1;
     for (const o of meshes) if (o.userData.pair !== undefined) o.rotation.z = 0;
     if (engine) engine.root.visible = false;
-    if (index === 12) {
+    if (index === 12 || index >= firstSystem) {
       focus = index;
       car.visible = false;
       isolated = true;
@@ -575,6 +735,12 @@ export async function studio(select) {
         (!solo || ![4, 5].includes(index) || o.parent.name.endsWith(corner));
       o.visible =
         (!solo || selected) &&
+        !(index < 0 && o.userData.cooler) &&
+        !(
+          index < 0 &&
+          current <= 0 &&
+          /^(Bodywork_Cockpit_|Cockpit_inner)/.test(o.name)
+        ) &&
         (!o.name.startsWith("Suspension_core_") ||
           amount > 0 ||
           index === 3 ||
@@ -640,6 +806,7 @@ export async function studio(select) {
   }
   return {
     overview,
+    system,
     detail,
     gear,
     inspect,
@@ -673,6 +840,7 @@ export async function studio(select) {
       cancelAnimationFrame(request);
       controls.dispose();
       service.dispose();
+      install.dispose();
       scene.traverse((o) => {
         if (o.isMesh || o.isLine) {
           o.geometry.dispose();

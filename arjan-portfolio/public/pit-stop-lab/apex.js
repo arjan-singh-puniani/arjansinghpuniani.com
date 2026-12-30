@@ -1,3 +1,5 @@
+import { systems, firstSystem } from "./systems.js";
+import { systemPanel } from "./systems-ui.js";
 import {
   aero,
   dynamics,
@@ -40,7 +42,7 @@ const components = [
     "The lip feeds air to a cooling core. A larger opening trades external drag for cooling margin. Debris can restrict heat rejection.",
   ],
   [
-    "Cockpit",
+    "Cockpit shell",
     "The survival cell surrounds the driver. The halo redirects some impact loads into the chassis. The steering rim and harness show the narrow clearance available.",
   ],
   [
@@ -91,6 +93,7 @@ const components = [
     "Valve gear",
     "Four camshafts act on 24 spring-loaded valves. Each cylinder has two intake and two exhaust valves in this concept. The springs close the valves as the lobes turn away. Explode to separate the banks and covers. Static illustration without valve timing or spring dynamics.",
   ],
+  ...systems,
 ];
 let lastOverlay;
 function overlay(...args) {
@@ -160,7 +163,7 @@ const params = (spec, update) => {
   form.oninput = read;
   read();
 };
-function anatomy(id = -1) {
+function anatomy(id = -1, initial) {
   content.innerHTML =
     '<select aria-label="Component" id="part"><option>Whole car</option>' +
     components.map(([name]) => "<option>" + name + "</option>").join("") +
@@ -281,6 +284,7 @@ function anatomy(id = -1) {
     };
   spacing.oninput = () => showPiece(one.ariaPressed === "true");
   spacing.onchange = () => showPiece();
+  const showSystem = systemPanel($("part"), $("part"), () => scene, initial);
   $("part").selectedIndex = id + 1;
   if ($("spread").valueAsNumber > 0) $("cut").ariaPressed = "true";
   const assumptions = $("crankControls").nextElementSibling;
@@ -311,14 +315,14 @@ function anatomy(id = -1) {
       $("cut").ariaPressed === "true" ? "Reassemble" : "Explode";
     $("inside").hidden = i !== 9 && i !== -1;
     $("crankControls").hidden = assumptions.hidden = i !== 10;
-    $("cut").parentElement.hidden = i === 10 || i === 12;
+    $("cut").parentElement.hidden = i === 10 || i === 12 || i >= firstSystem;
     sub.hidden = i !== 9;
     enter.hidden = ![4, 5, -1].includes(i);
     study.hidden = i !== 12;
     spacing.disabled = only.disabled = !scene;
     gears.hidden = i !== 13;
     $("solo").hidden = i >= 13;
-    $("note").hidden = i === 12;
+    $("note").hidden = i === 12 || i >= firstSystem;
     $("angle").disabled = $("lift").disabled = !scene;
     $("corner").hidden = ![4, 5].includes(i);
     $("solo").disabled = i < 0 || !scene || i >= 13;
@@ -335,6 +339,7 @@ function anatomy(id = -1) {
       $("solo").ariaPressed === "true",
       $("corner").value,
     );
+    showSystem(i);
     if (i === 13) meshGears();
     if (i === 12) {
       showPiece();
@@ -791,7 +796,7 @@ function engineering() {
     link("experience=pitwall", "Validation and exports") +
     '<a href="./apex-sources.json" target="_blank">Source registry and coefficients ↗</a><a href="./MODEL.md" target="_blank">Simulation notes ↗</a><a href="./data/telemetry-bahrain-2024.json" download>Download Bahrain lap archive</a>';
 }
-function open(i, id = -1) {
+function open(i, id = -1, initial) {
   revision++;
   worker?.terminate();
   chapter = i;
@@ -830,7 +835,7 @@ function open(i, id = -1) {
     strategy,
     physiology,
     engineering,
-  ][i](id);
+  ][i](id, initial);
   panel.scrollTop = 0;
   window.scrollTo(0, 0);
   title.focus({ preventScroll: true });
@@ -859,6 +864,7 @@ if (!document.fullscreenEnabled) {
 $("prev").onclick = () => (chapter ? open(chapter - 1) : location.reload());
 $("next").onclick = () => open((chapter + 1) % 8);
 $("start").disabled = false;
+$("systemsLink").onclick = () => open(0, firstSystem);
 $("cornerLink").onclick = () => open(0, 12);
 $("start").onclick = () => open(0);
 $("view").onchange = (e) => scene?.overview(e.target.selectedIndex);
@@ -896,7 +902,7 @@ window.addEventListener("pagehide", (e) => {
 });
 const timeout = setTimeout(fallback, 20000);
 import("./studio.js")
-  .then(({ studio }) => studio((i) => open(0, i)))
+  .then(({ studio }) => studio((i, item) => open(0, i, item)))
   .then((value) => {
     scene = value;
     document.body.classList.add("ready");

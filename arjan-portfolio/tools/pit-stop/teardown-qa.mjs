@@ -30,7 +30,10 @@ try {
     const link = await p.locator("#cornerLink").boundingBox();
     const title = await p.locator("#plate").boundingBox();
     assert(
-      link && link.x + link.width < title.x,
+      link &&
+        link.x >= 0 &&
+        link.x + link.width <= width &&
+        (title ? link.x + link.width < title.x : width <= 680),
       "corner shortcut must clear the model title",
     );
     assert(!before.equals(after));

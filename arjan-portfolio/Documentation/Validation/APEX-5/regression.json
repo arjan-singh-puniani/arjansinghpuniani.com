@@ -1,0 +1,226 @@
+{
+  "browser": "159.0.8154.113",
+  "hardware": "Apple M2",
+  "errors": [],
+  "profiles": [
+    {
+      "device": "desktop",
+      "lcp": 144,
+      "cls": 0.00041032724845700154,
+      "worstEvent": 112,
+      "firstReady": 308.4,
+      "rafHz": 54.003600240016,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    {
+      "device": "mobile",
+      "lcp": 108,
+      "cls": 0.000587304267587782,
+      "worstEvent": 80,
+      "firstReady": 253.1,
+      "rafHz": 54.003600240016,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    }
+  ],
+  "axe": [
+    {
+      "device": "desktop",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Cockpit",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Steering controls",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Wiring & electronics",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Brake hydraulics",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Fuel system",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Hydraulic actuation",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Cooling & lubrication",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Fastener index",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 8,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Cockpit",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Steering controls",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Wiring & electronics",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Brake hydraulics",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Fuel system",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Hydraulic actuation",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Cooling & lubrication",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Fastener index",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 8,
+      "violations": []
+    }
+  ],
+  "comparisons": {
+    "desktop-opening.jpg": 0.145,
+    "desktop-Front.jpg": 0.127,
+    "desktop-Side.jpg": 0,
+    "desktop-Rear.jpg": 0.078,
+    "desktop-Three-quarter.jpg": 0.091,
+    "desktop-exploded.jpg": 0,
+    "desktop-brake.jpg": 0,
+    "desktop-chapter1.jpg": 0,
+    "desktop-chapter2.jpg": 0,
+    "desktop-chapter3.jpg": 0,
+    "desktop-chapter4.jpg": 0.04,
+    "desktop-chapter5.jpg": 0.093,
+    "desktop-chapter6.jpg": 0,
+    "desktop-chapter7.jpg": 0,
+    "desktop-chapter8.jpg": 0,
+    "mobile-opening.jpg": 0.554,
+    "mobile-exploded.jpg": 0,
+    "mobile-brake.jpg": 0,
+    "mobile-chapter1.jpg": 0.067,
+    "mobile-chapter2.jpg": 0.029,
+    "mobile-chapter3.jpg": 0.024,
+    "mobile-chapter4.jpg": 0.016,
+    "mobile-chapter5.jpg": 0.045,
+    "mobile-chapter6.jpg": 0,
+    "mobile-chapter7.jpg": 0,
+    "mobile-chapter8.jpg": 0,
+    "mobile-landscape.jpg": 0
+  }
+}

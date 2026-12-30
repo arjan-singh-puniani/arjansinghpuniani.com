@@ -640,18 +640,172 @@ body:not(.ready) #rail {
     display: none;
   }
 }
-#enterStudy, #inside {width:100%;margin:5px 0}
-#serviceStudy label {display:block;margin:16px 0;font-size:13px}
-#serviceStudy input {width:100%;height:36px}
-#serviceStudy output {float:right}
-#serviceStudy .row {margin-top:10px}
-#serviceStudy #onePiece {flex:2}
-#cornerLink {position:absolute;left:4%;top:6%;background:#a53108;color:white;border:0;border-radius:0}
-@media(max-width:680px){#cornerLink {top:4%;padding:8px;font-size:12px}}
-#gears label {display:block;margin:14px 0}
-#gears output {float:right}
-#gears input {width:100%;height:36px}
-#gears button {width:100%;margin-top:8px}
-@media(max-width:375px){
-  #intro:has(#cornerLink:not([hidden])) #plate small {display:none}
+#enterStudy,
+#inside {
+  width: 100%;
+  margin: 5px 0;
+}
+#serviceStudy label {
+  display: block;
+  margin: 16px 0;
+  font-size: 13px;
+}
+#serviceStudy input {
+  width: 100%;
+  height: 36px;
+}
+#serviceStudy output {
+  float: right;
+}
+#serviceStudy .row {
+  margin-top: 10px;
+}
+#serviceStudy #onePiece {
+  flex: 2;
+}
+#gears label {
+  display: block;
+  margin: 14px 0;
+}
+#gears output {
+  float: right;
+}
+#gears input {
+  width: 100%;
+  height: 36px;
+}
+#gears button {
+  width: 100%;
+  margin-top: 8px;
+}
+#systemStudy {
+  margin: 12px 0;
+}
+#systemStudy button,
+#systemStudy select {
+  margin: 4px 0;
+}
+#systemMenu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+#systemStudy button {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+#systemStudy #single {
+  flex: 3;
+}
+#systemBody label {
+  font: 12px monospace;
+  margin-top: 16px;
+}
+#systemBody p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+#connections button,
+#inventory {
+  width: 100%;
+  text-align: left;
+}
+#systemStudy #inventory {
+  background: none;
+  color: #ffc09c;
+}
+#systemStudy #connections button {
+  background: transparent;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+#systemStudy button:hover {
+  color: #ffb58b;
+}
+
+#connections button[aria-pressed="true"] {
+  color: #ffb58b;
+  box-shadow: inset 3px 0 #ff6b3e;
+}
+@media (max-width: 760px) {
+  aside:has(#systemBody:not([hidden])) h2,
+  aside:has(#systemBody:not([hidden])) #index {
+    display: none;
+  }
+  #systemStudy {
+    margin: 4px 0;
+  }
+  #systemStudy button,
+  #systemStudy select {
+    margin: 2px 0;
+    min-height: 40px;
+  }
+}
+#layers {
+  display: flex;
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  gap: 5px;
+}
+#layers button {
+  position: static;
+  padding: 9px 11px;
+  border-radius: 0;
+  font-size: 13px;
+  background: #272722;
+  color: white;
+  border: 0;
+}
+#layers button:hover,
+#layers button[aria-pressed="true"] {
+  background: #b33409;
+}
+@media (max-width: 980px) {
+  #layers {
+    flex-direction: column;
+  }
+}
+@media (max-width: 680px) {
+  #layers {
+    flex-direction: row;
+    gap: 4px;
+    left: 4%;
+    top: 3%;
+  }
+  #layers button {
+    padding: 6px 8px;
+    min-height: 40px;
+    font-size: 12px;
+  }
+  #intro:has(#layers:not([hidden])) #plate {
+    display: none;
+  }
+}
+.systemTag {
+  position: absolute;
+  pointer-events: none;
+  padding: 6px 9px;
+  background: #23231f;
+  color: #fff;
+  font: 11px/1.3 monospace;
+}
+.systemTag::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: var(--tipX);
+  top: var(--tipY);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #da410f;
+  outline: 2px solid #fff;
+}
+@media (max-width: 600px) {
+  .systemTag {
+    font-size: 10px;
+    padding: 5px;
+    max-width: 132px;
+  }
 }

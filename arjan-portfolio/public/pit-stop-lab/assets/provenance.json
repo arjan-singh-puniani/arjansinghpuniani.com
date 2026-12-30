@@ -62,6 +62,7 @@
     "license": "Portfolio source rights retained. No independent third-party redistribution grant.",
     "powertrain": "Original illustrative V6 packaging and cooling geometry in assembly.js, estimated dimensions. No team CAD or measured internal data. Separation paths are diagrammatic.",
     "procedural": "Original APEX authored geometry and procedural surfaces in uniforms.js, workshop.js, assembly.js and internals.js. Illustrative, estimated proportions. No scan, team CAD, reference repository assets or new third-party textures.",
-    "sectional": "Original project geometry in corner.js and transmission.js. Illustrative and unmeasured, generated locally with Three.js. No third-party model or Teardown source incorporated."
+    "sectional": "Original project geometry in corner.js and transmission.js. Illustrative and unmeasured, generated locally with Three.js. No third-party model or Teardown source incorporated.",
+    "installation": "Original procedural geometry in systems.js and installation.js. Illustrative packaging, diameters, mounting locations, joint stacks and service offsets. No constructor drawings, verified clearances, circuit specifications, torque or pressure data. Alternate views share some physical interfaces. The index counts records, not a manufacturing bill of materials."
   }
 }

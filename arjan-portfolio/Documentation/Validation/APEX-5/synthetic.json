@@ -1,0 +1,198 @@
+{
+  "browser": "159.0.8154.113",
+  "hardware": "Apple M2",
+  "errors": [],
+  "profiles": [
+    {
+      "device": "desktop",
+      "lcp": 144,
+      "cls": 0.12182006524248823,
+      "worstEvent": 80,
+      "firstReady": 326.6,
+      "rafHz": 52.58190643117163,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    {
+      "device": "mobile",
+      "lcp": 112,
+      "cls": 0.24675259710701203,
+      "worstEvent": 80,
+      "firstReady": 217.7,
+      "rafHz": 54.60796871839817,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    }
+  ],
+  "axe": [
+    {
+      "device": "desktop",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Cockpit",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Steering controls",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Wiring & electronics",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Brake hydraulics",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Fuel system",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Hydraulic actuation",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Cooling & lubrication",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": "Fastener index",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 8,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Cockpit",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Steering controls",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Wiring & electronics",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Brake hydraulics",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Fuel system",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Hydraulic actuation",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Cooling & lubrication",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "Fastener index",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 8,
+      "violations": []
+    }
+  ],
+  "comparisons": {}
+}

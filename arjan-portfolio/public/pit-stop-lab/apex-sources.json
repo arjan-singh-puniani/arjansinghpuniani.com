@@ -112,6 +112,17 @@
       "transformations": "Sample involutes with half angle π × 0.98 / (2N) + inv(25°) − inv(local pressure angle), inv(a) = tan(a) − a in radians. Opposite rotation scales by input teeth / driven teeth.",
       "assumptions": "Module 5 mm, 44 total teeth per pair, 110 mm centres, 13 to 27 odd input counts. Four cams and 24 valves are illustrative.",
       "limitations": "No team ratios. Straight root transitions and approximate clearance, no tooth contact, clash, fatigue, oil flow, synchronisation, valve timing or power prediction."
+    },
+    {
+      "url": "./systems.js",
+      "organization": "APEX original engineering illustration",
+      "version": "Installation 1",
+      "retrieved": null,
+      "license": "Original project code. Three.js under MIT in vendor.",
+      "units": "mm, rad, unit axes, world metres",
+      "transformations": "Centreline sweeps and solid sections batched per part. Local mounting coordinates transformed into inspection views.",
+      "assumptions": "Illustrative packaging, diameters, mounting locations, joint stacks and service offsets.",
+      "limitations": "No constructor drawings, verified clearances, circuit specifications, torque or pressure data. Alternate views share some physical interfaces. The index counts records, not a manufacturing bill of materials."
     }
   ]
 }

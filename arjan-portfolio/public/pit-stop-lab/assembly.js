@@ -153,6 +153,7 @@ export function powertrain(car, sectional = false) {
       (sectional && delta.some(Boolean) ? "_" + delta.join("_") : "");
     if (sectional) {
       mesh.userData.delta = delta;
+      mesh.userData.cooler = delta[1] === -0.11;
       mesh.userData.study = group;
     }
     if (gear >= 0) {
@@ -255,7 +256,7 @@ export function explodedView(car, scene) {
 export function callouts(car, canvas, meshes, select) {
   const ray = new T.Raycaster();
   const entries = [
-    ["Powertrain_" + 0x343a40, 9, "Powertrain", 1, -1],
+    ["Powertrain_" + 0x343a40, 9, "Powertrain", -1, -1],
     ["Wheel_FL", 4, "Front wheel", -1, 1],
     ["Brake_FL", 12, "Wheel corner", 1, 1],
     ["Engine_cover", 8, "Engine cover", 1, -1],
@@ -281,6 +282,14 @@ export function callouts(car, canvas, meshes, select) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight,
       occupied = [];
+    const layers = document.querySelector("#layers");
+    if (!layers.hidden) {
+      const r = layers.getBoundingClientRect(),
+        b = canvas.getBoundingClientRect();
+      for (let i = r.left; i < r.right; i += 50)
+        for (let j = r.top; j < r.bottom; j += 25)
+          occupied.push([i - b.left, j - b.top]);
+    }
     for (const { o, point, el, section, dx, dy } of entries) {
       el.hidden = true;
       if (!enabled || w < 660 || h < 440) continue;

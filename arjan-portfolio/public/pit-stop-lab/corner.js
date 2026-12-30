@@ -255,9 +255,12 @@ function buildBuffers() {
   cube(edge, 110, 2, 24, 0, 187, 0);
   return batches.flatMap((batch, item) =>
     Array.from(batch, ([metal, parts]) => {
-      const { position, normal, color } = mergeGeometries(parts).attributes;
+      const geometry = mergeGeometries(parts);
+      geometry.computeBoundingSphere();
+      const { position, normal, color } = geometry.attributes;
       return {
         item,
+        sphere: geometry.boundingSphere,
         metal,
         position: position.array,
         normal: normal.array,
@@ -289,8 +292,9 @@ export function cornerModel(buffers = buildBuffers()) {
     root.add(g);
     return g;
   });
-  for (const { item: i, metal, ...attributes } of buffers) {
+  for (const { item: i, metal, sphere, ...attributes } of buffers) {
     const geometry = new T.BufferGeometry();
+    geometry.boundingSphere = new T.Sphere().copy(sphere);
     for (const [key, data] of Object.entries(attributes))
       geometry.setAttribute(key, new T.BufferAttribute(data, 3));
     const mesh = new T.Mesh(
@@ -382,11 +386,11 @@ export function serviceStudy(scene, car) {
     });
     scene.add(bench);
   }
-  function spread(t, enabled) {
-    if (t > 0 && enabled) init();
+  function spread(t, enabled, bare = false) {
+    if ((bare || t > 0) && enabled) init();
     if (!master) return;
     for (const { mount, model, side } of installed) {
-      mount.visible = !(model.visible = enabled && t > 0);
+      mount.visible = !(model.visible = enabled && (bare || t > 0));
       if (model.visible) {
         model.position.x =
           mount.position.x - side * 0.46 * T.MathUtils.smoothstep(t, 0.25, 1);

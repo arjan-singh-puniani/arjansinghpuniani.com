@@ -1,0 +1,20 @@
+1440 all systems, groups, hardware, export and reset passed
+390 all systems, groups, hardware, export and reset passed
+320 all systems, groups, hardware, export and reset passed
+844 all systems, groups, hardware, export and reset passed
+1440 scrub, exact reassembly, picking, isolation, reset passed
+390 scrub, exact reassembly, picking, isolation, reset passed
+320 scrub, exact reassembly, picking, isolation, reset passed
+1440 corner groups, separation, isolation and reset passed
+390 corner groups, separation, isolation and reset passed
+1440 shaft at both dead centres, piston lift, camera and reset passed
+390 shaft at both dead centres, piston lift, camera and reset passed
+1440 embedded route, picking and replay handoff passed
+390 embedded route, picking and replay handoff passed
+320 embedded route, picking and replay handoff passed
+844 embedded route, picking and replay handoff passed
+Safety hold handoff passed
+1440 spline and final JSON equality passed
+390 spline and final JSON equality passed
+320 spline and final JSON equality passed
+844 spline and final JSON equality passed
