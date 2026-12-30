@@ -1,0 +1,262 @@
+{
+  "checks": [
+    "Original Blender GLB loads as the hero car",
+    "Explore is the first experience",
+    "Default viewport has no engineering panel",
+    "Bodywork inspection leaves model ready",
+    "Preparing begins the manual action clock",
+    "Positioning advances to jack operation",
+    "Jacks must be raised before gun alignment",
+    "Dragging the contact marker aligns the real gun",
+    "Holding the gun loosens the captive nut",
+    "Axial drag removes the outgoing wheel",
+    "Inward drag seats the replacement",
+    "Gun fastening confirms retention",
+    "Tools clear before lowering",
+    "Both jacks lower after team confirmation",
+    "Visitor completes a safe manual release",
+    "Score records actual time and procedure errors",
+    "Result separates stationary time from overall procedure time",
+    "Recorded inputs reproduce the same completion time",
+    "Keyboard completes positioning without precision gestures",
+    "Returning player completes the entire procedure using the keyboard",
+    "A quicker clean practice improves the actual personal best",
+    "Race Engineer still trains and evaluates historical evidence",
+    "Mobile Explore fits the viewport",
+    "Mobile challenge action stays visible",
+    "Repeated mode changes retain bounded GPU allocations",
+    "No application errors or missing assets"
+  ],
+  "errors": [],
+  "screenshots": [
+    "01-hero",
+    "02-front",
+    "03-side",
+    "04-rear",
+    "05-wheel",
+    "06-cockpit",
+    "07-garage",
+    "08-panels-hidden",
+    "09-wheel-removed",
+    "10-challenge-result",
+    "11-race-engineer",
+    "12-mobile-explore",
+    "13-mobile-challenge"
+  ],
+  "performance": {
+    "readyMs": 543,
+    "frameSample": {
+      "seconds": 3.010099999952319,
+      "frames": 181,
+      "fps": 60.13089266232586,
+      "p50": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "max": 16.80000000000291
+    },
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "browser": "159.0.8154.113",
+    "stats": {
+      "calls": 149,
+      "renderCount": 1729,
+      "software": false,
+      "rendererName": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "triangles": 155480,
+      "geometries": 203,
+      "textures": 21,
+      "camera": "carHero",
+      "heroLoaded": true,
+      "heroError": null,
+      "shadows": true,
+      "pixelRatio": 1,
+      "asset": "APEX 01 concept",
+      "experience": "explore",
+      "venue": "garage",
+      "lighting": "day",
+      "roof": false,
+      "spatial": true,
+      "reference": null
+    },
+    "resources": [
+      {
+        "name": "pit-stop-lab/style.css",
+        "bytes": 10498,
+        "ms": 12
+      },
+      {
+        "name": "pit-stop-lab/pit-wall.css",
+        "bytes": 5941,
+        "ms": 11
+      },
+      {
+        "name": "pit-stop-lab/race-show.css",
+        "bytes": 3931,
+        "ms": 12
+      },
+      {
+        "name": "pit-stop-lab/main.js",
+        "bytes": 12171,
+        "ms": 12
+      },
+      {
+        "name": "pit-stop-lab/operations.js",
+        "bytes": 1532,
+        "ms": 6
+      },
+      {
+        "name": "pit-stop-lab/audio.js",
+        "bytes": 2678,
+        "ms": 7
+      },
+      {
+        "name": "pit-stop-lab/simulation.js",
+        "bytes": 7029,
+        "ms": 7
+      },
+      {
+        "name": "pit-stop-lab/intelligence-ui.js",
+        "bytes": 6219,
+        "ms": 7
+      },
+      {
+        "name": "pit-stop-lab/experience.js",
+        "bytes": 1045,
+        "ms": 10
+      },
+      {
+        "name": "pit-stop-lab/experience-ui.js",
+        "bytes": 3526,
+        "ms": 10
+      },
+      {
+        "name": "pit-stop-lab/race-show-ui.js",
+        "bytes": 5164,
+        "ms": 13
+      },
+      {
+        "name": "pit-stop-lab/pit-wall-ui.js",
+        "bytes": 8520,
+        "ms": 14
+      },
+      {
+        "name": "pit-stop-lab/data-experience.js",
+        "bytes": 4512,
+        "ms": 5
+      },
+      {
+        "name": "pit-stop-lab/intelligence.js",
+        "bytes": 6285,
+        "ms": 6
+      },
+      {
+        "name": "pit-stop-lab/challenge.js",
+        "bytes": 2755,
+        "ms": 3
+      },
+      {
+        "name": "pit-stop-lab/cinema.js",
+        "bytes": 2844,
+        "ms": 2
+      },
+      {
+        "name": "pit-stop-lab/pit-wall.js",
+        "bytes": 3437,
+        "ms": 2
+      },
+      {
+        "name": "pit-stop-lab/show-preview.webp",
+        "bytes": 76344,
+        "ms": 1
+      },
+      {
+        "name": "pit-stop-lab/pit-lane-layout.js",
+        "bytes": 852,
+        "ms": 1
+      },
+      {
+        "name": "pit-stop-lab/world.js",
+        "bytes": 17292,
+        "ms": 6
+      },
+      {
+        "name": "vendor/three.module.js",
+        "bytes": 129484,
+        "ms": 36
+      },
+      {
+        "name": "pit-stop-lab/mechanics.js",
+        "bytes": 6117,
+        "ms": 14
+      },
+      {
+        "name": "pit-stop-lab/pit-lane.js",
+        "bytes": 2891,
+        "ms": 16
+      },
+      {
+        "name": "pit-stop-lab/garage.js",
+        "bytes": 4178,
+        "ms": 16
+      },
+      {
+        "name": "vendor/OrbitControls.js",
+        "bytes": 8797,
+        "ms": 16
+      },
+      {
+        "name": "pit-stop-lab/render-scale.js",
+        "bytes": 573,
+        "ms": 11
+      },
+      {
+        "name": "pit-stop-lab/crew.js",
+        "bytes": 3291,
+        "ms": 19
+      },
+      {
+        "name": "pit-stop-lab/hero-car.js",
+        "bytes": 1441,
+        "ms": 21
+      },
+      {
+        "name": "pit-stop-lab/facility.js",
+        "bytes": 4884,
+        "ms": 23
+      },
+      {
+        "name": "vendor/GLTFLoader.js",
+        "bytes": 25055,
+        "ms": 8
+      },
+      {
+        "name": "vendor/BufferGeometryUtils.js",
+        "bytes": 8320,
+        "ms": 2
+      },
+      {
+        "name": "vendor/three.core.js",
+        "bytes": 283039,
+        "ms": 31
+      },
+      {
+        "name": "assets/apex-01.glb",
+        "bytes": 2732717,
+        "ms": 184
+      },
+      {
+        "name": "data/bahrain-2024.json",
+        "bytes": 18587,
+        "ms": 5
+      }
+    ]
+  },
+  "challenge": {
+    "seconds": 10.933499999999967,
+    "errors": 0,
+    "actions": 59
+  },
+  "practice": {
+    "first": 10.933499999999967,
+    "second": 6.513299999952313,
+    "errors": 0
+  }
+}

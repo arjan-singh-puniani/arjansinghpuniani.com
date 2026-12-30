@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 import os from "node:os";
+import sharp from "sharp";
 const b = await chromium.launch({
   channel: "chrome",
   args: ["--use-angle=metal", "--enable-gpu"],
@@ -17,6 +18,7 @@ const report = {
   errors: [],
   profiles: [],
   axe: [],
+  comparisons: {},
 };
 try {
   for (const [device, width, height] of [
@@ -75,6 +77,29 @@ try {
         quality: 90,
         fullPage: true,
       });
+      // Compare rendered content as well as layout. Keep reference files read-only.
+      const file = device + "-" + name + ".jpg";
+      const ground = new URL(
+        "../../Documentation/Validation/APEX/after/" + file,
+        import.meta.url,
+      );
+      const reference = sharp(await fs.readFile(ground));
+      const sample = sharp(out + "/" + file);
+      const { width: w, height: h } = await reference.metadata();
+      const measured = await sample.metadata();
+      assert.equal(measured.width, w, file);
+      assert(Math.abs(measured.height - h) < 8, file + " height");
+      const pixels = (img) =>
+        img.resize(256, 160, { fit: "fill" }).removeAlpha().raw().toBuffer();
+      const [before, after] = await Promise.all([
+        pixels(reference),
+        pixels(sample),
+      ]);
+      const delta =
+        before.reduce((sum, v, i) => sum + Math.abs(v - after[i]), 0) /
+        before.length;
+      report.comparisons[file] = Number(delta.toFixed(3));
+      assert(delta < 5, file + " mean absolute RGB error " + delta);
       console.log(device, name);
     };
     const audit = async (name) => {
