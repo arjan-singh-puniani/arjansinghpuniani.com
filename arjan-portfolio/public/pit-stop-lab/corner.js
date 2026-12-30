@@ -8,14 +8,8 @@ const tau = 2 * Math.PI,
   black = 0x21262b,
   bronze = 0xc0874d,
   red = 0xd93b0c;
-export function cornerModel() {
-  const root = new T.Group();
-  const groups = catalog.map(([name]) => {
-    const g = new T.Group();
-    g.name = name;
-    root.add(g);
-    return g;
-  });
+function buildBuffers() {
+  const groups = catalog;
   const batches = groups.map(() => new Map());
   let part = 0;
   function add(g, c, x = 0, y = 0, z = 0, spin = 0) {
@@ -259,21 +253,58 @@ export function cornerModel() {
     pin(bronze, 7, 88, 6, s * 51, 182, 6);
   }
   cube(edge, 110, 2, 24, 0, 187, 0);
-  batches.forEach((b, i) => {
-    for (const [metal, gs] of b) {
-      const mesh = new T.Mesh(
-        mergeGeometries(gs),
-        new T.MeshStandardMaterial({
-          vertexColors: true,
-          roughness: metal ? 0.31 : 0.48,
-          metalness: metal ? 0.8 : 0.22,
-        }),
-      );
-      mesh.castShadow = mesh.receiveShadow = true;
-      mesh.userData.item = i;
-      groups[i].add(mesh);
-    }
+  return batches.flatMap((batch, item) =>
+    Array.from(batch, ([metal, parts]) => {
+      const { position, normal, color } = mergeGeometries(parts).attributes;
+      return {
+        item,
+        metal,
+        position: position.array,
+        normal: normal.array,
+        color: color.array,
+      };
+    }),
+  );
+}
+
+// Load this module as a dedicated worker to prepare the first separation.
+// Transfer the backing buffers, keeping all Three.js scene objects on the main thread.
+if (typeof WorkerGlobalScope !== "undefined" && self.name === "apex-corner") {
+  const buffers = buildBuffers();
+  self.postMessage(
+    buffers,
+    buffers.flatMap((b) => [
+      b.position.buffer,
+      b.normal.buffer,
+      b.color.buffer,
+    ]),
+  );
+  self.close();
+}
+export function cornerModel(buffers = buildBuffers()) {
+  const root = new T.Group();
+  const groups = catalog.map(([name]) => {
+    const g = new T.Group();
+    g.name = name;
+    root.add(g);
+    return g;
   });
+  for (const { item: i, metal, ...attributes } of buffers) {
+    const geometry = new T.BufferGeometry();
+    for (const [key, data] of Object.entries(attributes))
+      geometry.setAttribute(key, new T.BufferAttribute(data, 3));
+    const mesh = new T.Mesh(
+      geometry,
+      new T.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: metal ? 0.31 : 0.48,
+        metalness: metal ? 0.8 : 0.22,
+      }),
+    );
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.userData.item = i;
+    groups[i].add(mesh);
+  }
   root.scale.setScalar(0.001);
   root.rotation.y = Math.PI / 2;
   return root;
@@ -310,9 +341,30 @@ export function serviceStudy(scene, car) {
   lines.computeLineDistances();
   lines.visible = false;
   scene.add(lines);
-  function init() {
+  let worker;
+  function stop() {
+    worker?.terminate();
+    worker = null;
+  }
+  try {
+    worker = new Worker(import.meta.url, {
+      type: "module",
+      name: "apex-corner",
+    });
+    worker.onmessage = (e) => {
+      if (worker) init(e.data);
+    };
+    worker.onerror = (e) => {
+      e.preventDefault();
+      stop();
+    };
+  } catch {
+    stop();
+  }
+  function init(buffers) {
     if (master) return;
-    master = cornerModel();
+    stop();
+    master = cornerModel(buffers);
     for (const id of ["FL", "FR", "RL", "RR"]) {
       const mount = car.getObjectByName("Brake_" + id);
       const model = installed.length ? master.clone() : master;
@@ -361,6 +413,7 @@ export function serviceStudy(scene, car) {
     );
   }
   return {
+    dispose: stop,
     spread,
     study,
     close() {

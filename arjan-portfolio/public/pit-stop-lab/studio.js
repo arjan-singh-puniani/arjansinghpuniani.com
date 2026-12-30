@@ -672,6 +672,7 @@ export async function studio(select) {
       observer.disconnect();
       cancelAnimationFrame(request);
       controls.dispose();
+      service.dispose();
       scene.traverse((o) => {
         if (o.isMesh || o.isLine) {
           o.geometry.dispose();

@@ -15,6 +15,10 @@ try {
       hasTouch: width < 600,
     });
     const errors = [];
+    if (width === 390)
+      await p.addInitScript(() => {
+        window.Worker = undefined;
+      });
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => {
       if (m.text().includes("Shader Error")) errors.push(m.text());
