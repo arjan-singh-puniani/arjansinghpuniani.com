@@ -1,0 +1,3 @@
+1440 scrub, exact reassembly, picking, isolation, reset passed
+390 scrub, exact reassembly, picking, isolation, reset passed
+320 scrub, exact reassembly, picking, isolation, reset passed

@@ -1,4 +1,10 @@
-import { powertrain, explodedView, callouts } from "./assembly.js";
+import { buildEngine } from "./internals.js";
+import {
+  frontStructure,
+  powertrain,
+  explodedView,
+  callouts,
+} from "./assembly.js";
 import { overlays } from "./experiments.js";
 import * as T from "./vendor/three.module.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
@@ -26,6 +32,7 @@ const parts = [
   /Powertrain/,
 ];
 function part(o) {
+  if (o.name.startsWith("Suspension_core_")) return 11;
   if (o.parent.name.startsWith("Brake_")) return 5;
   if (o.parent.name.startsWith("Wheel_")) return 4;
   const name = o.parent.name + " " + o.name;
@@ -151,6 +158,7 @@ export async function studio(select) {
   const car = (await asset).scene;
   scene.add(car);
   powertrain(car);
+  frontStructure(car);
   const separate = explodedView(car, scene);
   const slider = document.querySelector("#spread"),
     play = document.querySelector("#play");
@@ -260,7 +268,20 @@ export async function studio(select) {
     };
     schedule();
   }
+  let engine;
+  function engineView(index) {
+    const span = Math.max(0.585, 0.713 / camera.aspect);
+    move(
+      index ? V(...views[index]) : V(0.89, 0.27, -0.89),
+      V(0, 0.204, 0),
+      span / 0.51,
+    );
+  }
   function overview(index = 0, intro = false) {
+    if (engine?.root.visible) {
+      engineView(index);
+      return;
+    }
     if (index === 6) {
       move(V(...views[6]), V(0, 0.65, 0), 2.16);
       return;
@@ -268,14 +289,15 @@ export async function studio(select) {
     const portrait = camera.aspect < 1,
       opening = current < 0;
     const dir = portrait && !index ? V(0.36, 0.88, -1) : V(...views[index]);
-    const width = [
-      portrait ? 3.9 : 5.99,
-      3.55,
-      current === 1 ? 7.75 : 6.45,
-      3.98,
-      3.7,
-      5.7,
-    ][index];
+    const width =
+      [
+        portrait ? 3.9 : 5.99,
+        3.55,
+        current === 1 ? 7.75 : 6.45,
+        3.98,
+        3.7,
+        5.7,
+      ][index] ?? 3;
     const distance = Math.max(
       opening && portrait ? (canvas.clientHeight < 590 ? 13.75 : 12.45) : 0,
       [opening ? 8.06 : 6.98, 6.82, current === 1 ? 6 : 4.6, 7.48, 14.6, 10.9][
@@ -329,7 +351,7 @@ export async function studio(select) {
       return;
     }
     resize();
-    if (focus < 0 && current !== 6)
+    if ((focus < 0 || engine?.root.visible) && current !== 6)
       overview(document.querySelector("#view").selectedIndex);
   });
   observer.observe(canvas);
@@ -374,7 +396,7 @@ export async function studio(select) {
       meshes.filter((o) => o.visible),
       false,
     )[0];
-    if (hit && current <= 0) select(hit.object.userData.section);
+    if (hit && car.visible && current <= 0) select(hit.object.userData.section);
   });
   function spread(value) {
     amount = value;
@@ -386,6 +408,11 @@ export async function studio(select) {
     for (const o of meshes)
       if (o.userData.section === 9)
         o.visible = (value > 0 || focus === 9) && (!isolated || focus === 9);
+    for (const o of meshes)
+      if (o.name.startsWith("Suspension_core_"))
+        o.visible =
+          (value > 0 || focus === 3 || focus === 11) &&
+          (!isolated || focus === 3 || focus === 11);
     camera.zoom =
       focus < 0 ? 1 / (1 + eased * (camera.aspect < 1 ? 0.55 : 0.49)) : 1;
     camera.updateProjectionMatrix();
@@ -410,6 +437,23 @@ export async function studio(select) {
   play.onclick = () => animate(animation ? 1 - animation.to : +(amount <= 0.5));
   spread(0);
   function inspect(index, label, explode = false, solo = false, corner = "FL") {
+    if (engine) engine.root.visible = false;
+    car.visible = index !== 10;
+    if (index === 10) {
+      focus = index;
+      animation = null;
+      isolated = true;
+      spread(0);
+      if (!engine) {
+        engine = buildEngine();
+        scene.add(engine.root);
+      }
+      engine.root.visible = true;
+      anchor = null;
+      mark.hidden = true;
+      engineView(0);
+      return;
+    }
     focus = index;
     isolated = solo;
     const bounds = new T.Box3();
@@ -420,10 +464,15 @@ export async function studio(select) {
     } else spread(+(explode || index === 9));
     for (const o of meshes) {
       const selected =
-        index === o.userData.section &&
+        (index === o.userData.section ||
+          (index === 3 && o.userData.section === 11)) &&
         (!solo || ![4, 5].includes(index) || o.parent.name.endsWith(corner));
       o.visible =
         (!solo || selected) &&
+        (!o.name.startsWith("Suspension_core_") ||
+          amount > 0 ||
+          index === 3 ||
+          index === 11) &&
         (o.userData.section !== 9 || amount > 0 || index === 9);
       o.material.emissive.setHex(
         selected && !solo ? 0x271002 : o.name === "Rain_light" ? 0xff3300 : 0,
@@ -448,25 +497,30 @@ export async function studio(select) {
         ? solo
           ? [1, 0.22, -0.52]
           : [0.65, 0.6, -1]
-        : index >= 6
-          ? [1, 0.6, 0.68]
-          : [1, 0.54, -0.65];
+        : index === 11
+          ? [1, 0.84, -0.37]
+          : index >= 6
+            ? [1, 0.6, 0.68]
+            : [1, 0.54, -0.65];
     if (index === 4 || index === 5) {
       if (corner.endsWith("R")) direction[0] *= -1;
       if (corner.startsWith("R")) direction[2] *= -1;
     }
-    const span = [
-      2.6,
-      3.2,
-      1.62,
-      4.6,
-      1.3,
-      solo ? 0.72 : 1.1,
-      4,
-      1.9,
-      2.8,
-      2.56,
-    ][index];
+    const span =
+      [
+        2.6,
+        3.2,
+        1.62,
+        4.6,
+        1.3,
+        solo ? 0.72 : 1.1,
+        4,
+        1.9,
+        2.8,
+        2.56,
+        0.585, // Crank mechanism uses engineView above.
+        2.49,
+      ][index] ?? 3;
     move(V(...direction), center, span / (0.51 * Math.min(1, camera.aspect)));
     mark.textContent = label;
     anchor = center.clone();
@@ -476,6 +530,13 @@ export async function studio(select) {
   return {
     overview,
     inspect,
+    crank(angle, separation) {
+      if (!engine?.root.visible) return;
+      const travel = engine.seek(angle, separation);
+      renderer.shadowMap.needsUpdate = true;
+      schedule();
+      return travel;
+    },
     experiment(name, inputs, result) {
       renderer.shadowMap.needsUpdate = true;
       lab[name](inputs, result);

@@ -1,0 +1,5 @@
+1440 embedded route, picking and replay handoff passed
+390 embedded route, picking and replay handoff passed
+320 embedded route, picking and replay handoff passed
+844 embedded route, picking and replay handoff passed
+Safety hold handoff passed

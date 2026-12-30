@@ -1,10 +1,11 @@
+import {equipment,paving} from './workshop.js';
 import * as THREE from './vendor/three.module.js';
 import {PIT_LANE} from './pit-lane-layout.js';
 
 // Original schematic pit lane: garages open across the apron, not into the car's path.
 export function createPitLane(renderer,parent,{box,cylinder,mat,wheel,batchStatic}){
     const group=new THREE.Group();parent.add(group);group.visible=false;group.name='Pit_lane_exterior';
-    const cameraWalls=[],textures=[],floor=mat('#8b8d89',.03,.9),asphalt=mat('#3b454a',.02,.96),wall=mat('#c6c8c3',.1,.7),dark=mat('#252c32',.15,.65),steel=mat('#828f94',.6,.45),red=mat('#b62132',.1,.5),paint=mat('#e1ddd0',0,.9),yellow=mat('#e6bd4e',0,.85);
+    const cameraWalls=[],textures=[],floor=paving(true),asphalt=mat('#3b454a',.02,.96),wall=mat('#454951',.1,.7),dark=mat('#1b1e25',.15,.65),steel=mat('#828f94',.6,.45),red=mat('#b62132',.1,.5),paint=mat('#e1ddd0',0,.9),yellow=mat('#e6bd4e',0,.85);
     box(group,0,-.085,0,52,.12,110,mat('#adb5b3',0,.95));
     box(group,-.3,-.013,0,6.8,.026,100,floor);box(group,PIT_LANE.fastLaneCenter,-.0125,0,3.4,.025,100,asphalt);
     for(const x of [3.1,6.5])box(group,x,.002,0,.055,.005,100,paint);
@@ -28,13 +29,20 @@ export function createPitLane(renderer,parent,{box,cylinder,mat,wheel,batchStati
         const roof=box(garage,-9.35,4.25,center,11.5,.18,12.7,wall);cameraWalls.push({object:roof,axis:'x',sign:-1,threshold:4});
         for(const z of [center-6,center+6])box(garage,-3.7,2.1,z,.22,4.2,.22,steel);
         box(garage,-3.62,3.78,center,.25,.65,12.2,dark);box(garage,-3.47,3.42,center,.04,.06,12.2,red);
-        if(center!==0){box(garage,-3.8,1.52,center,.06,3.0,11.6,mat('#737c82',.35,.65));for(let y=.25;y<3;y+=.27)box(garage,-3.75,y,center,.02,.018,11.4,steel);}
+        if(center!==0){box(garage,-3.8,1.52,center,.06,3.0,11.6,mat('#3e454d',.35,.65));for(let y=.25;y<3;y+=.27)box(garage,-3.75,y,center,.02,.018,11.4,steel);}
         else{
+            for(const side of [-1,1])equipment(garage,{box,mat,cylinder,batchStatic},-9.15,5.76*side,side===1?0:Math.PI,8);
+            equipment(garage,{box,mat,cylinder,batchStatic},-14.55,0,-Math.PI/2,8);
+            const light=new THREE.MeshBasicMaterial({color:0xe8f6ff});
+            for(const z of [-4,-2,0,2,4]){
+                box(garage,-9.28,3.67,z,10.8,.14,.22,dark);
+                box(garage,-9.28,3.59,z,10.62,.027,.135,light);
+            }
             for(const z of [-4.8,4.8]){box(garage,-8.5,.6,z,7,1.15,.75,dark);box(garage,-8.5,1.2,z,7.2,.06,.9,steel);for(let x=-11.2;x<-5.5;x+=1.05)for(let y=.25;y<1.1;y+=.22)box(garage,x,y,z+Math.sign(z)*-.39,.85,.02,.02,steel);}
             for(const z of [-3.8,3.8]){box(garage,-5.2,.62,z,.8,1.1,.8,red);box(garage,-5.2,1.2,z,.9,.06,.9,steel);}
             for(const z of [-3.7,3.7])for(const x of [-11,-10.4]){const tire=wheel();tire.position.set(x,.355,z);tire.rotation.y=Math.PI/2;garage.add(tire);}
         }
-        garage.traverse(o=>{if(o.isMesh)o.castShadow=true;});batchStatic(garage,new Set([roof]));
+        garage.traverse(o=>{if(o.isMesh)o.castShadow=false;});batchStatic(garage,new Set([roof]));
     }
     const headerMap=graphic(1024,128,c=>{c.fillStyle='#222a30';c.fillRect(0,0,1024,128);c.fillStyle='#df443b';c.fillRect(22,23,8,82);c.fillStyle='#e6e6df';c.font='600 58px monospace';c.fillText('01 / PIT STOP LAB',62,84);});
     const header=new THREE.Mesh(new THREE.PlaneGeometry(6.6,.825),new THREE.MeshBasicMaterial({map:headerMap}));header.rotation.y=Math.PI/2;header.position.set(-3.465,3.81,0);group.add(header);

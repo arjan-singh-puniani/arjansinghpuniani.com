@@ -1,0 +1,62 @@
+{
+  "browser": "159.0.8154.113",
+  "samples": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "cpu": 1,
+      "dpr": 1,
+      "begin": 2.1142909418895055,
+      "end": 3.3427559419061743,
+      "seconds": 3.506300000143051,
+      "draws": 115,
+      "fps": 32.7981062645262,
+      "p95ms": 33.40000000000009,
+      "pixelRatio": 1,
+      "calls": 420,
+      "triangles": 378866,
+      "shadows": true,
+      "rendererName": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cpu": 4,
+      "dpr": 3,
+      "begin": 2.1142909418895055,
+      "end": 3.342090941939566,
+      "seconds": 3.5045000001430506,
+      "draws": 146,
+      "fps": 41.66072192724794,
+      "p95ms": 33.40000000000009,
+      "pixelRatio": 1.5,
+      "calls": 307,
+      "triangles": 248268,
+      "shadows": true,
+      "rendererName": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "cpu": 4,
+      "dpr": 3,
+      "begin": 2.1142909418895055,
+      "end": 3.3417059418728066,
+      "seconds": 3.5036000000000005,
+      "draws": 123,
+      "fps": 35.106747345587394,
+      "p95ms": 33.400000000000546,
+      "pixelRatio": 1.5,
+      "calls": 519,
+      "triangles": 425864,
+      "shadows": true,
+      "rendererName": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    }
+  ]
+}

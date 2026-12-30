@@ -145,6 +145,7 @@ export function explodedView(car, scene) {
     else if (/Front_wing|Front_endplate/.test(n)) track(o, V(0, 0.04, -1.12));
     else if (/Rear_wing|Rear_endplate|swan/.test(n)) track(o, V(0, 0.33, 1));
     else if (/Nose/.test(n)) track(o, V(0, 0.72, -0.48), 0.2);
+    else if (n === "Suspension_core_" + 0xdf4513) track(o, V(0, 0.21, 0), 0.55);
     else if (/Powertrain/.test(n)) track(o, V(0, 0.34, 0), 0.43);
   });
   const points = [];
@@ -232,4 +233,122 @@ export function callouts(car, canvas, meshes, select) {
       el.hidden = false;
     }
   };
+}
+
+// Front service insert exposed by removing the nose. Tapered load path,
+// bulkheads, two horizontal spring/damper units, steering rack and tie rods.
+// Packaging study only. No spring-rate, strength or homologation claim.
+export function frontStructure(car) {
+  const batch = new Map();
+  const carbon = 0x272d36,
+    alloy = 0xa4afbb,
+    spring = 0xdf4513,
+    steel = 0x5b6573;
+  function add(color, g) {
+    if (!batch.has(color)) batch.set(color, []);
+    batch.get(color).push(g);
+  }
+  function bar(color, a, b, r, n = 12) {
+    const dir = b.clone().sub(a),
+      mid = a.clone().lerp(b, 0.5);
+    add(
+      color,
+      new T.CylinderGeometry(r, r, dir.length(), n)
+        .applyQuaternion(
+          new T.Quaternion().setFromUnitVectors(V(0, 1, 0), dir.normalize()),
+        )
+        .translate(...mid.toArray()),
+    );
+  }
+  const span = (z, radius) => radius * (1 + 0.48 * (z + 1.8));
+  const beam = new T.CylinderGeometry(0.194, 0.052, 1.88, 12)
+    .rotateX(Math.PI / 2)
+    .scale(1, 0.61, 1)
+    .translate(0, 0.335, -1.48);
+  add(carbon, beam);
+  for (const z of [-1.88, -1.42, -0.61]) {
+    const w = span(z, 0.126);
+    add(steel, new T.BoxGeometry(w * 2, 0.198, 0.046).translate(0, 0.364, z));
+    for (const s of [-1, 1])
+      for (const y of [0.298, 0.387]) {
+        bar(alloy, V(s * 0.062, y, z), V(s * (w + 0.015), y, z), 0.026);
+        bar(carbon, V(s * w, y, z), V(s * (w + 0.024), y, z), 0.014, 6);
+      }
+  }
+  bar(steel, V(-0.39, 0.36, -1.75), V(0.39, 0.36, -1.75), 0.023);
+  bar(alloy, V(0, 0.384, -1.74), V(0, 0.566, -0.35), 0.014);
+  for (const s of [-1, 1]) {
+    const x = 0.089 * s;
+    bar(carbon, V(0.04 * s, 0.34, -2.24), V(0.08 * s, 0.152, -2.32), 0.024);
+    for (const y of [0.18, 0.27]) {
+      bar(
+        alloy,
+        V(s * 0.075, y, -2.32),
+        V(s * 0.075, y + 0.016, -2.32),
+        0.024,
+        6,
+      );
+    }
+    for (const y of [0.31, 0.43]) {
+      for (let j = 0; j < 6; j++) {
+        const z = -1.34 + j * 0.117;
+        const dx = s * span(z, 0.101);
+        bar(alloy, V(dx, y, z), V(dx + s * 0.013, y, z), 0.012, 6);
+      }
+    }
+    bar(steel, V(x, 0.47, -1.36), V(x, 0.47, -0.64), 0.014);
+    bar(alloy, V(x, 0.47, -1.24), V(x, 0.47, -0.88), 0.026);
+    const path = [];
+    for (let i = 0; i <= 120; i++) {
+      const phase = (i / 120) * Math.PI * 20;
+      path.push(
+        V(
+          x + 0.039 * Math.cos(phase),
+          0.47 + 0.039 * Math.sin(phase),
+          -1.28 + (i / 120) * 0.45,
+        ),
+      );
+    }
+    add(
+      spring,
+      new T.TubeGeometry(new T.CatmullRomCurve3(path), 140, 0.005, 6, false),
+    );
+    for (const z of [-1.3, -1.275, -0.83, -0.805]) {
+      bar(steel, V(x, 0.47, z), V(x, 0.47, z + 0.017), 0.05);
+      bar(alloy, V(x, 0.47, z), V(x, 0.47, z + 0.006), 0.051);
+    }
+    for (const z of [-1.36, -0.695]) {
+      bar(steel, V(x, 0.392, z), V(x, 0.47, z), 0.031);
+      bar(alloy, V(x - 0.04, 0.47, z), V(x + 0.04, 0.47, z), 0.02, 6);
+    }
+    const hose = [
+      V(x, 0.411, -0.64),
+      V(s * 0.174, 0.405, -1.09),
+      V(s * 0.154, 0.385, -1.54),
+      V(s * 0.31, 0.364, -1.69),
+      V(s * 0.615, 0.355, -1.66),
+    ];
+    add(
+      carbon,
+      new T.TubeGeometry(new T.CatmullRomCurve3(hose), 26, 0.008, 6, false),
+    );
+  }
+  for (const [color, parts] of batch) {
+    const o = new T.Mesh(
+      mergeGeometries(parts),
+      new T.MeshStandardMaterial({
+        color,
+        metalness: color === carbon ? 0.3 : 0.73,
+        roughness: 0.36,
+      }),
+    );
+    o.name = "Suspension_core_" + color;
+    o.userData.part = [
+      "Front bulkhead",
+      "The wishbones and pushrods meet the front structure. Coil springs and dampers show an illustrative inboard layout.",
+    ];
+    o.castShadow = o.receiveShadow = true;
+    car.add(o);
+    parts.forEach((g) => g.dispose());
+  }
 }

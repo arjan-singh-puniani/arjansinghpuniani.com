@@ -69,6 +69,14 @@ const components = [
     "Powertrain",
     "Follow the six exhaust runners aft from the two cylinder banks. Intake runners sit above the block. Heat exchangers flank the cockpit and the transmission drives the rear axle. Illustrative packaging only. Shafts, plumbing and combustion systems are simplified.",
   ],
+  [
+    "V6 crankshaft",
+    "Each connecting rod converts piston travel into shaft rotation. Turn the shaft to see why the piston moves slowly near each end of the stroke. The sleeves are sectioned for visibility.",
+  ],
+  [
+    "Front dampers",
+    "Pushrods transfer wheel motion to inboard rockers. A spring stores energy while a damper dissipates it. Isolate the front structure and use Explode to lift the springs off their damper bodies. This layout omits rocker geometry and actual motion ratios.",
+  ],
 ];
 let lastOverlay;
 function overlay(...args) {
@@ -140,9 +148,14 @@ const params = (spec, update) => {
 };
 function anatomy(id = -1) {
   content.innerHTML =
-    '<p>Which parts turn speed into grip? Select a surface or choose an assembly.</p><select aria-label="Component" id="part"><option>Whole car</option>' +
+    '<p>Select an assembly, or turn the V6 crankshaft to trace piston travel.</p><select aria-label="Component" id="part"><option>Whole car</option>' +
     components.map(([name]) => "<option>" + name + "</option>").join("") +
     '</select><select id="corner" aria-label="Corner" hidden><option value="FL">Front left</option><option value="FR">Front right</option><option value="RL">Rear left</option><option value="RR">Rear right</option></select><div class="row"><button id="cut" aria-pressed="false">Explode</button><button id="solo" aria-pressed="false">Isolate</button></div><p id="note" role="status"></p>' +
+    '<button id="inside" hidden>Inspect crank mechanism ↗</button><div id="crankControls" hidden><label>Crank angle <output id="angleRead"></output><input id="angle" type="range" min="0" max="360" value="30"></label><label>Separate sleeves and pistons <output id="liftRead"></output><input id="lift" type="range" min="0" max="100" value="0"></label><p id="stroke"></p></div>' +
+    details(
+      "V6 geometry and assumptions",
+      "Illustrative 90° V6 with three shared throws spaced 120° apart. Bore 80 mm, crank radius r = 24 mm and rod length L = 105 mm. For the first +X piston, travel from top dead centre is r(1 − cos θ) + L − √(L² − r² sin² θ). The readout uses assembled geometry. Separation is diagrammatic. No firing order, combustion or valve timing is modeled.",
+    ) +
     link("experience=explore", "Open garage") +
     details(
       "Estimated dimensions",
@@ -150,12 +163,36 @@ function anatomy(id = -1) {
     );
   $("part").selectedIndex = id + 1;
   if ($("spread").valueAsNumber > 0) $("cut").ariaPressed = "true";
+  const assumptions = $("crankControls").nextElementSibling;
+  function crank() {
+    const angle = $("angle").valueAsNumber,
+      lift = $("lift").valueAsNumber;
+    $("angleRead").textContent = angle + "°";
+    $("liftRead").textContent = lift + "%";
+    const travel = scene?.crank(angle, lift / 100);
+    $("stroke").textContent =
+      travel === undefined
+        ? "3D study unavailable. See geometry below."
+        : "First +X piston · " +
+          (travel * 1000).toFixed(1) +
+          " mm from top dead centre" +
+          (lift ? " (assembled)" : "");
+  }
+  $("angle").oninput = $("lift").oninput = crank;
+  $("inside").onclick = () => {
+    $("part").selectedIndex = 11;
+    $("part").onchange();
+  };
   function refresh() {
     const i = $("part").selectedIndex - 1;
     if (i === 9) $("cut").ariaPressed = "true";
     $("cut").disabled = i === 9;
     $("cut").textContent =
       $("cut").ariaPressed === "true" ? "Reassemble" : "Explode";
+    $("inside").hidden = i !== 9 && i !== -1;
+    $("crankControls").hidden = assumptions.hidden = i !== 10;
+    $("cut").parentElement.hidden = i === 10;
+    $("angle").disabled = $("lift").disabled = !scene;
     $("corner").hidden = ![4, 5].includes(i);
     $("solo").disabled = i < 0 || !scene;
     $("cut").disabled ||= !scene;
@@ -170,10 +207,16 @@ function anatomy(id = -1) {
       $("solo").ariaPressed === "true",
       $("corner").value,
     );
+    if (i === 10) {
+      $("view").selectedIndex = 0;
+      crank();
+    }
   }
   $("corner").onchange = refresh;
   $("part").onchange = () => {
+    $("view").selectedIndex = 0;
     $("cut").ariaPressed = "false";
+    $("solo").ariaPressed = String($("part").selectedIndex === 12);
     refresh();
   };
   for (const b of [$("cut"), $("solo")])

@@ -79,6 +79,17 @@
       "transformations": "Procedural Blender model, triangulated GLB, rendered poster.",
       "assumptions": "Estimated wheel centers and proportions in asset manifest.",
       "limitations": "Concept study. No team CAD, structural verification, certification or measured aerodynamics."
+    },
+    {
+      "url": "./internals.js",
+      "organization": "APEX original engineering illustration",
+      "version": "V6 mechanism 1",
+      "retrieved": "2026-12-30",
+      "license": "Original project code. Three.js MIT in vendor/LICENSE.",
+      "units": "m, rad. Control in degrees and travel in mm.",
+      "transformations": "Resolve the crank pin along the cylinder axis. Apply the fixed rod length constraint and subtract the resulting position from the maximum reach.",
+      "assumptions": "Illustrative dimensions. 90 degree V6, shared throws at 120 degree intervals, crank radius 24 mm, bore 80 mm, rod length 105 mm. The plus-X piston on throw zero defines angular origin.",
+      "limitations": "Geometry only. Exploded offsets do not represent physical operating motion. No engine measurements, loads, gas exchange, valve timing, firing order or output claims."
     }
   ]
 }

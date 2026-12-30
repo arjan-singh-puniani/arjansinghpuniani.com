@@ -14,6 +14,9 @@ for (const file of fs.readdirSync(path.join(root, "pit-stop-lab"), {
     ".html": "text/html",
     ".glb": "model/gltf-binary",
     ".webp": "image/webp",
+    ".json": "application/json",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
     ".css": "text/css",
   }[path.extname(file)];
   if (!type) continue;
@@ -24,7 +27,7 @@ for (const file of fs.readdirSync(path.join(root, "pit-stop-lab"), {
 }
 http
   .createServer((req, res) => {
-    const item = files.get(req.url);
+    const item = files.get(req.url.split("?")[0]);
     if (!item) return res.writeHead(404).end();
     res.writeHead(200, {
       "content-type": item[0],

@@ -60,6 +60,7 @@
     "authoring": "Original portfolio Blender 4.0.2 generator revised at tools/pit-stop/assets/build_car.py. Retains estimated centers, normal textures and bundled font notices above. No external meshes. Previous SF-26 files retained for historical reproducibility.",
     "poster": "Studio capture in headless Chrome, converted to WebP with Sharp",
     "license": "Portfolio source rights retained. No independent third-party redistribution grant.",
-    "powertrain": "Original illustrative V6 packaging and cooling geometry in assembly.js, estimated dimensions. No team CAD or measured internal data. Separation paths are diagrammatic."
+    "powertrain": "Original illustrative V6 packaging and cooling geometry in assembly.js, estimated dimensions. No team CAD or measured internal data. Separation paths are diagrammatic.",
+    "procedural": "Original APEX authored geometry and procedural surfaces in uniforms.js, workshop.js, assembly.js and internals.js. Illustrative, estimated proportions. No scan, team CAD, reference repository assets or new third-party textures."
   }
 }

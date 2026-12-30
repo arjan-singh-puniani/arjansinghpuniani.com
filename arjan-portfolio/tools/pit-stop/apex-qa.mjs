@@ -81,7 +81,7 @@ try {
       if (process.env.APEX_RECORD === "1") return;
       const file = device + "-" + name + ".jpg";
       const ground = new URL(
-        "../../Documentation/Validation/APEX-2/after/" + file,
+        "../../Documentation/Validation/APEX-3/after/" + file,
         import.meta.url,
       );
       const reference = sharp(await fs.readFile(ground));
