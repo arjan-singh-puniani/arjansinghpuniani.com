@@ -13,7 +13,7 @@ export function operations(sim, state) {
     const critical = new Set(stop.criticalIds);
     const blocking = activeEvents.filter(e => critical.has(e.id)).at(-1);
     const status = car.released ? 'RELEASED' : stop.held && now >= stop.mechanicalEnd ? 'SAFETY HOLD' : car.phase === 'RELEASE CHECK' && !car.safety.pathClear ? 'TRAFFIC HOLD' : car.phase;
-    return { car: car.number, status, activeStations: busy.length, activeCrew: busy.length * 3 + (car.frontLift > 0 ? 1 : 0) + (car.rearLift > 0 ? 1 : 0), secured: wheelStates.filter(c => c.secured).length,
+    return { car: car.number, stationaryElapsed: Math.max(0,Math.min(now-stop.stopAt,stop.stationary??Infinity)), status, activeStations: busy.length, activeCrew: busy.length * 3 + (car.frontLift > 0 ? 1 : 0) + (car.rearLift > 0 ? 1 : 0), secured: wheelStates.filter(c => c.secured).length,
         pipeline, inventory, blocking: blocking ? { track: blocking.track, state: blocking.state, remaining: Math.max(0, blocking.end - now) } : null,
         corners: wheelStates.map(c => { const schedule = stop.corners[c.key]; const task = schedule.events.find(e => now >= e.start && now < e.end); return { key: c.key, state: c.state, secured: c.secured, critical: stop.criticalCorner === c.key, remaining: task ? task.end - now : 0, slack: stop.slack[c.key], progress: clamp((now - schedule.events[0].start) / (schedule.events.at(-1).end - schedule.events[0].start), 0, 1) }; }),
         release: { ...car.safety, approved: car.released, scheduled: stop.releaseAt, wait: stop.releaseAt === null ? null : Math.max(0, stop.releaseAt - now) },

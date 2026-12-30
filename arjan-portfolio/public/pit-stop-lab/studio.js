@@ -123,7 +123,7 @@ export async function studio(select) {
   scene.background = new T.Color(0x121317);
   const controls = new OrbitControls(camera, canvas);
   controls.minDistance = 0.66;
-  controls.maxDistance = 20;
+  controls.maxDistance = 42;
   controls.maxPolarAngle = 1.525;
   controls.screenSpacePanning = false;
   const asset = new GLTFLoader().loadAsync("./assets/apex-01.glb");
@@ -284,6 +284,24 @@ export async function studio(select) {
   });
   observer.observe(canvas);
   document.querySelector("#quality").onchange = resize;
+  canvas.tabIndex = 0;
+  canvas.addEventListener("keydown", (e) => {
+    const direction = camera.position.clone().sub(controls.target);
+    const polar = new T.Spherical().setFromVector3(direction);
+    if (e.key === "ArrowRight") polar.theta += 0.14;
+    else if (e.key === "ArrowLeft") polar.theta -= 0.14;
+    else if (e.key === "ArrowUp") polar.phi -= 0.1;
+    else if (e.key === "ArrowDown") polar.phi += 0.1;
+    else if (e.key === "+" || e.key === "=") polar.radius *= 0.86;
+    else if (e.key === "-") polar.radius *= 1.14;
+    else return;
+    e.preventDefault();
+    motion = null;
+    polar.phi = T.MathUtils.clamp(polar.phi, 0.01, controls.maxPolarAngle);
+    camera.position.setFromSpherical(polar).add(controls.target);
+    controls.update();
+    schedule();
+  });
   let pointer;
   canvas.addEventListener("pointerdown", (e) => {
     pointer = [e.clientX, e.clientY];
@@ -308,7 +326,7 @@ export async function studio(select) {
     )[0];
     if (hit && current <= 0) select(hit.object.userData.section);
   });
-  function inspect(index, label, explode = false, solo = false) {
+  function inspect(index, label, explode = false, solo = false, corner = "FL") {
     focus = index;
     const bounds = new T.Box3();
     for (const key of ["FL", "FR", "RL", "RR"]) {
@@ -322,7 +340,7 @@ export async function studio(select) {
     for (const o of meshes) {
       const selected =
         index === o.userData.section &&
-        (!solo || ![4, 5].includes(index) || o.parent.name.endsWith("FL"));
+        (!solo || ![4, 5].includes(index) || o.parent.name.endsWith(corner));
       o.visible =
         (!solo || selected) &&
         !(
@@ -346,7 +364,7 @@ export async function studio(select) {
     if (index === 4 || index === 5)
       center.copy(
         car
-          .getObjectByName((index === 4 ? "Wheel_" : "Brake_") + "FL")
+          .getObjectByName((index === 4 ? "Wheel_" : "Brake_") + corner)
           .getWorldPosition(V()),
       );
     const direction =
@@ -357,6 +375,10 @@ export async function studio(select) {
         : index >= 6
           ? [1, 0.6, 0.68]
           : [1, 0.54, -0.65];
+    if (index === 4 || index === 5) {
+      if (corner.endsWith("R")) direction[0] *= -1;
+      if (corner.startsWith("R")) direction[2] *= -1;
+    }
     const span = [2.6, 3.2, 1.62, 4.6, 1.3, solo ? 0.72 : 1.1, 4, 1.9, 2.8][
       index
     ];

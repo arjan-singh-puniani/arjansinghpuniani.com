@@ -69,3 +69,19 @@ describe("APEX lab", () => {
     }
   });
 });
+
+import { simulate, snapshot } from "../public/pit-stop-lab/simulation.js";
+import { operations } from "../public/pit-stop-lab/operations.js";
+it("resets the film clock when the second stacked car stops", () => {
+  const sim = simulate({ scenario: "stack" });
+  for (const stop of sim.stops) {
+    const t = stop.stopAt + 0.125;
+    expect(operations(sim, snapshot(sim, t)).stationaryElapsed).toBeCloseTo(
+      0.125,
+    );
+  }
+});
+it("conserves energy in the ideal four-disc heat model", () => {
+  const r = dynamics({ speed: 180, braking: 1, lateral: 0, radius: 20 });
+  expect(r.rise * 4 * 1.5 * 800).toBeCloseTo(r.energy * 1000);
+});

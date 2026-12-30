@@ -1,8 +1,47 @@
-.labHeader {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px}
-.labHeader h1 {margin:0;font-size:20px;letter-spacing:-.5px}
-.labHeader a {font-size:12px;color:var(--muted)}
-.labHeader a:hover {color:var(--accent)}
-.simSection {padding:0 0 18px}
-.frameShell {width:calc(100% - 24px);margin:auto;overflow:hidden;border:1px solid var(--ink);border-radius:8px;background:#142b25}
-.simFrame {display:block;width:100%;height:86svh;min-height:650px;border:0}
-@media(max-width:800px) {.labHeader {padding:14px 12px;gap:10px}.labHeader h1 {font-size:16px}.labHeader a {font-size:10px}.frameShell {width:calc(100% - 12px)}.simFrame {height:85svh;min-height:560px}}
+.labHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4%;
+  color: #c9cbd0;
+  background: #101114;
+  border-bottom: 1px solid #ffffff20;
+}
+.labHeader h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.labHeader a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+}
+.labHeader a:hover {
+  color: #ff926b;
+}
+.simSection,
+.frameShell {
+  background: #101114;
+}
+.simFrame {
+  display: block;
+  width: 100%;
+  height: calc(100svh - 118px);
+  min-height: 500px;
+  border: 0;
+}
+@media (max-width: 800px) {
+  .simFrame {
+    height: calc(100svh - 110px);
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .simFrame {
+    height: calc(100svh - 118px);
+    min-height: 258px;
+  }
+}

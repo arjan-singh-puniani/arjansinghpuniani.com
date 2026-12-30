@@ -387,3 +387,51 @@ h2:focus {
     bottom: 6px;
   }
 }
+@media (orientation: landscape) and (max-height: 440px) {
+  main {
+    display: flex;
+    min-height: 198px;
+  }
+  #stage,
+  .active #stage {
+    height: 100%;
+    min-height: 0;
+  }
+  #stage canvas,
+  .active #stage canvas {
+    height: calc(100% - 52px);
+  }
+  aside {
+    width: min(42%, 310px);
+    padding: 14px;
+    overflow: auto;
+  }
+  #intro {
+    flex-direction: row;
+    align-items: end;
+    bottom: 3%;
+    gap: 8px;
+  }
+  #intro small {
+    font-size: 10px;
+  }
+  #intro h1 {
+    font-size: 34px;
+    margin-top: 0;
+  }
+  #views {
+    gap: 3px;
+    right: 4%;
+    bottom: 4px;
+  }
+  #views > * {
+    padding: 0 5px;
+  }
+  #start {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}
+canvas:focus-visible {
+  outline-offset: -4px;
+}

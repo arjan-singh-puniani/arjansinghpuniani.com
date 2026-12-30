@@ -8,7 +8,7 @@ const b = await chromium.launch({
   args: ["--use-angle=metal", "--enable-gpu"],
 });
 const url =
-  process.env.APEX_URL || "http://127.0.0.1:8784/pit-stop-lab/apex.html";
+  process.env.APEX_URL || "http://127.0.0.1:8796/pit-stop-lab/apex.html";
 const out = process.env.APEX_OUT || "/tmp/apex-after";
 await fs.mkdir(out, { recursive: true });
 const report = {
@@ -94,6 +94,13 @@ try {
     await p.waitForSelector("body.ready");
     await p.waitForTimeout(1200);
     await capture("opening");
+    if (device === "desktop") {
+      const style = await p.addStyleTag({
+        content: "#intro{visibility:hidden}",
+      });
+      await p.locator("canvas").screenshot({ path: out + "/poster.png" });
+      await style.evaluate((e) => e.remove());
+    }
     await audit("opening");
     await p.focus("#start");
     await p.keyboard.press("Enter");
@@ -112,6 +119,9 @@ try {
         await p.selectOption("#part", { label: "Brakes" });
         await p.click("#solo");
         await capture("brake");
+        for (const corner of ["FR", "RR", "RL", "FL"])
+          await p.selectOption("#corner", corner);
+        await p.locator("canvas").press("ArrowRight");
         await p.click("#reset");
       }
       if (i === 3) await p.selectOption("#zone", { index: 2 });
@@ -171,7 +181,21 @@ try {
     else await p.waitForSelector("#status a");
     await p.close();
   }
+  const fallback = await b.newPage();
+  await fallback.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === "webgl2" ? null : get.call(this, type, ...args);
+    };
+  });
+  await fallback.goto(url);
+  await fallback.waitForSelector("#status a");
+  await fallback.click("#start");
+  await fallback.selectOption("#part", { label: "Brakes" });
+  assert.match(await fallback.locator("#note").innerText(), /caliper/);
+  await fallback.close();
   assert.deepEqual(report.errors, []);
+  assert(report.axe.every((a) => !a.violations.length));
 } finally {
   console.log(JSON.stringify(report));
   await fs.writeFile(out + "/report.json", JSON.stringify(report, null, 2));

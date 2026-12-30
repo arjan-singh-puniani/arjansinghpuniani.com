@@ -55,7 +55,7 @@
       "license": "Portfolio source",
       "units": "SI, displayed g multiples of 9.80665 m/s²",
       "transformations": "Static moment balance, planar F=ma, kinetic energy, ideal steering geometry. See apex-models.js.",
-      "assumptions": "800 kg, 46% front, 0.32 m CG height, 3.3 m wheelbase, 1.6 m common track, 90 N/mm front wheel rate and uniform friction coefficient 1.6. All examples are authored assumptions.",
+      "assumptions": "800 kg, 46% front, 0.32 m CG height, 3.3 m wheelbase, 1.6 m common track, 90 N/mm front wheel rate and uniform friction coefficient 1.6. Four 1.5 kg discs at 800 J per kg per K, equal sharing and zero cooling. Parallel 350 mm links drawn with 12.5x motion. All examples are authored assumptions.",
       "limitations": "No pitch dynamics, compliance, tire slip, aerodynamic loading or measured spring rates. Steering and acceleration inputs are independent."
     },
     {

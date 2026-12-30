@@ -43,6 +43,7 @@ export function dynamics({ braking, lateral, speed, radius }) {
     side,
     wheels,
     energy: (mass * v * v) / 2000,
+    rise: (mass * v * v) / 2 / (4 * 1.5 * 800),
     power: (weight * braking * v) / 1000,
     grip: Math.hypot(braking, lateral) / 1.6,
     inner: angle(radius - t / 2),

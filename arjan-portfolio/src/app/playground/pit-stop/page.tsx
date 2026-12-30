@@ -63,12 +63,12 @@ export default function PitStopLabPage() {
         <a href="/pit-stop-lab/apex.html" target="_blank" rel="noreferrer">Open full screen ↗</a>
       </header>
 
-      <section className={styles.simSection} aria-label="Interactive pit stop laboratory">
+      <section className={styles.simSection} aria-label="Interactive Formula racing laboratory">
         <div className={styles.frameShell}>
           <iframe
             className={styles.simFrame}
             src="/pit-stop-lab/apex.html"
-            title="Interactive Formula-style pit stop engineering laboratory"
+            title="APEX Formula Racing Engineering Lab"
             loading="eager"
             allow="fullscreen"
           />

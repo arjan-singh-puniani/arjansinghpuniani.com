@@ -66,6 +66,11 @@ const components = [
     "The composite shell tapers toward the gearbox. Packaging competes with cooling outlets and airflow to the rear wing. Internal powertrain details are omitted.",
   ],
 ];
+let lastOverlay;
+function overlay(...args) {
+  lastOverlay = args;
+  scene?.experiment(...args);
+}
 let scene,
   chapter = -1,
   worker,
@@ -133,7 +138,7 @@ function anatomy(id = -1) {
   content.innerHTML =
     '<p>Which parts turn speed into grip? Select a surface or choose an assembly.</p><select aria-label="Component" id="part"><option>Whole car</option>' +
     components.map(([name]) => "<option>" + name + "</option>").join("") +
-    '</select><div class="row"><button id="cut" aria-pressed="false">Explode</button><button id="solo" aria-pressed="false">Isolate</button></div><p id="note" role="status"></p>' +
+    '</select><select id="corner" aria-label="Corner" hidden><option value="FL">Front left</option><option value="FR">Front right</option><option value="RL">Rear left</option><option value="RR">Rear right</option></select><div class="row"><button id="cut" aria-pressed="false">Explode</button><button id="solo" aria-pressed="false">Isolate</button></div><p id="note" role="status"></p>' +
     link("experience=explore", "Open garage") +
     details(
       "Estimated dimensions",
@@ -144,7 +149,9 @@ function anatomy(id = -1) {
     const i = $("part").selectedIndex - 1;
     if (i === 8) $("cut").ariaPressed = "false";
     $("cut").disabled = i === 8;
-    $("solo").disabled = i < 0;
+    $("corner").hidden = ![4, 5].includes(i);
+    $("solo").disabled = i < 0 || !scene;
+    $("cut").disabled ||= !scene;
     if (i < 0) $("solo").ariaPressed = "false";
     $("note").textContent =
       components[i]?.[1] ??
@@ -154,8 +161,10 @@ function anatomy(id = -1) {
       components[i]?.[0],
       $("cut").ariaPressed === "true",
       $("solo").ariaPressed === "true",
+      $("corner").value,
     );
   }
+  $("corner").onchange = refresh;
   $("part").onchange = () => {
     $("cut").ariaPressed = "false";
     refresh();
@@ -167,10 +176,34 @@ function anatomy(id = -1) {
     };
   refresh();
 }
+// Qualitative section: vary the drawn gap independently of the full-scale mesh.
+function floorSection(p, r) {
+  const y = 77 - p.height * 0.35;
+  return svg(
+    "Illustrative underfloor section, rear at left and incoming flow at right",
+    `<defs><linearGradient id="pressure"><stop stop-color="#444951"/><stop offset=".48" stop-color="#36ccff"/><stop offset=".83" stop-color="#36ccff"/><stop offset="1" stop-color="#444951"/></linearGradient></defs>
+ <path d="M10 ${y - 25} Q76 ${y} 128 ${y} H230 Q256 ${y} 290 ${y - 14} V80 H10Z" fill="url(#pressure)" opacity="${r.load ? 0.55 : 0}"/>
+ <path d="M10 ${y - 25} Q76 ${y} 128 ${y} H230 Q256 ${y} 290 ${y - 14}" fill="none" stroke="#bec5cf" stroke-width="5"/>
+ <path d="M4 82H296" stroke="#aaa"/>
+ <g font-size="12" fill="white"><text x="5" y="14">Diffuser</text><text x="196" y="25">${p.height} mm</text><text x="5" y="98">← Flow direction</text></g>`,
+  );
+}
+function linkage(travel) {
+  // Two parallel, rigid 350 mm arms shown at exaggerated displacement.
+  const dy = travel * 5,
+    dx = Math.sqrt(140 ** 2 - dy ** 2);
+  return svg(
+    "Illustrative parallel suspension links, front axle mean compression",
+    `<g fill="none" stroke-width="5"><path stroke="#999" d="M36 8V96M${36 + dx} ${48 - dy}v36"/>
+ <path stroke="#ff784e" d="M36 48l${dx} ${-dy}M36 84l${dx} ${-dy}"/>
+ <path stroke="#66d9ff" stroke-width="2" d="M36 10L${36 + dx} ${84 - dy}"/></g>
+ <text x="195" y="48" font-size="12" fill="white">${fmt(travel)} mm</text><text x="195" y="65" fill="white" font-size="11">mean bump</text>`,
+  );
+}
 const speed = ["Speed", 220, 0, 340, 5, "km/h"];
 function aerodynamics() {
   content.innerHTML =
-    '<p>Double the speed. What happens to the force and the power needed to overcome drag?</p><div id="controls"></div><div id="result"></div><p>Blue paths suggest flow over the wing, floor and wake. Orange arrows show modeled loads. Schematic only, no CFD.</p>' +
+    '<p>Double the speed. What happens to the force and the power needed to overcome drag?</p><div id="controls"></div><div id="result"></div><p>Blue section shading suggests reduced pressure in the throat and recovery toward the diffuser. The enlarged gap follows ride height. Blue paths suggest flow over the wing, floor and wake. Orange arrows show modeled loads. Schematic only, no CFD.</p>' +
     details(
       "Equations and limits",
       'q = ½ρv². Multiply by effective area C·A for force. Drag power = Fᴅv. The illustrative floor load peaks at 25 mm then drops as the gap closes. Wing incidence changes the front term only, plus a drag penalty. No stall or pitch solver. <a href="./apex-sources.json">Coefficients and sources</a>',
@@ -184,7 +217,7 @@ function aerodynamics() {
     },
     (p) => {
       const r = aero(p);
-      scene?.experiment("flow", p, r);
+      overlay("flow", p, r);
       const path = (key) =>
         Array.from(
           { length: 35 },
@@ -195,6 +228,7 @@ function aerodynamics() {
         rows([
           ["Dynamic pressure", fmt(r.q, 0) + " Pa"],
           ["Downforce", fmt(r.load, 0) + " N"],
+          ["Floor contribution", fmt(r.floor, 0) + " N"],
           ["Front share", r.load ? fmt(r.balance) + "%" : "—"],
           ["Drag", fmt(r.resistance, 0) + " N"],
           ["Drag power", fmt(r.power) + " kW"],
@@ -209,7 +243,8 @@ function aerodynamics() {
             p.speed * 0.85 +
             ' 6v80" stroke="white"/><g fill="white" font-size="11"><text x="4" y="13">30 kN</text><text y="99">0</text><text x="229" y="99">340 km/h</text></g>',
         ) +
-        "Orange · downforce　 Blue · drag";
+        "Orange · downforce　 Blue · drag" +
+        floorSection(p, r);
     },
   );
 }
@@ -218,7 +253,7 @@ function mechanics() {
     '<p>Brake while turning right. Watch load move toward the front and outside tires.</p><div id="controls"></div><div id="result"></div>' +
     details(
       "Assumptions",
-      "ΔF = mah/L longitudinally and maᵧh/t laterally. 800 kg, 46% front, 0.32 m center height, 3.3 m wheelbase, common 1.6 m track. Lateral transfer split by static load. No aero. Grip demand assumes μ = 1.6. Front dive is extra load divided by 90 N/mm per wheel. Heat ceiling assumes all translational energy goes to the brakes. Separate slow turn uses ideal Ackermann angles and free differential wheel speeds. Steering radius is independent of acceleration.",
+      "ΔF = mah/L longitudinally and maᵧh/t laterally. 800 kg, 46% front, 0.32 m center height, 3.3 m wheelbase, common 1.6 m track. Lateral transfer split by static load. No aero. Grip demand assumes μ = 1.6. Front dive is extra load divided by 90 N/mm per wheel. Heat ceiling assumes all translational energy goes to the brakes. Separate slow turn uses ideal Ackermann angles and free differential wheel speeds. Steering radius is independent of acceleration. The section exaggerates displacement 12.5× with equal 350 mm links, a telescoping guide in blue and no camber change. Disc heating assumes four equal 1.5 kg rotors, heat capacity 800 J/(kg·K), no cooling and equal energy split.",
     ) +
     link("experience=engineer", "Inspect wheel station");
   params(
@@ -230,7 +265,7 @@ function mechanics() {
     },
     (p) => {
       const r = dynamics(p);
-      scene?.experiment("suspension", p, r);
+      overlay("suspension", p, r);
       $("result").innerHTML =
         rows([
           ["Front transfer", fmt(r.longitudinal, 0) + " N"],
@@ -242,10 +277,13 @@ function mechanics() {
           ["Grip demand", fmt(100 * r.grip, 0) + "%"],
           ["Front compression", fmt(r.travel) + " mm"],
           ["Full stop energy", fmt(r.energy) + " kJ"],
+          ["Ideal disc rise", fmt(r.rise) + " K"],
           ["Brake power", fmt(r.power) + " kW"],
           ["Inner / outer steer", fmt(r.inner) + "° / " + fmt(r.outer) + "°"],
           ["Rear speed ratio", fmt(r.ratio, 2) + "×"],
         ]) +
+        linkage(r.travel) +
+        "Front linkage · motion exaggerated 12.5×" +
         (r.grip > 1
           ? "Demand exceeds the assumed friction limit. Loads show a requested maneuver."
           : "");
@@ -316,6 +354,7 @@ async function telemetry() {
         lapTime = time;
         const u = telemetryAt(a, time);
         if (!u) {
+          overlay("replay", {}, { acc: null });
           $("result").textContent = "Gap in archive";
           $("trace").replaceChildren();
           $("launch").replaceChildren();
@@ -324,7 +363,7 @@ async function telemetry() {
         const t = timeAtProgress(b, u.progress),
           s = telemetryAt(b, t),
           acc = acceleration(a, time);
-        scene?.experiment("replay", u, { acc });
+        overlay("replay", u, { acc });
         $("trace").innerHTML = svg(
           "Approximate same-distance positions and speed profiles by lap progress",
           '<polyline points="' +
@@ -355,10 +394,18 @@ async function telemetry() {
         $("result").innerHTML = rows([
           ["LEC / SAI · km/h", fmt(u.speed, 0) + " / " + fmt(s?.speed, 0)],
           ["SAI − LEC", fmt(t - time, 3) + " s"],
-          ["LEC gear", u.gear],
-          ["Throttle", fmt(u.throttle, 0) + "%"],
-          ["Brake", u.brake ? "On" : "Off"],
-          ["Derived speed slope", fmt(acc, 2) + " m/s²"],
+          ["Gear · LEC / SAI", u.gear + " / " + (s?.gear ?? "—")],
+          ["Throttle · %", fmt(u.throttle, 0) + " / " + fmt(s?.throttle, 0)],
+          [
+            "Brake",
+            (u.brake ? "On" : "Off") +
+              " / " +
+              (s ? (s.brake ? "On" : "Off") : "—"),
+          ],
+          [
+            "Speed slope · m/s²",
+            fmt(acc, 2) + " / " + fmt(acceleration(b, t), 2),
+          ],
         ]);
         $("launch").innerHTML = link(
           "experience=show&at=" + time,
@@ -404,9 +451,10 @@ function operations() {
   $("scenario").value = scenario;
   $("scenario").onchange = () => {
     scenario = $("scenario").value;
-    const r = simulate({ scenario }).result,
+    const sim = simulate({ scenario }),
+      r = sim.result,
       base = simulate().result;
-    scene?.experiment("station", r, {});
+    overlay("station", r, {});
     $("result").innerHTML =
       "<p>" +
       SCENARIOS[scenario].note +
@@ -430,7 +478,13 @@ function operations() {
         ["Race loss", r.raceLoss === null ? "—" : fmt(r.raceLoss, 3) + " s"],
         ["Critical corner", r.criticalCorner ?? "—"],
       ]) +
-      "Arrow marks the critical corner. Seed 42 · Local lane comparison against 55 m/s. A blocked release has no completion time.";
+      rows(
+        Object.entries(sim.stops.at(-1).corners).map(([key, c]) => [
+          key + " · final event",
+          fmt(c.events.at(-1).end - sim.stops.at(-1).stopAt, 3) + " s",
+        ]),
+      ) +
+      "Corner times start at rest. The arrow marks the critical corner. Seed 42 · Local lane comparison against 55 m/s. A blocked release has no completion time.";
     $("launch").innerHTML = link(
       "scene=pit&scenario=" + scenario,
       "Watch this operation",
@@ -537,7 +591,7 @@ function physiology() {
     },
     (p) => {
       const r = occupant(p);
-      scene?.experiment("driver", p, r);
+      overlay("driver", p, r);
       $("result").innerHTML = rows([
         ["Inertial load", fmt(r.force) + " N"],
         ["External moment", fmt(r.moment) + " N·m"],
@@ -557,6 +611,7 @@ function open(i, id = -1) {
   revision++;
   worker?.terminate();
   chapter = i;
+  lastOverlay = null;
   document.body.classList.add("active");
   panel.hidden = false;
   $("intro").hidden = true;
@@ -636,6 +691,7 @@ function fallback() {
   document.body.classList.remove("ready");
   $("views").hidden = true;
   scene = null;
+  if (chapter === 0) $("part").onchange();
   $("status").innerHTML = 'Static car · <a href="./apex.html">Retry 3D</a>';
 }
 canvas.addEventListener("webglcontextlost", (e) => {
@@ -656,7 +712,12 @@ import("./studio.js")
   .then((value) => {
     scene = value;
     document.body.classList.add("ready");
-    if (chapter >= 0) open(chapter, ($("part")?.selectedIndex ?? 0) - 1);
+    if (chapter >= 0) {
+      $("views").hidden = false;
+      scene.chapter(chapter);
+      if (chapter === 0) $("part").onchange();
+      if (lastOverlay) scene.experiment(...lastOverlay);
+    }
   })
   .catch(fallback)
   .finally(() => clearTimeout(timeout));
