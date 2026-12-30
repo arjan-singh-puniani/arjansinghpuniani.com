@@ -44,7 +44,21 @@
     "sf26-runtime.glb": {
       "bytes": 6125076,
       "sha256": "a1a42ec508a6b38c119e75f17f49b7c27b532e8d78b8842ce52ba822a9f30554"
+    },
+    "apex-01.glb": {
+      "bytes": 6925820,
+      "sha256": "fe202ed87d4f843a6a2bc2e92927d7997acde81d2e6271f420c5bbb7552c92e3"
+    },
+    "studio.webp": {
+      "bytes": 53306,
+      "sha256": "70ebea48fed7d8764c49deea1c30469fc1f5ea07e293b1c9df43e7cf587da50b"
     }
   },
-  "lettering": "Bundled Blender Bfont outlines converted to service/tire mesh lettering. Bitstream Vera / Arev notices in BFONT-LICENSE.txt; DejaVu changes public domain."
+  "lettering": "Bundled Blender Bfont outlines converted to service/tire mesh lettering. Bitstream Vera / Arev notices in BFONT-LICENSE.txt; DejaVu changes public domain.",
+  "apex": {
+    "name": "APEX 01",
+    "authoring": "Original portfolio Blender 4.0.2 generator revised at tools/pit-stop/assets/build_car.py. Retains estimated centers, normal textures and bundled font notices above. No external meshes. Previous SF-26 files retained for historical reproducibility.",
+    "poster": "Studio capture in headless Chrome, converted to WebP with Sharp",
+    "license": "Portfolio source rights retained. No independent third-party redistribution grant."
+  }
 }

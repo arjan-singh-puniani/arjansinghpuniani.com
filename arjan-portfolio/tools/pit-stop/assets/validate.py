@@ -3,13 +3,13 @@ import struct,json,pathlib,hashlib,math
 root=pathlib.Path(__file__).resolve().parents[3]
 asset=root/'public/pit-stop-lab/assets'
 manifest=json.loads((asset/'provenance.json').read_text())
-for name in ['sf26-primary.glb','sf26-runtime.glb']:
+for name in ['sf26-primary.glb','sf26-runtime.glb','apex-01.glb']:
  b=(asset/name).read_bytes();magic,version,length=struct.unpack_from('<III',b)
  assert magic==0x46546c67 and version==2 and length==len(b)
  size,kind=struct.unpack_from('<II',b,12);assert kind==0x4e4f534a
  j=json.loads(b[20:20+size]);assert j['asset']['version']=='2.0'
  assert len(b)<8_000_000
- names={n.get('name') for n in j['nodes']};assert {'Bodywork','SF26_reference_study','Wheel_FL','Wheel_FR','Wheel_RL','Wheel_RR'}<=names
+ names={n.get('name') for n in j['nodes']};assert {'Bodywork',('APEX_01' if name=='apex-01.glb' else 'SF26_reference_study'),'Wheel_FL','Wheel_FR','Wheel_RL','Wheel_RR'}<=names
  tris=0;minv=[math.inf]*3;maxv=[-math.inf]*3
  for m in j['meshes']:
   for p in m['primitives']:

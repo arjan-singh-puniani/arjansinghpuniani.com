@@ -149,7 +149,7 @@ ellipsoid('Cockpit_inner',(0,.46,-.02),(.235,.12,.39),black)
 ellipsoid('Seat',(0,.46,.15),(.19,.10,.25),carbon)
 tube('Steering_rim',[(-.125,.57,-.33),(-.11,.63,-.35),(.11,.63,-.35),(.125,.57,-.33),(-.125,.57,-.33)],.015,carbon)
 for side in [-1,1]:tube(f'Harness_{side}',[(side*.08,.57,.25),(side*.09,.48,-.01),(side*.13,.45,-.15)],.012,stripe)
-tube('Halo_hoop',[(-.33,.73,.43),(-.35,.78,.03),(-.28,.80,-.42),(0,.83,-.66),(.28,.80,-.42),(.35,.78,.03),(.33,.73,.43)],.025,carbon)
+tube('Halo_hoop',[(-.20,.59,.39),(-.31,.66,.36),(-.35,.78,.03),(-.28,.80,-.42),(0,.83,-.66),(.28,.80,-.42),(.35,.78,.03),(.31,.66,.36),(.20,.59,.39)],.025,carbon)
 tube('Halo_center_pylon',[(0,.60,-.62),(0,.72,-.63),(0,.83,-.66)],.016,carbon)
 ring=[(-.11,.78,.30),(-.12,.84,.30),(-.055,1.02,.30),(.055,1.02,.30),(.12,.84,.30),(.11,.78,.30),(-.11,.78,.30)]
 tube('Airbox_lip',ring,.014,white);mesh('Airbox_throat',[(x,y,z+.005) for x,y,z in ring[:-1]],[tuple(range(6))],black)
@@ -209,10 +209,24 @@ for corner,x,z,width in [('FL',.8,-1.65,.28),('FR',-.8,-1.65,.28),('RL',.7625,1.
  for j in range(8):
   a=j*math.pi/4
   ellipsoid(f'Bolt_{corner}_{j}',(.035 if x>0 else -.035,.082*math.sin(a),.082*math.cos(a)),(.007,.007,.007),metal,brake)
- lathe('Carbon_disc_'+corner,[(-.025,.075),(-.025,.20),(.025,.20),(.025,.075)],carbon,brake,64)
+ lathe('Carbon_disc_'+corner,[(-.025,.084),(-.025,.192),(-.024,.196),(-.020,.2),(.020,.2),(.024,.196),(.025,.192),(.025,.084)],carbon,brake,96)
+ sign=1 if x>0 else -1
+ lathe('Brake_hub_'+corner,[(-.06,.031),(-.06,.042),(.06,.042),(.06,.031)],metal,brake,48)
+ for j in range(48):
+  a=j*math.pi/24
+  verts=[(sign*.0257,.16*math.cos(a)+.004*math.sin(k*math.pi/4),.16*math.sin(a)+.004*math.cos(k*math.pi/4)) for k in range(8)]
+  mesh('Vent_'+str(j),verts,[tuple(range(8))],black,brake)
+ for r in [.098,.107,.186,.192]:
+  lathe('Brake_ring_'+corner,[(sign*.0255,r),(sign*.0255,r+.0015)],rim,brake,96)
  for a in range(12):
   angle=a*math.pi/6;tube(f'Disc_slot_{corner}_{a}',[(.027 if x>0 else -.027,math.cos(angle)*.13,math.sin(angle)*.13),(.027 if x>0 else -.027,math.cos(angle+.12)*.18,math.sin(angle+.12)*.18)],.003,black,brake)
- ellipsoid('Caliper_'+corner,(0,0,0),(.065,.10,.06),metal,brake).location=co((0,.03,.16))
+ for side in [1,-1]:
+  plate('Caliper_'+corner+str(side),[(side*.045,y,z) for y,z in [(-.111,.105),(-.098,.16),(-.056,.194),(.052,.194),(.096,.16),(.11,.108),(.04,.129),(-.04,.129)]],.035,red,brake,.006)
+  for y in [-.064,0,.064]:
+   ellipsoid('Caliper_cap_'+corner,(side*.064,y,.153),(.006,.018,.018),rim,brake)
+   ellipsoid('Caliper_bolt_'+corner,(side*.07,y,.153),(.004,.008,.008),metal,brake)
+ for y in [-.067,.067]:
+  tube('Caliper_bridge_'+corner,[(-.05,y,.168),(-.03,y,.198),(.03,y,.198),(.05,y,.168)],.014,red,brake)
 
 # Convert curves; author UVs and keep subdivision editable in the .blend source.
 bpy.ops.object.select_all(action='DESELECT')
@@ -229,7 +243,7 @@ for parent in [body]+[o for o in scene.objects if o.name.startswith(('Wheel_','B
  candidates=[o for o in scene.objects if o.type=='MESH' and o.parent==parent and not o.modifiers]
  groups={}
  for o in candidates:
-  functional='Front_wing' if o.name.startswith(('Front_wing','Front_endplate')) else 'Rear_wing' if o.name.startswith(('Rear_wing','Rear_endplate','Rear_swan')) else 'Halo' if o.name.startswith('Halo') else 'Suspension' if o.name.startswith(('F_upper','F_lower','R_upper','R_lower','F_pushrod','R_pushrod','F_steering','R_steering')) else 'Floor' if o.name.startswith(('Floor','Diffuser')) else 'Cockpit' if o.name.startswith(('Steering','Seat','Harness','Cockpit_inner')) else 'Intake' if o.name.startswith(('Intake','Airbox','Cooling')) else 'Trim'
+  functional='Engine_panel' if o.name.startswith(('Engine_wordmark','Engine_stripe','Fastener')) else 'Front_wing' if o.name.startswith(('Front_wing','Front_endplate')) else 'Rear_wing' if o.name.startswith(('Rear_wing','Rear_endplate','Rear_swan')) else 'Halo' if o.name.startswith('Halo') else 'Suspension' if o.name.startswith(('F_upper','F_lower','R_upper','R_lower','F_pushrod','R_pushrod','F_steering','R_steering')) else 'Floor' if o.name.startswith(('Floor','Diffuser')) else 'Cockpit' if o.name.startswith(('Steering','Seat','Harness','Cockpit_inner')) else 'Intake' if o.name.startswith(('Intake','Airbox','Cooling')) else 'Trim'
   key=(functional,o.data.materials[0].name);groups.setdefault(key,[]).append(o)
  for key,group in groups.items():
   if len(group)<2:continue
