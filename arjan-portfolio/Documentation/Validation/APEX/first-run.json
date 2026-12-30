@@ -1,0 +1,77 @@
+{
+  "browser": "159.0.8154.113",
+  "hardware": "Apple M2",
+  "errors": [],
+  "profiles": [
+    {
+      "device": "desktop",
+      "lcp": 120,
+      "cls": 0.0015084509500643097,
+      "worstEvent": 240,
+      "firstReady": 180.4,
+      "rafHz": 58.67057803853591,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    {
+      "device": "mobile",
+      "lcp": 108,
+      "cls": 0.0005766918946057723,
+      "worstEvent": 40,
+      "firstReady": 169.6,
+      "rafHz": 59.34124549939991,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    }
+  ],
+  "axe": [
+    {
+      "device": "desktop",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 8,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "opening",
+      "violations": []
+    }
+  ]
+}

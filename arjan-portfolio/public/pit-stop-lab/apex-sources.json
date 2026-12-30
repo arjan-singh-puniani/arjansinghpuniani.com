@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "url": "https://openf1.org/docs/",
+      "organization": "OpenF1",
+      "version": "session 9472, schema 1, lap 32",
+      "file": "data/telemetry-bahrain-2024.json",
+      "retrieved": "2026-11-01T18:44:15.478606Z",
+      "license": "Existing portfolio snapshot. No further redistribution license asserted.",
+      "units": "UTC, s, km/h, rpm, throttle %, brake 0/100, discrete gear, native x/y",
+      "transformations": "See embedded request URLs and hashes. Sort by date. Linear speed, throttle and location, held brake and gear. Integrate speed with trapezoids, normalize independently, interpolate clock at common progress. Speed slope over ±0.4 s clipped at endpoints, missing for gaps >1.5 s.",
+      "assumptions": "Lap alignment by normalized integrated speed approximates equivalent progress.",
+      "limitations": "Independent clocks, sparse samples, no measured brake pressure, no reliable lane-level position or tissue acceleration."
+    },
+    {
+      "url": "https://openf1.org/docs/",
+      "organization": "OpenF1",
+      "version": "session 9472, schema 1",
+      "file": "data/bahrain-2024.json",
+      "retrieved": "2026-10-25T10:58:28.509284Z",
+      "license": "Existing portfolio snapshot. Redistribution terms unverified.",
+      "units": "UTC, s, laps, compound labels and session flags",
+      "transformations": "Request list in file. Cut at decision timestamp, exclude flagged, slow and pit laps. Ridge fit and later-lap holdout. See MODEL.md and intelligence.js.",
+      "assumptions": "Decision chapter uses driver 16 at lap 32, eight laps, 2 s rival gap, 2.6 s rival service, 64 service seeds starting at 42, 1200 trials with seed 42.",
+      "limitations": "Historical subset, selected drivers, synthetic interventions, conditional rank only. Held-out errors also drive noise, not independent strategy validation."
+    },
+    {
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/Lift-to-Drag-Ratio/",
+      "organization": "NASA Glenn Research Center",
+      "version": "Lift to Drag Ratio",
+      "retrieved": "2026-12-30",
+      "license": "Reference link only",
+      "units": "SI",
+      "transformations": "v = km/h divided by 3.6. q = density times v squared / 2. Forces = q times effective areas. Drag power = drag times v.",
+      "assumptions": "Illustrative effective areas in m² with front angle a in degrees and height h in mm. Front = 0.75 + 0.045a, floor = 1.65 exp(-(h-25)^2/3200), rear = 0.95, drag = 0.81 + 0.0014a². 43% of floor load allocated forward.",
+      "limitations": "Source supports force equations only. All coefficients, balance and drawn paths authored for teaching. No CFD, calibration or predicted surface pressures."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41708274/",
+      "organization": "British Journal of Sports Medicine",
+      "version": "doi:10.1136/bjsports-2025-110977",
+      "retrieved": "2026-12-30",
+      "license": "Abstract consulted, link only",
+      "units": "Qualitative review",
+      "transformations": "Context for neck demands, cardiovascular strain and thermal exposure only.",
+      "assumptions": "Authored example uses 4–8 kg effective head plus helmet mass, fixed torso, unsupported upright head and 0.18 m lever.",
+      "limitations": "No measured driver physiology. The simple inertial estimate does not predict injury or performance."
+    },
+    {
+      "url": "./apex-models.js",
+      "organization": "APEX educational models",
+      "version": "1",
+      "retrieved": "2026-12-30",
+      "license": "Portfolio source",
+      "units": "SI, displayed g multiples of 9.80665 m/s²",
+      "transformations": "Static moment balance, planar F=ma, kinetic energy, ideal steering geometry. See apex-models.js.",
+      "assumptions": "800 kg, 46% front, 0.32 m CG height, 3.3 m wheelbase, 1.6 m common track, 90 N/mm front wheel rate and uniform friction coefficient 1.6. Four 1.5 kg discs at 800 J per kg per K, equal sharing and zero cooling. Parallel 350 mm links drawn with 12.5x motion. All examples are authored assumptions.",
+      "limitations": "No pitch dynamics, compliance, tire slip, aerodynamic loading or measured spring rates. Steering and acceleration inputs are independent."
+    },
+    {
+      "url": "./MODEL.md",
+      "organization": "Pit Stop Lab",
+      "version": "Inherited event model at 90cc6cd7",
+      "retrieved": "2026-12-30",
+      "license": "Portfolio source. Reference links remain subject to original terms.",
+      "units": "m, s, m/s, m/s²; inputs in simulation.js",
+      "transformations": "Event graph, safety guard, seeded triangular variation. See MODEL.md for historical citations, timings, transit and queue definitions.",
+      "assumptions": "Illustrative service defaults, synthetic no-stop reference at 55 m/s.",
+      "limitations": "Local lane only. No official crew measurements or calibrated race loss."
+    },
+    {
+      "url": "./assets/provenance.json",
+      "organization": "APEX / Pit Stop Lab",
+      "version": "APEX 01",
+      "retrieved": "2026-12-30",
+      "license": "Portfolio-owned generator and textures, Blender Bfont notices in assets/BFONT-LICENSE.txt, Three.js MIT in vendor/LICENSE",
+      "units": "m",
+      "transformations": "Procedural Blender model, triangulated GLB, rendered poster.",
+      "assumptions": "Estimated wheel centers and proportions in asset manifest.",
+      "limitations": "Concept study. No team CAD, structural verification, certification or measured aerodynamics."
+    }
+  ]
+}

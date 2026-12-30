@@ -1,5 +1,5 @@
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-export const CAR_IDENTITY={name:'SF-26 launch-reference study',asset:'./assets/sf26-runtime.glb',official:false};
+export const CAR_IDENTITY={name:'APEX 01 concept',asset:'./assets/apex-01.glb',official:false};
 export const wheelTrack=corner=>corner.startsWith('F')?.8:.7625;
 // Turn around vertical first, then roll around the axle; XYZ makes a turning wheel precess.
 export function setWheelRotation(wheel,heading,spin,side,tilt=0){wheel.rotation.set(side*spin,heading+(side<0?Math.PI:0),tilt,'YXZ');}
@@ -11,7 +11,7 @@ export const partDescription=name=>{
  if(/wing|endplate/i.test(name))return ['Wing assembly','Curved multi-element surfaces. This visual model does not calculate aerodynamic forces.'];
  if(/Sidepod|Intake|Cooling/.test(name))return ['Sidepod & inlet','Sculpted inlet lip, recessed throat and a tapering rear body.'];
  if(/Suspension|pushrod|steering|upper|lower/.test(name))return ['Suspension linkage','The links connect chassis and upright. Compliance and loads are not simulated.'];
- return [name.replaceAll('_',' '),'Original Blender geometry from public launch references; not official Ferrari CAD.'];
+ return [name.replaceAll('_',' '),'Original Blender concept with estimated dimensions.'];
 };
 export async function loadHero(){
  const {scene}=await new GLTFLoader().loadAsync(CAR_IDENTITY.asset);

@@ -10,6 +10,7 @@ export function createRaceShow({listen,getSimulation,getWorld,ensureWorld,choose
     let miniature=()=>({x:0,y:0}),miniLength=1,onScreen=true;
     const visibility=new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;lastWall=performance.now();if(!onScreen)audio.engineFrame?.(null);});visibility.observe($('raceShow'));
     if(state.chapter==='pit')state.time=pitFilmStart(getSimulation());
+    else state.time=Math.max(0,Math.min(96.941,Number(new URLSearchParams(location.search).get('at'))||0));
     const duration=()=>state.chapter==='lap'?(tracks[0]?.driver.duration??96.941):pitFilmDuration(getSimulation());
     const clock=t=>`${Math.floor(t/60)}:${(t%60).toFixed(3).padStart(6,'0')}`;
     function debug(extra={}){window.__PIT_SHOW__={...state,active,ready:active&&sceneChapter===state.chapter&&!loading&&(state.chapter==='lap'?!!race?.ready:!!getWorld()?.stats().heroLoaded),loading,failed,stats:state.chapter==='lap'?(race?.stats??null):(getWorld()?.stats()??null),...extra};}
@@ -37,7 +38,7 @@ export function createRaceShow({listen,getSimulation,getWorld,ensureWorld,choose
         sceneChapter=state.chapter;lastShot='';audio.engineFrame?.(null);loading=true;failed=false;$('showFailure').hidden=true;$('showLoading').hidden=false;needsPaint=true;cameras();
         $('raceShow').dataset.chapter=state.chapter;
         document.querySelectorAll('[data-show-chapter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.showChapter===state.chapter)));
-        $('showRate').disabled=state.chapter==='pit';$('showRate').value=state.chapter==='pit'?'.35':String(state.speed);$('showGhost').disabled=state.chapter==='pit';$('showPitExperiments').hidden=state.chapter!=='pit';$('showPedals').hidden=state.chapter!=='lap';$('showCornerStates').hidden=state.chapter!=='pit';
+        $('showRate').disabled=state.chapter==='pit';$('showRate').value=state.chapter==='pit'?'0.35':String(state.speed);$('showGhost').disabled=state.chapter==='pit';$('showPitExperiments').hidden=state.chapter!=='pit';$('showPedals').hidden=state.chapter!=='lap';$('showCornerStates').hidden=state.chapter!=='pit';
         text('showSource',state.chapter==='lap'?'RECORDED LAP / 2024':'MODELED PIT OPERATION');text('showName',state.chapter==='lap'?'Charles Leclerc':'Pit box 01');text('showNumber',state.chapter==='lap'?'16':'P/');text('showVenue',state.chapter==='lap'?'SAKHIR / LAP 32':'PIT LANE / EXTERIOR SERVICE BOX');text('showMapTitle',state.chapter==='lap'?'LAP-ALIGNED COMPARISON':'MODEL / EXACT EVENT CLOCK');
         text('showDisclosure',state.chapter==='lap'?'Archived inputs · condensed track · enlarged illustrative car / architecture · SAI ghost offset for visibility':'Seeded pit-lane operation · 1× entry/exit, 0.35× service · not a recorded race stop');
         if(state.chapter==='lap'){
@@ -58,7 +59,7 @@ export function createRaceShow({listen,getSimulation,getWorld,ensureWorld,choose
             tracks.forEach((track,i)=>{const f=cinematicFrame(track,Math.min(state.time,track.driver.duration)),p=miniature({x:f.x/track.scale+track.center[0],y:track.center[1]-f.z/track.scale});$('showMiniCar'+i).setAttribute('cx',p.x);$('showMiniCar'+i).setAttribute('cy',p.y);});
             $('showMiniProgress').setAttribute('stroke-dasharray',`${(sample?.progress??0)*miniLength} ${miniLength}`);
         }else if(pit){
-            const snap=snapshot(sim,state.time),ops=operations(sim,snap);text('showMetricLabel','STATIONARY / seconds');text('showVelocity',ops.status==='SAFETY HOLD'?'HOLD':Math.max(0,Math.min(state.time-sim.stops[0].stopAt,sim.result.stationary??Infinity)).toFixed(2));$('raceShow').dataset.safety=ops.status==='SAFETY HOLD'?'hold':'clear';text('showGearLabel','SECURED');text('showGear',`${ops.secured}/4`);text('showAction',ops.status.replaceAll('_',' '));
+            const snap=snapshot(sim,state.time),ops=operations(sim,snap);text('showMetricLabel','STATIONARY / seconds');text('showVelocity',ops.status==='SAFETY HOLD'?'HOLD':ops.stationaryElapsed.toFixed(2));$('raceShow').dataset.safety=ops.status==='SAFETY HOLD'?'hold':'clear';text('showGearLabel','SECURED');text('showGear',`${ops.secured}/4`);text('showAction',ops.status.replaceAll('_',' '));
             text('showPitBlocking',ops.status==='SAFETY HOLD'?`${ops.corners.filter(c=>!c.secured).map(c=>c.key).join(' / ')} retention unconfirmed. Jacks remain up; no release.`:ops.blocking?`${ops.blocking.track} · ${ops.blocking.state.replaceAll('_',' ')} · ${ops.blocking.remaining.toFixed(2)} s remaining`:ops.release.approved?'Release confirmed · all safety dependencies satisfied':'Release depends on retention, jack state and the traffic gap.');
             $('showCornerStates').innerHTML=ops.corners.map(c=>`<span data-secured="${c.secured}"><i></i>${c.key}<b>${c.secured?'RETAINED':c.state.replaceAll('_',' ')}</b></span>`).join('');debug({operations:ops});
         }

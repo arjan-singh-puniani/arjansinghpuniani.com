@@ -1,0 +1,32 @@
+{
+  "checks": [
+    "Opening the pit wall avoids loading the 3D car or Three.js",
+    "Pit wall opens as a focused workspace",
+    "Both recorded telemetry traces and location-derived circuit load",
+    "Nine actions compare the same seeded futures",
+    "Historical telemetry plays fluidly",
+    "Replay pauses precisely",
+    "Keyboard-compatible timeline seeks recorded channels",
+    "Braking-event controls seek actual source timestamps",
+    "Changing the decision time refits an earlier evidence prefix",
+    "An actual gun-delay intervention changes service samples",
+    "Unsafe retention clears the recommendation and blocks export",
+    "Empty numeric input cannot silently become an assumed zero gap",
+    "Engineering brief contains cutoff, assumptions, baseline and machine-readable result",
+    "Robustness sweep compares 36 paired assumption combinations",
+    "Selecting a sweep cell applies its assumptions at full resolution",
+    "Provenance controls explain the real fitting and validation split",
+    "No page or workspace horizontal overflow at 390px",
+    "No page or workspace horizontal overflow at 320px",
+    "Initial pit wall passes inspected automated WCAG A/AA checks",
+    "Original car/garage remains available",
+    "Returning to the pit wall preserves its evidence and inputs",
+    "Reduced motion starts telemetry paused",
+    "Telemetry and ML still operate without WebGL",
+    "Archive failure provides a visible recovery action",
+    "Retry recovers a failed archive without reloading the page",
+    "No application exceptions on the complete main journey"
+  ],
+  "errors": [],
+  "accessibility": []
+}

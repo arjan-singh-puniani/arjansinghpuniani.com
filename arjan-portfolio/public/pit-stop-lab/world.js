@@ -119,7 +119,7 @@ export function createWorld(canvas, onSelect, onStatus) {
     scene.environment=garage.environment;
     const lightMat = facility.lightMat;
     let experience='explore', legacy=false, heroLoaded=false, heroError=null, hiddenBody=false, isolation=false;
-    const panelNames=/Nose|Cockpit_survival|Engine_cover|White_engine|Sidepod|Floor|shark_fin/;
+    const panelNames=/Nose|Cockpit_survival|Engine_cover|Engine_panel|White_engine|Sidepod|Floor|shark_fin/;
     function wheel(compound = M.yellow) {
         const group = new THREE.Group();
         if (!geometries.has('slick-profile'))

@@ -1,0 +1,146 @@
+{
+  "browser": "159.0.8154.113",
+  "hardware": "Apple M2",
+  "errors": [],
+  "profiles": [
+    {
+      "device": "desktop",
+      "lcp": 104,
+      "cls": 0.008715863611639998,
+      "worstEvent": 48,
+      "firstReady": 333.9,
+      "rafHz": 58.653003438279505,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    {
+      "device": "mobile",
+      "lcp": 96,
+      "cls": 0.00042120260726499564,
+      "worstEvent": 40,
+      "firstReady": 410.3,
+      "rafHz": 58.65300343827951,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    }
+  ],
+  "axe": [
+    {
+      "device": "desktop",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 8,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 8,
+      "violations": []
+    }
+  ],
+  "comparisons": {
+    "desktop-opening.jpg": 0.053,
+    "desktop-Front.jpg": 0,
+    "desktop-Side.jpg": 0,
+    "desktop-Rear.jpg": 0.106,
+    "desktop-Three-quarter.jpg": 0.018,
+    "desktop-exploded.jpg": 0,
+    "desktop-brake.jpg": 0,
+    "desktop-chapter1.jpg": 0.031,
+    "desktop-chapter2.jpg": 0.03,
+    "desktop-chapter3.jpg": 0.033,
+    "desktop-chapter4.jpg": 0,
+    "desktop-chapter5.jpg": 0.099,
+    "desktop-chapter6.jpg": 0,
+    "desktop-chapter7.jpg": 0,
+    "desktop-chapter8.jpg": 0.043,
+    "mobile-opening.jpg": 0.077,
+    "mobile-exploded.jpg": 0,
+    "mobile-brake.jpg": 0,
+    "mobile-chapter1.jpg": 0.023,
+    "mobile-chapter2.jpg": 0.013,
+    "mobile-chapter3.jpg": 0.018,
+    "mobile-chapter4.jpg": 0.011,
+    "mobile-chapter5.jpg": 0.037,
+    "mobile-chapter6.jpg": 0.034,
+    "mobile-chapter7.jpg": 0,
+    "mobile-chapter8.jpg": 0,
+    "mobile-landscape.jpg": 0
+  }
+}

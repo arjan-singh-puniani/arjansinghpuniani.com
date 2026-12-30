@@ -1,0 +1,5 @@
+# Before APEX • 9aa7b3d
+
+Next 15.5.29 serves a static ES module app in an eager iframe. Vercel root is arjan-portfolio. The other source trees, archive and portfolio routes are outside scope. The public directory contains local Three, loader, controls, Blender exports, normals and OpenF1 archives. See MODEL.md for scheduler, release guards, seeded sampling, validation and exclusions. Nine pit test files and browser scripts under tools/pit-stop exercise these paths.
+
+Before any source edits Chrome 159.0.8154.113 headless Metal on loopback opened index.html, then pit film, pit wall, garage, challenge, engineer and intelligence dialog at 1280×820. Reload at 390×844. See before/*.jpg. Last observed LCP candidates after 1.8 seconds were 164 and 76 ms respectively (single samples, warm mobile, early text paint does not measure WebGL readiness). No page exceptions. The opening car occupies about a quarter of screen width. Garage view shows cylindrical pods, abrupt airbox, thin suspension, disconnected links and broad flat highlights. Preserve the existing station pivots and separate fixed discs.
