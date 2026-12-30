@@ -435,3 +435,208 @@ h2:focus {
 canvas:focus-visible {
   outline-offset: -4px;
 }
+
+/* Drafting surface */
+body:not(.active) #stage,
+.machine #stage {
+  background: #edeae4;
+}
+body:not(.active) header,
+.machine header {
+  background: #f7f5ed;
+  color: #202020;
+  border-color: #24211e35;
+}
+:is(body:not(.active), .machine) header span {
+  color: #44423d;
+  border-color: #24211e35;
+}
+:is(body:not(.active), .machine) .brand {
+  color: #d93b0c;
+}
+:is(body:not(.active), .machine) header button,
+#play {
+  background: transparent;
+  border-color: #24211e66;
+  border-radius: 0;
+}
+:is(body:not(.active), .machine) header button:hover,
+#play:hover {
+  background: #dedbd3;
+}
+:is(header, #stage) :focus-visible {
+  outline-color: #a93300;
+}
+#intro {
+  inset: 0;
+  padding: 3% 4%;
+  pointer-events: none;
+  color: #242320;
+  align-items: end;
+  flex-direction: row;
+}
+#intro button,
+#rail {
+  pointer-events: auto;
+}
+#plate,
+#spec {
+  position: absolute;
+  top: 6%;
+}
+#spec {
+  right: 4%;
+  font: 11px/1.9 monospace;
+  text-align: right;
+  letter-spacing: 0.06em;
+}
+#plate {
+  right: 4%;
+  text-align: right;
+}
+#plate small,
+#plate i,
+#percent {
+  color: #a92e04;
+}
+#plate h1 {
+  font-size: clamp(42px, 5vw, 88px);
+}
+#rail {
+  display: flex;
+  align-items: center;
+  width: min(57%, 650px);
+  gap: 20px;
+}
+body:not(.ready) #rail {
+  visibility: hidden;
+}
+#rail label {
+  flex: 1;
+  font: 11px monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+#percent {
+  float: right;
+  font-weight: bold;
+}
+#spread {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: #cb3e0a;
+  height: 36px;
+  outline-offset: -3px;
+  cursor: ew-resize;
+}
+#play {
+  min-width: 124px;
+}
+#start {
+  border-radius: 0;
+  background: #242320;
+  color: white;
+}
+#start:hover {
+  background: #a92e04;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #intro {
+    flex-direction: column;
+    justify-content: end;
+    align-items: stretch;
+    gap: 10px;
+    padding: 5%;
+  }
+  #plate {
+    top: 4%;
+    right: 5%;
+  }
+  #spec {
+    display: none;
+  }
+  #rail {
+    width: 100%;
+    gap: 12px;
+  }
+  #rail label {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  #play {
+    min-width: 106px;
+    padding: 0 6px;
+  }
+}
+@media (max-height: 500px) {
+  #spec,
+  #plate small {
+    display: none;
+  }
+  #plate h1 {
+    font-size: 30px;
+  }
+  #intro {
+    padding: 0 3% 5px;
+  }
+  #rail {
+    gap: 8px;
+  }
+  #play {
+    min-width: 0;
+  }
+}
+#spec {
+  top: calc(6% + clamp(42px, 5vw, 88px) + 48px);
+}
+.leader {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #fbf9f2f5;
+  color: #25231f;
+  border-radius: 0;
+  border: 1px solid #42322044;
+  font: 600 11px monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  width: 130px;
+  min-height: 34px;
+  padding: 0;
+}
+.leader:hover,
+.leader:focus-visible {
+  background: #26231f;
+  color: white;
+}
+.leader:before,
+.leader:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  background: #bb380a;
+}
+.leader:before {
+  width: 82px;
+  height: 1px;
+  transform-origin: left;
+  transform: scale(calc(-1 * var(--dx)), calc(-1 * var(--dy))) rotate(32deg)
+    translateX(31px);
+}
+.leader:after {
+  width: 7px;
+  height: 7px;
+  transform: translate(
+    calc(-50% - var(--dx) * 96px),
+    calc(-50% - var(--dy) * 60px)
+  );
+  border-radius: 50%;
+  outline: 1px solid white;
+}
+@media (max-width: 980px) {
+  #spec {
+    display: none;
+  }
+}

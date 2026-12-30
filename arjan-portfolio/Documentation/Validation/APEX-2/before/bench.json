@@ -1,0 +1,42 @@
+{
+  "host": "https://arjansinghpuniani.com",
+  "version": "159.0.8154.113",
+  "samples": [
+    {
+      "name": "desktop",
+      "ready": 1260.2,
+      "lcp": 716,
+      "cls": 0,
+      "hz": 58.683898193327174,
+      "event": 56,
+      "bytes": 3064691
+    },
+    {
+      "name": "mobile",
+      "ready": 3708.3,
+      "lcp": 632,
+      "cls": 0,
+      "hz": 56.705789265462236,
+      "event": 80,
+      "bytes": 3064691
+    },
+    {
+      "name": "mobile",
+      "ready": 3809.8,
+      "lcp": 748,
+      "cls": 0,
+      "hz": 56.705789265462236,
+      "event": 80,
+      "bytes": 3064691
+    },
+    {
+      "name": "mobile",
+      "ready": 3912.3,
+      "lcp": 700,
+      "cls": 0,
+      "hz": 56.70205050438452,
+      "event": 80,
+      "bytes": 3064691
+    }
+  ]
+}

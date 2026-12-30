@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,follow" />
     <title>APEX • Formula Racing Engineering Lab</title>
+    <link rel="preload" href="assets/apex-01.glb" as="fetch" crossorigin />
     <link rel="stylesheet" href="apex.css" />
     <link rel="icon" href="data:," />
   </head>
@@ -53,11 +54,22 @@
           </select>
         </div>
         <div id="intro">
-          <div>
-            <small>01　/　08　　 THE MACHINE</small>
+          <div id="plate">
+            <small>FIG. 01　/　FORMULA CONCEPT</small>
             <h1>APEX <i>01</i></h1>
           </div>
-          <button class="go" id="start" disabled>Explore the car　↗</button>
+          <div id="spec">
+            WHEELBASE　<b>3,300 mm</b><br />TRACK　F / R　<b>1,600 / 1,525 mm</b
+            ><br />CONCEPT DIMENSIONS
+          </div>
+          <div id="rail">
+            <button id="play">Explode</button>
+            <label for="spread"
+              >Assembly separation <span id="percent">0%</span>
+              <input id="spread" type="range" min="0" max="100" value="0"
+            /></label>
+          </div>
+          <button class="go" id="start" disabled>Inspect components　↗</button>
         </div>
       </section>
       <aside hidden>

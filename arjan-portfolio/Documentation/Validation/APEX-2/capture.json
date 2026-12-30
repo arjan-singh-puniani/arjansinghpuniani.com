@@ -1,0 +1,118 @@
+{
+  "browser": "159.0.8154.113",
+  "hardware": "Apple M2",
+  "errors": [],
+  "profiles": [
+    {
+      "device": "desktop",
+      "lcp": 116,
+      "cls": 0.008711793038903213,
+      "worstEvent": 48,
+      "firstReady": 237.9,
+      "rafHz": 58.67057803853591,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    {
+      "device": "mobile",
+      "lcp": 152,
+      "cls": 0.0004190459030173891,
+      "worstEvent": 64,
+      "firstReady": 580.4,
+      "rafHz": 57.97492247539436,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    }
+  ],
+  "axe": [
+    {
+      "device": "desktop",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "desktop",
+      "name": 8,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": "opening",
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 1,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 2,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 3,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 4,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 5,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 6,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 7,
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "name": 8,
+      "violations": []
+    }
+  ],
+  "comparisons": {}
+}

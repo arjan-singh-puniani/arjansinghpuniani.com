@@ -63,7 +63,11 @@ const components = [
   ],
   [
     "Engine cover",
-    "The composite shell tapers toward the gearbox. Packaging competes with cooling outlets and airflow to the rear wing. Internal powertrain details are omitted.",
+    "The composite shell tapers toward the gearbox. Packaging competes with cooling outlets and airflow to the rear wing.",
+  ],
+  [
+    "Powertrain",
+    "Follow the six exhaust runners aft from the two cylinder banks. Intake runners sit above the block. Heat exchangers flank the cockpit and the transmission drives the rear axle. Illustrative packaging only. Shafts, plumbing and combustion systems are simplified.",
   ],
 ];
 let lastOverlay;
@@ -142,13 +146,16 @@ function anatomy(id = -1) {
     link("experience=explore", "Open garage") +
     details(
       "Estimated dimensions",
-      "3.30 m wheelbase · 1.60 / 1.525 m front / rear track · 0.355 m tire radius. Original illustrative geometry, no team CAD. Explode offsets wheels and removes outer shells.",
+      "3.30 m wheelbase · 1.60 / 1.525 m front / rear track · 0.355 m tire radius. Original illustrative geometry, no team CAD. Exploded offsets illustrate assembly relationships, not a service sequence.",
     );
   $("part").selectedIndex = id + 1;
+  if ($("spread").valueAsNumber > 0) $("cut").ariaPressed = "true";
   function refresh() {
     const i = $("part").selectedIndex - 1;
-    if (i === 8) $("cut").ariaPressed = "false";
-    $("cut").disabled = i === 8;
+    if (i === 9) $("cut").ariaPressed = "true";
+    $("cut").disabled = i === 9;
+    $("cut").textContent =
+      $("cut").ariaPressed === "true" ? "Reassemble" : "Explode";
     $("corner").hidden = ![4, 5].includes(i);
     $("solo").disabled = i < 0 || !scene;
     $("cut").disabled ||= !scene;
@@ -635,6 +642,7 @@ function open(i, id = -1) {
     i === 7 ? "Back to machine ↗" : chapters[i + 1] + " →";
   $("view").selectedIndex =
     { 1: 2, 2: 5, 3: 2, 4: 1, 5: 3, 6: 6, 7: 4 }[i] ?? 0;
+  document.body.classList.toggle("machine", i === 0);
   scene?.chapter(i);
   [
     anatomy,
@@ -677,8 +685,10 @@ $("start").disabled = false;
 $("start").onclick = () => open(0);
 $("view").onchange = (e) => scene?.overview(e.target.selectedIndex);
 $("reset").onclick = () => {
-  if (chapter === 0) open(0);
-  else {
+  if (chapter === 0) {
+    $("spread").value = 0;
+    open(0);
+  } else {
     $("view").selectedIndex = { 1: 2, 2: 5, 3: 2, 4: 1, 5: 3, 6: 6, 7: 4 }[
       chapter
     ];

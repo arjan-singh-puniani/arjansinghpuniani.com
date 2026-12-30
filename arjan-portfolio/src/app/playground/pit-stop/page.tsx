@@ -57,12 +57,6 @@ export default function PitStopLabPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <header className={styles.labHeader}>
-        <Link href="/playground">← Playground</Link>
-        <h1>APEX · Formula Racing Engineering Lab</h1>
-        <a href="/pit-stop-lab/apex.html" target="_blank" rel="noreferrer">Open full screen ↗</a>
-      </header>
-
       <section className={styles.simSection} aria-label="Interactive Formula racing laboratory">
         <div className={styles.frameShell}>
           <iframe
@@ -74,6 +68,12 @@ export default function PitStopLabPage() {
           />
         </div>
       </section>
+
+      <header className={styles.labHeader}>
+        <Link href="/playground">← Playground</Link>
+        <h1>APEX · Formula Racing Engineering Lab</h1>
+        <a href="/pit-stop-lab/apex.html" target="_blank" rel="noreferrer">Open full screen ↗</a>
+      </header>
 
     </>
   );

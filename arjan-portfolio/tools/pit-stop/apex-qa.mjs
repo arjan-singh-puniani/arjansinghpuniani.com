@@ -78,9 +78,10 @@ try {
         fullPage: true,
       });
       // Compare rendered content as well as layout. Keep reference files read-only.
+      if (process.env.APEX_RECORD === "1") return;
       const file = device + "-" + name + ".jpg";
       const ground = new URL(
-        "../../Documentation/Validation/APEX/after/" + file,
+        "../../Documentation/Validation/APEX-2/after/" + file,
         import.meta.url,
       );
       const reference = sharp(await fs.readFile(ground));

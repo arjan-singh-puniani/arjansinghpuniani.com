@@ -1,10 +1,11 @@
+import { powertrain, explodedView, callouts } from "./assembly.js";
 import { overlays } from "./experiments.js";
 import * as T from "./vendor/three.module.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 const V = (...v) => new T.Vector3(...v);
 const views = [
-  [0.84, 0.325, -0.68],
+  [0.79, 0.59, -0.75],
   [0, 0.31, -1],
   [1, 0.19, 0],
   [0.21, 0.34, 1],
@@ -14,7 +15,7 @@ const views = [
 ];
 const parts = [
   /Front_wing|Front_endplate|Nose/,
-  /Sidepod|Radiator|Intake/,
+  /Sidepod|Radiator|PodTrim|Intake|Mirror/,
   /Halo|Cockpit|Seat|Steering|Harness/,
   /Suspension|pushrod/,
   /Wheel_|Tire_|Rim_|Bead/,
@@ -22,6 +23,7 @@ const parts = [
   /Floor|Diffuser/,
   /Rear_wing|Rear_endplate|swan/,
   /Engine|Airbox/,
+  /Powertrain/,
 ];
 function part(o) {
   if (o.parent.name.startsWith("Brake_")) return 5;
@@ -62,23 +64,36 @@ function studioMap(renderer) {
   return map;
 }
 function stage(scene) {
+  const uniforms = {
+    paper: { value: 1 },
+    isolated: { value: 0 },
+    wheel: { value: 0 },
+  };
   const floor = new T.Mesh(
     new T.PlaneGeometry(160, 160),
     new T.ShaderMaterial({
+      uniforms,
       vertexShader:
         "varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}",
-      fragmentShader: `varying vec3 p;
+      fragmentShader: `uniform float paper,isolated,wheel; varying vec3 p;
  void main(){
  vec2 q=p.xz;
  float r=length(q);
  float v=.065+.335*exp(-dot(q-vec2(-1.,1.),q-vec2(-1.,1.))*.044);
  float occlusion=exp(-pow(abs(q.x)*1.24,3.)-pow(abs(q.y)*.51,5.));
- float tires=length((abs(q)-vec2(.79,1.65))*vec2(3.,4.));
+ float tires=length((abs(q)-vec2(.79+wheel,1.65))*vec2(3.,4.));
  v*=1.-.86*occlusion;
  v*=1.-.97*exp(-tires*tires);
  v+=.065*(1.-smoothstep(.001,.007,abs(r-3.06)))+.02*(1.-smoothstep(.001,.018,abs(r-3.10)));
  v+=.015*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
- gl_FragColor=vec4(v*vec3(.94,.99,1.07),1.);
+ vec2 pitch=q/.25;
+ vec2 grid=abs(fract(pitch-.5)-.5)/max(fwidth(pitch),vec2(.0001));
+ float rule=1.-smoothstep(.0,.85,min(grid.x,grid.y));
+ float datum=1.-smoothstep(.0,1.2,abs(r-3.05)/max(fwidth(r),.0001));
+ float ink=(.038*rule+.125*datum)*exp(-.034*r*r);
+ float ao=(.33*occlusion+.61*exp(-tires*tires))*(1.-isolated);
+ vec3 sheet=vec3(.974,.966,.94)-ink-ao-.045*smoothstep(1.,8.,r);
+ gl_FragColor=vec4(mix(v*vec3(.94,.99,1.07),sheet,paper),1.);
  }`,
     }),
   );
@@ -95,7 +110,7 @@ function stage(scene) {
   const key = new T.DirectionalLight(0xffeee0, 2.5);
   key.position.set(3, 7, -2);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048);
   Object.assign(key.shadow.camera, {
     left: -4,
     right: 4,
@@ -110,6 +125,7 @@ function stage(scene) {
   const rim = new T.DirectionalLight(0xc8dfff, 2.15);
   rim.position.set(-4, 3, 3);
   scene.add(key, rim, new T.HemisphereLight(0xffffff, 0xbec2cb, 0.46));
+  return { uniforms, shadow, key };
 }
 export async function studio(select) {
   const canvas = document.querySelector("canvas"),
@@ -127,11 +143,28 @@ export async function studio(select) {
   controls.maxPolarAngle = 1.525;
   controls.screenSpacePanning = false;
   const asset = new GLTFLoader().loadAsync("./assets/apex-01.glb");
-  stage(scene);
+  const { uniforms, shadow, key } = stage(scene);
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   const map = studioMap(renderer);
   scene.environment = map.texture;
   const car = (await asset).scene;
   scene.add(car);
+  powertrain(car);
+  const separate = explodedView(car, scene);
+  const slider = document.querySelector("#spread"),
+    play = document.querySelector("#play");
+  let amount = 0,
+    animation,
+    isolated = false;
+  function sheet(enabled) {
+    uniforms.paper.value = +enabled;
+    scene.background.setHex(enabled ? 0xedeae4 : 0x121317);
+    shadow.material.opacity = enabled ? 0.205 : 0.37;
+    key.intensity = enabled ? 3.4 : 2.5;
+    scene.environmentIntensity = enabled ? 1.48 : 1;
+  }
+  sheet(true);
   const lab = overlays(scene, car);
   const meshes = [];
   car.traverse((o) => {
@@ -141,6 +174,7 @@ export async function studio(select) {
     o.userData.section = part(o);
     meshes.push(o);
   });
+  const annotate = callouts(car, canvas, meshes, select);
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   let last = 0,
     slow = 0,
@@ -153,6 +187,13 @@ export async function studio(select) {
     automatic = 1.65;
   function draw(now) {
     request = 0;
+    if (animation) {
+      const { from, to, start } = animation;
+      const t = Math.min(1, Math.max(0, (now - start) / 850));
+      spread(from + (to - from) * t);
+      if (t >= 1) animation = null;
+      else schedule();
+    }
     if (motion) {
       const m = motion,
         t = Math.min(1, Math.max(0, (now - m.start) / m.duration)),
@@ -187,6 +228,7 @@ export async function studio(select) {
       }
       last = motion ? now : 0;
       renderer.render(scene, camera);
+      annotate(camera, focus < 0 && amount === 1 && current <= 0 && !motion);
       dirty = false;
     }
   }
@@ -225,17 +267,25 @@ export async function studio(select) {
     }
     const portrait = camera.aspect < 1,
       opening = current < 0;
-    const dir = V(...views[index]);
-    const width = [6.45, 3.25, current === 1 ? 7.75 : 6.45, 3.65, 3.7, 5.7][
-      index
-    ];
+    const dir = portrait && !index ? V(0.36, 0.88, -1) : V(...views[index]);
+    const width = [
+      portrait ? 3.9 : 5.99,
+      3.55,
+      current === 1 ? 7.75 : 6.45,
+      3.98,
+      3.7,
+      5.7,
+    ][index];
     const distance = Math.max(
-      [5.65, 6.3, current === 1 ? 6 : 4.6, 6.8, 14.6, 10.9][index],
+      opening && portrait ? (canvas.clientHeight < 590 ? 13.75 : 12.45) : 0,
+      [opening ? 8.06 : 6.98, 6.82, current === 1 ? 6 : 4.6, 7.48, 14.6, 10.9][
+        index
+      ],
       width / (camera.aspect * 0.515) + 0.54,
     );
     const to = V(
       0,
-      opening ? (portrait ? -0.07 : 0.18) : current === 1 ? 0.6 : 0.28,
+      opening ? (portrait ? -0.09 : -0.02) : current === 1 ? 0.6 : 0.28,
       index === 2 || index === 4 ? -0.11 : -0.31,
     );
     if (intro) {
@@ -248,7 +298,7 @@ export async function studio(select) {
         .add(to);
       controls.update();
     }
-    move(dir, to, distance, intro ? 1650 : 700);
+    move(dir, to, distance, intro ? 1100 : 700);
   }
   function resize() {
     const w = canvas.clientWidth,
@@ -326,29 +376,55 @@ export async function studio(select) {
     )[0];
     if (hit && current <= 0) select(hit.object.userData.section);
   });
+  function spread(value) {
+    amount = value;
+    separate(value, focus === 5, isolated);
+    const eased = T.MathUtils.smoothstep(value, 0, 1);
+    uniforms.wheel.value =
+      1.04 * eased + (focus === 5 ? 0.56 * (1 - eased) : 0);
+    uniforms.isolated.value = +isolated;
+    for (const o of meshes)
+      if (o.userData.section === 9)
+        o.visible = (value > 0 || focus === 9) && (!isolated || focus === 9);
+    camera.zoom =
+      focus < 0 ? 1 / (1 + eased * (camera.aspect < 1 ? 0.55 : 0.49)) : 1;
+    camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true;
+    slider.value = Math.round(value * 100);
+    document.querySelector("#percent").textContent = slider.value + "%";
+    play.textContent = value > 0.5 ? "Reassemble" : "Explode";
+    schedule();
+  }
+  function animate(to) {
+    animation = null;
+    if (reduced.matches || to === amount) spread(to);
+    else {
+      animation = { from: amount, to, start: performance.now() };
+      schedule();
+    }
+  }
+  slider.oninput = () => {
+    animation = null;
+    spread(slider.valueAsNumber / 100);
+  };
+  play.onclick = () => animate(animation ? 1 - animation.to : +(amount <= 0.5));
+  spread(0);
   function inspect(index, label, explode = false, solo = false, corner = "FL") {
     focus = index;
+    isolated = solo;
     const bounds = new T.Box3();
-    for (const key of ["FL", "FR", "RL", "RR"]) {
-      const wheel = car.getObjectByName("Wheel_" + key);
-      wheel.position.x =
-        (key.endsWith("L") ? 1 : -1) *
-        ((key.startsWith("F") ? 0.8 : 0.7625) +
-          (explode || index === 5 ? 0.56 : 0));
-    }
-    car.updateMatrixWorld(true);
+    animation = null;
+    if (index < 0 && !solo && current === 0) {
+      spread(amount);
+      animate(+explode);
+    } else spread(+(explode || index === 9));
     for (const o of meshes) {
       const selected =
         index === o.userData.section &&
         (!solo || ![4, 5].includes(index) || o.parent.name.endsWith(corner));
       o.visible =
         (!solo || selected) &&
-        !(
-          explode &&
-          /^(Sidepod_|Engine_cover|Engine_shark|Engine_panel|Bodywork_Engine_panel)/.test(
-            o.name,
-          )
-        );
+        (o.userData.section !== 9 || amount > 0 || index === 9);
       o.material.emissive.setHex(
         selected && !solo ? 0x271002 : o.name === "Rain_light" ? 0xff3300 : 0,
       );
@@ -379,9 +455,18 @@ export async function studio(select) {
       if (corner.endsWith("R")) direction[0] *= -1;
       if (corner.startsWith("R")) direction[2] *= -1;
     }
-    const span = [2.6, 3.2, 1.62, 4.6, 1.3, solo ? 0.72 : 1.1, 4, 1.9, 2.8][
-      index
-    ];
+    const span = [
+      2.6,
+      3.2,
+      1.62,
+      4.6,
+      1.3,
+      solo ? 0.72 : 1.1,
+      4,
+      1.9,
+      2.8,
+      2.56,
+    ][index];
     move(V(...direction), center, span / (0.51 * Math.min(1, camera.aspect)));
     mark.textContent = label;
     anchor = center.clone();
@@ -392,13 +477,15 @@ export async function studio(select) {
     overview,
     inspect,
     experiment(name, inputs, result) {
+      renderer.shadowMap.needsUpdate = true;
       lab[name](inputs, result);
       schedule();
     },
     chapter(i) {
       current = i;
+      sheet(i === 0);
       lab.clear();
-      inspect(-1);
+      if (i !== 0) inspect(-1);
       if (i === 6) overview(6);
       if (i === 1 || i === 3) overview(2);
       if (i === 4) overview(1);
@@ -412,7 +499,7 @@ export async function studio(select) {
       cancelAnimationFrame(request);
       controls.dispose();
       scene.traverse((o) => {
-        if (o.isMesh) {
+        if (o.isMesh || o.isLine) {
           o.geometry.dispose();
           for (const value of Object.values(o.material))
             if (value?.isTexture) value.dispose();

@@ -267,15 +267,19 @@ export function createWorld(canvas, onSelect, onStatus) {
     referenceCar.visible = false;
     world.add(referenceCar);
     let reference = null, ghostEnabled = true;
-    const suit=mat('#981627',.03,.8),crewBlack=mat('#242930',.03,.9),visor=mat('#121b23',.7,.13);
+    const suit=mat('#b4350e',.03,.73),crewBlack=mat('#242930',.03,.9),visor=mat('#21354b',.82,.11);
     const trimSole=mat('#72777c',.05,.8);
     const crewTorsoGeometry=new THREE.LatheGeometry([new THREE.Vector2(.11,0),new THREE.Vector2(.14,.04),new THREE.Vector2(.145,.15),new THREE.Vector2(.19,.30),new THREE.Vector2(.17,.36),new THREE.Vector2(.065,.40)],24);
-    const crewLimbGeometry=new THREE.CapsuleGeometry(.055,.89,4,12);
+    // Radius in metres, length normalized to the tracked joint pair.
+    const crewLimbGeometry=new THREE.LatheGeometry([
+        [0,-.54],[.052,-.50],[.066,-.38],[.069,-.21],[.062,-.02],[.057,.015],
+        [.061,.048],[.056,.10],[.060,.15],[.056,.29],[.049,.37],[.045,.38],[.045,.49],[0,.53]
+    ].map(pair=>new THREE.Vector2(...pair)),12);
     const crewVisorGeometry=new THREE.SphereGeometry(1,32,12,Math.PI+.07,Math.PI-.14,Math.PI*.36,Math.PI*.27);
     const jointPose=new THREE.Object3D(),crewBadges=new Map(),crewBadgeGeometry=new THREE.PlaneGeometry(1,1);
     const driver=new THREE.Group();driver.name='Driver';car.add(driver);sphere(driver,0,.565,.12,.17,.09,.15,M.red);sphere(driver,0,.727,.07,.108,.125,.13,M.white);const driverShield=make(crewVisorGeometry,crewBlack);driverShield.position.set(0,.727,.07);driverShield.scale.set(.111,.128,.133);driver.add(driverShield);batchStatic(driver);
     function crewBadge(role){
-        if(!crewBadges.has(role)){const c=document.createElement('canvas');c.width=256;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#e5e6df';ctx.fillRect(0,0,256,128);ctx.fillStyle='#b41c31';ctx.fillRect(0,0,12,128);ctx.fillStyle='#17202a';ctx.font='700 45px monospace';ctx.textAlign='center';ctx.fillText(({gun:'GUN','wheel off':'OFF','wheel on':'ON',jack:'JACK',supply:'SUPPLY',inspection:'GUN'})[role],134,58);ctx.font='500 23px monospace';ctx.fillText('PIT STOP LAB',134,100);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;crewBadges.set(role,new THREE.MeshStandardMaterial({map,roughness:.8}));}return crewBadges.get(role);
+        if(!crewBadges.has(role)){const c=document.createElement('canvas');c.width=256;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#181a1e';ctx.fillRect(0,0,256,128);ctx.fillStyle='#b41c31';ctx.fillRect(0,0,12,128);ctx.fillStyle='#fffaf1';ctx.font='700 45px monospace';ctx.textAlign='center';ctx.fillText(({gun:'GUN','wheel off':'OFF','wheel on':'ON',jack:'JACK',supply:'SUPPLY',inspection:'GUN'})[role],134,58);ctx.font='500 23px monospace';ctx.fillText('A P E X',134,100);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;crewBadges.set(role,new THREE.MeshStandardMaterial({map,roughness:.8}));}return crewBadges.get(role);
     }
     const footPlans=new WeakMap();
     function contactPlan(key,id,poseAt,start,end,heading){
@@ -290,15 +294,31 @@ export function createWorld(canvas, onSelect, onStatus) {
         const group = new THREE.Group(),upper=new THREE.Group();group.add(upper);
         const fabric=color===M.red?suit:color===M.carbon?crewBlack:color;
         const torso=make(crewTorsoGeometry,fabric);torso.position.set(0,.45,.02);torso.scale.z=.66;upper.add(torso);
-        sphere(upper,0,.48,.01,.13,.075,.085,fabric);
+        sphere(upper,0,.48,.01,.151,.087,.092,crewBlack);
+        sphere(upper,0,.515,.017,.155,.028,.114,crewBlack);
+        sphere(upper,0,.828,.01,.127,.05,.109,crewBlack);
+        for (const side of [-1,1]) {
+            sphere(upper,side*.154,.761,.003,.074,.079,.092,fabric);
+            sphere(upper,side*.147,.810,.003,.071,.039,.097,crewBlack);
+            sphere(upper,side*.138,.639,.014,.025,.12,.064,crewBlack);
+            box(upper,side*.137,.81,.069,.085,.019,.012,M.white);
+        }
         sphere(upper,0,.87,-.015,.063,.065,.060,crewBlack);
         const head=new THREE.Group();head.position.set(0,.49,-.04);
-        sphere(head,0,0,0,.108,.132,.125,color);
+        sphere(head,0,0,0,.109,.132,.125,color===M.red?suit:color);
+        sphere(head,0,-.093,-.029,.103,.038,.119,crewBlack);
+        sphere(head,0,-.068,-.083,.088,.039,.071,crewBlack);
+        sphere(head,0,.053,-.086,.102,.016,.063,crewBlack);
+        sphere(head,0,.008,.002,.012,.128,.127,M.white);
+        for(const side of [-1,1]){
+            sphere(head,side*.103,-.012,.022,.018,.042,.043,crewBlack);
+            sphere(head,side*.119,-.012,.022,.005,.02,.02,M.metal);
+        }
         const shield=make(crewVisorGeometry,visor);shield.scale.set(.111,.135,.129);head.add(shield);
-        sphere(head,0,-.086,-.013,.085,.045,.088,color);
+        box(head,0,-.071,-.151,.056,.012,.005,crewBlack);
         box(head,0,.122,-.008,.022,.006,.13,M.white);
         for(const side of [-1,1]){sphere(head,side*.107,-.002,.022,.008,.031,.030,crewBlack);box(upper,side*.12,.79,-.085,.075,.014,.012,M.white);}
-        for(const side of [-1,1]){const badge=make(crewBadgeGeometry,crewBadge(role));badge.position.set(0,.72,side*.108);badge.rotation.y=side<0?Math.PI:0;badge.scale.set(.155,.077,1);upper.add(badge);}
+        for(const side of [-1,1]){const badge=make(crewBadgeGeometry,crewBadge(role));badge.position.set(0,.72,side*.113);badge.rotation.y=side<0?Math.PI:0;badge.scale.set(.155,.077,1);upper.add(badge);}
         box(upper,0,.67,-.087,.007,.30,.008,crewBlack);
         box(upper,0,.49,-.086,.24,.025,.022,crewBlack);
         upper.children.forEach(o=>o.position.y-=.5);upper.scale.setScalar(1.2);batchStatic(upper);batchStatic(head);upper.add(head);
@@ -309,7 +329,7 @@ export function createWorld(canvas, onSelect, onStatus) {
         group.add(skeleton);
         const joints=new THREE.InstancedMesh(sphereGeometry,fabric,4);joints.castShadow=true;joints.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(joints);
         const feet = [-1, 1].map(side => { const foot = sphere(group,side*.18,.06,.08,.065,.06,.14,crewBlack);const sole=make(boxGeometry,trimSole);sole.position.set(0,-.62,.05);sole.scale.set(1.55,.18,1.6);foot.add(sole);return foot; });
-        const hands = [sphere(group, 0, 0, 0, .043, .038, .068, crewBlack), sphere(group, 0, 0, 0, .043, .038, .068, crewBlack)];
+        const hands = [sphere(group, 0, 0, 0, .051, .046, .076, crewBlack), sphere(group, 0, 0, 0, .051, .046, .076, crewBlack)];
         const kneePads=new THREE.InstancedMesh(sphereGeometry,crewBlack,2);kneePads.castShadow=true;kneePads.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(kneePads);
         group.userData = { role, upper, head, kneePads, bones, skeleton, joints, feet, hands };
         return group;
@@ -319,7 +339,11 @@ export function createWorld(canvas, onSelect, onStatus) {
         person.updateMatrixWorld(true);
         const feetLocal=movement.contacts?.map(f=>person.worldToLocal(new THREE.Vector3().fromArray(f.position)).toArray());
         const posture=crewPosture({...movement,feet:feetLocal}),joint=jointPose;
-        upper.position.fromArray(posture.pelvis);upper.rotation.set(-posture.lean,0,posture.roll);person.updateMatrixWorld(true);
+        upper.position.fromArray(posture.pelvis);// Rotate the shoulder girdle toward the tool before the two-bone solve.
+        const reach=person.worldToLocal(hand1.clone().lerp(hand2,.5)).sub(upper.position);
+        const weight=movement.handGrip??movement.engagement??movement.ready??0;
+        const yaw=THREE.MathUtils.clamp(Math.atan2(-reach.x,Math.max(.22,-reach.z)),-.5,.5)*.52*weight;
+        upper.rotation.set(-posture.lean,yaw,posture.roll+yaw*.18,'YXZ');person.updateMatrixWorld(true);
         if(movement.handGrip!==undefined)[hand1,hand2].forEach((hand,i)=>{const rest=movement.handRest?new THREE.Vector3().fromArray(movement.handRest[i]):upper.localToWorld(new THREE.Vector3(i===0?-.16:.16,THREE.MathUtils.lerp(-.12,.05,movement.kneel),-.08));hand.lerp(rest,1-movement.handGrip);});
         const gaze=upper.worldToLocal(movement.lookAt?new THREE.Vector3().fromArray(movement.lookAt):hand1.clone().add(hand2).multiplyScalar(.5)).sub(person.userData.head.position);
         person.userData.head.rotation.set(THREE.MathUtils.clamp(Math.atan2(gaze.y,Math.hypot(gaze.x,gaze.z)),-.35,.12),THREE.MathUtils.clamp(Math.atan2(-gaze.x,Math.max(.2,-gaze.z)),-.55,.55),0);
@@ -454,9 +478,9 @@ export function createWorld(canvas, onSelect, onStatus) {
     function applyLighting() {
         const studio=view==='mechanics', automotive=!legacy&&!studio,outdoor=isPitLane();sun.target.position.set(0,0,0);
         legacyFacility.visible=legacy;garage.room.visible=!legacy&&!outdoor;pitLane.group.visible=outdoor;scene.environment=outdoor?pitLane.environment:garage.environment;
-        ambient.intensity=outdoor?1.3:automotive?.65:lighting==='night'?.65:2.2;
-        sun.intensity=automotive?3.1:lighting==='night'?.5:3.4;sun.color.set(automotive?'#fff5e8':'#fff0d9');
-        sun.position.set(outdoor?8:automotive?-3:9,outdoor?14:automotive?8:18,outdoor?-7:automotive?-3:8);fill.intensity=outdoor?1:automotive?1.6:1.2;
+        ambient.intensity=outdoor?.95:automotive?.52:lighting==='night'?.65:2.2;
+        sun.intensity=automotive?3.55:lighting==='night'?.5:3.4;sun.color.set(automotive?'#fff5e8':'#fff0d9');
+        sun.position.set(outdoor?8:automotive?-3:9,outdoor?14:automotive?8:18,outdoor?-7:automotive?-3:8);fill.position.set(automotive?-6:-10,automotive?3:8,automotive?5:-10);fill.intensity=outdoor?1.32:automotive?1.85:1.2;
         Object.assign(sun.shadow.camera,automotive?{left:-6,right:6,top:7,bottom:-7}:{left:-15,right:15,top:17,bottom:-17});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=automotive?3:1;
         renderer.toneMappingExposure=automotive?1.02:1.15;
         for(const light of facility.workLights)light.visible=legacy&&lighting==='night';
@@ -580,7 +604,7 @@ export function createWorld(canvas, onSelect, onStatus) {
                 p.rotation.y = stationHeading(corner,i);
                 p.updateMatrixWorld(true);
                 const fore=i===1?-1:1,handSide=i===1?1:-1;
-                const hand1=target.clone().add(i===1?new THREE.Vector3(s.side*.215,.16,-.36):new THREE.Vector3(handSide*.12,.20,fore*.33)),hand2=target.clone().add(i===1?new THREE.Vector3(s.side*.215,.27,-.23):new THREE.Vector3(-handSide*.12,.20,fore*.33));
+                const hand1=target.clone().add(i===1?new THREE.Vector3(s.side*.168,.159,-.318):new THREE.Vector3(handSide*.12,.20,fore*.33)),hand2=target.clone().add(i===1?new THREE.Vector3(s.side*.168,.269,-.231):new THREE.Vector3(-handSide*.12,.20,fore*.33));
                 const installedAt=stop.corners[corner].events.find(e=>e.state==='WHEEL_INSTALLED').end;
                 const grip=i===1?easeMotion(progress(state.time,stop.stopAt,stop.stopAt+.25)):i===2?1-easeMotion(progress(state.time,installedAt,installedAt+.40)):work;
                 const rest1=i===1?new THREE.Vector3(s.side*(wheelTrack(corner)+.32)-.06,.555,s.z-stop.error-.33):p.localToWorld(new THREE.Vector3(-.18,.70,-.07)),rest2=i===1?new THREE.Vector3(s.side*(wheelTrack(corner)+.32)+.06,.555,s.z-stop.error-.33):p.localToWorld(new THREE.Vector3(.18,.70,-.07));

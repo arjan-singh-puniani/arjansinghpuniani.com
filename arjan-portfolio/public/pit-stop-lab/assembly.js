@@ -1,0 +1,235 @@
+import * as T from "./vendor/three.module.js";
+import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
+const V = (...xyz) => new T.Vector3(...xyz);
+
+// Concept packaging in metres. +Z runs aft. Batch static parts by finish.
+export function powertrain(car) {
+  const alloy = 0x99a1a8,
+    hot = 0xbf9263,
+    dark = 0x343a40,
+    red = 0xe44a16;
+  const batches = new Map();
+  function add(g, color, x = 0, y = 0, z = 0, roll = 0) {
+    if (!batches.has(color)) batches.set(color, []);
+    batches.get(color).push(g.rotateZ(roll).translate(x, y, z));
+  }
+  const block = (c, x, y, z, w, h, d, r) =>
+    add(new T.BoxGeometry(w, h, d), c, x, y, z, r);
+  const pipe = (c, r, ...points) =>
+    add(
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(points.map((p) => V(...p))),
+        points.length * 4,
+        r,
+        8,
+        false,
+      ),
+      c,
+    );
+  block(dark, 0, 0.29, 0.86, 0.32, 0.22, 0.73);
+  for (const s of [-1, 1]) {
+    block(alloy, s * 0.123, 0.407, 0.84, 0.163, 0.21, 0.62, -s * 0.57);
+    block(dark, s * 0.19, 0.506, 0.84, 0.17, 0.065, 0.64, -s * 0.57);
+    block(red, s * 0.21, 0.538, 0.84, 0.065, 0.008, 0.6, -s * 0.57);
+    for (let i = 0; i < 3; i++) {
+      const z = 0.64 + i * 0.2;
+      pipe(
+        hot,
+        0.028,
+        [s * 0.19, 0.38, z],
+        [s * (0.32 + 0.035 * i), 0.35, z],
+        [s * (0.31 + 0.03 * i), 0.28 + i * 0.052, 1.12],
+        [s * 0.095, 0.37, 1.36],
+      );
+      pipe(
+        alloy,
+        0.044,
+        [s * 0.14, 0.49, z],
+        [s * 0.108, 0.585, z],
+        [0, 0.59, z],
+      );
+      for (const side of [-1, 1])
+        add(
+          new T.CylinderGeometry(0.012, 0.012, 0.017, 6),
+          alloy,
+          s * (0.21 + side * 0.054),
+          0.541 - side * 0.034,
+          z,
+          -s * 0.57,
+        );
+    }
+    pipe(
+      dark,
+      0.024,
+      [s * 0.22, 0.31, 0.58],
+      [s * 0.39, 0.315, 0.46],
+      [s * 0.49, 0.29, 0.18],
+      [s * 0.49, 0.32, -0.19],
+    );
+    for (let i = 0; i < 24; i++)
+      block(
+        alloy,
+        s * 0.495,
+        0.311,
+        -0.26 + 0.027 * i,
+        0.044,
+        0.223,
+        0.007,
+        -s * 0.21,
+      );
+    for (const h of [0.2, 0.424])
+      block(dark, s * 0.495, h, 0.05, 0.07, 0.03, 0.68);
+    pipe(
+      alloy,
+      0.024,
+      [s * 0.1, 0.34, 1.65],
+      [s * 0.42, 0.34, 1.65],
+      [s * 0.66, 0.355, 1.65],
+    );
+  }
+  block(dark, 0, 0.607, 0.84, 0.16, 0.11, 0.62);
+  for (let i = 0; i < 9; i++)
+    block(alloy, 0, 0.663, 0.6 + i * 0.06, 0.144, 0.008, 0.016);
+  add(
+    new T.CylinderGeometry(0.12, 0.155, 0.59, 12).rotateX(Math.PI / 2),
+    dark,
+    0,
+    0.28,
+    1.46,
+  );
+  for (let i = 0; i < 6; i++)
+    add(
+      new T.TorusGeometry(0.147 - 0.005 * i, 0.009, 6, 24),
+      alloy,
+      0,
+      0.28,
+      1.23 + i * 0.085,
+    );
+  pipe(hot, 0.057, [0, 0.4, 1.32], [0, 0.486, 1.52], [0, 0.455, 1.94]);
+  for (const [color, geos] of batches) {
+    const mesh = new T.Mesh(
+      mergeGeometries(geos),
+      new T.MeshStandardMaterial({
+        color,
+        metalness: color === dark ? 0.44 : 0.78,
+        roughness: 0.32,
+        side: T.DoubleSide,
+      }),
+    );
+    mesh.name = "Powertrain_" + color;
+    car.add(mesh);
+    geos.forEach((g) => g.dispose());
+  }
+}
+
+export function explodedView(car, scene) {
+  const tracks = [];
+  function track(o, offset, delay = 0) {
+    tracks.push({ o, offset, delay, home: o.position.clone() });
+  }
+  car.traverse((o) => {
+    const n = o.name;
+    if (/^(Wheel|Brake)_[FR][LR]$/.test(n)) {
+      const wheel = n.startsWith("Wheel");
+      track(
+        o,
+        V(Math.sign(o.position.x) * (wheel ? 1.04 : 0.46), 0, 0),
+        wheel ? 0 : 0.25,
+      );
+    }
+    if (!o.isMesh || /^(Wheel|Brake)_/.test(o.parent.name)) return;
+    if (/Sidepod|PodTrim|^Intake|^Cooling|^Mirror/.test(n))
+      track(o, V(n.includes("-1") ? -0.86 : 0.86, 0.45, 0), 0.12);
+    else if (/Engine|Airbox/.test(n)) track(o, V(0, 1.29, 0.14));
+    else if (/Halo/.test(n)) track(o, V(0, 0.92, -0.18), 0.15);
+    else if (/Front_wing|Front_endplate/.test(n)) track(o, V(0, 0.04, -1.12));
+    else if (/Rear_wing|Rear_endplate|swan/.test(n)) track(o, V(0, 0.33, 1));
+    else if (/Nose/.test(n)) track(o, V(0, 0.72, -0.48), 0.2);
+    else if (/Powertrain/.test(n)) track(o, V(0, 0.34, 0), 0.43);
+  });
+  const points = [];
+  for (const { o, offset } of tracks) {
+    if (!/^(Wheel_[FR][LR]|Engine_cover|Sidepod_-?1|Nose)$/.test(o.name))
+      continue;
+    const p = new T.Box3().setFromObject(o).getCenter(V());
+    points.push(p, p.clone().add(offset));
+  }
+  const guides = new T.LineSegments(
+    new T.BufferGeometry().setFromPoints(points),
+    new T.LineDashedMaterial({
+      color: 0xb64012,
+      dashSize: 0.046,
+      gapSize: 0.03,
+    }),
+  );
+  guides.computeLineDistances();
+  scene.add(guides);
+  return (amount, brakes, solo) => {
+    guides.visible = amount > 0.97 && !solo;
+    for (const { o, home, offset, delay } of tracks) {
+      const t = T.MathUtils.smoothstep(amount, delay, 1);
+      o.position.copy(home).addScaledVector(offset, t);
+      if (brakes && o.name.startsWith("Wheel_"))
+        o.position.x += Math.sign(home.x) * 0.56 * (1 - t);
+    }
+    car.updateMatrixWorld(true);
+  };
+}
+
+// Attach annotations to local mesh centroids. Suppress labels when their
+// projected footprints collide, leave the viewport or fall behind another part.
+export function callouts(car, canvas, meshes, select) {
+  const ray = new T.Raycaster();
+  const entries = [
+    ["Powertrain_" + 0xbf9263, 9, "Powertrain", 1, -1],
+    ["Wheel_FL", 4, "Front wheel", -1, 1],
+    ["Engine_cover", 8, "Engine cover", 1, -1],
+    ["Sidepod_1", 1, "Sidepod", -1, 1],
+    ["Nose", 0, "Nose", 1, -1],
+    ["Bodywork_Rear_wing_Carbon_twill", 7, "Rear wing", -1, -1],
+  ].map(([name, section, label, dx, dy]) => {
+    const o = car.getObjectByName(name);
+    const point = o.worldToLocal(new T.Box3().setFromObject(o).getCenter(V()));
+    if (section === 7) point.y += 0.235;
+    const el = document.createElement("button");
+    el.hidden = true;
+    el.className = "leader";
+    el.textContent = label;
+    el.onclick = () => select(section);
+    el.style.setProperty("--dx", dx);
+    el.style.setProperty("--dy", dy);
+    canvas.after(el);
+    return { o, point, el, section, dx, dy };
+  });
+  return (camera, enabled) => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight,
+      occupied = [];
+    for (const { o, point, el, section, dx, dy } of entries) {
+      el.hidden = true;
+      if (!enabled || w < 660 || h < 440) continue;
+      const p = o.localToWorld(point.clone()).project(camera);
+      const x = ((1 + p.x) * w) / 2 + dx * 96,
+        y = ((1 - p.y) * h) / 2 + dy * 60;
+      if (
+        p.z > 1 ||
+        x < 67 ||
+        x > w - 67 ||
+        y < 48 ||
+        y > h - 105 ||
+        occupied.some(([a, b]) => Math.abs(a - x) < 135 && Math.abs(b - y) < 54)
+      )
+        continue;
+      ray.setFromCamera(p, camera);
+      const hit = ray.intersectObjects(
+        meshes.filter((m) => m.visible),
+        false,
+      )[0];
+      if (hit && hit.object.userData.section !== section) continue;
+      occupied.push([x, y]);
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.hidden = false;
+    }
+  };
+}
